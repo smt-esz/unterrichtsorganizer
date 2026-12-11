@@ -8,11 +8,12 @@ Stand: 11.12.2026.
 
 Logik der Reihe geklärt (Konzept, noch kein Code): Jedes Unterthema bekommt eine kurze Leitfrage, mehrere Stunden hängen darunter. Geplantes wird nie gelöscht, sondern als Variante aufbewahrt (Baukasten, die Phase ist der Baustein). Beides steht in `handoff.md`, Abschnitt "Reihenlogik und Baukasten".
 
-Neu: Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife sichtbar, "Neue Reihe" legt eine Skizze an) und ein Logbuch je Lauf und Tag. "Zuletzt" im Dashboard zeigt, was laut Logbuch gelaufen ist, sonst den Plan mit dem Hinweis "laut Plan". Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
+Neu: Stundenkarten (Klick auf eine Stunde im Dashboard zeigt Phasenkarten mit Zeit, Sozialform, Auftrag und Erwartungshorizont nebeneinander, Material, Zeitleiste), Fachfarbe auf Knöpfen, versteckte Prompt-Seite `#prompts`. Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife sichtbar, "Neue Reihe" legt eine Skizze an) und ein Logbuch je Lauf und Tag. "Zuletzt" im Dashboard zeigt, was laut Logbuch gelaufen ist, sonst den Plan mit dem Hinweis "laut Plan". Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
 
 ## Als Nächstes
 
-Hinweis: Auf Leonarts Wunsch vorgezogen. Paket 4a (Leitfragen) steht in der Paketliste und kommt danach.
+Hinweis: Auf Leonarts Wunsch vorgezogen. Paket 4 und Paket 3a (Stundenkarten, Farben, Prompt-Seite) sind gebaut, 3a ist von Leonart noch nicht in der echten App angesehen. Paket 4a (Leitfragen) und Paket 3 (Termine und Fristen) stehen in der Paketliste.
+
 
 Paket: 5a
 Titel: Tafelfolie, Muster zur Auswahl
@@ -28,6 +29,16 @@ Punkte:
 Abnahme:
 - Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
 - Kontrast der gewählten Richtung mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
+
+## Paket 3a (vorgezogen): Stundenkarten, Farben, Prompt-Seite
+
+Stand: gebaut, Abnahme durch Leonart offen.
+
+- Klick auf die heutige Stunde öffnet Phasenkarten: Phasenart (Einstieg, Erarbeitung, Sicherung ...), Zeit, Sozialform, Aufträge links, Erwartungshorizont rechts, Material. Oben eine Zeitleiste und die Summe je Sozialform.
+- Knöpfe und Verlaufsskizze in der Fachfarbe (dunkle Variante), Sozialformen mit eigener Markierung, Text weiter mindestens 7:1.
+- Versteckte Seite `#prompts` (kein Menüpunkt): Lerngruppe wählen, Aufgabe wählen, kopieren. Der Prompt ist fertig ausgefüllt.
+- Neues optionales Feld `phasentyp` je Phase. Das Fachprojekt setzt es.
+- Offen: Verlauf der laufenden Reihen mit Leonart rekonstruieren (Prompt "Verlauf abgleichen" liegt in der Prompt-Seite). Erster Versuch: Englisch LK, eine Einheit.
 
 ## Paketliste
 
@@ -56,6 +67,8 @@ Abnahme:
 - [ ] Baukasten: Wie sollen Aufträge innerhalb einer Phase tauschbar sein (einzeln wählbar oder nur ganze Phasenvarianten)? Bisher entschieden: Baustein ist die Phase
 - [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet
 - [ ] Logbuch: Soll der Lauf seine Position nach einem Eintrag selbst weiterschieben? Bisher liest nur "Zuletzt" das Logbuch, `position` im Lauf schreibt weiter nur das Projekt (kommt mit "Diese Einheit unterrichten")
+- [ ] Stundenkarten und Prompt-Seite in der echten App ansehen. Welche Farben der Knöpfe und der Verlaufsskizze meintest du genau, wenn etwas noch nicht stimmt?
+- [ ] Verlauf abgleichen: Englisch LK, eine Einheit als erster Versuch (Prompt "Verlauf abgleichen" und "Phasen ergänzen" in der Prompt-Seite)
 - [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
 - [ ] Klausurtermine Englisch ins Projekt-Chat geben lassen (Nachtrag 2), dann erscheinen sie als Fristen
 - [ ] Klausurformat und Dauer K2 bis K4 in Englisch
@@ -75,6 +88,7 @@ Abnahme:
 
 ## Erledigt
 
+- 11.12.2026 · Paket 3a: Stundenkarten mit Phasenart, Zeit, Sozialform, Erwartungshorizont und Material, Fachfarbe auf Knöpfen, Prompt-Seite `#prompts` mit sechs Prompts je Lerngruppe, neues Feld `phasentyp`
 - 11.12.2026 · Paket 4: Katalog mit Filter nach Entwurf C (Karteikarten, Fach und Jahrgang, Reife, Läufe sichtbar, Reihe als Skizze anlegen) und Logbuch je Lauf und Tag, "Zuletzt" im Dashboard folgt dem Logbuch. Vorgezogen auf Leonarts Wunsch
 - 11.12.2026 · Arbeitsprotokoll für alle Chats: CLAUDE.md, PLAN.md als einzige Quelle, Arbeitsstand wird aus PLAN.md gebaut
 - 11.12.2026 · Paket 2: Dashboard nach Richtung C mit echten Daten. Karten nach Reihenfolge, heutige Stunde mit Thema und Stundenübersicht, Zuletzt laut Plan, Fristen wie Entwurf A

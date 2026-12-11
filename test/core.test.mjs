@@ -376,3 +376,25 @@ test('Logbuch: ein ausgefallener Tag verbraucht keine Plan-Stunde', () => {
   const z2 = UO.zuordnen(t2, '2026-12-11', stand, { '2026-12-04': { ausgefallen: true } });
   assert.deepEqual(z2.map((t) => t.stunde && t.stunde.id), ['s01', null, 's02', 's03']);
 });
+
+test('Phasenart, Sozialformen und Material für die Stundenkarten', () => {
+  const ph = [
+    { id: 'p1', titel: 'Warm-up', phasentyp: 'einstieg', sozialform: 'Plenum', minuten: 10, material: ['Bild'] },
+    { id: 'p2', titel: 'Work', phasentyp: 'erarbeitung', sozialform: 'Partnerarbeit', minuten: 25, material: ['Bild', 'Text S. 14'] },
+    { id: 'p3', titel: 'Wrap-up', sozialform: 'Plenum', minuten: 10 },
+  ];
+  assert.equal(UO.phasenTyp(ph[0]), 'Einstieg');
+  assert.equal(UO.phasenTyp(ph[2]), '', 'ohne phasentyp rät die App nicht');
+  assert.deepEqual(UO.sozialSumme(ph), [{ sozialform: 'Plenum', minuten: 20 }, { sozialform: 'Partnerarbeit', minuten: 25 }]);
+  assert.deepEqual(UO.materialListe(ph), ['Bild', 'Text S. 14']);
+});
+
+test('Stunde: unbekannter phasentyp ist eine Warnung, kein Fehler', () => {
+  const s = klon(Object.values(fx.stunden)[0]);
+  s.phasen[0].phasentyp = 'einstieg';
+  assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }), []);
+  s.phasen[0].phasentyp = 'blabla';
+  const m = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.ok(m.some((x) => x.level === 'warnung' && /phasentyp/.test(x.pfad)));
+  assert.deepEqual(fehler(m), []);
+});

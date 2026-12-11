@@ -45,7 +45,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                         voll   = alle Stunden ausgearbeitet
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, unterthemaId, tagesziel, minuten,
-                                          phasen:[ { id, titel, sozialform, minuten,
+                                          phasen:[ { id, titel, phasentyp, sozialform, minuten,
                                                      auftraege:[ { id, text, ebene:1|2, symbole:[], erwartungshorizont } ],
                                                      folien:[], material:[],
                                                      differenzierung, vertiefung, gedanken,
@@ -66,6 +66,8 @@ NAMEN UND WERTE
 - Aufträge: ebene 1 = Pflicht, ebene 2 = Vertiefung. Die Nummerierung macht die App, schreibe keine Nummern in den Text.
 - symbole: edit (Schreiben), forum (Austausch), groups (Partner oder Gruppe), menu_book (Lesen), search (Prüfen), category (Zuordnen), lightbulb (Merken), headphones (Hören), psychology (Nachdenken oder Think-Pair-Share), hourglass (Zeit). Nur setzen, wo es nötig ist.
 - sozialform: Plenum, Einzelarbeit, Partnerarbeit, Gruppenarbeit.
+- phasentyp: einstieg, erarbeitung, sicherung, vertiefung, transfer, abschluss. Die App zeigt ihn als Überschrift der Phasenkarte. Setze ihn nur, wenn die Phase eindeutig ist.
+- material: Liste kurzer Angaben je Phase (zum Beispiel "Arbeitsblatt 2", "Text S. 14", "Tafelbild"). Nur eintragen, was die Phase wirklich braucht.
 - Alles, was Schüler sehen (titel, kurzname, ziele, leitfrage, Auftragstext), steht in der SPRACHE DER SCHÜLERTEXTE. erwartungshorizont, differenzierung, gedanken und notizPrivat schreibst du so, wie du sie mir sonst schreibst.
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
