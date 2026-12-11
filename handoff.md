@@ -1,6 +1,6 @@
-# Handoff v2: Unterrichtsorganizer von Leonart Schmitt
+# Handoff v2.1: Unterrichtsorganizer von Leonart Schmitt
 
-Stand: 11.12.2026. Ersetzt Handoff v1. Gedacht als `docs/handoff.md` im Repo `unterrichtsorganizer`. Jede Bau-Sitzung liest dieses Dokument zuerst und arbeitet genau ein Paket aus Abschnitt 11 ab.
+Stand: 11.12.2026 (Nachtrag: Schulkalender, Stundenplan, Jahresplan-Vorlagen). Ersetzt Handoff v1. Gedacht als `docs/handoff.md` im Repo `unterrichtsorganizer`. Jede Bau-Sitzung liest dieses Dokument zuerst und arbeitet genau ein Paket aus Abschnitt 11 ab.
 
 ## 1. Ziel
 
@@ -22,6 +22,9 @@ Kein Ordner-Suchen, kein OneNote, keine selbst gebaute PowerPoint mehr.
 | Folien | Feste Folien mit eigener ID je Phase, klar definiert. Unterwegs in der Lehreransicht anpassbar. |
 | Timer | Von Lehrer- und Tafelseite startbar. Setzt sich in eine freie Ecke und überdeckt nichts. |
 | Erwartungshorizont | Je Auftrag. Steht in der Lehreransicht immer sichtbar neben der laufenden Phase, ohne Klicken. |
+| Schulkalender | Die App kennt unterrichtsfreie Tage und den Schuljahresplan der Schule aus dem Nextcloud-Kalender (Abschnitt 3a). Ein Claude-Chat liest den Kalender ein und schreibt ihn normalisiert in die Datenbank. Ob die Seite den Kalender selbst abrufen kann, ist offen. |
+| Stundenplan | Kommt aus den Fachprojekten, nicht aus einer Eingabe in der App. Die Projekte kennen, wann Unterricht stattfindet und wie geplant ist. Jede Lerngruppe trägt ihren Wochenraster. |
+| Verlaufsplan und Stoffverteilungsplan | Welche Form am Ende sinnvoller ist, entscheidet die Datenlage nach dem ersten Import aus den Projekten. Daraus werden die Schritte für den Stoffverteilungsplan abgeleitet. |
 | Exporte | Drei Ebenen als PDF, wählbar: Stundenverlauf, Verlaufsplan der Einheit, Jahresplan. |
 | Arbeitsweise | GitHub-Repo für Code und Doku. Pro Paket ein neuer Chat (oder Claude Code, falls dort die Artifact-Werkzeuge verfügbar sind). Fachprojekte nur für Inhalte. |
 
@@ -46,12 +49,25 @@ Bekannte Plattformgrenzen (aus der Plattformbeschreibung, Stand 11.12.2026):
 * Synchronisation zwischen Fenstern: drei Wege verfügbar (BroadcastChannel, Fähigkeit `room`, Datenbank mit `onSnapshot`). Welcher an der Tafel am schnellsten und zuverlässigsten ist, klärt der Tafeltest. Die Testseite zeigt Kanal und Verzögerung an.
 * PDFs als Material: Upload über die Fähigkeit `assets` bis 32 MiB. Noch nicht getestet.
 
+## 3a. Schulkalender (Befund vom 11.12.2026)
+
+Quelle: öffentlicher Nextcloud-Kalender der Schule, Titel "Jahresplan ESZ_2026 (ESBD-Steiner)". Der Freigabelink liegt bei Leonart und steht bewusst nicht in diesem Repo.
+
+* Abruf als ICS gelang aus einer Claude-Code-Sitzung, nachdem der Host `nc.evangelische-schulen-sachsen.de` in der Netzwerkfreigabe stand. Ohne Freigabe antwortet der Proxy mit 403.
+* Inhalt: 648 Ereignisse von 2023 bis 2027, keine Wiederholungsregeln, keine Kategorien. Alles ist nur am Titel erkennbar.
+* Das Schuljahr 2026/27 ist vollständig drin: Oktoberferien (12.10. bis 25.10.), Weihnachtsferien, Winterferien, Osterferien, Sommerferien, pädagogische Tage, "unterrichtsfrei", Themen- und Fahrtenwoche, Elternabendwoche, Notenschlüsse, Praktika, Fahrten, Abiball, letzter Schultag.
+* Ganztägige Ereignisse haben im ICS ein exklusives Enddatum. "12.10. bis 26.10." heißt: letzter Ferientag ist der 25.10. Beim Import auf inklusives Ende umrechnen.
+* Gesetzliche Feiertage stehen nur teilweise drin (Reformationstag, Buß- und Bettag ja). Himmelfahrt, Pfingstmontag und 1. Mai habe ich in der Auswertung nicht gefunden. Das solltest du verifizieren. Die App braucht eine eigene Feiertagsliste für Sachsen.
+* Viele Ereignisse betreffen nur einzelne Jahrgänge oder Klassen ("Klasse 12/I", "JG 8", "7C"). Die Zuordnung zu einer Lerngruppe lässt sich aus dem Titel nicht verlässlich ableiten. Vorschlag: Import legt `jahrgaenge[]` nur an, wo der Titel eindeutig ist, den Rest stuft Leonart ein.
+* Die Einordnung in Art (ferien, frei, feiertag, projektwoche, klausur, sonstiges) läuft über Stichwörter im Titel. Diese Regeln sind ungeprüft und gehören an einer Stelle gesammelt.
+* Aktualisierung: Der Kalender meldet eine Aktualisierungszeit von vier Stunden. Die App braucht trotzdem nur einen Abruf pro Woche oder auf Zuruf.
+
 ## 4. Struktur und Inhalte
 
 * Ebenen: Fach, Jahrgang, Unterrichtsreihe, Unterthema, Stunde, Phase, Auftrag.
 * Lerngruppen aktuell: Englisch Leistungskurs Klasse 11 (Reihe "Individual and Society"), Religion Klasse 7 (Islam), Religion Grundkurs 11 ("Wirklichkeit und Wahrheit").
 * Bibliothek: Eine Reihe wird einmal angelegt und kann für mehrere Lerngruppen gestartet werden, jede mit eigenem Lauf.
-* Stundenplan pflegt Leonart in der App selbst. Termine (Klausuren, Rückgaben) kommen aus den Projekten. Noten und Klassenlisten erst später, Schülerdaten vorerst gar nicht.
+* Stundenplan kommt aus den Projekten und hängt als Wochenraster an der Lerngruppe. Termine (Klausuren, Rückgaben) kommen ebenfalls aus den Projekten. Unterrichtsfreie Tage kommen aus dem Schulkalender (Abschnitt 3a). Noten und Klassenlisten erst später, Schülerdaten vorerst gar nicht.
 * Phase: Sozialform, Dauer, Aufträge (automatisch nummeriert), Folien, Material. Für die Lehreransicht zusätzlich Differenzierung, vertiefende Aufgabe, Gedanken, Diskussionsfragen, private Notiz.
 * Material: PDF, Links (OneDrive), QR-Codes, Querverweise. Hängt an der Phase. Eine Phase kann auf eine PDF-Seite oder eine Folie zeigen. Alles aus der Reihe bleibt jederzeit erreichbar, auch frühere Folien.
 * Ideen entstehen in den Projekten und landen im Ideenspeicher, aus dem sie in Verlaufspläne übernommen werden.
@@ -86,7 +102,8 @@ Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und 
 
 ```
 faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
-faecher/<fach>/lerngruppen/<id>                 { name, jahrgang }
+faecher/<fach>/lerngruppen/<id>                 { name, jahrgang,
+                                                  wochenraster: [ { wochentag, stunde, raum? } ] }     // aus dem Projekt
 faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, ziele[],
                                                   unterthemen: [ { id, titel, kurzname, ziele[] } ],   // Reihenfolge = Listenreihenfolge
                                                   stunden: [ stundeId, ... ],                          // Reihenfolge = Listenreihenfolge
@@ -113,7 +130,10 @@ faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   notiz, nachbereitet: bool }
 faecher/<fach>/termine/<id>                     { lerngruppeId?, typ, datum, titel }
 faecher/<fach>/ideen/<id>                       { reiheId?, text, quelle, status: "neu"|"uebernommen"|"verworfen" }
-app/stundenplan/<slotId>                        { wochentag, stunde, lerngruppeId, fach, raum? }
+app/kalender/<schuljahr>                        { schuljahr: "2026-27", quelle, abgerufen,
+                                                  ereignisse: [ { uid, von, bis,                      // beide inklusive, YYYY-MM-DD
+                                                                  titel, art, jahrgaenge? } ] }       // ca. 150 Ereignisse, deutlich unter 256 KiB
+app/feiertage/<jahr>                            { tage: [ { datum, name } ] }                         // Sachsen, eigene Liste
 live/tafel                                      { folieId, timer, t }        // nur Laufzeitzustand
 ```
 
@@ -164,7 +184,13 @@ Alle als PDF über die Fähigkeit `downloads`, Ebene wählbar:
 2. **Verlaufsplan der Einheit:** Reihe mit Leitfrage, Zielen, Unterthemen, Stunden in Reihenfolge mit Tagesziel und Kernaufträgen. Wichtigster Export für Leonart.
 3. **Jahresplan:** pro Lerngruppe die Reihen über das Schuljahr, mit Zeitraum, Stundenzahl und Terminen (Klausuren).
 
-Für den Jahresplan fehlen noch Daten im Modell: Zeitraum je Lauf (`start`, `ende` sind vorgesehen), Ferien und Feiertage. Ob es dafür eine Schulvorlage gibt, ist offen (Abschnitt 12).
+Vorlagen für den Jahresplan (Leonart hat zwei Beispiele geliefert):
+
+* Schulvorlage "Stoffverteilungsplan" (docx, Beispiel Deutsch Klasse 12, 2025/26): Spalten KW, Datum (Wochenbereich), Std./Wo, Lernbereich/Thema (Format "LB xx: Titel (xx h)"), Bemerkung. Erste Zeile "Einführung, Organisatorisches" mit Advance Organizer. Ferien, Feiertage, Projektwoche und Buchmesse stehen als Bemerkung.
+* Leonarts eigener Plan (xlsx, Englisch LK 12, 2023/24): Spalten Schulwoche, Datum, Stoffeinheit, Bemerkungen/Leistungsnachweise. Klausuren und Vorabitur stehen in der Bemerkung. Zeile 7 hat vermutlich einen Tippfehler im Datum (28.08. bis 01.08.).
+* Std./Wo verstehe ich als Wochenstunden. Das ist nicht bestätigt.
+
+Für den Jahresplan braucht das Modell: Schuljahreskalender mit Wochen (KW, Datumsbereich), Ferien, Feiertage, Projektwochen (kommen aus `app/kalender`), Zeitraum je Lauf (`start`, `ende`), Lernbereichsnummer und Stundenumfang je Reihe. Der Jahresplan wird aus Kalender, Wochenraster und Läufen gerechnet, nicht von Hand geführt. Die Ferientermine in der docx gelten für 2025/26 und sind nicht die Quelle.
 
 ## 11. Paketplan
 
@@ -188,10 +214,13 @@ Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von 
 ## 12. Offene Fragen an Leonart
 
 * [ ] Tafeltest mit der Testseite: zwei Fenster, Kanal und Verzögerung, Touch, Vollbild, Browser am Tafel-Laptop.
-* [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? (v1 nennt beides.)
+* [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Leonart weiß es selbst nicht. Wird nach Vorlage der pptx und des ersten Imports entschieden. Das Schema nimmt beliebig viele.
 * [ ] Differenzierung als Hilfe- oder Experten-Kasten auch auf der Tafel, oder nur in der Lehreransicht?
 * [ ] "Individual and Society.pptx" anhängen, spätestens für Paket 2.
-* [ ] Jahresplan: Gibt es eine Schulvorlage? Was muss drinstehen?
+* [x] Jahresplan: Schulvorlage und Leonarts eigener Plan liegen vor (Abschnitt 10). Offen: Welche der beiden gilt, oder sollen beide erzeugt werden?
+* [ ] Gesetzliche Feiertage Sachsen 2026/27: eigene Liste anlegen und gegen eine offizielle Quelle prüfen.
+* [ ] Kalenderereignisse einzelnen Jahrgängen zuordnen: automatisch nur bei eindeutigem Titel, Rest manuell?
+* [ ] Kann die Seite den Kalender selbst abrufen, oder schreibt immer ein Claude-Chat den Stand in die Datenbank? Im Tafeltest mitprüfen.
 * [ ] Wie sehen die bestehenden Pläne in den Projekten aus (Tabellen, Word, Markdown), und wie viele sind es?
 * [ ] Mehrere Klassen pro Jahrgang (zum Beispiel Reli 7a und 7b)?
 * [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
