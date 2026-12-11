@@ -12,30 +12,28 @@ Neu: Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife
 
 ## Als Nächstes
 
-Hinweis: Auf Leonarts Wunsch geklärt und vorgezogen. Paket 3 (Termine und Fristen) steht unverändert in der Paketliste.
+Hinweis: Auf Leonarts Wunsch vorgezogen. Paket 4a (Leitfragen) steht in der Paketliste und kommt danach.
 
-Paket: 4a
-Titel: Leitfragen je Unterthema
+Paket: 5a
+Titel: Tafelfolie, Muster zur Auswahl
 Modell: Sonnet 5.5
 Phase: vor der 1.0
 Umfang: klein
-Ziel: Jedes Unterthema trägt eine kurze Leitfrage, mehrere Stunden hängen unter einem Unterthema. Lernweg, Roter Faden und "Wo sind wir" zeigen das.
+Ziel: Leonart wählt anhand von Bildern, wie die Tafelfolie aussieht, bevor der Renderer (Paket 5) gebaut wird.
 Punkte:
-- Feld `leitfrage` an jedem Unterthema (ein kurzer Satz). Die Prüfung warnt, wenn sie fehlt. Eine Warngrenze für die Länge mit Leonart abstimmen, nicht raten.
-- Reihenansicht: Unterthema mit Leitfrage, darunter seine Stunden (mehrere möglich). Katalog und Dashboard bleiben unverändert lesbar.
-- Roter Faden: Kapsel je Unterthema, Füllstand über alle Aufträge aller Stunden des Unterthemas (die Rechnung in `UO.faden` tut das schon, mit Test belegen). "Wo sind wir" zeigt die Leitfragen.
-- `prompts/00-projektanweisung.md`: Regel ergänzen, dass jedes Unterthema eine kurze Leitfrage hat und Stunden darunter hängen, nicht eine Stunde je Unterthema.
-- Wirklichkeit und Wahrheit umgliedern erst nach der gemeinsamen Planung mit Leonart (Entwurf in `handoff.md`). Stunden-IDs und Läufe bleiben, geändert werden nur `unterthemen[]` und `unterthemaId` der Stunden. Nichts Geplantes wird gelöscht.
+- Erledigt: drei Richtungen (A Leise, B Karten, C Spalte) je in Religion und Englisch als Screenshots, dazu Reihensymbole (Ring, Weg, Pflanze), Unterpunkt-Stile, Schriftvergleich. Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`.
+- Offen: Leonarts Auswahl (Richtung, Schrift, Reihensymbol, Unterpunkt-Stil, Fußzeile). Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
+- Danach die Entscheidung in `handoff.md` festhalten und Paket 5 darauf aufbauen.
 Abnahme:
-- Eine Reihe mit Leitfragen und mehreren Stunden je Unterthema zeigt Lernweg, Roten Faden und "Wo sind wir" richtig (Fixture und echte Daten)
-- Tests, Oberflächentest und Kontrastprüfung laufen ohne Fehler
-- Leonart hat die Reihenansicht in der echten App angesehen
+- Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
+- Kontrast der gewählten Richtung mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
 
 ## Paketliste
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
+| 4a | Leitfragen je Unterthema | Feld `leitfrage` je Unterthema, mehrere Stunden darunter, Reihenansicht, Roter Faden je Unterthema, Regel in `prompts/00-projektanweisung.md`. Umgliederung Wirklichkeit und Wahrheit erst nach gemeinsamer Planung. Details im Abschnitt Paket 4a von handoff.md, Konzept "Reihenlogik und Baukasten". | Sonnet 5.5 | vor der 1.0 | klein |
 | 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
 | 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B, Gestaltungsregeln von Leonart (handoff.md, Abschnitt "Tafelfolie: Gestaltungsregeln"): Kopf mit Tagesthema, Folientitel, Aufgaben (Symbol, Nummer, Aufgabe), Tagesziel sichtbar, Fußzeile mit Leitfrage als Roter Faden, Fachfarbe, freundliche Schrift, Reihensymbol das über die Stunden wächst. Zuerst zwei bis drei Muster zur Auswahl, dann der Renderer. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket). Setzt Paket 4a (Leitfragen) voraus. | Opus 5.5 | vor der 1.0 | groß |
 | 6 | Editor mit Drag and Drop | Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank. | Opus 5.5 | vor der 1.0 | groß |

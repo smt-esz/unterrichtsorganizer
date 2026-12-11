@@ -420,3 +420,13 @@ Notiert aus dem Chat, während Leonart in der Tafelansicht arbeitete. Sie ergän
 * Paket 4a (Leitfragen) kommt vor Paket 5, weil die Fußzeile die Leitfrage braucht.
 * Neue Felder, noch nicht entschieden: Unterpunkte je Aufgabe mit Stil, ein Symbol je Reihe.
 * Paket 5 beginnt mit zwei bis drei Mustern (wie die Layoutentwürfe aus Paket 1), Leonart wählt, dann folgt der Renderer.
+
+## Paket 5a: Tafelfolie, Muster zur Auswahl (11.12.2026)
+
+Anlass: Leonart wollte seine Gestaltungsgedanken (Abschnitt "Tafelfolie: Gestaltungsregeln") sehen, nicht lesen.
+
+- Gebaut: `entwuerfe/tafel-vorlage.html` (Quelle), `tools/build-tafelmuster.mjs` (setzt das Symbol-Sprite ein), Ergebnis `entwuerfe/tafel.html`. Drei Richtungen, je Religion (Stunde s02 "Konstruktivismus ordnen") und Englisch (Stunde s03, Phase p3): A Leise (Serif normal, a) b) c), Ring), B Karten (Sans halbfett, Nummern im Kreis, Fußzeile mit Leitfrage und Kapselreihe, Weg), C Spalte (Fraunces, I. II. III., Fachfarbenstreifen als Fußzeile, Pflanze).
+- Leitfragen, Datum, Fortschritt und Kapselnamen auf den Mustern sind Beispiele, nicht Daten aus der Datenbank.
+- Geprüft: nur Screenshots in Chromium, 1320 px, Scale 2, Schriften lokal aus @fontsource (Source Sans 3, Source Serif 4, Fraunces). Lizenzen laut npm-Angabe OFL, vor Weitergabe verifizieren. Georgia fehlt auf dem Rechner, die "bisherige schwere Art" ist mit Source Serif 4 fett in Kapitälchen nur nachgestellt.
+- Nicht geprüft: Kontrast der Muster, Tafel-Laptop, iPad, Projektor.
+- Befund aus den Bildern: Das Weg-Symbol ist in der Fußzeile klein, die Pflanze wirkt bei 2 von 7 am besten, der Ring ist am ruhigsten.

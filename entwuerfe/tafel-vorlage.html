@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelfolie: Muster zur Auswahl</title>
+<meta name="claude:search" content="Drei Muster für die Tafelfolie einer Planungs-App für Unterricht, je in Religion (lila) und Englisch (gelb): Kopf mit Tagesthema und Folientitel, nummerierte Aufgaben mit Symbolen, Tagesziel, Fußzeile mit Leitfrage als Roter Faden. Dazu drei Reihensymbole, die über die Stunden wachsen, drei Nummerierungsstile und ein Schriftvergleich.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=Fraunces:ital,wght@0,300;0,400;0,500;1,400&display=swap">
+<style>
+:root { --ink:#1d1b1e; --mut:#3f3b42; --line:#c4bec7; --seite:#efedf0;
+  --serif:"Source Serif 4",Georgia,serif; --sans:"Source Sans 3","Segoe UI",system-ui,sans-serif; --weich:"Fraunces",Georgia,serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--seite); color:var(--ink); font:17px/1.45 var(--sans); }
+main { max-width:1360px; margin:0 auto; padding:20px 20px 60px; }
+h1 { font:600 1.9rem var(--serif); margin:0 0 4px; }
+h2.abschnitt { font:600 1.35rem var(--serif); margin:44px 0 6px; }
+p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
+.paar { display:grid; gap:22px; }
+.rahmen { max-width:1280px; }
+.etikett { margin:0 0 6px; font-weight:600; color:var(--mut); }
+
+/* ---- Fachfarben ---- */
+.reli { --f:#5E3144; --fd:#5E3144; --hell:#F7F0F3; --mittel:#C198A9; --onf:#fff; --rand:#d9c3cd; }
+.en   { --f:#F2C230; --fd:#614E13; --hell:#FDF5D9; --mittel:#D9B54A; --onf:#1d1b1e; --rand:#e9d9a0; }
+
+/* ---- Folie (16:9, alle Maße in cqw) ---- */
+.folie { container-type:inline-size; position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#fff; color:var(--ink); border-radius:4px; box-shadow:0 1px 8px rgb(20 18 22/.18); }
+.folie svg.ic { width:3.6cqw; height:3.6cqw; fill:currentColor; flex:none; }
+.folie .syms { display:flex; gap:.6cqw; align-items:center; justify-content:flex-start; color:var(--fd); }
+.folie ol, .folie ul { margin:0; padding:0; list-style:none; }
+.datum { font-size:1.5cqw; color:var(--mut); }
+.thema { font-size:1.6cqw; color:var(--mut); letter-spacing:.01em; }
+
+/* ---- Muster A: Leise ---- */
+.a { background:#fdfcfa; padding:3.4cqw 5cqw 0 5cqw; display:grid; grid-template-rows:auto auto auto 1fr auto auto; }
+.a .kopf { display:flex; justify-content:space-between; align-items:baseline; }
+.a .thema::before { content:""; display:inline-block; width:.9cqw; height:.9cqw; border-radius:50%; background:var(--f); margin-right:.9cqw; vertical-align:.1cqw; }
+.a h3 { font:400 4cqw/1.15 var(--serif); margin:1.6cqw 0 0; }
+.a h3::after { content:""; display:block; width:5cqw; height:.35cqw; border-radius:.2cqw; background:var(--f); margin-top:1cqw; }
+.a .meta { display:flex; align-items:center; gap:.8cqw; margin:1.4cqw 0 0; font-size:1.6cqw; color:var(--mut); }
+.a .meta svg.ic { width:2.2cqw; height:2.2cqw; color:var(--fd); }
+.a .aufgaben { margin-top:2.2cqw; display:grid; gap:2cqw; align-content:start; }
+.a .aufgaben > li { display:grid; grid-template-columns:8.4cqw 4cqw 1fr; align-items:start; column-gap:.6cqw; }
+.a .syms { align-self:start; margin-top:.3cqw; }
+.a .nr { font:400 3.4cqw/1.12 var(--serif); color:var(--fd); }
+.a .txt { font-size:2.5cqw; line-height:1.3; }
+.a .unter { margin-top:.7cqw; display:grid; gap:.3cqw; font-size:2.2cqw; color:var(--mut); counter-reset:u; }
+.a .unter li { counter-increment:u; display:flex; gap:1cqw; }
+.a .unter li::before { content:counter(u,lower-alpha) ")"; color:var(--fd); font-weight:600; min-width:2.2cqw; }
+.a .ziel { margin:0 0 2cqw; padding:1.2cqw 2cqw; border-radius:1.2cqw; background:var(--hell); display:flex; gap:1.6cqw; align-items:baseline; font-size:2.1cqw; line-height:1.3; }
+.a .ziel b { font-weight:600; color:var(--fd); white-space:nowrap; }
+.a .fuss { border-top:1px solid var(--rand); margin:0 -5cqw; padding:1.3cqw 5cqw; display:flex; align-items:center; gap:2cqw; min-height:7.6cqw; }
+.a .fuss .leit { flex:1; display:flex; flex-direction:column; }
+.a .fuss .lab { font-size:1.35cqw; color:var(--mut); }
+.a .fuss q { quotes:none; font:italic 400 2.9cqw/1.2 var(--serif); color:var(--ink); }
+.a .fuss .reihe { text-align:right; font-size:1.4cqw; color:var(--mut); line-height:1.25; }
+.a .fuss svg.rs { width:5.2cqw; height:5.2cqw; flex:none; }
+
+/* ---- Muster B: Karten ---- */
+.b { background:var(--hell); padding:3cqw 4.2cqw 0 4.2cqw; display:grid; grid-template-rows:auto auto auto 1fr auto; }
+.b .kopf { display:flex; justify-content:space-between; align-items:baseline; }
+.b h3 { font:600 3.7cqw/1.15 var(--sans); letter-spacing:-.01em; margin:.7cqw 0 0; }
+.b .meta { display:inline-flex; align-items:center; gap:.7cqw; margin-left:1.6cqw; padding:.4cqw 1.2cqw; border-radius:99px; background:#fff; font:400 1.6cqw var(--sans); color:var(--mut); vertical-align:.5cqw; }
+.b .meta svg.ic { width:2cqw; height:2cqw; color:var(--fd); }
+.b .ziel { margin-top:1.6cqw; background:#fff; border-radius:1.2cqw; padding:1.1cqw 1.8cqw; display:flex; gap:1.4cqw; align-items:baseline; font-size:2.05cqw; line-height:1.3; }
+.b .ziel b { font-weight:700; font-size:1.5cqw; color:var(--onf); background:var(--f); padding:.2cqw 1cqw; border-radius:99px; white-space:nowrap; }
+.b .aufgaben { margin-top:1.8cqw; display:grid; gap:1.4cqw; align-content:start; }
+.b .aufgaben > li { background:#fff; border-radius:1.2cqw; box-shadow:0 .15cqw .7cqw rgb(60 30 50/.10); padding:1.5cqw 1.8cqw; display:grid; grid-template-columns:7.8cqw 4.4cqw 1fr; align-items:start; column-gap:.9cqw; }
+.b .syms { color:var(--fd); margin-top:.2cqw; }
+.b .nr { width:4cqw; height:4cqw; border-radius:50%; background:var(--f); color:var(--onf); display:grid; place-items:center; font:600 2.3cqw/1 var(--sans); }
+.b .txt { font-size:2.6cqw; line-height:1.3; padding-top:.4cqw; }
+.b .unter { margin-top:.6cqw; font-size:2.25cqw; color:var(--mut); display:grid; gap:.2cqw; }
+.b .unter li { display:flex; gap:1cqw; }
+.b .unter li::before { content:""; width:.7cqw; height:.7cqw; border-radius:50%; background:var(--f); margin-top:1.2cqw; flex:none; }
+.b .fuss { margin:1.4cqw -4.2cqw 0; background:#fff; border-top:.25cqw solid var(--f); padding:1cqw 4.2cqw; display:flex; align-items:center; gap:2.4cqw; min-height:8.2cqw; }
+.b .fuss .leit { flex:1; }
+.b .fuss .lab { display:block; font-size:1.35cqw; color:var(--mut); }
+.b .fuss q { quotes:none; font:600 2.7cqw/1.2 var(--sans); }
+.b .kapseln { display:flex; gap:.7cqw; align-items:center; }
+.b .kap { position:relative; overflow:hidden; border:.18cqw solid var(--fd); border-radius:99px; padding:.3cqw 1.2cqw; font-size:1.45cqw; color:var(--ink); background:#fff; white-space:nowrap; }
+.b .kap i { position:absolute; inset:0 auto 0 0; background:var(--mittel); opacity:.55; }
+.b .kap span { position:relative; }
+.b .kap.vor { background:var(--fd); color:var(--onf); border-color:var(--fd); }
+.b .kap.vor span::before { content:"\2713\00a0"; }
+.b svg.rs { width:11cqw; height:6.6cqw; flex:none; }
+
+/* ---- Muster C: Spalte ---- */
+.c { display:grid; grid-template-columns:27cqw 1fr; grid-template-rows:1fr auto; }
+.c .links { grid-row:1; background:var(--hell); padding:3.2cqw 2.4cqw 2cqw 3cqw; display:flex; flex-direction:column; gap:2cqw; border-right:1px solid var(--rand); }
+.c .links .lab { display:block; font-size:1.3cqw; color:var(--mut); margin-bottom:.3cqw; }
+.c .links .tt { font:400 2.5cqw/1.2 var(--weich); }
+.c .links .zz { font-size:1.9cqw; line-height:1.35; }
+.c .links .pf { margin-top:auto; display:flex; flex-direction:column; align-items:flex-start; gap:.6cqw; }
+.c .links svg.rs { width:11cqw; height:11cqw; }
+.c .links .rn { font-size:1.4cqw; color:var(--mut); }
+.c .rechts { grid-row:1; padding:3.2cqw 4cqw 1.6cqw 3.6cqw; display:flex; flex-direction:column; }
+.c .rechts .datum { align-self:flex-end; margin-bottom:-.4cqw; }
+.c h3 { font:400 3.8cqw/1.15 var(--weich); margin:0 0 .4cqw; letter-spacing:-.005em; }
+.c .meta { display:flex; align-items:center; gap:.7cqw; font-size:1.6cqw; color:var(--mut); margin-bottom:1.6cqw; }
+.c .meta svg.ic { width:2.1cqw; height:2.1cqw; color:var(--fd); }
+.c .aufgaben { border-top:1px solid var(--rand); }
+.c .aufgaben > li { display:grid; align-items:start; column-gap:.4cqw; padding:1.7cqw 0; border-bottom:1px solid var(--rand); }
+.c .nr { font:400 3.1cqw/1.1 var(--weich); color:var(--fd); }
+.c .syms { order:-1; align-self:start; margin-top:.3cqw; }
+.c .aufgaben > li { grid-template-columns:8cqw 3.6cqw 1fr; }
+.c .txt { font-size:2.35cqw; line-height:1.3; }
+.c .unter { margin-top:.6cqw; font-size:2.05cqw; color:var(--mut); display:grid; gap:.2cqw; counter-reset:r; }
+.c .unter li { counter-increment:r; display:flex; gap:1cqw; }
+.c .unter li::before { content:counter(r,upper-roman) "."; color:var(--fd); font-weight:600; min-width:2.6cqw; }
+.c .fuss { grid-column:1 / -1; background:var(--f); color:var(--onf); padding:1.2cqw 4cqw; display:flex; align-items:center; gap:2cqw; min-height:7.4cqw; }
+.c .fuss .lab { font-size:1.3cqw; display:block; }
+.c .fuss q { quotes:none; font:italic 400 2.9cqw/1.2 var(--weich); }
+.c .fuss .punkte { margin-left:auto; display:flex; gap:.8cqw; align-items:center; font-size:1.4cqw; }
+.c .fuss .punkte i { width:1.2cqw; height:1.2cqw; border-radius:50%; border:.2cqw solid var(--onf); }
+.c .fuss .punkte i.an { background:var(--onf); }
+
+/* ---- Symbolblatt, Nummerierung, Schrift ---- */
+.blatt { background:#fff; border-radius:12px; padding:20px 24px; box-shadow:0 1px 8px rgb(20 18 22/.14); }
+.raster { display:grid; grid-template-columns:150px repeat(4,1fr); gap:10px 18px; align-items:center; }
+.raster .kopf, .raster .zeile { font-weight:600; color:var(--mut); font-size:.95rem; }
+.raster svg { width:100%; max-width:150px; height:auto; display:block; }
+.stile { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.stile .box { border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+.stile .nr { font:400 2rem/1 var(--serif); color:var(--fd); margin-right:10px; }
+.stile .zeile1 { display:flex; align-items:baseline; font-size:1.35rem; }
+.stile ul, .stile ol { margin:8px 0 0 54px; padding:0; font-size:1.15rem; color:var(--mut); }
+.stile ul { list-style:disc; } .stile ol.abc { list-style:lower-alpha; } .stile ol.rom { list-style:upper-roman; }
+.stile li::marker { color:var(--fd); font-weight:600; }
+.schriften { display:grid; grid-template-columns:repeat(2,1fr); gap:14px 24px; }
+.schriften .s { border-bottom:1px solid var(--line); padding:8px 0 12px; }
+.schriften .s small { display:block; color:var(--mut); margin-bottom:2px; }
+.schriften .t { font-size:2.4rem; line-height:1.15; color:#5E3144; }
+.schriften .u { font-size:1.15rem; color:var(--mut); margin-top:4px; }
+@media (max-width:900px) { .stile, .schriften { grid-template-columns:1fr; } .raster { grid-template-columns:90px repeat(4,1fr); gap:8px; } }
+</style>
+</head>
+<body>
+<!--SYMBOLE-->
+<main>
+<h1>Tafelfolie: Muster zur Auswahl</h1>
+<p class="hinweis">Alle Muster zeigen dieselbe Aufgabenfolie in Religion (lila) und Englisch (gelb). Der Inhalt stammt aus den Stunden in der Datenbank. Leitfragen, Datum und Fortschritt sind Beispiele. Die Muster halten sich an deine Regeln: Tagesthema klein oben, darunter der Folientitel, dann die Aufgaben als Symbol, Nummer, Aufgabe. Das Tagesziel ist sichtbar, die Leitfrage steht als Roter Faden in der Fußzeile, das Fach zeigt sich über die Farbe.</p>
+
+<div id="muster"></div>
+
+<h2 class="abschnitt">Reihensymbol: drei Ideen, die über die Stunden wachsen</h2>
+<p class="hinweis">Gezeigt ist der Stand nach 0, 2, 4 und 7 von 7 Stunden der Reihe. Der Fortschritt ist der Anteil erledigter Aufträge der Reihe. Alle drei sind einfarbige Linienbilder in der dunklen Fachfarbe.</p>
+<div class="blatt reli" id="symbole"></div>
+
+<h2 class="abschnitt">Unterpunkte zu einer Aufgabe: drei Stile</h2>
+<p class="hinweis">Pro Aufgabe wählbar. Die Nummer der Aufgabe bleibt gleich.</p>
+<div class="blatt reli"><div class="stile" id="stile"></div></div>
+
+<h2 class="abschnitt">Schrift für den Titel</h2>
+<p class="hinweis">Georgia ist auf diesem Rechner nicht installiert, die bisherige schwere Art ist deshalb mit Source Serif 4 fett in Kapitälchen nachgestellt. Die anderen vier Schriften sind echt. Source Sans 3, Source Serif 4 und Fraunces stehen unter der SIL Open Font License (laut npm-Paketangabe, vor einer Weitergabe prüfen).</p>
+<div class="blatt reli"><div class="schriften" id="schriften"></div></div>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  const ic = (n) => '<svg class="ic" aria-hidden="true"><use href="#' + n + '"/></svg>';
+  const syms = (l) => '<span class="syms">' + l.map(ic).join('') + '</span>';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const FAECHER = {
+    reli: {
+      cls: 'reli', datum: '11.12.2026', zielLab: 'Tagesziel', leitLab: 'Wir gehen der Frage nach', fachname: 'Religion',
+      reihe: 'Wirklichkeit und Wahrheit', thema: 'Konstruktivismus bei Gerhard Roth', titel: 'Konstruktivismus ordnen',
+      sf: 'Gruppenarbeit', sfIcon: 'groups', min: '30 min',
+      ziel: 'Du fasst die Grundannahmen des Konstruktivismus zusammen und beurteilst, was sie für den Wahrheitsbegriff bedeuten.',
+      leit: 'Wie nehmen wir wahr?', unter: ['Wahrnehmung', 'Naturwissenschaft', 'Glaube, Wissen', 'Schöpfung'], aktUt: 0, fuell: 0.5, p: 2 / 7,
+      aufgaben: [
+        { sym: ['category', 'edit'], text: 'Erstellt eine Übersicht zum Konstruktivismus:', unter: ['die Grundannahmen', 'ein Beispiel aus der Wahrnehmung', 'eine Folge für den Wahrheitsbegriff'] },
+        { sym: ['forum'], text: 'Prüft den Einwand: Wenn alles Konstruktion ist, kann man sich dann überhaupt irren?' },
+      ],
+    },
+    en: {
+      cls: 'en', datum: 'December 11th, 2026', zielLab: 'Today\'s goal', leitLab: 'We are asking', fachname: 'English',
+      reihe: 'Individual and Society', thema: 'Born a Crime: apartheid context and comprehension', titel: 'Reading and comprehension',
+      sf: 'Individual work', sfIcon: 'menu_book', min: '30 min',
+      ziel: 'I can explain how apartheid sorted people into categories and why Trevor Noah\'s birth was illegal.',
+      leit: 'Who decides who I am?', unter: ['Identity', 'Utopia', 'Imposed', 'Normalcy'], aktUt: 2, fuell: 0.4, p: 3 / 7,
+      aufgaben: [
+        { sym: ['menu_book', 'search'], text: 'Read the excerpt. Mark where Noah shows how people were put into categories.' },
+        { sym: ['edit'], text: 'Answer the comprehension questions in full sentences.' },
+        { sym: ['psychology'], text: 'Explain in two sentences why the title Born a Crime fits.' },
+      ],
+    },
+  };
+
+  // ---- Reihensymbole (viewBox 0 0 100 100, Fortschritt p von 0 bis 1) ----
+  function ring(p) {
+    const n = 7, r = 38, gap = 7, teil = 360 / n;
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = -90 + i * teil + gap / 2, a1 = -90 + (i + 1) * teil - gap / 2;
+      const pt = (a) => [50 + r * Math.cos(a * Math.PI / 180), 50 + r * Math.sin(a * Math.PI / 180)];
+      const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
+      const d = 'M' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' A' + r + ' ' + r + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2);
+      const f = Math.max(0, Math.min(1, p * n - i));
+      s += '<path d="' + d + '" fill="none" stroke="var(--mittel)" stroke-width="4" stroke-linecap="round"/>';
+      if (f > 0) s += '<path d="' + d + '" pathLength="1" stroke-dasharray="' + f + ' 2" fill="none" stroke="var(--fd)" stroke-width="9" stroke-linecap="round"/>';
+    }
+    return '<svg class="rs" viewBox="0 0 100 100" aria-hidden="true">' + s + '</svg>';
+  }
+  function pflanze(p) {
+    const st = p * 7, hoehe = 6 + st / 7 * 66, top = 90 - hoehe;
+    let s = '<path d="M24 90 H76" stroke="var(--mittel)" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    s += '<path d="M50 90 V' + top.toFixed(1) + '" stroke="var(--fd)" stroke-width="4.5" stroke-linecap="round" fill="none"/>';
+    for (let k = 1; k <= 6; k++) {
+      const f = Math.max(0, Math.min(1, st - k + 1)); if (f <= 0) continue;
+      const rx = 4 + 9 * f, ry = 1.9 + 3.3 * f, y = 90 - k * 10.5;
+      const gl = (x, yy, rot) => '<ellipse cx="' + x.toFixed(1) + '" cy="' + yy.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(' + rot + ' ' + x.toFixed(1) + ' ' + yy.toFixed(1) + ')" fill="var(--hell)" stroke="var(--fd)" stroke-width="3"/>';
+      s += k % 2 ? gl(50 - rx - 2, y, -30) : gl(50 + rx + 2, y, 30);
+    }
+    if (st >= 6.99) s += '<circle cx="50" cy="' + (top - 6).toFixed(1) + '" r="7" fill="var(--f)" stroke="var(--fd)" stroke-width="3"/>';
+    return '<svg class="rs" viewBox="0 0 100 100" aria-hidden="true">' + s + '</svg>';
+  }
+  let wegNr = 0;
+  function weg(p, breit) {
+    const id = 'w' + (wegNr++);
+    const d = breit ? 'M7 48 C 26 48, 30 30, 50 30 S 76 11, 90 11' : 'M8 76 C 30 76, 30 46, 52 46 S 76 18, 90 18';
+    const vb = breit ? '0 0 100 56' : '0 0 100 100', ex = 90, ey = breit ? 11 : 18;
+    return '<svg class="rs" viewBox="' + vb + '" aria-hidden="true">' +
+      '<path id="' + id + '" d="' + d + '" pathLength="100" fill="none" stroke="var(--mittel)" stroke-width="3.5" stroke-dasharray="1.5 4" stroke-linecap="round"/>' +
+      '<path d="' + d + '" pathLength="100" fill="none" stroke="var(--fd)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + (p * 100).toFixed(2) + ' 200"/>' +
+      '<g class="stat" data-pfad="' + id + '" data-p="' + p + '" data-ex="' + ex + '" data-ey="' + ey + '"></g></svg>';
+  }
+  function stationen() {
+    document.querySelectorAll('g.stat').forEach((g) => {
+      const pfad = document.getElementById(g.dataset.pfad), p = Number(g.dataset.p), n = 7, L = pfad.getTotalLength();
+      const ex = Number(g.dataset.ex), ey = Number(g.dataset.ey);
+      let s = '';
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), q = pfad.getPointAtLength(t * L), fertig = t <= p + 1e-6;
+        s += '<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (fertig ? 4.4 : 3.6) + '" fill="' + (fertig ? 'var(--fd)' : '#fff') + '" stroke="' + (fertig ? 'var(--fd)' : 'var(--mittel)') + '" stroke-width="2.5"/>';
+      }
+      if (p >= .999) s += '<path d="M' + ex + ' ' + ey + ' V' + (ey - 13) + ' L' + (ex + 10) + ' ' + (ey - 9) + ' L' + ex + ' ' + (ey - 5) + '" fill="var(--f)" stroke="var(--fd)" stroke-width="2.5" stroke-linejoin="round"/>';
+      g.innerHTML = s;
+    });
+  }
+
+  const datumKopf = (F) => '<span class="datum">' + esc(F.datum) + '</span>';
+  const unterListe = (a) => a.unter ? '<ol class="unter">' + a.unter.map((u) => '<li>' + esc(u) + '</li>').join('') + '</ol>' : '';
+  const aufgabe = (a, i) => '<li>' + syms(a.sym) + '<span class="nr">' + (i + 1) + '.</span><div class="txt">' + esc(a.text) + unterListe(a) + '</div></li>';
+  const meta = (F) => '<div class="meta">' + ic(F.sfIcon) + '<span>' + esc(F.sf) + ' · ' + esc(F.min) + '</span></div>';
+
+  function muster(a, F) {
+    const k = '<span class="thema">' + esc(F.thema) + '</span>';
+    return '<div class="folie a ' + F.cls + '" role="img" aria-label="Muster A, ' + F.fachname + '">' +
+      '<div class="kopf">' + k + datumKopf(F) + '</div>' +
+      '<h3>' + esc(F.titel) + '</h3>' + meta(F) +
+      '<ol class="aufgaben">' + F.aufgaben.map(aufgabe).join('') + '</ol>' +
+      '<div class="ziel"><b>' + esc(F.zielLab) + '</b><span>' + esc(F.ziel) + '</span></div>' +
+      '<div class="fuss"><div class="leit"><span class="lab">' + esc(F.leitLab) + '</span><q>' + esc(F.leit) + '</q></div>' +
+      '<div class="reihe">' + esc(F.reihe) + '</div>' + ring(F.p) + '</div></div>';
+  }
+  function musterB(F) {
+    const kap = F.unter.map((u, i) => i < F.aktUt ? '<span class="kap vor"><span>' + esc(u) + '</span></span>' :
+      i === F.aktUt ? '<span class="kap"><i style="width:' + Math.round(F.fuell * 100) + '%"></i><span>' + esc(u) + '</span></span>' :
+      '<span class="kap"><span>' + esc(u) + '</span></span>').join('');
+    const auf = F.aufgaben.map((a, i) => '<li>' + syms(a.sym) + '<span class="nr">' + (i + 1) + '</span><div class="txt">' + esc(a.text) +
+      (a.unter ? '<ul class="unter">' + a.unter.map((u) => '<li>' + esc(u) + '</li>').join('') + '</ul>' : '') + '</div></li>').join('');
+    return '<div class="folie b ' + F.cls + '" role="img" aria-label="Muster B, ' + F.fachname + '">' +
+      '<div class="kopf"><span class="thema">' + esc(F.thema) + '</span>' + datumKopf(F) + '</div>' +
+      '<h3>' + esc(F.titel) + '<span class="meta">' + ic(F.sfIcon) + esc(F.sf) + ' · ' + esc(F.min) + '</span></h3>' +
+      '<div class="ziel"><b>' + esc(F.zielLab) + '</b><span>' + esc(F.ziel) + '</span></div>' +
+      '<ol class="aufgaben">' + auf + '</ol>' +
+      '<div class="fuss"><div class="leit"><span class="lab">' + esc(F.leitLab) + '</span><q>' + esc(F.leit) + '</q></div>' +
+      '<div class="kapseln">' + kap + '</div>' + weg(F.p, true) + '</div></div>';
+  }
+  function musterC(F) {
+    const punkte = F.unter.map((u, i) => '<i class="' + (i <= F.aktUt ? 'an' : '') + '"></i>').join('');
+    const auf = F.aufgaben.map((a, i) => '<li>' + syms(a.sym) + '<span class="nr">' + (i + 1) + '.</span><div class="txt">' + esc(a.text) + unterListe(a) + '</div></li>').join('');
+    return '<div class="folie c ' + F.cls + '" role="img" aria-label="Muster C, ' + F.fachname + '">' +
+      '<div class="links"><div><span class="lab">' + esc(F.cls === 'reli' ? 'Heute' : 'Today') + '</span><div class="tt">' + esc(F.thema) + '</div></div>' +
+      '<div><span class="lab">' + esc(F.zielLab) + '</span><div class="zz">' + esc(F.ziel) + '</div></div>' +
+      '<div class="pf">' + pflanze(F.p) + '<span class="rn">' + esc(F.reihe) + '</span></div></div>' +
+      '<div class="rechts">' + datumKopf(F) + '<h3>' + esc(F.titel) + '</h3>' + meta(F) + '<ol class="aufgaben">' + auf + '</ol></div>' +
+      '<div class="fuss"><div><span class="lab">' + esc(F.leitLab) + '</span><q>' + esc(F.leit) + '</q></div><div class="punkte">' + punkte + '</div></div></div>';
+  }
+
+  const NAMEN = [
+    ['a', 'Muster A: Leise', 'Heller Grund, nur eine feine Linie und kleine Punkte in der Fachfarbe. Titel in Source Serif 4, nicht fett. Unterpunkte als a) b) c). Reihensymbol: Ring.', (F) => muster('a', F)],
+    ['b', 'Muster B: Karten', 'Zart getönter Grund, jede Aufgabe auf einer weißen Karte, Nummer im Kreis. Titel in Source Sans 3 halbfett. Fußzeile mit Leitfrage und der Kapselreihe der Unterthemen. Unterpunkte als Bullets. Reihensymbol: Weg.', musterB],
+    ['c', 'Muster C: Spalte', 'Links eine schmale Spalte mit Tagesthema, Tagesziel und Reihensymbol, rechts Titel und Aufgaben. Fußzeile als Streifen in der Fachfarbe. Titel in Fraunces. Unterpunkte als I. II. III. Reihensymbol: Pflanze.', musterC],
+  ];
+  document.getElementById('muster').innerHTML = NAMEN.map(([id, name, text, fn]) =>
+    '<section id="muster-' + id + '"><h2 class="abschnitt">' + name + '</h2><p class="hinweis">' + text + '</p><div class="paar">' +
+    ['reli', 'en'].map((f) => '<div class="rahmen" id="m-' + id + '-' + f + '"><p class="etikett">' + FAECHER[f].fachname + '</p>' + fn(FAECHER[f]) + '</div>').join('') + '</div></section>').join('');
+
+  // Symbolblatt
+  const stufen = [0, 2, 4, 7];
+  const zeilen = [['Ring', ring], ['Weg', (p) => weg(p, false)], ['Pflanze', pflanze]];
+  document.getElementById('symbole').innerHTML = '<div class="raster"><span></span>' + stufen.map((n) => '<span class="kopf">' + n + ' von 7 Stunden</span>').join('') +
+    zeilen.map(([n, fn]) => '<span class="zeile">' + n + '</span>' + stufen.map((s) => '<div>' + fn(s / 7) + '</div>').join('')).join('') + '</div>';
+
+  // Stile
+  document.getElementById('stile').innerHTML = [
+    ['Bullet Points', '<ul><li>die Grundannahmen</li><li>ein Beispiel aus der Wahrnehmung</li><li>eine Folge für den Wahrheitsbegriff</li></ul>'],
+    ['a. b. c.', '<ol class="abc"><li>die Grundannahmen</li><li>ein Beispiel aus der Wahrnehmung</li><li>eine Folge für den Wahrheitsbegriff</li></ol>'],
+    ['I. II. III.', '<ol class="rom"><li>die Grundannahmen</li><li>ein Beispiel aus der Wahrnehmung</li><li>eine Folge für den Wahrheitsbegriff</li></ol>'],
+  ].map(([n, l]) => '<div class="box"><p class="etikett">' + n + '</p><div class="zeile1">' + syms(['category', 'edit']).replace('class="syms"', 'class="syms" style="margin-right:14px"') + '<span class="nr">1.</span><span>Erstellt eine Übersicht zum Konstruktivismus:</span></div>' + l + '</div>').join('');
+
+  // Schriften
+  const S = [
+    ['Bisher, schwer (Ersatz: Source Serif 4 fett, Kapitälchen)', 'font:700 2.4rem var(--serif);font-variant:small-caps', 'Source Serif 4 fett'],
+    ['Source Serif 4, normal (Muster A)', 'font:400 2.4rem var(--serif)', 'Source Serif 4, Gewicht 400'],
+    ['Source Sans 3, halbfett (Muster B)', 'font:600 2.4rem var(--sans);letter-spacing:-.01em', 'Source Sans 3, Gewicht 600'],
+    ['Fraunces, normal (Muster C)', 'font:400 2.4rem var(--weich)', 'Fraunces, Gewicht 400'],
+  ];
+  document.getElementById('schriften').innerHTML = S.map(([n, st]) =>
+    '<div class="s"><small>' + n + '</small><div class="t" style="' + st + '">Konstruktivismus ordnen</div><div class="u">Vergleicht eure Ergebnisse und einigt euch auf die drei wichtigsten Aussagen.</div></div>').join('');
+
+  stationen();
+})();
+</script>
+</body>
+</html>
