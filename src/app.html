@@ -154,6 +154,41 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .fr .zahl small { display:block; font-family:"Source Sans 3",sans-serif; font-weight:400; font-size:.85rem; color:var(--muted); }
 .fr .was small { display:block; color:var(--muted); font-size:.92rem; }
 .fr .leer { margin:12px 16px; padding:14px; }
+/* ---- Katalog (Richtung C) und Logbuch ---- */
+.k-filter { display:flex; flex-wrap:wrap; gap:8px 28px; margin:0 0 14px; }
+.k-filter .gruppe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.k-filter .lab { font-size:.92rem; font-weight:600; color:var(--muted); margin-right:2px; }
+.chip { font:inherit; min-height:44px; padding:4px 16px; border:2px solid var(--line); border-radius:99px; background:#fff; color:var(--text); cursor:pointer; }
+.chip[aria-pressed="true"] { background:#1d1b1e; border-color:#1d1b1e; color:#fff; font-weight:600; }
+.k-zahl { margin:0 0 12px; color:var(--muted); font-size:.95rem; }
+.k-karten { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+.kk { font:inherit; text-align:left; color:var(--text); border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; padding:0; display:flex; flex-direction:column; cursor:pointer; }
+.kk:hover { box-shadow:0 2px 12px rgb(20 18 22/.18); }
+.kk .feld { background:var(--fach); color:var(--fachtext); padding:14px 14px 18px; min-height:118px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; }
+.kk .feld small { font-size:.92rem; }
+.kk .feld h3 { font-size:1.3rem; margin:0; font-variant:small-caps; }
+.kk .info { padding:10px 14px 12px; display:flex; flex-direction:column; gap:6px; font-size:.95rem; color:var(--muted); }
+.kk .info .zeile { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
+.kk .lauf { color:var(--text); }
+.reife { display:inline-block; font-size:.88rem; font-weight:600; border-radius:6px; padding:1px 9px; border:2px solid #1d1b1e; background:#fff; color:#141215; white-space:nowrap; }
+.reife.r-skizze { border-style:dashed; }
+.reife.r-rahmen { border-color:var(--ok); color:var(--ok); }
+.reife.r-voll { border-color:var(--ok); background:var(--ok); color:#fff; }
+.kk.neu { border:2px dashed var(--line); background:transparent; align-items:center; justify-content:center; min-height:200px; color:var(--text); font-weight:600; }
+.kk.neu:disabled { cursor:not-allowed; }
+dialog.neu-dlg { width:min(520px,calc(100vw - 24px)); border:0; border-top:10px solid #1d1b1e; border-radius:12px; padding:0; color:var(--text); }
+dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
+.neu-dlg form { padding:16px 20px 20px; display:grid; gap:12px; }
+.neu-dlg h2 { font-size:1.5rem; margin:0; }
+.neu-dlg label { display:grid; gap:4px; font-weight:600; }
+.neu-dlg input, .neu-dlg select, .sd-log select, .sd-log textarea { font:inherit; min-height:44px; padding:6px 10px; border:2px solid var(--line); border-radius:8px; background:#fff; color:var(--text); width:100%; }
+.neu-dlg .zeile, .sd-log .zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.knopf.hell { background:#fff; color:#1d1b1e; }
+.meldung { margin:0; color:var(--err); font-weight:600; min-height:1.4em; }
+.sd-log { padding:14px 20px; border-top:1px solid var(--line); display:grid; gap:10px; background:#fcfbfc; }
+.sd-log h3 { font-size:1.08rem; margin:0; }
+.sd-log label { display:grid; gap:4px; font-weight:600; }
+.std .gelaufen { font-weight:600; }
 @media (max-width:900px) { .d-raster { grid-template-columns:1fr; } }
 @media (prefers-reduced-motion:no-preference) { .sp.jetzt { animation:leuchten 1.6s ease-out 1; } }
 @keyframes leuchten { from { box-shadow:0 0 0 3px var(--fach), 0 0 0 transparent; } 40% { box-shadow:0 0 0 5px var(--fach), 0 0 40px var(--fach); } }
@@ -164,6 +199,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
   <h1>Unterrichtsorganizer</h1>
   <nav aria-label="Ansichten">
     <a href="#heute" data-v="heute">Heute</a>
+    <a href="#katalog" data-v="katalog">Katalog</a>
     <a href="#reihen" data-v="reihen">Reihen</a>
     <a href="#kalender" data-v="kalender">Kalender</a>
     <a href="#pruefung" data-v="pruefung">Prüfung</a>
@@ -178,9 +214,9 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, termine: {}, entscheidungen: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false;
+  let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -216,7 +252,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
       S.lerngruppen[f] = {}; snap.docs.forEach((d) => { S.lerngruppen[f][d.id] = daten(d); }); planRender();
     });
     sub('la/' + f, db.collection('faecher/' + f + '/laeufe'), (snap) => {
-      S.laeufe[f] = {}; snap.docs.forEach((d) => { S.laeufe[f][d.id] = daten(d); }); planRender();
+      S.laeufe[f] = {}; snap.docs.forEach((d) => { S.laeufe[f][d.id] = daten(d); logbuchAbonnieren(f, d.id); }); planRender();
     });
     sub('ke/' + f, db.collection('faecher/' + f + '/kalenderentscheidungen'), (snap) => {
       S.entscheidungen[f] = {}; snap.docs.forEach((d) => { S.entscheidungen[f][d.id] = daten(d); }); planRender();
@@ -226,6 +262,11 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     });
     sub('re/' + f, db.collection('faecher/' + f + '/reihen'), (snap) => {
       S.reihen[f] = {}; snap.docs.forEach((d) => { S.reihen[f][d.id] = daten(d); reiheAbonnieren(f, d.id); }); planRender();
+    });
+  }
+  function logbuchAbonnieren(f, laufId) {
+    sub('lb/' + f + '/' + laufId, db.collection('faecher/' + f + '/laeufe/' + laufId + '/stunden'), (snap) => {
+      (S.logbuch[f] = S.logbuch[f] || {})[laufId] = {}; snap.docs.forEach((d) => { S.logbuch[f][laufId][d.id] = daten(d); }); planRender();
     });
   }
   function reiheAbonnieren(f, r) {
@@ -251,19 +292,63 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     return schreibKette;
   }
 
+  // Logbuch: ein Dokument je Lauf und Tag. Vorhandene Felder (Aufträge, Abweichungen) bleiben erhalten.
+  function logPfad(f, laufId, datum) { return 'faecher/' + f + '/laeufe/' + laufId + '/stunden/' + datum; }
+  function schreibeLog(f, laufId, datum, wert, notiz) {
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc(logPfad(f, laufId, datum));
+        const snap = await ref.get();
+        const alt = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : {};
+        alt.schemaVersion = 2; alt.datum = datum; delete alt.stundeId; delete alt.ausgefallen;
+        if (wert === '__aus__') alt.ausgefallen = true; else alt.stundeId = wert;
+        if (notiz) alt.notiz = notiz; else delete alt.notiz;
+        await ref.set(alt);
+        status('Logbuch gespeichert');
+      } catch (e) { status('Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'); }
+    });
+    return schreibKette;
+  }
+  function loescheLog(f, laufId, datum) {
+    schreibKette = schreibKette.then(async () => {
+      try { await db.doc(logPfad(f, laufId, datum)).delete(); status('Logbuch-Eintrag gelöscht'); }
+      catch (e) { status('Löschen fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'); }
+    });
+    return schreibKette;
+  }
+  // Legt eine neue Reihe als Skizze an. Überschreibt nie ein vorhandenes Dokument.
+  async function legeReiheAn(fach, titel, jahrgang) {
+    const belegt = new Set(Object.keys(S.reihen[fach] || {}));
+    const norm = titel.trim().toLowerCase();
+    const dublette = Object.values(S.reihen[fach] || {}).find((r) => String(r.titel || '').trim().toLowerCase() === norm);
+    if (dublette) return { fehler: 'Im Fach ' + ((S.faecher[fach] || {}).name || fach) + ' gibt es schon eine Reihe mit diesem Titel.' };
+    const id = UO.reiheId(titel, belegt);
+    const doc = UO.neueReihe(titel, jahrgang, HEUTE());
+    const meld = UO.pruefeReihe(doc, { fach }).filter((m) => m.level === 'fehler');
+    if (meld.length) return { fehler: meld.map((m) => m.pfad + ': ' + m.text).join('; ') };
+    try {
+      const ref = db.doc('faecher/' + fach + '/reihen/' + id);
+      const vorhanden = await ref.get();
+      if (vorhanden.exists) return { fehler: 'Die Kennung "' + id + '" ist schon vergeben. Bitte den Titel leicht ändern.' };
+      await ref.set(doc);
+      status('Reihe angelegt');
+      return { id };
+    } catch (e) { return { fehler: 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')' }; }
+  }
+
   // ---- Rendern -----------------------------------------------------------------
   let planer = null;
   function planRender() { clearTimeout(planer); planer = setTimeout(render, 120); }
 
   function render() {
     const hash = location.hash.replace('#', '');
-    ansicht = ['heute', 'reihen', 'kalender', 'pruefung'].includes(hash) ? hash : 'heute';
+    ansicht = ['heute', 'katalog', 'reihen', 'kalender', 'pruefung'].includes(hash) ? hash : 'heute';
     document.querySelectorAll('nav a').forEach((a) => { if (a.dataset.v === ansicht) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const main = document.getElementById('main');
     const aktiv = document.activeElement;
     const fokusId = aktiv && aktiv.id;
     main.classList.toggle('breit', ansicht === 'heute');
-    main.replaceChildren(ansicht === 'heute' ? ansichtHeute() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'kalender' ? ansichtKalender() : ansichtPruefung());
+    main.replaceChildren(ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'kalender' ? ansichtKalender() : ansichtPruefung());
     if (fokusId) { const n = document.getElementById(fokusId); if (n) n.focus(); }
   }
 
@@ -271,6 +356,90 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     const l = [];
     Object.keys(S.reihen).sort().forEach((f) => Object.keys(S.reihen[f]).sort().forEach((r) => l.push({ fach: f, id: r, d: S.reihen[f][r] })));
     return l;
+  }
+
+  // ---- Katalog (Richtung C): Karteikarten in Fachfarbe, Filter Fach und Jahrgang ----
+  function katalogEintraege() {
+    return alleReihen().map((x) => {
+      const st = S.stunden[x.fach + '/' + x.id] || {};
+      const lauf = Object.values(S.laeufe[x.fach] || {}).filter((l) => l.reiheId === x.id)
+        .sort((a, b) => String(b.schuljahr).localeCompare(String(a.schuljahr)) || String(a.start || '').localeCompare(String(b.start || '')))
+        .map((l) => { const g = (S.lerngruppen[x.fach] || {})[l.lerngruppeId]; return (g ? UO.kursName(g) || l.lerngruppeId : l.lerngruppeId) + ' ' + String(l.schuljahr || '').replace('-', '/') + ', ' + l.status; });
+      return { fach: x.fach, id: x.id, d: x.d, jahrgang: x.d.jahrgang, reife: UO.reifeVon(x.d), nUt: Array.isArray(x.d.unterthemen) ? x.d.unterthemen.length : 0, std: UO.ausgearbeitet(x.d, st), lauf };
+    }).sort((a, b) => String((S.faecher[a.fach] || {}).name || a.fach).localeCompare(String((S.faecher[b.fach] || {}).name || b.fach))
+      || (Number(a.jahrgang) - Number(b.jahrgang)) || String(a.d.titel || a.id).localeCompare(String(b.d.titel || b.id)));
+  }
+
+  function karteiKarte(e) {
+    const fachName = (S.faecher[e.fach] || {}).name || e.fach;
+    return el('button', { type: 'button', class: 'kk', id: 'kat-' + e.fach + '-' + e.id, style: fachStil(e.fach),
+      'aria-label': (e.d.titel || e.id) + ', ' + fachName + ', Jahrgang ' + e.jahrgang + ', ' + UO.REIFE_TEXT[e.reife] + '. In der Reihenansicht öffnen',
+      onclick: () => { sel = { fach: e.fach, reihe: e.id }; vorschauPos = 0; location.hash = 'reihen'; } },
+      el('span', { class: 'feld' }, el('small', {}, fachName + ' · Jahrgang ' + e.jahrgang), el('h3', {}, e.d.titel || e.id)),
+      el('span', { class: 'info' },
+        el('span', { class: 'zeile' }, el('span', { class: 'reife r-' + e.reife }, UO.REIFE_TEXT[e.reife]),
+          el('span', {}, e.nUt ? e.nUt + ' Unterthemen' : 'ohne Unterthemen')),
+        el('span', { class: 'zeile' }, e.std.gelistet ? el('span', {}, e.std.fertig + ' von ' + e.std.gelistet + ' Stunden ausgearbeitet') : el('span', {}, 'noch keine Stunden')),
+        e.lauf.length ? el('span', { class: 'zeile' }, e.lauf.map((l) => el('span', { class: 'lauf' }, l))) : el('span', { class: 'zeile' }, 'Noch in keiner Lerngruppe')));
+  }
+
+  function neueReiheDialog() {
+    const alt = document.getElementById('neu-dialog'); if (alt) alt.remove();
+    const faecher = Object.keys(S.faecher).sort();
+    const zu = () => { d.close(); d.remove(); };
+    const meldung = el('p', { class: 'meldung', id: 'neu-meld', role: 'alert' });
+    const fachWahl = el('select', { id: 'neu-fach' }, faecher.map((f) => el('option', { value: f, selected: f === katFach }, S.faecher[f].name || f)));
+    const titel = el('input', { id: 'neu-titel', type: 'text', autocomplete: 'off' });
+    const jg = el('input', { id: 'neu-jg', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: katJg || '' });
+    const speichern = el('button', { type: 'submit', class: 'knopf', id: 'neu-ok' }, 'Reihe anlegen');
+    const form = el('form', { onsubmit: async (ev) => {
+      ev.preventDefault();
+      const t = titel.value.trim(), j = jg.value.trim();
+      if (!t) { meldung.textContent = 'Bitte einen Titel eingeben.'; titel.focus(); return; }
+      if (!j) { meldung.textContent = 'Bitte den Jahrgang eingeben, zum Beispiel 11.'; jg.focus(); return; }
+      speichern.disabled = true; meldung.textContent = '';
+      const r = await legeReiheAn(fachWahl.value, t, j);
+      speichern.disabled = false;
+      if (r.fehler) { meldung.textContent = r.fehler; return; }
+      if ((katFach && katFach !== fachWahl.value) || (katJg && katJg !== j)) { katFach = null; katJg = null; }
+      zu(); render();
+    } },
+      el('h2', { id: 'neu-titel-h' }, 'Neue Reihe anlegen'),
+      el('p', { class: 'klein' }, 'Die Reihe entsteht als Skizze ohne Unterthemen. Unterthemen und Stunden kommen aus dem Fachprojekt.'),
+      el('label', {}, 'Fach', fachWahl), el('label', {}, 'Titel der Reihe', titel), el('label', {}, 'Jahrgang', jg),
+      meldung,
+      el('div', { class: 'zeile' }, speichern, el('button', { type: 'button', class: 'knopf hell', id: 'neu-zu', onclick: zu }, 'Abbrechen')));
+    const d = el('dialog', { id: 'neu-dialog', class: 'neu-dlg', 'aria-labelledby': 'neu-titel-h', onclose: () => d.remove() }, form);
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    titel.focus();
+  }
+
+  function ansichtKatalog() {
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    const alle = katalogEintraege();
+    const faecher = Object.keys(S.faecher).sort();
+    if (katFach && !faecher.includes(katFach)) katFach = null;
+    const jgs = UO.jahrgaenge(alle);
+    if (katJg && !jgs.includes(katJg)) katJg = null;
+    const liste = UO.katalogFilter(alle, { fach: katFach, jahrgang: katJg });
+    const chip = (id, text, an, fn) => el('button', { type: 'button', class: 'chip', id, 'aria-pressed': String(an), onclick: fn }, text);
+    const setze = (f, j) => () => { katFach = f; katJg = j; render(); };
+    const wurzel = el('div');
+    wurzel.append(el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Katalog'), el('span', { class: 'klein' }, 'Alle Reihen, nach Fach und Jahrgang gefiltert'))));
+    wurzel.append(el('div', { class: 'k-filter', role: 'group', 'aria-label': 'Filter' },
+      el('div', { class: 'gruppe', role: 'group', 'aria-label': 'Fach' }, el('span', { class: 'lab' }, 'Fach'),
+        chip('kf-alle', 'Alle Fächer', !katFach, setze(null, katJg)),
+        faecher.map((f) => chip('kf-' + f, (S.faecher[f].name || f), katFach === f, setze(katFach === f ? null : f, katJg)))),
+      el('div', { class: 'gruppe', role: 'group', 'aria-label': 'Jahrgang' }, el('span', { class: 'lab' }, 'Jahrgang'),
+        chip('kj-alle', 'Alle Jahrgänge', !katJg, setze(katFach, null)),
+        jgs.map((j) => chip('kj-' + j, 'Jahrgang ' + j, katJg === j, setze(katFach, katJg === j ? null : j))))));
+    wurzel.append(el('p', { class: 'k-zahl', id: 'k-zahl', role: 'status' }, katFach || katJg ? liste.length + ' von ' + alle.length + ' Reihen' : liste.length + (liste.length === 1 ? ' Reihe' : ' Reihen')));
+    if (!alle.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Reihe in der Datenbank. Mit der Karte unten legst du eine Skizze an, oder ein Fachprojekt schreibt sie unter faecher/<fach>/reihen/<reiheId>.'));
+    else if (!liste.length) wurzel.append(el('div', { class: 'leer' }, 'Keine Reihe passt zu diesem Filter. Setze Fach oder Jahrgang auf "Alle".'));
+    wurzel.append(el('div', { class: 'k-karten' }, liste.map(karteiKarte),
+      el('button', { type: 'button', class: 'kk neu', id: 'kat-neu', disabled: !faecher.length, onclick: neueReiheDialog }, faecher.length ? '+ Neue Reihe' : 'Erst ein Fach anlegen (Fachprojekt)')));
+    return wurzel;
   }
 
   function ansichtReihen() {
@@ -343,7 +512,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
         oninput: (e) => { vorschauPos = Number(e.target.value); zeichne(); } });
       wurzel.append(el('section', { class: 'vorschau' },
         el('h3', {}, 'Roter Faden (Vorschau)'),
-        el('p', { class: 'klein' }, 'Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Echte Füllstände kommen mit Paket 4.'),
+        el('p', { class: 'klein' }, 'Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Echte Füllstände kommen mit dem Lauf (Abhaken je Auftrag).'),
         el('label', {}, 'Klasse steht bei', regler, txt), box));
       zeichne();
     }
@@ -410,24 +579,30 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     const stand = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
     const frueh = heute < ref ? heute : ref, spaet = heute > ref ? heute : ref;
     const tage = raster ? tageDerGruppe(g, UO.plusTage(frueh, -70), UO.plusTage(spaet, 150)).filter((t) => t.status !== 'ausfall') : [];
-    const z = UO.zuordnen(tage, heute, stand && stand.pos >= 0 && lauf.d.status === 'laufend' ? stand : null);
+    const lb = lauf ? ((S.logbuch[g.f] || {})[lauf.id] || {}) : {};
+    const z = UO.zuordnen(tage, heute, stand && stand.pos >= 0 && lauf.d.status === 'laufend' ? stand : null, lb, stand ? stand.liste : null);
     const am = z.find((t) => t.datum === ref) || null;
-    const zuletzt = z.filter((t) => t.datum < ref).slice(-2);
+    const vorher = z.filter((t) => t.datum < ref);
+    const zuletzt = vorher.slice(-2);
+    const start = lauf && lauf.d.start;
+    const aelter = vorher.slice(0, -2).filter((t) => (t.stunde || t.log) && (!start || t.datum >= start)).slice(-8);
     const naechst = am || z.find((t) => t.datum > ref) || null;
     const danach = dashModus === 'woche' && !am && naechst ? z.filter((t) => t.datum > naechst.datum && t.datum <= woche[4]) : [];
     const sortKey = naechst ? naechst.datum + String((naechst.stunden[0] || 0)).padStart(2, '0') : '9999';
-    return { g, raster, lauf, reihe, stand, am, zuletzt, naechst, danach, sortKey };
+    return { g, raster, lauf, reihe, stand, am, zuletzt, aelter, naechst, danach, sortKey };
   }
 
   function stundeKnopf(k, t, gross, heute) {
     const tag = (t.datum === heute ? 'Heute' : t.wochentag + ' ' + kurz(t.datum)) + (t.stunden.length ? ' · ' + UO.stundenText(t.stunden) : '');
-    const thema = t.stunde ? (t.stunde.titel || t.stunde.id) : null;
-    const inhalt = [el('span', { class: 'wann' }, tag)];
+    const quelle = t.log === 'gelaufen' ? 'gelaufen' : t.log === 'ausgefallen' ? 'ausgefallen' : t.log === 'unbekannt' ? 'Logbuch' : t.datum < heute && t.stunde ? 'laut Plan' : '';
+    const thema = t.stunde ? (t.stunde.titel || t.stunde.id) : t.log === 'ausgefallen' ? 'Unterricht ausgefallen' : t.log === 'unbekannt' ? 'Stunde "' + t.logStundeId + '" gehört nicht zur Reihe' : null;
+    const inhalt = [el('span', { class: 'wann' }, tag, quelle ? el('span', { class: t.log ? 'gelaufen' : '' }, ' · ' + quelle) : null)];
     if (thema || k.lauf) inhalt.push(el('span', { class: 'thema' + (thema ? '' : ' ohne') }, thema || 'Thema noch nicht geplant'));
     if (gross && t.stunde && t.stunde.tagesziel) inhalt.push(el('span', { class: 'ziel' }, t.stunde.tagesziel));
     const cls = 'std' + (gross ? ' haupt' : '') + (t.datum === heute ? ' heute' : '');
-    if (!t.stunde) return el('div', { class: cls }, inhalt);
-    return el('button', { type: 'button', class: cls, id: 'std-' + k.g.f + '-' + k.g.id + '-' + t.datum, 'aria-label': tag + ': ' + thema + '. Stundenübersicht öffnen',
+    const logbar = k.lauf && k.stand && t.datum <= heute;
+    if (!t.stunde && !logbar) return el('div', { class: cls }, inhalt);
+    return el('button', { type: 'button', class: cls, id: 'std-' + k.g.f + '-' + k.g.id + '-' + t.datum, 'aria-label': tag + (thema ? ': ' + thema : '') + '. ' + (logbar ? 'Stundenübersicht und Logbuch öffnen' : 'Stundenübersicht öffnen'),
       onclick: () => stundeZeigen(k, t) }, inhalt);
   }
 
@@ -445,8 +620,12 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
       haupt.append(k.naechst ? stundeKnopf(k, k.naechst, true, heute) : el('span', {}, 'Kein Unterricht mehr bis zu den nächsten Ferien geplant'));
       if (k.danach.length) haupt.append(el('div', { class: 'liste' }, el('span', { class: 'lab' }, 'Danach diese Woche'), k.danach.map((t) => stundeKnopf(k, t, false, heute))));
       sp.append(haupt);
-      const mitThema = k.zuletzt.filter((t) => t.stunde);
-      if (mitThema.length) sp.append(el('section', { class: 'zuletzt' }, el('span', { class: 'lab' }, 'Zuletzt (laut Plan)'), mitThema.slice().reverse().map((t) => stundeKnopf(k, t, false, heute))));
+      const mitThema = k.zuletzt.filter((t) => t.stunde || t.log);
+      if (mitThema.length || k.aelter.length) {
+        const zl = el('section', { class: 'zuletzt' }, el('span', { class: 'lab' }, 'Zuletzt'), mitThema.slice().reverse().map((t) => stundeKnopf(k, t, false, heute)));
+        if (k.aelter.length) zl.append(el('details', { class: 'erledigt' }, el('summary', {}, 'Ältere Tage (' + k.aelter.length + ')'), k.aelter.slice().reverse().map((t) => stundeKnopf(k, t, false, heute))));
+        sp.append(zl);
+      }
     }
 
     const rs = el('section', { class: 'reihe' });
@@ -473,19 +652,45 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     return sp;
   }
 
+  // Logbuch eines Tages: Was lief tatsächlich? Wirkt sofort auf "Zuletzt" im Dashboard.
+  function logbuchBereich(k, t, zu) {
+    const f = k.g.f, laufId = k.lauf.id;
+    const vorhanden = ((S.logbuch[f] || {})[laufId] || {})[t.datum] || null;
+    const start = vorhanden ? (vorhanden.ausgefallen ? '__aus__' : vorhanden.stundeId) : (t.stunde ? t.stunde.id : '');
+    const wahl = el('select', { id: 'lb-wahl' },
+      el('option', { value: '', selected: !start, disabled: true }, 'Bitte wählen'),
+      k.stand.liste.map((x, i) => el('option', { value: x.id, selected: x.id === start }, (i + 1) + '. ' + (x.titel || x.id))),
+      el('option', { value: '__aus__', selected: start === '__aus__' }, 'Unterricht ist ausgefallen'));
+    if (vorhanden && !vorhanden.ausgefallen && !k.stand.liste.some((x) => x.id === vorhanden.stundeId)) {
+      wahl.append(el('option', { value: vorhanden.stundeId, selected: true }, 'Unbekannte Stunde "' + vorhanden.stundeId + '"'));
+    }
+    const notiz = el('textarea', { id: 'lb-notiz', rows: 2, 'aria-label': 'Notiz zum Tag' }); notiz.value = (vorhanden && vorhanden.notiz) || '';
+    const meld = el('span', { class: 'klein', id: 'lb-meld', role: 'status' });
+    const ok = el('button', { type: 'button', class: 'knopf', id: 'lb-speichern', onclick: async () => {
+      if (!wahl.value) { meld.textContent = 'Bitte wählen, was gelaufen ist.'; wahl.focus(); return; }
+      ok.disabled = true; await schreibeLog(f, laufId, t.datum, wahl.value, notiz.value.trim()); zu();
+    } }, vorhanden ? 'Eintrag ändern' : 'Als gelaufen eintragen');
+    return el('section', { class: 'sd-log' },
+      el('h3', {}, 'Logbuch: Was lief tatsächlich?'),
+      el('p', { class: 'klein', style: 'margin:0' }, vorhanden ? 'Für diesen Tag steht ein Eintrag im Logbuch.' : 'Noch kein Eintrag. Angezeigt wird, was der Plan für diesen Tag vorsieht.'),
+      el('label', {}, 'Stunde', wahl), el('label', {}, 'Notiz (optional)', notiz),
+      el('div', { class: 'zeile' }, ok,
+        vorhanden ? el('button', { type: 'button', class: 'knopf hell', id: 'lb-weg', onclick: async () => { await loescheLog(f, laufId, t.datum); zu(); } }, 'Eintrag löschen') : null, meld));
+  }
+
   // Stundenübersicht als Dialog: Tagesziel, Phasen mit Zeit und Sozialform, Aufträge mit Erwartungshorizont.
   function stundeZeigen(k, t) {
-    const s = (S.stunden[k.g.f + '/' + k.lauf.d.reiheId] || {})[t.stunde.id];
+    const s = t.stunde ? (S.stunden[k.g.f + '/' + k.lauf.d.reiheId] || {})[t.stunde.id] : null;
     const alt = document.getElementById('stunden-dialog'); if (alt) alt.remove();
     const zu = () => { d.close(); d.remove(); };
     const d = el('dialog', { id: 'stunden-dialog', class: 'sd', style: fachStil(k.g.f), 'aria-labelledby': 'sd-titel', onclose: () => d.remove() });
     const kopf = el('div', { class: 'sd-kopf' },
-      el('div', {}, el('small', {}, ((S.faecher[k.g.f] || {}).name || k.g.f) + ' · ' + UO.kursName(k.g.d) + ' · ' + (k.reihe.titel || k.lauf.d.reiheId) + ' · Stunde ' + t.nr + ' von ' + k.stand.gesamt),
-        el('h2', { id: 'sd-titel' }, (s && s.titel) || t.stunde.titel || t.stunde.id),
-        el('small', {}, (t.datum === HEUTE() ? 'Heute' : t.wochentag + ' ' + UO.datumDe(t.datum)) + (t.stunden.length ? ', ' + UO.stundenText(t.stunden) : '') + (s && s.minuten ? ' · ' + s.minuten + ' min' : '') + ' · Zuordnung laut Plan')),
+      el('div', {}, el('small', {}, ((S.faecher[k.g.f] || {}).name || k.g.f) + ' · ' + UO.kursName(k.g.d) + ' · ' + (k.reihe.titel || k.lauf.d.reiheId) + (t.nr ? ' · Stunde ' + t.nr + ' von ' + k.stand.gesamt : '')),
+        el('h2', { id: 'sd-titel' }, (s && s.titel) || (t.stunde && (t.stunde.titel || t.stunde.id)) || (t.log === 'ausgefallen' ? 'Unterricht ausgefallen' : 'Keine Stunde zugeordnet')),
+        el('small', {}, (t.datum === HEUTE() ? 'Heute' : t.wochentag + ' ' + UO.datumDe(t.datum)) + (t.stunden.length ? ', ' + UO.stundenText(t.stunden) : '') + (s && s.minuten ? ' · ' + s.minuten + ' min' : '') + (t.log ? ' · laut Logbuch' : ' · Zuordnung laut Plan'))),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': 'Schließen', onclick: zu }, '✕'));
     d.append(kopf);
-    if (!s) { d.append(el('p', {}, 'Das Dokument dieser Stunde fehlt in der Datenbank.')); }
+    if (!s) { if (t.stunde) d.append(el('p', { class: 'klein', style: 'padding:0 20px' }, 'Das Dokument dieser Stunde fehlt in der Datenbank.')); }
     else {
       if (s.tagesziel) d.append(el('div', { class: 'sd-ziel' }, el('b', {}, 'Tagesziel: '), s.tagesziel));
       const phasen = Array.isArray(s.phasen) ? s.phasen : [];
@@ -500,8 +705,9 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
               a.erwartungshorizont ? el('span', { class: 'eh' }, el('b', {}, 'EH: '), a.erwartungshorizont) : null))))));
       });
     }
+    if (t.datum <= HEUTE() && k.stand) d.append(logbuchBereich(k, t, zu));
     d.append(el('div', { class: 'sd-fuss' }, el('button', { type: 'button', class: 'knopf', id: 'sd-reihe', onclick: () => {
-      zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr - 1; location.hash = 'reihen'; } }, 'In der Reihe ansehen')));
+      zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, 'In der Reihe ansehen')));
     document.body.append(d);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
@@ -685,6 +891,12 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
       Object.entries(S.entscheidungen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/kalenderentscheidungen/' + id, UO.pruefeEntscheidungen(d, { fach: f, uids: uidsAlle })));
       const lgIds = new Set(Object.keys(S.lerngruppen[f] || {})), reIds = new Set(Object.keys(S.reihen[f] || {}));
       Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds })));
+      Object.entries(S.logbuch[f] || {}).forEach(([laufId, tage]) => {
+        const lauf = (S.laeufe[f] || {})[laufId];
+        const reihe = lauf && (S.reihen[f] || {})[lauf.reiheId];
+        const ids = reihe && Array.isArray(reihe.stunden) ? new Set(reihe.stunden) : null;
+        Object.entries(tage).sort().forEach(([datum, d]) => add('faecher/' + f + '/laeufe/' + laufId + '/stunden/' + datum, UO.pruefeLogbuch(d, { fach: f, datum, stundenIds: ids })));
+      });
       const titel = {};
       Object.entries(S.reihen[f] || {}).forEach(([id, d]) => {
         const st = S.stunden[f + '/' + id] || {};

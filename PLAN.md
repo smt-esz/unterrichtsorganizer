@@ -6,9 +6,11 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 Stand: 11.12.2026.
 
-Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
+Neu: Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife sichtbar, "Neue Reihe" legt eine Skizze an) und ein Logbuch je Lauf und Tag. "Zuletzt" im Dashboard zeigt, was laut Logbuch gelaufen ist, sonst den Plan mit dem Hinweis "laut Plan". Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
 
 ## Als Nächstes
+
+Hinweis: Paket 4 wurde auf Leonarts Wunsch vorgezogen und ist erledigt. Paket 3 steht unverändert an.
 
 Paket: 3
 Titel: Termine und Fristen erweitern
@@ -30,7 +32,6 @@ Abnahme:
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
-| 4 | Katalog mit Filter | Karteikarten nach Entwurf C, Filter Fach und Jahrgang, Reife sichtbar, Einheit anlegen. Dazu ein Logbuch, was tatsächlich gelaufen ist, damit "Zuletzt" im Dashboard stimmt. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket), Roter Faden aus den Daten. | Opus 5.5 | vor der 1.0 | groß |
 | 6 | Editor mit Drag and Drop | Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank. | Opus 5.5 | vor der 1.0 | groß |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
@@ -41,6 +42,8 @@ Abnahme:
 
 ## Offene Fragen an Leonart
 
+- [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet
+- [ ] Logbuch: Soll der Lauf seine Position nach einem Eintrag selbst weiterschieben? Bisher liest nur "Zuletzt" das Logbuch, `position` im Lauf schreibt weiter nur das Projekt (kommt mit "Diese Einheit unterrichten")
 - [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
 - [ ] Klausurtermine Englisch ins Projekt-Chat geben lassen (Nachtrag 2), dann erscheinen sie als Fristen
 - [ ] Klausurformat und Dauer K2 bis K4 in Englisch
@@ -60,6 +63,7 @@ Abnahme:
 
 ## Erledigt
 
+- 11.12.2026 · Paket 4: Katalog mit Filter nach Entwurf C (Karteikarten, Fach und Jahrgang, Reife, Läufe sichtbar, Reihe als Skizze anlegen) und Logbuch je Lauf und Tag, "Zuletzt" im Dashboard folgt dem Logbuch. Vorgezogen auf Leonarts Wunsch
 - 11.12.2026 · Arbeitsprotokoll für alle Chats: CLAUDE.md, PLAN.md als einzige Quelle, Arbeitsstand wird aus PLAN.md gebaut
 - 11.12.2026 · Paket 2: Dashboard nach Richtung C mit echten Daten. Karten nach Reihenfolge, heutige Stunde mit Thema und Stundenübersicht, Zuletzt laut Plan, Fristen wie Entwurf A
 - 11.12.2026 · Kontraste überarbeitet: alle Texte mindestens 7:1, Prüfskript test/kontrast.cjs

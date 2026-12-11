@@ -311,3 +311,56 @@ test('Dashboard: Kursname in der Oberstufe ohne Fach und Klasse', () => {
   assert.equal(UO.kursName({ name: 'Klasse 7', jahrgang: 7 }), 'Klasse 7');
   assert.equal(UO.kursName({ name: 'Profil 11', jahrgang: 11 }), 'Profil 11');
 });
+
+test('Logbuch: gültige Einträge, Fehler bei fehlender Stunde und falschem Datum', () => {
+  const ok = { schemaVersion: 2, datum: '2026-12-10', stundeId: 's02' };
+  assert.deepEqual(UO.pruefeLogbuch(ok, { datum: '2026-12-10', stundenIds: new Set(['s01', 's02']) }), []);
+  assert.deepEqual(UO.pruefeLogbuch({ schemaVersion: 2, datum: '2026-12-10', ausgefallen: true, notiz: 'Klausur' }, { datum: '2026-12-10' }), []);
+  assert.ok(fehler(UO.pruefeLogbuch({ schemaVersion: 2, datum: '2026-12-10' }, {})).some((x) => x.pfad === 'stundeId'));
+  assert.ok(fehler(UO.pruefeLogbuch({ schemaVersion: 2, datum: '2026-12-11', stundeId: 's01' }, { datum: '2026-12-10' })).some((x) => x.pfad === 'datum'));
+  assert.ok(fehler(UO.pruefeLogbuch({ schemaVersion: 2, datum: '2026-12-10', ausgefallen: true, stundeId: 's01' }, {})).some((x) => x.pfad === 'stundeId'));
+  assert.ok(UO.pruefeLogbuch(ok, { stundenIds: new Set(['s01']) }).some((x) => x.level === 'warnung' && x.pfad === 'stundeId'));
+});
+
+test('Logbuch hat Vorrang vor dem Plan, auch ohne Plan-Position', () => {
+  const st = UO.standImLauf(fx.lauf, fx.reihe, fx.stunden);
+  const tage = ['2026-12-03', '2026-12-09', '2026-12-10', '2026-12-16'].map((datum) => ({ datum }));
+  const lb = { '2026-12-09': { ausgefallen: true }, '2026-12-03': { stundeId: 's04', notiz: 'vorgezogen' } };
+  const z = UO.zuordnen(tage, '2026-12-10', st, lb);
+  assert.deepEqual(z.map((t) => t.stunde && t.stunde.id), ['s04', null, 's02', 's03'], 'Plan für die übrigen Tage bleibt');
+  assert.deepEqual(z.map((t) => t.log), ['gelaufen', 'ausgefallen', null, null]);
+  assert.equal(z[0].nr, 4); assert.equal(z[0].notiz, 'vorgezogen');
+  const ohne = UO.zuordnen(tage, '2026-12-10', null, lb, st.liste);
+  assert.deepEqual(ohne.map((t) => t.stunde && t.stunde.id), ['s04', null, null, null]);
+  const fremd = UO.zuordnen([{ datum: '2026-12-03' }], '2026-12-10', st, { '2026-12-03': { stundeId: 'gibts-nicht' } });
+  assert.equal(fremd[0].log, 'unbekannt'); assert.equal(fremd[0].stunde, null); assert.equal(fremd[0].logStundeId, 'gibts-nicht');
+});
+
+test('Katalog: Reife aus dem Dokument oder abgeleitet, Ausarbeitung gezählt', () => {
+  assert.equal(UO.reifeVon({ reife: 'voll' }), 'voll');
+  assert.equal(UO.reifeVon({ unterthemen: [{ id: 'u1' }] }), 'rahmen');
+  assert.equal(UO.reifeVon({ unterthemen: [] }), 'skizze');
+  assert.equal(UO.reifeVon({ reife: 'komisch', unterthemen: [] }), 'skizze');
+  const a = UO.ausgearbeitet({ stunden: ['s01', 's02', 's03'] }, { s01: { phasen: [{}] }, s02: { phasen: [] } });
+  assert.deepEqual(a, { gelistet: 3, fertig: 1 });
+});
+
+test('Katalog: Filter nach Fach und Jahrgang, Jahrgangsliste sortiert', () => {
+  const l = [{ fach: 'en', jahrgang: 11 }, { fach: 're', jahrgang: 7 }, { fach: 're', jahrgang: '11' }, { fach: 're', jahrgang: 10 }];
+  assert.equal(UO.katalogFilter(l, {}).length, 4);
+  assert.equal(UO.katalogFilter(l, { fach: 're' }).length, 3);
+  assert.equal(UO.katalogFilter(l, { jahrgang: '11' }).length, 2, 'Zahl und Text gelten gleich');
+  assert.equal(UO.katalogFilter(l, { fach: 'en', jahrgang: '7' }).length, 0);
+  assert.deepEqual(UO.jahrgaenge(l), ['7', '10', '11']);
+});
+
+test('Katalog: neue Reihe bekommt gültige ID und besteht die Prüfung', () => {
+  assert.equal(UO.reiheId('Wirklichkeit und Wahrheit', new Set()), 'wirklichkeit-und-wahrheit');
+  assert.equal(UO.reiheId('Größe & Maß: Übung!', new Set()), 'groesse-mass-uebung');
+  assert.equal(UO.reiheId('Islam', new Set(['islam', 'islam-2'])), 'islam-3');
+  assert.equal(UO.reiheId('???', new Set()), 'reihe');
+  const r = UO.neueReihe('  The Kite Runner ', '11', '2026-12-11');
+  assert.equal(r.titel, 'The Kite Runner'); assert.equal(r.jahrgang, 11); assert.equal(r.reife, 'skizze');
+  assert.deepEqual(fehler(UO.pruefeReihe(r, { fach: 'en' })), []);
+  assert.equal(UO.neueReihe('X', 'Q1', '2026-12-11').jahrgang, 'Q1');
+});

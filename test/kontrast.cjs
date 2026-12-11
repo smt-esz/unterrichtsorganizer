@@ -4,7 +4,7 @@
 // Misst den Kontrast jedes sichtbaren Textes gegen seinen tatsächlichen Hintergrund (WCAG 2.x).
 const {chromium}=require('playwright');const fs=require('fs');
 const store=JSON.parse(fs.readFileSync(process.argv[2]));
-const faelle=[['heute-woche','heute',null],['heute-tag','heute','#dash-tag'],['heute-tag-fr','heute','#dash-tag|#dash-vor'],['dialog','heute','#std-religion-gk11-2026-27-2026-12-11'],['reihen','reihen',null],['kalender','kalender',null],['pruefung','pruefung',null]];
+const faelle=[['heute-woche','heute',null],['heute-tag','heute','#dash-tag'],['heute-tag-fr','heute','#dash-tag|#dash-vor'],['dialog','heute',process.env.DIALOG||'#std-religion-gk11-2026-27-2026-12-11'],['katalog','katalog',null],['katalog-filter','katalog','#kf-'+(process.env.KFACH||'test')],['katalog-neu','katalog','#kat-neu'],['logbuch','heute','.zuletzt button.std'],['reihen','reihen',null],['kalender','kalender',null],['pruefung','pruefung',null]];
 (async()=>{const b=await chromium.launch();let schlecht=0;
 for(const [name,hash,klick] of faelle){
 const p=await b.newPage({viewport:{width:1280,height:900}});

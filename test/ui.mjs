@@ -34,6 +34,7 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) 
       doc: (p) => ({
         get: async () => ({ exists: p in store, data: () => store[p], id: p.split('/').pop() }),
         set: async (v) => { window.__writes.push([p, JSON.parse(JSON.stringify(v))]); store[p] = v; melde(p.split('/').slice(0, -1).join('/')); },
+        delete: async () => { window.__writes.push([p, null]); delete store[p]; melde(p.split('/').slice(0, -1).join('/')); },
       }),
     } };
   }, daten);
@@ -93,7 +94,7 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   const namen = await page.locator('.sp h3').allTextContents();
   assert.deepEqual(namen, ['Testgruppe', 'Grundkurs 11'], 'heute dran zuerst, Oberstufe ohne Fach');
   const sp = await page.textContent('.sp.jetzt');
-  assert.match(sp, /Stunde 2/); assert.match(sp, /Zuletzt \(laut Plan\).*Mi 09\.12\..*Stunde 1/);
+  assert.match(sp, /Stunde 2/); assert.match(sp, /Zuletzt.*Mi 09\.12\. · laut Plan.*Stunde 1/);
   assert.doesNotMatch(sp, /Danach diese Woche/, 'kein Wochenblock, wenn heute Unterricht ist');
   assert.match(sp, /2\/4/); assert.match(sp, /Klausur 2 in 32 Tagen/);
   assert.match(await page.textContent('.fr'), /32\s*Tage\s*Klausur 2/);
@@ -127,6 +128,95 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   assert.match(await leer.page.textContent('main'), /noch keine Lerngruppe/);
   assert.match(await leer.page.textContent('main'), /Keine Fristen/);
   assert.deepEqual(leer.fehler, []); await leer.page.close();
+}
+// 5) Katalog: Karteikarten, Filter, Reife, Einheit anlegen
+const store3 = { ...store2,
+  'faecher/andere': { schemaVersion: 2, name: 'Andere', sprache: 'de', farbe: '#F2C230' },
+  'faecher/andere/reihen/r9': { schemaVersion: 2, titel: 'Skizze Neun', jahrgang: 7, ziele: [], unterthemen: [], stunden: [], reife: 'skizze' } };
+{
+  const { page, fehler } = await seite(store3, 'katalog', 'katalog', '2026-12-10');
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 2);
+  const t = await page.textContent('main');
+  assert.match(t, /2 Reihen/); assert.match(t, /Skizze Neun/); assert.match(t, /Jahrgang 7/);
+  assert.match(await page.textContent('#kat-andere-r9'), /Skizze.*ohne Unterthemen.*noch keine Stunden.*Noch in keiner Lerngruppe/);
+  assert.match(await page.textContent('#kat-test-r1'), /Rahmen.*4 Unterthemen.*Testgruppe 2026\/27, laufend/, 'Reife und Lauf sichtbar');
+  assert.equal(await page.getAttribute('#kf-alle', 'aria-pressed'), 'true');
+  await page.click('#kf-andere');
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 1);
+  assert.match(await page.textContent('#k-zahl'), /1 von 2 Reihen/);
+  await page.click('#kj-11');
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 0);
+  assert.match(await page.textContent('main'), /Keine Reihe passt zu diesem Filter/);
+  await page.click('#kf-alle');
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 1, 'Jahrgang 11 gilt weiter');
+  await page.click('#kj-alle');
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 2);
+  await page.screenshot({ path: out + '/ui-katalog.png', fullPage: true });
+  // Einheit anlegen: Dublette abgelehnt, neue Reihe geschrieben
+  await page.click('#kat-neu'); await page.waitForTimeout(100);
+  await page.selectOption('#neu-fach', 'test'); await page.fill('#neu-titel', ' testreihe (Fixture, keine echten Inhalte) '); await page.fill('#neu-jg', '11');
+  await page.click('#neu-ok'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#neu-meld'), /schon eine Reihe mit diesem Titel/);
+  assert.equal((await page.evaluate(() => window.__writes)).length, 0);
+  await page.fill('#neu-titel', 'Neue Übung'); await page.fill('#neu-jg', '');
+  await page.click('#neu-ok'); await page.waitForTimeout(100);
+  assert.match(await page.textContent('#neu-meld'), /Jahrgang/);
+  await page.fill('#neu-jg', '9'); await page.click('#neu-ok'); await page.waitForTimeout(400);
+  const w = await page.evaluate(() => window.__writes);
+  assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/reihen/neue-uebung');
+  assert.equal(w[0][1].reife, 'skizze'); assert.equal(w[0][1].jahrgang, 9); assert.equal(w[0][1].schemaVersion, 2); assert.deepEqual(w[0][1].unterthemen, []);
+  assert.equal(await page.locator('#neu-dialog').count(), 0);
+  assert.equal(await page.locator('.kk:not(.neu)').count(), 3);
+  assert.match(await page.textContent('#kat-test-neue-uebung'), /Skizze/);
+  await page.click('#kat-andere-r9'); await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => location.hash), '#reihen');
+  assert.match(await page.textContent('main'), /Skizze Neun/);
+  assert.deepEqual(fehler, []); await page.close();
+  const leer = await seite({}, 'katalog-leer', 'katalog');
+  assert.match(await leer.page.textContent('main'), /Noch keine Reihe/);
+  assert.equal(await leer.page.locator('#kat-neu').isDisabled(), true);
+  assert.deepEqual(leer.fehler, []); await leer.page.close();
+  const schmal = await seite(store3, 'katalog-schmal', 'katalog', '2026-12-10', 400);
+  assert.equal(await schmal.page.evaluate(() => document.documentElement.scrollWidth), 400, 'kein seitliches Scrollen');
+  await schmal.page.screenshot({ path: out + '/ui-katalog-schmal.png', fullPage: true });
+  assert.deepEqual(schmal.fehler, []); await schmal.page.close();
+}
+// 6) Logbuch: eintragen, ändern, Ausfall, löschen. "Zuletzt" folgt dem Logbuch.
+{
+  const { page, fehler } = await seite(store2, 'logbuch', 'heute', '2026-12-10');
+  await page.click('#std-test-g1-2026-12-09'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#stunden-dialog'), /Logbuch: Was lief tatsächlich\?/);
+  assert.equal(await page.inputValue('#lb-wahl'), 's01', 'Vorbelegung aus dem Plan');
+  assert.equal(await page.locator('#lb-weg').count(), 0);
+  await page.selectOption('#lb-wahl', 's04'); await page.fill('#lb-notiz', 'vorgezogen');
+  await page.click('#lb-speichern'); await page.waitForTimeout(500);
+  let w = await page.evaluate(() => window.__writes);
+  assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/laeufe/l1/stunden/2026-12-09');
+  assert.deepEqual(w[0][1], { schemaVersion: 2, datum: '2026-12-09', stundeId: 's04', notiz: 'vorgezogen' });
+  let z = await page.textContent('.sp.jetzt .zuletzt');
+  assert.match(z, /Mi 09\.12\. · gelaufen/); assert.match(z, /Stunde 4/);
+  assert.equal(await page.locator('#stunden-dialog').count(), 0, 'Dialog schließt nach dem Speichern');
+  // Ausfall eintragen, dann Eintrag löschen: zurück zu "laut Plan"
+  await page.click('#std-test-g1-2026-12-09'); await page.waitForTimeout(200);
+  assert.equal(await page.inputValue('#lb-wahl'), 's04'); assert.equal(await page.inputValue('#lb-notiz'), 'vorgezogen');
+  await page.selectOption('#lb-wahl', '__aus__'); await page.click('#lb-speichern'); await page.waitForTimeout(500);
+  w = await page.evaluate(() => window.__writes);
+  assert.deepEqual(w[1][1], { schemaVersion: 2, datum: '2026-12-09', ausgefallen: true, notiz: 'vorgezogen' });
+  assert.match(await page.textContent('.sp.jetzt .zuletzt'), /ausgefallen.*Unterricht ausgefallen/);
+  await page.click('#std-test-g1-2026-12-09'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#sd-titel'), /Unterricht ausgefallen/);
+  await page.click('#lb-weg'); await page.waitForTimeout(500);
+  w = await page.evaluate(() => window.__writes);
+  assert.deepEqual(w[2], ['faecher/test/laeufe/l1/stunden/2026-12-09', null]);
+  assert.match(await page.textContent('.sp.jetzt .zuletzt'), /Mi 09\.12\. · laut Plan.*Stunde 1/);
+  // Der Prüfansicht fällt ein Logbuch auf eine unbekannte Stunde auf
+  assert.deepEqual(fehler, []); await page.close();
+  const fremd = { ...store2, 'faecher/test/laeufe/l1/stunden/2026-12-09': { schemaVersion: 2, datum: '2026-12-09', stundeId: 'gibts-nicht' } };
+  const f2 = await seite(fremd, 'logbuch-fremd', 'heute', '2026-12-10');
+  assert.match(await f2.page.textContent('.sp.jetzt .zuletzt'), /gehört nicht zur Reihe/);
+  await f2.page.goto(f2.page.url().split('#')[0] + '#pruefung'); await f2.page.waitForTimeout(300);
+  assert.match(await f2.page.textContent('main'), /laeufe\/l1\/stunden\/2026-12-09[\s\S]*kommt in der Reihe des Laufs nicht vor/);
+  assert.deepEqual(f2.fehler, []); await f2.page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

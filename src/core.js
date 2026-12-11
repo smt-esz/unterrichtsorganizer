@@ -223,6 +223,22 @@
     return m.liste;
   }
 
+  // Logbuch: was an einem Tag in einem Lauf tatsächlich gelaufen ist.
+  // Pfad: faecher/<fach>/laeufe/<laufId>/stunden/<datum>. Entweder stundeId oder ausgefallen: true.
+  function pruefeLogbuch(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isDatum(d.datum)) m.f('datum', 'muss YYYY-MM-DD sein');
+    else if (ctx && ctx.datum && d.datum !== ctx.datum) m.f('datum', 'weicht von der Dokument-ID "' + ctx.datum + '" ab');
+    if (d.ausgefallen !== undefined && typeof d.ausgefallen !== 'boolean') m.f('ausgefallen', 'muss true oder false sein');
+    if (d.ausgefallen === true) {
+      if (d.stundeId !== undefined) m.f('stundeId', 'darf bei ausgefallen nicht gesetzt sein');
+    } else if (!isS(d.stundeId) || !ID_RE.test(d.stundeId)) m.f('stundeId', 'fehlt (oder ausgefallen: true setzen)');
+    else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe des Laufs nicht vor');
+    if (d.notiz !== undefined && typeof d.notiz !== 'string') m.f('notiz', 'muss Text sein');
+    return m.liste;
+  }
+
   function pruefeKalender(d, ctx) {
     const m = Meldungen();
     if (!grund(d, m, ctx)) return m.liste;
@@ -476,14 +492,24 @@
   // Ordnet Unterrichtstagen (ohne Ausfälle, sortiert) die Stunden der Reihe zu, laut Plan:
   // Der erste Unterrichtstag ab heute bekommt die Stunde an der Position des Laufs, frühere Tage
   // die Stunden davor, spätere die danach. Ohne Position oder außerhalb der Reihe: stunde null.
-  // Mit dem Logbuch (Paket 4) wird das für vergangene Tage durch das tatsächlich Gelaufene ersetzt.
-  function zuordnen(tage, heute, stand) {
+  // logbuch (datum -> { stundeId | ausgefallen }) hat Vorrang vor dem Plan: Dort steht, was wirklich lief.
+  // liste: die Stunden der Reihe in Reihenfolge, damit das Logbuch auch ohne Plan-Position aufgelöst wird.
+  // Jeder Tag trägt log: 'gelaufen', 'ausgefallen', 'unbekannt' (Stunde nicht in der Reihe) oder null (laut Plan).
+  function zuordnen(tage, heute, stand, logbuch, liste) {
     const anker = tage.findIndex((t) => t.datum >= heute);
     const a = anker < 0 ? tage.length : anker;
+    const alle = liste || (stand && stand.liste) || [];
     return tage.map((t, i) => {
+      const e = logbuch && logbuch[t.datum];
+      if (e) {
+        if (e.ausgefallen === true) return { ...t, stunde: null, nr: null, log: 'ausgefallen', notiz: e.notiz || '' };
+        const k = alle.findIndex((x) => x.id === e.stundeId);
+        if (k >= 0) return { ...t, stunde: alle[k], nr: k + 1, log: 'gelaufen', notiz: e.notiz || '' };
+        return { ...t, stunde: null, nr: null, log: 'unbekannt', logStundeId: e.stundeId, notiz: e.notiz || '' };
+      }
       const k = stand && stand.pos >= 0 ? stand.pos + (i - a) : -1;
       const s = k >= 0 && stand.liste[k] ? stand.liste[k] : null;
-      return { ...t, stunde: s, nr: s ? k + 1 : null };
+      return { ...t, stunde: s, nr: s ? k + 1 : null, log: null };
     });
   }
 
@@ -512,6 +538,54 @@
     return l.map((x) => ({ ...x, tage: tageZwischen(heute, x.datum) })).sort((a, b) => a.datum.localeCompare(b.datum));
   }
 
+  // ---- Katalog -------------------------------------------------------------------
+
+  const REIFEN = ['skizze', 'rahmen', 'voll'];
+  const REIFE_TEXT = { skizze: 'Skizze', rahmen: 'Rahmen', voll: 'Ausgearbeitet' };
+
+  // Gespeicherte Reife, sonst abgeleitet: ohne Unterthemen Skizze, mit Unterthemen Rahmen.
+  function reifeVon(r) {
+    if (r && REIFEN.includes(r.reife)) return r.reife;
+    return r && isA(r.unterthemen) && r.unterthemen.length ? 'rahmen' : 'skizze';
+  }
+
+  // Wie viele der gelisteten Stunden haben ein Dokument mit mindestens einer Phase?
+  function ausgearbeitet(reihe, stunden) {
+    const ids = (reihe && isA(reihe.stunden)) ? reihe.stunden : [];
+    const fertig = ids.filter((id) => stunden && stunden[id] && isA(stunden[id].phasen) && stunden[id].phasen.length > 0).length;
+    return { gelistet: ids.length, fertig };
+  }
+
+  // Filtert Katalogeinträge ({ fach, jahrgang }) nach Fach und Jahrgang. null oder leer heißt alle.
+  function katalogFilter(liste, f) {
+    f = f || {};
+    return liste.filter((x) => (!f.fach || x.fach === f.fach) && (f.jahrgang === null || f.jahrgang === undefined || f.jahrgang === '' || String(x.jahrgang) === String(f.jahrgang)));
+  }
+
+  // Jahrgänge der Einträge, aufsteigend (Zahlen vor Text).
+  function jahrgaenge(liste) {
+    return [...new Set(liste.map((x) => String(x.jahrgang === undefined ? '' : x.jahrgang)).filter((x) => x !== ''))]
+      .sort((a, b) => (Number(a) - Number(b)) || a.localeCompare(b));
+  }
+
+  // Kurzer Dokumentname aus dem Titel: Kleinbuchstaben, Umlaute aufgelöst, nur a-z 0-9 und Bindestrich.
+  // Kollidiert er mit einer vorhandenen ID, kommt -2, -3 ... dazu.
+  function reiheId(titel, belegt) {
+    let b = String(titel || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'reihe';
+    let id = b, n = 2;
+    while (belegt && belegt.has(id)) id = b + '-' + (n++);
+    return id;
+  }
+
+  // Neue Reihe als Skizze, so wie die App sie anlegt (Unterthemen und Stunden kommen später aus dem Projekt oder dem Editor).
+  function neueReihe(titel, jahrgang, heute) {
+    return {
+      schemaVersion: 2, titel: String(titel).trim(), jahrgang: Number.isFinite(Number(jahrgang)) && String(jahrgang).trim() !== '' ? Number(jahrgang) : String(jahrgang).trim(),
+      ziele: [], unterthemen: [], stunden: [], reife: 'skizze', stand: heute, quelle: 'Katalog der App',
+    };
+  }
+
   function datumDe(iso) { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; }
 
   function bereichDe(e) {
@@ -527,9 +601,10 @@
 
   root.UO = {
     ARTEN, WOCHENTAGE,
-    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
+    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
+    REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
 })(typeof window !== 'undefined' ? window : globalThis);
