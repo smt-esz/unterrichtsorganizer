@@ -364,3 +364,15 @@ test('Katalog: neue Reihe bekommt gültige ID und besteht die Prüfung', () => {
   assert.deepEqual(fehler(UO.pruefeReihe(r, { fach: 'en' })), []);
   assert.equal(UO.neueReihe('X', 'Q1', '2026-12-11').jahrgang, 'Q1');
 });
+
+test('Logbuch: ein ausgefallener Tag verbraucht keine Plan-Stunde', () => {
+  const stand = { pos: 2, liste: [{ id: 's01' }, { id: 's02' }, { id: 's03' }, { id: 's04' }] };
+  const tage = ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-25'].map((datum) => ({ datum }));
+  const lb = { '2026-12-04': { ausgefallen: true }, '2026-12-11': { ausgefallen: true } };
+  const z = UO.zuordnen(tage, '2026-12-11', stand, lb);
+  assert.deepEqual(z.map((t) => t.stunde && t.stunde.id), [null, null, 's03', 's04'], 'nächster freier Tag bekommt die Position');
+  // frühere freie Tage zählen rückwärts ab dem Anker, geloggte Tage dazwischen werden übersprungen
+  const t2 = ['2026-12-02', '2026-12-04', '2026-12-09', '2026-12-11'].map((datum) => ({ datum }));
+  const z2 = UO.zuordnen(t2, '2026-12-11', stand, { '2026-12-04': { ausgefallen: true } });
+  assert.deepEqual(z2.map((t) => t.stunde && t.stunde.id), ['s01', null, 's02', 's03']);
+});

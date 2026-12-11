@@ -26,7 +26,6 @@ Punkte:
 - Roter Faden: Kapsel je Unterthema, Füllstand über alle Aufträge aller Stunden des Unterthemas (die Rechnung in `UO.faden` tut das schon, mit Test belegen). "Wo sind wir" zeigt die Leitfragen.
 - `prompts/00-projektanweisung.md`: Regel ergänzen, dass jedes Unterthema eine kurze Leitfrage hat und Stunden darunter hängen, nicht eine Stunde je Unterthema.
 - Wirklichkeit und Wahrheit umgliedern erst nach der gemeinsamen Planung mit Leonart (Entwurf in `handoff.md`). Stunden-IDs und Läufe bleiben, geändert werden nur `unterthemen[]` und `unterthemaId` der Stunden. Nichts Geplantes wird gelöscht.
-- Logbuch für Reli GK 11 eintragen (20.11. s02, 27.11. ausgefallen mit Hausaufgabe, 04.12. Klausur, 11.12. ausgefallen wegen Krankheit), sobald Leonart die Daten bestätigt hat.
 Abnahme:
 - Eine Reihe mit Leitfragen und mehreren Stunden je Unterthema zeigt Lernweg, Roten Faden und "Wo sind wir" richtig (Fixture und echte Daten)
 - Tests, Oberflächentest und Kontrastprüfung laufen ohne Fehler
@@ -49,8 +48,8 @@ Abnahme:
 ## Offene Fragen an Leonart
 
 - [ ] Gliederung Wirklichkeit und Wahrheit unter Leitfragen: Schnitt in der gemeinsamen Planung festlegen (Entwurf in handoff.md, vier Leitfragen, 7 Stunden)
-- [ ] Logbuch Reli GK 11 (20.11., 27.11., 04.12., 11.12.) in die echte Datenbank schreiben lassen? 20.11. und 27.11. sind aus "zwei" und "eine Woche vor der Klausur" abgeleitet, das Projekt nennt den 24.11.
-- [ ] Umgliederung der Reihe direkt durch die Code-Sitzung in die Datenbank schreiben oder durch das Reli-Projekt?
+- [ ] Logbuch Reli GK 11: Eingetragen sind 20.11. (s02), 27.11. (ausgefallen), 04.12. (Klausur), 11.12. (Krankheit). Das Datum 20.11. ist abgeleitet, das Projekt nennt für Roth den 24.11. Bitte bestätigen oder korrigieren
+- [ ] Umgliederung Wirklichkeit und Wahrheit: Sie schreibt erst nach der gemeinsamen Planung die Unterthemen mit Leitfragen neu und trägt bei jeder der 7 Stunden das Unterthema ein. Phasen und Aufträge bleiben. Soll das die Code-Sitzung oder das Reli-Projekt tun?
 - [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
 - [ ] Baukasten: Wie sollen Aufträge innerhalb einer Phase tauschbar sein (einzeln wählbar oder nur ganze Phasenvarianten)? Bisher entschieden: Baustein ist die Phase
 - [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet

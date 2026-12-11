@@ -383,3 +383,10 @@ Entwurf (Vorschlag von Claude, Schnitt entscheidet Leonart in der gemeinsamen Pl
 
 **Reihenfolge:** Erst die Leitfragen (Paket 4a, klein, ändern nur das Reihendokument), danach das Baukasten-Modell (Paket 4b). Begründung: Beide Änderungen fassen verschiedene Dokumente an, und das Baukasten-Konzept braucht noch Entscheidungen von Leonart, bevor Code entsteht. Das ist eine Empfehlung von Claude, Leonart hat sie freigegeben ("was du für sinnvoller erachtest").
 
+### Nachtrag: Logbuch Reli GK 11 und Fehler in `UO.zuordnen` (11.12.2026)
+
+* Auf Leonarts Wort in die echte Datenbank geschrieben, unter `faecher/religion/laeufe/gk11-2026-27-wirklichkeit-und-wahrheit/stunden/<datum>`: 2026-11-20 `s02` (Datum abgeleitet, Projektnotiz nennt den 24.11.), 2026-11-27 ausgefallen (Hausaufgabe, abgeleitet), 2026-12-04 ausgefallen (Klausur), 2026-12-11 ausgefallen (Krankheit). Das Datum von s01 ist unbekannt und steht nicht drin. `position` blieb auf `s03`.
+* Fehler gefunden und behoben: Ein Tag mit Logbuch-Eintrag verbrauchte weiter eine Plan-Stunde. Mit dem Eintrag vom 11.12. hätte der 18.12. s04 statt s03 gezeigt. Jetzt verbrauchen Tage mit Eintrag keine Plan-Stunde, der Anker (erster freier Tag ab heute bekommt `position`) zählt nur Tage ohne Eintrag. Zwei neue Tests belegen es.
+* Bekannt und weiter offen: Trägt jemand eine gelaufene Stunde ein (zum Beispiel s03 am 18.12.), schreibt die App `lauf.position` nicht fort. Der Plan zeigt für den folgenden Tag dann wieder s03, bis das Projekt die Position nachführt. Das ist die Frage aus Paket 4 in `PLAN.md`.
+* Die Korrektur ist auf `main`, aber nicht veröffentlicht: Die parallele Sitzung (Zweig `claude/compassionate-brahmagupta-aclh0a`, Paket 3a) hat die App mit ihrem Stand veröffentlicht, und ein Veröffentlichen von hier hätte ihn überschrieben. Wer als Zweites nach `main` mergt, veröffentlicht die App.
+

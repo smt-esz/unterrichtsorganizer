@@ -496,10 +496,16 @@
   // liste: die Stunden der Reihe in Reihenfolge, damit das Logbuch auch ohne Plan-Position aufgelöst wird.
   // Jeder Tag trägt log: 'gelaufen', 'ausgefallen', 'unbekannt' (Stunde nicht in der Reihe) oder null (laut Plan).
   function zuordnen(tage, heute, stand, logbuch, liste) {
-    const anker = tage.findIndex((t) => t.datum >= heute);
-    const a = anker < 0 ? tage.length : anker;
+    // Tage mit Logbuch-Eintrag verbrauchen keine Plan-Stunde. Sonst schöbe ein ausgefallener Tag
+    // (Krankheit, Klausur) alle folgenden Stunden um eine nach hinten, obwohl nichts gelaufen ist.
+    const imLog = (t) => !!(logbuch && logbuch[t.datum]);
+    const rang = new Map();
+    tage.forEach((t) => { if (!imLog(t)) rang.set(t.datum, rang.size); });
+    const frei = tage.filter((t) => !imLog(t));
+    const anker = frei.findIndex((t) => t.datum >= heute);
+    const a = anker < 0 ? frei.length : anker;
     const alle = liste || (stand && stand.liste) || [];
-    return tage.map((t, i) => {
+    return tage.map((t) => {
       const e = logbuch && logbuch[t.datum];
       if (e) {
         if (e.ausgefallen === true) return { ...t, stunde: null, nr: null, log: 'ausgefallen', notiz: e.notiz || '' };
@@ -507,7 +513,7 @@
         if (k >= 0) return { ...t, stunde: alle[k], nr: k + 1, log: 'gelaufen', notiz: e.notiz || '' };
         return { ...t, stunde: null, nr: null, log: 'unbekannt', logStundeId: e.stundeId, notiz: e.notiz || '' };
       }
-      const k = stand && stand.pos >= 0 ? stand.pos + (i - a) : -1;
+      const k = stand && stand.pos >= 0 ? stand.pos + (rang.get(t.datum) - a) : -1;
       const s = k >= 0 && stand.liste[k] ? stand.liste[k] : null;
       return { ...t, stunde: s, nr: s ? k + 1 : null, log: null };
     });
