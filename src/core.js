@@ -165,6 +165,8 @@
       if (!isS(p.id) || !ID_RE.test(p.id)) m.f(pp + '.id', 'fehlt oder enthält ungültige Zeichen'); else phasenIds.push(p.id);
       if (!isS(p.titel)) m.f(pp + '.titel', 'fehlt');
       if (!isS(p.sozialform)) m.w(pp + '.sozialform', 'fehlt');
+      if (p.phasentyp !== undefined && !PHASENTYPEN.some((x) => x.id === p.phasentyp)) m.w(pp + '.phasentyp', '"' + p.phasentyp + '" ist unbekannt, erlaubt: ' + PHASENTYPEN.map((x) => x.id).join(', '));
+      if (p.material !== undefined) strings(p.material, pp + '.material', m);
       if (!isN(p.minuten) || p.minuten <= 0) m.f(pp + '.minuten', 'muss positive Zahl sein'); else summe += p.minuten;
       if (p.unterthemaId !== undefined && utIds && !utIds.includes(p.unterthemaId)) m.f(pp + '.unterthemaId', 'kommt in der Reihe nicht vor');
       if (!isA(p.auftraege)) m.f(pp + '.auftraege', 'fehlt oder ist keine Liste');
@@ -599,7 +601,30 @@
     return mon[m - 1] + ' ' + d + suffix + ', ' + y;
   }
 
+  // Phasenarten für die Stundenkarten. Das Feld phasentyp setzt das Fachprojekt, die App rät nicht.
+  const PHASENTYPEN = [
+    { id: 'einstieg', text: 'Einstieg' }, { id: 'erarbeitung', text: 'Erarbeitung' }, { id: 'sicherung', text: 'Sicherung' },
+    { id: 'vertiefung', text: 'Vertiefung' }, { id: 'transfer', text: 'Transfer' }, { id: 'abschluss', text: 'Abschluss' },
+  ];
+  function phasenTyp(p) {
+    const t = PHASENTYPEN.find((x) => p && x.id === p.phasentyp);
+    return t ? t.text : '';
+  }
+  // Minuten je Sozialform in der Reihenfolge des ersten Auftretens.
+  function sozialSumme(phasen) {
+    const m = new Map();
+    (phasen || []).forEach((p) => { const k = (p && p.sozialform) || 'ohne Angabe'; m.set(k, (m.get(k) || 0) + (Number(p && p.minuten) || 0)); });
+    return [...m].map(([sozialform, minuten]) => ({ sozialform, minuten }));
+  }
+  // Material aller Phasen, ohne Doppelte.
+  function materialListe(phasen) {
+    const seen = new Set(), out = [];
+    (phasen || []).forEach((p) => (Array.isArray(p && p.material) ? p.material : []).forEach((x) => { if (typeof x === 'string' && x.trim() && !seen.has(x)) { seen.add(x); out.push(x); } }));
+    return out;
+  }
+
   root.UO = {
+    PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,

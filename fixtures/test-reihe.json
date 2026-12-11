@@ -110,8 +110,7 @@
        "erwartungshorizont": "EH 1"
       }
      ],
-     "folien": [],
-     "material": []
+     "folien": []
     },
     {
      "id": "p2",
@@ -138,8 +137,7 @@
        "erwartungshorizont": "EH 3"
       }
      ],
-     "folien": [],
-     "material": []
+     "folien": []
     }
    ]
   },
@@ -167,7 +165,10 @@
       }
      ],
      "folien": [],
-     "material": []
+     "phasentyp": "einstieg",
+     "material": [
+      "Bild an der Tafel"
+     ]
     },
     {
      "id": "p2",
@@ -186,7 +187,10 @@
       }
      ],
      "folien": [],
-     "material": []
+     "phasentyp": "erarbeitung",
+     "material": [
+      "Arbeitsblatt 1"
+     ]
     }
    ]
   },
@@ -213,8 +217,7 @@
        "erwartungshorizont": "EH 1"
       }
      ],
-     "folien": [],
-     "material": []
+     "folien": []
     }
    ]
   },
@@ -250,8 +253,7 @@
        "erwartungshorizont": "EH 2"
       }
      ],
-     "folien": [],
-     "material": []
+     "folien": []
     }
    ]
   }

@@ -1,5 +1,5 @@
 // Oberflächentest mit Attrappe der Datenbank (kein echter Datenzugriff). Aufruf: node test/ui.mjs [ausgabeordner]
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -17,6 +17,7 @@ for (const [id, s] of Object.entries(fx.stunden)) put('faecher/test/reihen/r1/st
 if (kal) put('kalender/2026-27', kal);
 if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 
+if (process.env.STORE_OUT) writeFileSync(process.env.STORE_OUT, JSON.stringify(store));
 const browser = await chromium.launch();
 async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) {
   const page = await browser.newPage({ viewport: { width: breite, height: 900 } });
@@ -101,7 +102,7 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   await page.screenshot({ path: out + '/ui-dashboard-woche.png', fullPage: true });
   await page.click('#std-test-g1-2026-12-10'); await page.waitForTimeout(200);
   const dlg = await page.textContent('#stunden-dialog');
-  assert.match(dlg, /Tagesziel/); assert.match(dlg, /EH:/); assert.match(dlg, /Stunde 2 von 4/);
+  assert.match(dlg, /Tagesziel/); assert.match(dlg, /Erwartungshorizont/); assert.match(dlg, /Plenum 20 min/); assert.match(dlg, /Material:\s*Bild an der Tafel/); assert.match(dlg, /Arbeitsblatt 1/); assert.match(dlg, /1Einstieg/); assert.match(dlg, /Stunde 2 von 4/);
   await page.screenshot({ path: out + '/ui-stunde.png' });
   await page.click('#sd-zu'); await page.waitForTimeout(100);
   assert.equal(await page.locator('#stunden-dialog').count(), 0);
@@ -217,6 +218,24 @@ const store3 = { ...store2,
   await f2.page.goto(f2.page.url().split('#')[0] + '#pruefung'); await f2.page.waitForTimeout(300);
   assert.match(await f2.page.textContent('main'), /laeufe\/l1\/stunden\/2026-12-09[\s\S]*kommt in der Reihe des Laufs nicht vor/);
   assert.deepEqual(f2.fehler, []); await f2.page.close();
+}
+// Prompt-Seite: versteckt, Gruppe wählen, Karte kopiert den ausgefüllten Prompt
+{
+  const p = await seite(store2, 'prompts', 'prompts', '2026-12-10');
+  assert.equal(await p.page.locator('nav a[href="#prompts"]').count(), 0, 'kein Menüpunkt');
+  assert.match(await p.page.textContent('main'), /Einheit planen[\s\S]*Verlauf abgleichen[\s\S]*Phasen ergänzen/);
+  await p.page.evaluate(() => { window.__kopie = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__kopie = t; } }, configurable: true }); });
+  await p.page.click('#pr-abgleichen'); await p.page.waitForTimeout(200);
+  const kopie = await p.page.evaluate(() => window.__kopie);
+  assert.match(kopie, /Lerngruppe Testgruppe/); assert.match(kopie, /faecher\/test\/laeufe/); assert.doesNotMatch(kopie, /\u2014|\u2013/);
+  assert.match(await p.page.textContent('#pr-meld'), /ist kopiert/);
+  await p.page.click('#pr-einrichten'); await p.page.waitForTimeout(200);
+  assert.match(await p.page.evaluate(() => window.__kopie), /^FACH-ID: test/m);
+  await p.page.screenshot({ path: out + '/ui-prompts.png' });
+  const klick = await seite(store2, 'heute', 'heute', '2026-12-10');
+  await klick.page.dblclick('#titel'); await klick.page.waitForTimeout(200);
+  assert.match(klick.page.url(), /#prompts$/);
+  assert.deepEqual([...p.fehler, ...klick.fehler], []); await p.page.close(); await klick.page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');
