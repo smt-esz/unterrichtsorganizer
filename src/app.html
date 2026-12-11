@@ -88,7 +88,7 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, termine: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
   let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null;
 
@@ -127,6 +127,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     });
     sub('la/' + f, db.collection('faecher/' + f + '/laeufe'), (snap) => {
       S.laeufe[f] = {}; snap.docs.forEach((d) => { S.laeufe[f][d.id] = daten(d); }); planRender();
+    });
+    sub('te/' + f, db.collection('faecher/' + f + '/termine'), (snap) => {
+      S.termine[f] = {}; snap.docs.forEach((d) => { S.termine[f][d.id] = daten(d); }); planRender();
     });
     sub('re/' + f, db.collection('faecher/' + f + '/reihen'), (snap) => {
       S.reihen[f] = {}; snap.docs.forEach((d) => { S.reihen[f][d.id] = daten(d); reiheAbonnieren(f, d.id); }); planRender();
@@ -277,6 +280,15 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
         el('td', {}, UO.bereichDe(e)), el('td', {}, String(UO.tageZwischen(e.von, e.bis) + 1)),
         el('td', {}, el('span', { class: 'art ' + e.art }, e.art)), el('td', {}, e.titel), el('td', {}, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
     wurzel.append(t);
+    const tl = [];
+    Object.keys(S.termine).sort().forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => { if (d.datum && UO.schuljahrVon(d.datum) === kalJahr) tl.push({ f, id, d }); }));
+    if (tl.length) {
+      tl.sort((x, y) => String(x.d.datum).localeCompare(String(y.d.datum)));
+      wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Termine aus den Projekten'),
+        el('table', { class: 'tabelle' }, el('thead', {}, el('tr', {}, ['Datum', 'Gruppe', 'Art', 'Titel', 'Dauer'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, tl.map((x) => el('tr', {}, el('td', {}, UO.datumDe(x.d.datum)), el('td', {}, ((S.lerngruppen[x.f] || {})[x.d.lerngruppeId] || {}).name || x.d.lerngruppeId),
+            el('td', {}, el('span', { class: 'art klausur' }, x.d.typ)), el('td', {}, x.d.titel), el('td', {}, x.d.dauerMinuten ? x.d.dauerMinuten + ' min' : '?'))))));
+    }
     const fk = Object.keys(S.feiertage).sort();
     if (fk.length) {
       wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Gesetzliche Feiertage Sachsen'));
@@ -297,6 +309,7 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     Object.keys(S.faecher).sort().forEach((f) => {
       add('faecher/' + f, UO.pruefeFach(S.faecher[f], { fach: f }));
       Object.entries(S.lerngruppen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/lerngruppen/' + id, UO.pruefeLerngruppe(d, { fach: f })));
+      Object.entries(S.termine[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/termine/' + id, UO.pruefeTermin(d, { fach: f, lerngruppen: new Set(Object.keys(S.lerngruppen[f] || {})) })));
       const lgIds = new Set(Object.keys(S.lerngruppen[f] || {})), reIds = new Set(Object.keys(S.reihen[f] || {}));
       Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds })));
       const titel = {};

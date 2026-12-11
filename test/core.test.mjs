@@ -71,6 +71,16 @@ test('Wochenraster: Doppelstunde ohne Stundennummer, Turnus braucht Anker', () =
   assert.ok(fehler(UO.pruefeLerngruppe(g, {})).some((x) => x.pfad.endsWith('.turnus')));
 });
 
+test('Termin: Klausur mit Dauer ist gültig, ohne Dauer Warnung, falscher Typ Fehler', () => {
+  const ctx = { lerngruppen: new Set(['g1']) };
+  const k = { schemaVersion: 2, lerngruppeId: 'g1', typ: 'klausur', datum: '2027-01-11', titel: 'Klausur 2', dauerMinuten: 135 };
+  assert.deepEqual(UO.pruefeTermin(k, ctx), []);
+  const o = klon(k); delete o.dauerMinuten;
+  assert.ok(UO.pruefeTermin(o, ctx).some((x) => x.level === 'warnung' && x.pfad === 'dauerMinuten'));
+  const f = klon(k); f.typ = 'pruefung'; f.lerngruppeId = 'x'; f.datum = '11.01.2027';
+  assert.equal(fehler(UO.pruefeTermin(f, ctx)).length, 3);
+});
+
 test('Reihe: doppelte Unterthema-ID, fehlende Pflichtfelder', () => {
   const r = klon(fx.reihe); r.unterthemen[1].id = 'u1'; delete r.ziele;
   const f = fehler(UO.pruefeReihe(r, {}));

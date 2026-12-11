@@ -138,7 +138,8 @@ faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   auftraege: { <auftragId>: "erledigt"|"offen"|"ausgelassen" },
                                                   abweichungen: [ { ziel: { typ, id }, neu } ],
                                                   notiz, nachbereitet: bool }
-faecher/<fach>/termine/<id>                     { lerngruppeId?, typ, datum, titel }
+faecher/<fach>/termine/<id>                     { schemaVersion:2, lerngruppeId, typ: "klausur"|"abgabe"|"rueckgabe"|"sonstiges",
+                                                  datum, titel, dauerMinuten?, unsicher[] }
 faecher/<fach>/ideen/<id>                       { reiheId?, text, quelle, status: "neu"|"uebernommen"|"verworfen" }
 kalender/<schuljahr>                            { schuljahr: "2026-27", quelle, abgerufen,
                                                   ereignisse: [ { uid, von, bis,                      // beide inklusive, YYYY-MM-DD
@@ -256,6 +257,26 @@ Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von 
 * Stundenliste unvollständig: Was von August bis Oktober lief, steht nicht im Projekt. Start und Status der Läufe sind abgeleitet und nicht bestätigt.
 * Das Wochenraster fehlt, weil das Schema es nicht ausdrücken konnte: nur Doppelstunden (80 Minuten), Mittwoch und Donnerstag jede Woche, Montag jede zweite Woche. Dafür gibt es jetzt `minuten`, `turnus`, `turnusAnker`, und `stunde` ist optional. Die Zahlen (Wochentage) stehen in den Projektnotizen, den Turnusanker muss Leonart nennen.
 * Schemaänderungen daraus: `unsicher[]` als Text oder Objekt, `stunden` darf bei einer Skizze fehlen.
+
+## 12c. Befund Englisch, Tests 4 bis 6 (11.12.2026)
+
+Das Projekt hat Kalender, Feiertage und Wochenraster von Hand verrechnet. Ich habe die Rechnung mit eigenem Skript aus `kalender/2026-27` und den Feiertagslisten nachgebaut (Ankermontag 02.11.2026, Mittwoch und Donnerstag jede Woche, Montag in A-Wochen, 14.12.2026 bis 09.07.2027): 75 Doppelstunden nominal, 15 Ausfälle (ferien, frei, feiertag), 60 verbleibend, 22 Tage mit offener Frage. Die Zahlen und Daten stimmen mit denen des Projekts überein. Die App kann das also rechnen.
+
+* **Turnusanker:** Die vier Klausurtage 02.11.2026, 11.01., 05.04.2027 und der Montagsunterricht am 30.11.2026 liegen alle in A-Wochen, wenn der Anker der 02.11.2026 ist und der Rhythmus kalendergenau durch die Ferien läuft. Das spricht für diesen Anker. Bestätigung durch Leonart fehlt.
+* **22 offene Tage:** Ereignisse ohne `jahrgaenge` (Friedenslicht, Aufnahmegespräche, Elternabendwoche, Praktikum BGym, Wandertag und andere) lassen sich nicht automatisch einer Lerngruppe zuordnen. Das ist die größte Lücke im Jahresplan. Nötig ist eine Entscheidung je Lerngruppe und Ereignis (Ausfall, kein Ausfall, verkürzt auf x Minuten). Vorschlag: Dokument `faecher/<fach>/kalenderentscheidungen/<lerngruppeId>` mit `{ schuljahr, entscheidungen: { <uid>: { wirkung, minuten? } } }`, in der Kalenderansicht per Antippen zu beantworten. Noch nicht gebaut.
+* **Klausuren** stehen nicht im Schulkalender, sondern in den Projektnotizen. Sie gehören als `termine` in die Datenbank (Schema ergänzt, Prüfung und Kalenderansicht zeigen sie). Klausur 1 dauert 135 Minuten und passt nicht in einen 80-Minuten-Block. Dauer und Lage der Klausuren 2 bis 4 sind offen.
+* **Datenlage:** Kalender, Wochenstunden (4, in A-Wochen 6) und Klausurtermine sind vollständig, die Spalte Lernbereich ist offen. Der Verlauf von August bis Oktober fehlt, die Stundeninhalte sind teils vom Projekt entworfen. Das Projekt empfiehlt den Stoffverteilungsplan zuerst. Ich teile das, weil sich alle Spalten der Schulvorlage bis auf Lernbereich rechnen lassen.
+* **Quellen:** Im Projekt liegen keine Dokumente. Syllabus (.md, .docx), Verlaufstabelle (.xlsx), Folien (.pptx) und die Stundenprotokolle 2022/23 liegen auf dem Schulgerät. Das Projekt kann sie erst lesen, wenn Leonart sie hochlädt.
+* **Schuljahreswechsel:** Für 2027/28 gibt es keinen Kalender. Das Projekt merkt es am fehlenden Dokument und sagt es. Aus `lk11-2026-27` entstünde `lk12-2027-28`, die Reihen bleiben in der Bibliothek. Laufende Läufe des Altjahres setzt das Projekt nur nach Bestätigung auf abgeschlossen.
+
+### Schritte zum Stoffverteilungsplan
+
+1. Turnusanker bestätigen und Wochenraster schreiben lassen (Nachtrag 1).
+2. Klausurtermine als `termine` schreiben lassen (Nachtrag 2).
+3. Syllabus, Verlaufstabelle und Folien ins Projekt hochladen. Danach Lernbereiche, Stundenumfänge und die Stunden s04 bis s07 nachtragen lassen.
+4. Entscheidungen zu den offenen Kalendertagen einholen (Kalenderansicht, noch zu bauen).
+5. Berechnung in `src/core.js`: Wochenzeilen mit KW, Datumsbereich, Wochenstunden, Lernbereich und Bemerkung aus Kalender, Wochenraster, Läufen und Terminen.
+6. PDF-Export im Layout der Schulvorlage über die Fähigkeit `downloads` (Paket 6).
 
 ## 13. Hinweise zur Zusammenarbeit
 

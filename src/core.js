@@ -207,6 +207,22 @@
     return m.liste;
   }
 
+  const TERMINTYPEN = ['klausur', 'abgabe', 'rueckgabe', 'sonstiges'];
+
+  function pruefeTermin(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.lerngruppeId)) m.f('lerngruppeId', 'fehlt');
+    else if (ctx && ctx.lerngruppen && !ctx.lerngruppen.has(d.lerngruppeId)) m.f('lerngruppeId', '"' + d.lerngruppeId + '" hat kein Lerngruppen-Dokument');
+    if (!TERMINTYPEN.includes(d.typ)) m.f('typ', 'muss eine von ' + TERMINTYPEN.join(', ') + ' sein');
+    if (!isDatum(d.datum)) m.f('datum', 'muss YYYY-MM-DD sein');
+    if (!isS(d.titel)) m.f('titel', 'fehlt');
+    if (d.dauerMinuten !== undefined && (!isN(d.dauerMinuten) || d.dauerMinuten <= 0)) m.f('dauerMinuten', 'muss positive Zahl sein');
+    if (d.typ === 'klausur' && d.dauerMinuten === undefined) m.w('dauerMinuten', 'Dauer der Klausur fehlt');
+    unsicher(d.unsicher, 'unsicher', m);
+    return m.liste;
+  }
+
   function pruefeKalender(d, ctx) {
     const m = Meldungen();
     if (!grund(d, m, ctx)) return m.liste;
@@ -311,7 +327,7 @@
 
   root.UO = {
     ARTEN, WOCHENTAGE,
-    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI,
+    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

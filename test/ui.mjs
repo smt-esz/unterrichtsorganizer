@@ -12,7 +12,7 @@ const feier = process.env.FEIER ? JSON.parse(readFileSync(process.env.FEIER)) : 
 const store = {};
 const put = (p, d) => { store[p] = d; };
 put('faecher/test', fx.fach); put('faecher/test/lerngruppen/g1', fx.lerngruppe);
-put('faecher/test/reihen/r1', fx.reihe); put('faecher/test/laeufe/l1', fx.lauf);
+put('faecher/test/reihen/r1', fx.reihe); put('faecher/test/laeufe/l1', fx.lauf); put('faecher/test/termine/k1', { schemaVersion: 2, lerngruppeId: 'g1', typ: 'klausur', datum: '2027-01-11', titel: 'Klausur 2', dauerMinuten: 135 });
 for (const [id, s] of Object.entries(fx.stunden)) put('faecher/test/reihen/r1/stunden/' + id, s);
 if (kal) put('kalender/2026-27', kal);
 if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
@@ -62,6 +62,7 @@ async function seite(daten, name) {
   await page.screenshot({ path: out + '/ui-pruefung.png', fullPage: true });
   if (kal) { await page.goto(page.url().split('#')[0] + '#kalender'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Oktoberferien/);
+    assert.match(await page.textContent('main'), /Klausur 2.*135 min/);
     await page.selectOption('#artwahl', 'unterrichtsfrei'); await page.waitForTimeout(300);
     await page.screenshot({ path: out + '/ui-kalender.png', fullPage: true }); }
   assert.deepEqual(fehler, []); await page.close();
