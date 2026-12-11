@@ -1,0 +1,259 @@
+// Schema-Prüfung und Rechenlogik für den Unterrichtsorganizer (Datenmodell v2).
+// Läuft im Browser (window.UO) und in Node (module.exports). Keine Abhängigkeiten.
+(function (root) {
+  'use strict';
+
+  const ARTEN = ['ferien', 'frei', 'feiertag', 'projektwoche', 'klausur', 'verkuerzt', 'sonstiges'];
+  const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr'];
+  const ID_RE = /^[A-Za-z0-9_.~:@+-]{1,60}$/;
+
+  const isS = (v) => typeof v === 'string' && v.trim() !== '';
+  const isN = (v) => typeof v === 'number' && Number.isFinite(v);
+  const isA = Array.isArray;
+  const isO = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const isDatum = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+  function Meldungen() {
+    const liste = [];
+    return {
+      liste,
+      f: (pfad, text) => liste.push({ level: 'fehler', pfad, text }),
+      w: (pfad, text) => liste.push({ level: 'warnung', pfad, text }),
+    };
+  }
+
+  function grund(d, m, ctx) {
+    if (!isO(d)) { m.f('', 'Dokument ist kein Objekt'); return false; }
+    if (d.schemaVersion !== 2) m.f('schemaVersion', 'muss 2 sein');
+    if (d.fach !== undefined && ctx && ctx.fach && d.fach !== ctx.fach) {
+      m.w('fach', 'Dokument nennt Fach "' + d.fach + '", der Pfad liegt aber unter "' + ctx.fach + '"');
+    }
+    return true;
+  }
+
+  function strings(v, pfad, m, pflicht) {
+    if (v === undefined) { if (pflicht) m.f(pfad, 'fehlt'); return; }
+    if (!isA(v)) { m.f(pfad, 'muss eine Liste sein'); return; }
+    v.forEach((x, i) => { if (!isS(x)) m.f(pfad + '[' + i + ']', 'muss Text sein'); });
+  }
+
+  function eindeutig(ids, pfad, m, was) {
+    const gesehen = new Set();
+    ids.forEach((id) => {
+      if (gesehen.has(id)) m.f(pfad, was + ' "' + id + '" kommt doppelt vor');
+      gesehen.add(id);
+    });
+  }
+
+  function pruefeFach(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.name)) m.f('name', 'fehlt');
+    if (d.sprache !== 'en' && d.sprache !== 'de') m.f('sprache', 'muss "en" oder "de" sein');
+    if (!/^#[0-9A-Fa-f]{6}$/.test(d.farbe || '')) m.f('farbe', 'muss Hexfarbe wie #F2C230 sein');
+    return m.liste;
+  }
+
+  function pruefeLerngruppe(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.name)) m.f('name', 'fehlt');
+    if (!isS(String(d.jahrgang === undefined ? '' : d.jahrgang))) m.f('jahrgang', 'fehlt');
+    if (d.wochenraster === undefined) m.w('wochenraster', 'fehlt noch (kommt aus dem Fachprojekt)');
+    else if (!isA(d.wochenraster)) m.f('wochenraster', 'muss eine Liste sein');
+    else d.wochenraster.forEach((e, i) => {
+      if (!isO(e) || !WOCHENTAGE.includes(e.wochentag)) m.f('wochenraster[' + i + '].wochentag', 'muss Mo, Di, Mi, Do oder Fr sein');
+      if (!isO(e) || !Number.isInteger(e.stunde) || e.stunde < 1 || e.stunde > 12) m.f('wochenraster[' + i + '].stunde', 'muss ganze Zahl von 1 bis 12 sein');
+    });
+    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
+    return m.liste;
+  }
+
+  function pruefeReihe(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.titel)) m.f('titel', 'fehlt');
+    if (!isS(String(d.jahrgang === undefined ? '' : d.jahrgang))) m.f('jahrgang', 'fehlt');
+    if (!isS(d.leitfrage)) m.w('leitfrage', 'fehlt');
+    strings(d.ziele, 'ziele', m, true);
+
+    const utIds = [];
+    if (!isA(d.unterthemen) || d.unterthemen.length === 0) m.f('unterthemen', 'fehlt oder ist leer');
+    else d.unterthemen.forEach((u, i) => {
+      const p = 'unterthemen[' + i + ']';
+      if (!isO(u)) { m.f(p, 'muss ein Objekt sein'); return; }
+      if (!isS(u.id) || !ID_RE.test(u.id)) m.f(p + '.id', 'fehlt oder enthält ungültige Zeichen'); else utIds.push(u.id);
+      if (!isS(u.titel)) m.f(p + '.titel', 'fehlt');
+      if (!isS(u.kurzname)) m.f(p + '.kurzname', 'fehlt (steht im Roten Faden)');
+      strings(u.ziele, p + '.ziele', m);
+    });
+    eindeutig(utIds, 'unterthemen', m, 'Unterthema-ID');
+
+    const sIds = isA(d.stunden) ? d.stunden : null;
+    if (!sIds) m.f('stunden', 'fehlt oder ist keine Liste');
+    else {
+      sIds.forEach((id, i) => { if (!isS(id) || !ID_RE.test(id)) m.f('stunden[' + i + ']', 'muss eine gültige Stunden-ID sein'); });
+      eindeutig(sIds, 'stunden', m, 'Stunden-ID');
+      if (ctx && ctx.stundenIds) {
+        sIds.forEach((id) => { if (!ctx.stundenIds.has(id)) m.w('stunden', 'Stunde "' + id + '" ist gelistet, hat aber noch kein Dokument'); });
+        ctx.stundenIds.forEach((id) => { if (!sIds.includes(id)) m.w('stunden', 'Dokument "' + id + '" liegt vor, steht aber nicht in der Liste'); });
+      }
+      if (d.geplanteStunden !== undefined && isN(d.geplanteStunden) && d.geplanteStunden !== sIds.length) {
+        m.w('geplanteStunden', d.geplanteStunden + ' geplant, ' + sIds.length + ' gelistet');
+      }
+    }
+    if (d.advanceOrganizer !== undefined) {
+      const a = d.advanceOrganizer;
+      if (!isO(a)) m.f('advanceOrganizer', 'muss ein Objekt sein');
+      else { strings(a.stationen, 'advanceOrganizer.stationen', m, true); strings(a.ziele, 'advanceOrganizer.ziele', m); }
+    }
+    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
+    if (!isS(d.quelle)) m.w('quelle', 'fehlt (woher kommt der Plan?)');
+    return m.liste;
+  }
+
+  function pruefeStunde(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.titel)) m.f('titel', 'fehlt');
+    const utIds = ctx && ctx.reihe && isA(ctx.reihe.unterthemen) ? ctx.reihe.unterthemen.map((u) => u && u.id) : null;
+    if (!isS(d.unterthemaId)) m.f('unterthemaId', 'fehlt');
+    else if (utIds && !utIds.includes(d.unterthemaId)) m.f('unterthemaId', '"' + d.unterthemaId + '" kommt in der Reihe nicht vor');
+    if (!isS(d.tagesziel)) m.w('tagesziel', 'fehlt');
+    if (!isN(d.minuten) || d.minuten <= 0) m.f('minuten', 'muss positive Zahl sein');
+
+    if (!isA(d.phasen)) { m.f('phasen', 'fehlt oder ist keine Liste'); return m.liste; }
+    if (d.phasen.length === 0) m.w('phasen', 'noch keine Phasen (Stunde nur als Rahmen angelegt)');
+    const phasenIds = [], auftragIds = [];
+    let summe = 0;
+    d.phasen.forEach((p, i) => {
+      const pp = 'phasen[' + i + ']';
+      if (!isO(p)) { m.f(pp, 'muss ein Objekt sein'); return; }
+      if (!isS(p.id) || !ID_RE.test(p.id)) m.f(pp + '.id', 'fehlt oder enthält ungültige Zeichen'); else phasenIds.push(p.id);
+      if (!isS(p.titel)) m.f(pp + '.titel', 'fehlt');
+      if (!isS(p.sozialform)) m.w(pp + '.sozialform', 'fehlt');
+      if (!isN(p.minuten) || p.minuten <= 0) m.f(pp + '.minuten', 'muss positive Zahl sein'); else summe += p.minuten;
+      if (p.unterthemaId !== undefined && utIds && !utIds.includes(p.unterthemaId)) m.f(pp + '.unterthemaId', 'kommt in der Reihe nicht vor');
+      if (!isA(p.auftraege)) m.f(pp + '.auftraege', 'fehlt oder ist keine Liste');
+      else p.auftraege.forEach((a, j) => {
+        const pa = pp + '.auftraege[' + j + ']';
+        if (!isO(a)) { m.f(pa, 'muss ein Objekt sein'); return; }
+        if (!isS(a.id) || !ID_RE.test(a.id)) m.f(pa + '.id', 'fehlt oder enthält ungültige Zeichen'); else auftragIds.push(a.id);
+        if (!isS(a.text)) m.f(pa + '.text', 'fehlt');
+        if (a.ebene !== 1 && a.ebene !== 2) m.f(pa + '.ebene', 'muss 1 oder 2 sein');
+        if (a.symbole !== undefined) strings(a.symbole, pa + '.symbole', m);
+        if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
+      });
+      if (p.folien !== undefined) {
+        if (!isA(p.folien)) m.f(pp + '.folien', 'muss eine Liste sein');
+        else p.folien.forEach((fo, j) => { if (!isO(fo) || !isS(fo.id) || !isS(fo.typ)) m.f(pp + '.folien[' + j + ']', 'braucht id und typ'); });
+      }
+    });
+    eindeutig(phasenIds, 'phasen', m, 'Phasen-ID');
+    eindeutig(auftragIds, 'phasen', m, 'Auftrags-ID');
+    if (isN(d.minuten) && d.phasen.length && summe !== d.minuten) m.w('minuten', 'Phasen ergeben ' + summe + ' min, Stunde nennt ' + d.minuten + ' min');
+    return m.liste;
+  }
+
+  function pruefeKalender(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!/^\d{4}-\d{2}$/.test(d.schuljahr || '')) m.f('schuljahr', 'muss Form 2026-27 haben');
+    if (!isS(d.quelle)) m.w('quelle', 'fehlt');
+    if (!isS(d.abgerufen)) m.w('abgerufen', 'fehlt');
+    if (!isA(d.ereignisse)) { m.f('ereignisse', 'fehlt oder ist keine Liste'); return m.liste; }
+    const uids = [];
+    d.ereignisse.forEach((e, i) => {
+      const p = 'ereignisse[' + i + ']';
+      if (!isO(e)) { m.f(p, 'muss ein Objekt sein'); return; }
+      if (!isS(e.uid)) m.f(p + '.uid', 'fehlt'); else uids.push(e.uid);
+      if (!isDatum(e.von)) m.f(p + '.von', 'muss YYYY-MM-DD sein');
+      if (!isDatum(e.bis)) m.f(p + '.bis', 'muss YYYY-MM-DD sein');
+      if (isDatum(e.von) && isDatum(e.bis) && e.bis < e.von) m.f(p + '.bis', 'liegt vor "von"');
+      if (!isS(e.titel)) m.f(p + '.titel', 'fehlt');
+      if (!ARTEN.includes(e.art)) m.f(p + '.art', 'muss eine von ' + ARTEN.join(', ') + ' sein');
+    });
+    eindeutig(uids, 'ereignisse', m, 'UID');
+    return m.liste;
+  }
+
+  function pruefeFeiertage(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isA(d.tage)) { m.f('tage', 'fehlt oder ist keine Liste'); return m.liste; }
+    d.tage.forEach((t, i) => {
+      if (!isO(t) || !isDatum(t.datum)) m.f('tage[' + i + '].datum', 'muss YYYY-MM-DD sein');
+      if (!isO(t) || !isS(t.name)) m.f('tage[' + i + '].name', 'fehlt');
+    });
+    if (d.geprueft !== true) m.w('geprueft', 'Liste ist noch nicht gegen eine offizielle Quelle geprüft');
+    return m.liste;
+  }
+
+  // ---- Lernweg und Roter Faden -------------------------------------------------
+
+  function anzahlAuftraege(stunde) {
+    return (stunde.phasen || []).reduce((a, p) => a + ((p && p.auftraege) || []).length, 0);
+  }
+
+  // Ordnet die Stunden einer Reihe den Unterthemen zu (Reihenfolge = Listenreihenfolge).
+  function lernweg(reihe, stunden) {
+    const ut = (reihe.unterthemen || []).map((u) => ({ ...u, stunden: [], auftraege: 0, minuten: 0 }));
+    const nachId = new Map(ut.map((u) => [u.id, u]));
+    const lose = [];
+    (reihe.stunden || []).forEach((id) => {
+      const s = stunden[id];
+      if (!s) { lose.push({ id, grund: 'Dokument fehlt' }); return; }
+      const u = nachId.get(s.unterthemaId);
+      if (!u) { lose.push({ id, titel: s.titel, grund: 'unterthemaId unbekannt' }); return; }
+      const n = anzahlAuftraege(s);
+      u.stunden.push({ id, titel: s.titel, minuten: s.minuten || 0, auftraege: n, tagesziel: s.tagesziel });
+      u.auftraege += n;
+      u.minuten += s.minuten || 0;
+    });
+    return { unterthemen: ut, lose };
+  }
+
+  // Zustand des Roten Fadens, wenn die Klasse bei Stunde Nummer `position` steht
+  // (0-basiert, gezählt über alle zugeordneten Stunden in Reihenfolge).
+  // Füllstand = erledigte Aufträge des Unterthemas / alle Aufträge des Unterthemas.
+  // Vorschau: alle Aufträge früherer Stunden gelten als erledigt.
+  function faden(weg, position) {
+    const flach = [];
+    weg.unterthemen.forEach((u, ui) => u.stunden.forEach((s) => flach.push({ ui, auftraege: s.auftraege })));
+    if (flach.length === 0) return null;
+    const pos = Math.max(0, Math.min(position, flach.length - 1));
+    const aktuell = flach[pos].ui;
+    const fertigImAktuellen = flach.slice(0, pos).filter((x) => x.ui === aktuell).reduce((a, x) => a + x.auftraege, 0);
+    const gesamt = weg.unterthemen[aktuell].auftraege;
+    return {
+      position: pos,
+      aktuell,
+      fuellstand: gesamt > 0 ? fertigImAktuellen / gesamt : 0,
+      punkte: weg.unterthemen.map((u, ui) => ({ id: u.id, kurzname: u.kurzname, titel: u.titel, zustand: ui < aktuell ? 'erledigt' : ui === aktuell ? 'aktuell' : 'kommend' })),
+    };
+  }
+
+  // ---- Kalender ------------------------------------------------------------------
+
+  const tageZwischen = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+  function datumDe(iso) { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; }
+
+  function bereichDe(e) {
+    return e.von === e.bis ? datumDe(e.von) : datumDe(e.von) + ' bis ' + datumDe(e.bis);
+  }
+
+  function datumEn(iso) {
+    const mon = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const [y, m, d] = iso.split('-').map(Number);
+    const suffix = d % 100 >= 11 && d % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[d % 10] || 'th');
+    return mon[m - 1] + ' ' + d + suffix + ', ' + y;
+  }
+
+  root.UO = {
+    ARTEN, WOCHENTAGE,
+    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeKalender, pruefeFeiertage,
+    lernweg, faden, anzahlAuftraege, tageZwischen, datumDe, datumEn, bereichDe,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
+})(typeof window !== 'undefined' ? window : globalThis);

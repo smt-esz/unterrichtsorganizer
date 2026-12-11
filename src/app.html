@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unterrichtsorganizer</title>
+<meta name="claude:search" content="Planungsseite für Unterrichtsreihen: zeigt Reihen mit Lernweg, Rotem Faden und Stunden, den Schulkalender mit unterrichtsfreien Tagen und eine Prüfansicht für die gespeicherten Daten. Die Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root { --f:#5E3144; --text:#1d1b1e; --muted:#5d5a60; --line:#d9d4da; --bg:#faf8f9; --ok:#1c6b3a; --warn:#8a5a00; --err:#a3201f; }
+* { box-sizing: border-box; }
+body { margin:0; font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); letter-spacing:-0.005em; font-size:17px; line-height:1.4; }
+h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-variant:small-caps; margin:0 0 .4em; }
+header { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); background:#fff; }
+header h1 { font-size:1.35rem; margin:0; }
+nav { display:flex; gap:4px; }
+nav a { padding:6px 12px; border-radius:6px; color:var(--text); text-decoration:none; border:1px solid transparent; }
+nav a[aria-current="page"] { border-color:var(--f); background:color-mix(in srgb,var(--f) 10%,white); font-weight:600; }
+nav a:focus-visible, select:focus-visible, input:focus-visible, button:focus-visible { outline:3px solid var(--f); outline-offset:2px; }
+#status { margin-left:auto; font-size:.9rem; color:var(--muted); }
+main { max-width:1100px; margin:0 auto; padding:20px; }
+.leer { padding:28px; border:1px dashed var(--line); border-radius:8px; background:#fff; color:var(--muted); }
+.reihe-kopf { border-left:12px solid var(--f); padding:4px 0 4px 16px; margin-bottom:20px; }
+.reihe-kopf p { margin:.2em 0; }
+.pillen { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; padding:0; list-style:none; }
+.pillen li { background:color-mix(in srgb,var(--f) 10%,white); border-radius:14px; padding:2px 10px; font-size:.92rem; }
+.pfad { display:flex; gap:10px; overflow-x:auto; padding:6px 2px 14px; margin:0; list-style:none; counter-reset:u; }
+.pfad > li { min-width:210px; max-width:260px; flex:1 0 210px; background:#fff; border:1px solid var(--line); border-top:6px solid var(--f); border-radius:8px; padding:10px 12px; }
+.pfad .nr { font-family:Georgia,serif; font-weight:700; font-size:1.6rem; color:var(--f); line-height:1; }
+.pfad h3 { font-size:1.02rem; margin:.2em 0 .3em; }
+.pfad .zahl { font-size:.88rem; color:var(--muted); }
+.pfad ol { margin:.5em 0 0; padding-left:1.2em; font-size:.92rem; }
+.pfad .ohne { color:var(--warn); font-size:.92rem; margin-top:.5em; }
+.hinweis { padding:8px 12px; border-radius:6px; margin:10px 0; font-size:.95rem; }
+.hinweis.warn { background:#fff3d6; border:1px solid #e8c46a; color:#5a3d00; }
+.hinweis.err { background:#fde3e2; border:1px solid #e19a97; color:#7a1210; }
+.hinweis.ok { background:#e2f3e8; border:1px solid #93c9a5; color:#14502b; }
+.vorschau { margin-top:26px; }
+.vorschau label { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:6px 0 12px; }
+input[type=range] { flex:1 1 260px; accent-color:var(--f); }
+.folie { container-type:inline-size; position:relative; aspect-ratio:16/9; background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden; max-width:880px; }
+.folie .rand { position:absolute; left:0; top:0; bottom:0; width:1.25cqw; background:var(--f); }
+.folie .datum { position:absolute; right:3cqw; top:2.2cqw; font-size:1.9cqw; color:var(--muted); }
+.folie .inhalt { position:absolute; left:5cqw; right:5cqw; top:7cqw; bottom:11cqw; }
+.folie h2 { font-size:4.2cqw; color:var(--f); }
+.folie ol { margin:0; padding-left:3cqw; font-size:2.6cqw; line-height:1.45; }
+.folie ol li[aria-current="step"] { font-weight:700; color:var(--f); }
+.faden { position:absolute; left:3cqw; right:3cqw; bottom:2.4cqw; display:flex; align-items:center; gap:1.2cqw; font-size:1.9cqw; white-space:nowrap; }
+.faden .punkt { width:1.3cqw; height:1.3cqw; border-radius:50%; border:.3cqw solid var(--f); flex:0 0 auto; }
+.faden .punkt.voll { background:var(--f); }
+.faden .nachbar { color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:16cqw; }
+.faden .nachbar.davor::before { content:"\2713\00a0"; color:var(--f); font-weight:700; }
+.faden .kapsel { position:relative; flex:0 0 28cqw; height:4.2cqw; border:.3cqw solid var(--f); border-radius:2.1cqw; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text); }
+.faden .kapsel .fuell { position:absolute; inset:0 auto 0 0; background:color-mix(in srgb,var(--f) 28%,white); }
+.faden .kapsel span { position:relative; padding:0 1.5cqw; overflow:hidden; text-overflow:ellipsis; }
+.faden .platz { flex:1 1 0; }
+.tabelle { width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
+.tabelle th,.tabelle td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+.tabelle th { background:#f1edf0; position:sticky; top:0; }
+.art { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.82rem; background:#eee; white-space:nowrap; }
+.art.ferien { background:#d6e8fb; } .art.frei { background:#fbe0b8; } .art.feiertag { background:#f6c9d0; }
+.art.projektwoche { background:#d8f0d2; } .art.klausur { background:#e5d5f3; } .art.verkuerzt { background:#fff1a8; }
+.werkzeug { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
+select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+.meld { margin:0; padding-left:1.1em; font-size:.92rem; }
+.meld .fehler { color:var(--err); } .meld .warnung { color:var(--warn); }
+.dok { background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin:6px 0; }
+.dok code { font-size:.9rem; }
+.dok.ok { border-left:6px solid var(--ok); } .dok.w { border-left:6px solid #e0a82e; } .dok.f { border-left:6px solid var(--err); }
+.klein { color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Unterrichtsorganizer</h1>
+  <nav aria-label="Ansichten">
+    <a href="#reihen" data-v="reihen">Reihen</a>
+    <a href="#kalender" data-v="kalender">Kalender</a>
+    <a href="#pruefung" data-v="pruefung">Prüfung</a>
+  </nav>
+  <div id="status" role="status" aria-live="polite">Verbinde mit der Datenbank ...</div>
+</header>
+<main id="main"></main>
+<script>
+/*CORE*/
+</script>
+<script>
+(function () {
+  'use strict';
+  const UO = window.UO;
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const subs = new Map();
+  let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle';
+
+  const el = (tag, attrs, ...kinder) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? '' : v);
+    }
+    kinder.flat().forEach((c) => { if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
+    return e;
+  };
+  const status = (t) => { document.getElementById('status').textContent = t; };
+
+  // ---- Datenzugriff ------------------------------------------------------------
+  function sub(key, ref, fn) {
+    if (subs.has(key)) return;
+    subs.set(key, ref.onSnapshot(fn, (e) => { S.fehler.push(key + ': ' + (e && e.code)); status('Lesefehler (' + (e && e.code) + ')'); planRender(); }));
+  }
+  const daten = (d) => ({ id: d.id, ...(d.data() || {}) });
+
+  function starten() {
+    const timer = setTimeout(() => status('Daten noch nicht erreichbar. Angemeldet in claude.ai?'), 10000);
+    sub('faecher', db.collection('faecher'), (snap) => {
+      clearTimeout(timer); S.geladen = true;
+      S.faecher = {}; snap.docs.forEach((d) => { S.faecher[d.id] = daten(d); });
+      Object.keys(S.faecher).forEach(fachAbonnieren);
+      status('Verbunden'); planRender();
+    });
+    sub('kalender', db.collection('kalender'), (snap) => { S.kalender = {}; snap.docs.forEach((d) => { S.kalender[d.id] = daten(d); }); planRender(); });
+    sub('feiertage', db.collection('feiertage'), (snap) => { S.feiertage = {}; snap.docs.forEach((d) => { S.feiertage[d.id] = daten(d); }); planRender(); });
+  }
+  function fachAbonnieren(f) {
+    sub('lg/' + f, db.collection('faecher/' + f + '/lerngruppen'), (snap) => {
+      S.lerngruppen[f] = {}; snap.docs.forEach((d) => { S.lerngruppen[f][d.id] = daten(d); }); planRender();
+    });
+    sub('re/' + f, db.collection('faecher/' + f + '/reihen'), (snap) => {
+      S.reihen[f] = {}; snap.docs.forEach((d) => { S.reihen[f][d.id] = daten(d); reiheAbonnieren(f, d.id); }); planRender();
+    });
+  }
+  function reiheAbonnieren(f, r) {
+    sub('st/' + f + '/' + r, db.collection('faecher/' + f + '/reihen/' + r + '/stunden'), (snap) => {
+      const k = f + '/' + r; S.stunden[k] = {}; snap.docs.forEach((d) => { S.stunden[k][d.id] = daten(d); }); planRender();
+    });
+  }
+
+  // ---- Rendern -----------------------------------------------------------------
+  let planer = null;
+  function planRender() { clearTimeout(planer); planer = setTimeout(render, 120); }
+
+  function render() {
+    const hash = location.hash.replace('#', '');
+    ansicht = ['reihen', 'kalender', 'pruefung'].includes(hash) ? hash : 'reihen';
+    document.querySelectorAll('nav a').forEach((a) => { if (a.dataset.v === ansicht) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const main = document.getElementById('main');
+    const aktiv = document.activeElement;
+    const fokusId = aktiv && aktiv.id;
+    main.replaceChildren(ansicht === 'reihen' ? ansichtReihen() : ansicht === 'kalender' ? ansichtKalender() : ansichtPruefung());
+    if (fokusId) { const n = document.getElementById(fokusId); if (n) n.focus(); }
+  }
+
+  function alleReihen() {
+    const l = [];
+    Object.keys(S.reihen).sort().forEach((f) => Object.keys(S.reihen[f]).sort().forEach((r) => l.push({ fach: f, id: r, d: S.reihen[f][r] })));
+    return l;
+  }
+
+  function ansichtReihen() {
+    const wurzel = el('div');
+    const liste = alleReihen();
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    if (liste.length === 0) {
+      return el('div', { class: 'leer' }, el('strong', {}, 'Noch keine Reihe in der Datenbank. '),
+        'Ein Fachprojekt schreibt sie unter faecher/<fach>/reihen/<reiheId>. Die Prompts dafür stehen im Repo (Ordner prompts).');
+    }
+    let akt = liste.find((x) => x.fach === sel.fach && x.id === sel.reihe) || liste[0];
+    sel = { fach: akt.fach, reihe: akt.id };
+    const fachDoc = S.faecher[akt.fach] || {};
+    document.documentElement.style.setProperty('--f', /^#[0-9A-Fa-f]{6}$/.test(fachDoc.farbe || '') ? fachDoc.farbe : '#5E3144');
+
+    const auswahl = el('select', { id: 'reihenwahl', 'aria-label': 'Reihe wählen', onchange: (e) => {
+      const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
+      liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x === akt }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id))));
+    wurzel.append(el('div', { class: 'werkzeug' }, auswahl));
+
+    const r = akt.d;
+    const stunden = S.stunden[akt.fach + '/' + akt.id] || {};
+    wurzel.append(el('div', { class: 'reihe-kopf' },
+      el('h2', {}, r.titel || akt.id),
+      el('p', { class: 'klein' }, 'Jahrgang ', String(r.jahrgang === undefined ? '?' : r.jahrgang), ' · ', (r.stunden || []).length, ' Stunden gelistet', r.quelle ? ' · Quelle: ' + r.quelle : ''),
+      r.leitfrage ? el('p', {}, el('strong', {}, 'Leitfrage: '), r.leitfrage) : null,
+      Array.isArray(r.ziele) && r.ziele.length ? el('ul', { class: 'pillen' }, r.ziele.map((z) => el('li', {}, z))) : null));
+
+    const meld = UO.pruefeReihe(r, { fach: akt.fach, stundenIds: new Set(Object.keys(stunden)) });
+    const nF = meld.filter((m) => m.level === 'fehler').length, nW = meld.length - nF;
+    if (nF) wurzel.append(el('div', { class: 'hinweis err' }, nF + ' Fehler und ' + nW + ' Warnungen in dieser Reihe. Details in der Ansicht Prüfung.'));
+    else if (nW) wurzel.append(el('div', { class: 'hinweis warn' }, nW + ' Warnungen. Details in der Ansicht Prüfung.'));
+    if (Array.isArray(r.unsicher) && r.unsicher.length) {
+      wurzel.append(el('div', { class: 'hinweis warn' }, el('strong', {}, 'Unsicher laut Projekt: '), el('ul', { class: 'meld' }, r.unsicher.map((u) => el('li', {}, u)))));
+    }
+
+    if (!Array.isArray(r.unterthemen) || !r.unterthemen.length) { wurzel.append(el('div', { class: 'leer' }, 'Reihe hat keine Unterthemen.')); return wurzel; }
+    const weg = UO.lernweg(r, stunden);
+    wurzel.append(el('h3', {}, 'Lernweg (' + weg.unterthemen.length + ' Unterthemen)'));
+    wurzel.append(el('ol', { class: 'pfad' }, weg.unterthemen.map((u, i) => el('li', {},
+      el('div', { class: 'nr' }, String(i + 1)),
+      el('h3', {}, u.titel || u.id),
+      el('div', { class: 'zahl' }, u.stunden.length + ' Stunden · ' + u.auftraege + ' Aufträge · ' + u.minuten + ' min'),
+      u.stunden.length ? el('ol', {}, u.stunden.map((s) => el('li', {}, s.titel || s.id))) : el('div', { class: 'ohne' }, 'Noch keine Stunde zugeordnet')))));
+    if (weg.lose.length) {
+      wurzel.append(el('div', { class: 'hinweis warn' }, 'Nicht zuordenbar: ', weg.lose.map((x) => x.id + ' (' + x.grund + ')').join(', ')));
+    }
+
+    const gesamt = weg.unterthemen.reduce((a, u) => a + u.stunden.length, 0);
+    if (gesamt > 0) {
+      vorschauPos = Math.min(vorschauPos, gesamt - 1);
+      const box = el('div');
+      const zeichne = () => {
+        const fz = UO.faden(weg, vorschauPos);
+        box.replaceChildren(folie(fz, weg, r, fachDoc));
+        txt.textContent = 'Stunde ' + (vorschauPos + 1) + ' von ' + gesamt;
+      };
+      const txt = el('span');
+      const regler = el('input', { type: 'range', min: 0, max: gesamt - 1, value: vorschauPos, id: 'pos', 'aria-label': 'Position der Klasse in der Reihe',
+        oninput: (e) => { vorschauPos = Number(e.target.value); zeichne(); } });
+      wurzel.append(el('section', { class: 'vorschau' },
+        el('h3', {}, 'Roter Faden (Vorschau)'),
+        el('p', { class: 'klein' }, 'Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Echte Füllstände kommen mit Paket 4.'),
+        el('label', {}, 'Klasse steht bei', regler, txt), box));
+      zeichne();
+    }
+    return wurzel;
+  }
+
+  function folie(fz, weg, reihe, fachDoc) {
+    const en = fachDoc.sprache === 'en';
+    const heute = new Date().toISOString().slice(0, 10);
+    const faden = el('div', { class: 'faden', role: 'img', 'aria-label': 'Roter Faden: aktuell ' + weg.unterthemen[fz.aktuell].titel });
+    const p = fz.punkte, a = fz.aktuell;
+    const punkt = (voll) => el('span', { class: 'punkt' + (voll ? ' voll' : ''), 'aria-hidden': 'true' });
+    for (let i = 0; i < a - 1; i++) faden.append(punkt(true));
+    if (a - 1 >= 0) faden.append(el('span', { class: 'nachbar davor' }, p[a - 1].kurzname || p[a - 1].titel));
+    faden.append(el('span', { class: 'kapsel' }, el('span', { class: 'fuell', style: 'width:' + Math.round(fz.fuellstand * 100) + '%' }), el('span', {}, p[a].kurzname || p[a].titel)));
+    if (a + 1 < p.length) faden.append(el('span', { class: 'nachbar' }, p[a + 1].kurzname || p[a + 1].titel));
+    faden.append(el('span', { class: 'platz' }));
+    for (let i = a + 2; i < p.length; i++) faden.append(punkt(false));
+    return el('div', { class: 'folie' },
+      el('div', { class: 'rand' }),
+      el('div', { class: 'datum' }, en ? UO.datumEn(heute) : UO.datumDe(heute)),
+      el('div', { class: 'inhalt' }, el('h2', {}, en ? 'Where are we?' : 'Wo sind wir?'),
+        el('ol', {}, weg.unterthemen.map((u, i) => el('li', i === a ? { 'aria-current': 'step' } : {}, u.titel || u.id)))),
+      faden);
+  }
+
+  function ansichtKalender() {
+    const wurzel = el('div');
+    const ids = Object.keys(S.kalender).sort();
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    if (!ids.length) return el('div', { class: 'leer' }, 'Noch kein Kalender in der Datenbank (Dokument kalender/<schuljahr>).');
+    const k = S.kalender[ids[ids.length - 1]];
+    wurzel.append(el('h2', {}, 'Schuljahr ' + k.schuljahr),
+      el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.'));
+    const wahl = el('select', { id: 'artwahl', 'aria-label': 'Art filtern', onchange: (e) => { kalFilter = e.target.value; render(); } },
+      ['alle', 'unterrichtsfrei'].concat(UO.ARTEN).map((a) => el('option', { value: a, selected: a === kalFilter }, a === 'unterrichtsfrei' ? 'unterrichtsfrei (Ferien, frei, Feiertag)' : a)));
+    wurzel.append(el('div', { class: 'werkzeug' }, el('label', {}, 'Zeigen: ', wahl)));
+    const frei = ['ferien', 'frei', 'feiertag'];
+    const ev = (k.ereignisse || []).filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter));
+    const heute = new Date().toISOString().slice(0, 10);
+    const t = el('table', { class: 'tabelle' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
+      el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { style: 'opacity:.55' } : {},
+        el('td', {}, UO.bereichDe(e)), el('td', {}, String(UO.tageZwischen(e.von, e.bis) + 1)),
+        el('td', {}, el('span', { class: 'art ' + e.art }, e.art)), el('td', {}, e.titel), el('td', {}, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
+    wurzel.append(t);
+    const fk = Object.keys(S.feiertage).sort();
+    if (fk.length) {
+      wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Gesetzliche Feiertage Sachsen'));
+      fk.forEach((j) => {
+        const d = S.feiertage[j];
+        if (!d.geprueft) wurzel.append(el('div', { class: 'hinweis warn' }, j + ': ' + (d.hinweis || 'ungeprüft')));
+        wurzel.append(el('p', {}, (d.tage || []).map((x) => UO.datumDe(x.datum) + ' ' + x.name).join(' · ')));
+      });
+    }
+    return wurzel;
+  }
+
+  function ansichtPruefung() {
+    const wurzel = el('div');
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    const zeilen = [];
+    const add = (pfad, liste) => zeilen.push({ pfad, liste });
+    Object.keys(S.faecher).sort().forEach((f) => {
+      add('faecher/' + f, UO.pruefeFach(S.faecher[f], { fach: f }));
+      Object.entries(S.lerngruppen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/lerngruppen/' + id, UO.pruefeLerngruppe(d, { fach: f })));
+      const titel = {};
+      Object.entries(S.reihen[f] || {}).forEach(([id, d]) => {
+        const st = S.stunden[f + '/' + id] || {};
+        const l = UO.pruefeReihe(d, { fach: f, stundenIds: new Set(Object.keys(st)) });
+        const norm = String(d.titel || '').trim().toLowerCase();
+        if (norm) { (titel[norm] = titel[norm] || []).push(id); }
+        add('faecher/' + f + '/reihen/' + id, l);
+        Object.entries(st).forEach(([sid, sd]) => add('faecher/' + f + '/reihen/' + id + '/stunden/' + sid, UO.pruefeStunde(sd, { fach: f, reihe: d })));
+      });
+      Object.entries(titel).forEach(([t, ids]) => { if (ids.length > 1) add('faecher/' + f + '/reihen', [{ level: 'fehler', pfad: '', text: 'Mögliche Dublette: Reihen ' + ids.join(', ') + ' tragen denselben Titel' }]); });
+    });
+    Object.entries(S.kalender).forEach(([id, d]) => add('kalender/' + id, UO.pruefeKalender(d, {})));
+    Object.entries(S.feiertage).forEach(([id, d]) => add('feiertage/' + id, UO.pruefeFeiertage(d, {})));
+
+    const nF = zeilen.reduce((a, z) => a + z.liste.filter((m) => m.level === 'fehler').length, 0);
+    const nW = zeilen.reduce((a, z) => a + z.liste.filter((m) => m.level === 'warnung').length, 0);
+    wurzel.append(el('h2', {}, 'Prüfung der Daten'),
+      el('div', { class: 'hinweis ' + (nF ? 'err' : nW ? 'warn' : 'ok') }, zeilen.length + ' Dokumente geprüft: ' + nF + ' Fehler, ' + nW + ' Warnungen.'));
+    if (S.fehler.length) wurzel.append(el('div', { class: 'hinweis err' }, 'Lesefehler: ' + S.fehler.join('; ')));
+    if (!zeilen.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Dokumente. Fachdokument faecher/<fach> zuerst schreiben, sonst sieht die App die darunter liegenden Reihen nicht.'));
+    zeilen.forEach((z) => {
+      const f = z.liste.filter((m) => m.level === 'fehler').length, w = z.liste.length - f;
+      wurzel.append(el('div', { class: 'dok ' + (f ? 'f' : w ? 'w' : 'ok') },
+        el('code', {}, z.pfad), ' ', el('span', { class: 'klein' }, f ? f + ' Fehler' : w ? w + ' Warnungen' : 'in Ordnung'),
+        z.liste.length ? el('ul', { class: 'meld' }, z.liste.map((m) => el('li', { class: m.level }, (m.pfad ? m.pfad + ': ' : '') + m.text))) : null));
+    });
+    return wurzel;
+  }
+
+  window.addEventListener('hashchange', render);
+  render();
+  (async () => {
+    try { db = await claude.use('db'); } catch (e) { db = null; }
+    if (!db) { status('Keine Datenbank. In claude.ai angemeldet?'); document.getElementById('main').replaceChildren(el('div', { class: 'leer' }, 'Die Seite braucht eine angemeldete claude.ai-Sitzung und die Datenbank-Fähigkeit.')); return; }
+    starten();
+  })();
+})();
+</script>
+</body>
+</html>

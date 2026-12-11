@@ -1,0 +1,258 @@
+{
+ "fach": {
+  "schemaVersion": 2,
+  "name": "Test",
+  "sprache": "de",
+  "farbe": "#5E3144"
+ },
+ "lerngruppe": {
+  "schemaVersion": 2,
+  "name": "Testgruppe",
+  "jahrgang": 11,
+  "wochenraster": [
+   {
+    "wochentag": "Mo",
+    "stunde": 3
+   },
+   {
+    "wochentag": "Do",
+    "stunde": 5
+   }
+  ]
+ },
+ "reihe": {
+  "schemaVersion": 2,
+  "titel": "TESTREIHE (Fixture, keine echten Inhalte)",
+  "jahrgang": 11,
+  "leitfrage": "Testfrage?",
+  "ziele": [
+   "Ziel A",
+   "Ziel B"
+  ],
+  "unterthemen": [
+   {
+    "id": "u1",
+    "titel": "Erstes Unterthema",
+    "kurzname": "Eins",
+    "ziele": [
+     "a"
+    ]
+   },
+   {
+    "id": "u2",
+    "titel": "Zweites Unterthema",
+    "kurzname": "Zwei",
+    "ziele": [
+     "b"
+    ]
+   },
+   {
+    "id": "u3",
+    "titel": "Drittes Unterthema",
+    "kurzname": "Drei",
+    "ziele": [
+     "c"
+    ]
+   },
+   {
+    "id": "u4",
+    "titel": "Viertes Unterthema",
+    "kurzname": "Vier",
+    "ziele": [
+     "d"
+    ]
+   }
+  ],
+  "stunden": [
+   "s01",
+   "s02",
+   "s03",
+   "s04"
+  ],
+  "advanceOrganizer": {
+   "stationen": [
+    "Eins",
+    "Zwei",
+    "Drei",
+    "Vier"
+   ],
+   "leitfrage": "Testfrage?",
+   "ziele": [
+    "I can test."
+   ]
+  },
+  "geplanteStunden": 4,
+  "quelle": "Fixture",
+  "unsicher": []
+ },
+ "stunden": {
+  "s01": {
+   "schemaVersion": 2,
+   "titel": "Stunde 1",
+   "unterthemaId": "u1",
+   "tagesziel": "Ziel 1",
+   "minuten": 45,
+   "phasen": [
+    {
+     "id": "p1",
+     "titel": "Einstieg",
+     "sozialform": "Plenum",
+     "minuten": 15,
+     "auftraege": [
+      {
+       "id": "a1",
+       "text": "Auftrag 1",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 1"
+      }
+     ],
+     "folien": [],
+     "material": []
+    },
+    {
+     "id": "p2",
+     "titel": "Arbeit",
+     "sozialform": "Partnerarbeit",
+     "minuten": 30,
+     "auftraege": [
+      {
+       "id": "a2",
+       "text": "Auftrag 2",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 2"
+      },
+      {
+       "id": "a3",
+       "text": "Auftrag 3",
+       "ebene": 2,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 3"
+      }
+     ],
+     "folien": [],
+     "material": []
+    }
+   ]
+  },
+  "s02": {
+   "schemaVersion": 2,
+   "titel": "Stunde 2",
+   "unterthemaId": "u1",
+   "tagesziel": "Ziel 2",
+   "minuten": 45,
+   "phasen": [
+    {
+     "id": "p1",
+     "titel": "Einstieg",
+     "sozialform": "Plenum",
+     "minuten": 20,
+     "auftraege": [
+      {
+       "id": "a1",
+       "text": "Auftrag 1",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 1"
+      }
+     ],
+     "folien": [],
+     "material": []
+    },
+    {
+     "id": "p2",
+     "titel": "Arbeit",
+     "sozialform": "Einzelarbeit",
+     "minuten": 25,
+     "auftraege": [
+      {
+       "id": "a2",
+       "text": "Auftrag 2",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 2"
+      }
+     ],
+     "folien": [],
+     "material": []
+    }
+   ]
+  },
+  "s03": {
+   "schemaVersion": 2,
+   "titel": "Stunde 3",
+   "unterthemaId": "u2",
+   "tagesziel": "Ziel 3",
+   "minuten": 45,
+   "phasen": [
+    {
+     "id": "p1",
+     "titel": "Einstieg",
+     "sozialform": "Plenum",
+     "minuten": 45,
+     "auftraege": [
+      {
+       "id": "a1",
+       "text": "Auftrag 1",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 1"
+      }
+     ],
+     "folien": [],
+     "material": []
+    }
+   ]
+  },
+  "s04": {
+   "schemaVersion": 2,
+   "titel": "Stunde 4",
+   "unterthemaId": "u4",
+   "tagesziel": "Ziel 4",
+   "minuten": 45,
+   "phasen": [
+    {
+     "id": "p1",
+     "titel": "Einstieg",
+     "sozialform": "Plenum",
+     "minuten": 45,
+     "auftraege": [
+      {
+       "id": "a1",
+       "text": "Auftrag 1",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 1"
+      },
+      {
+       "id": "a2",
+       "text": "Auftrag 2",
+       "ebene": 1,
+       "symbole": [
+        "edit"
+       ],
+       "erwartungshorizont": "EH 2"
+      }
+     ],
+     "folien": [],
+     "material": []
+    }
+   ]
+  }
+ }
+}

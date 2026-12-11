@@ -1,0 +1,69 @@
+// Oberflächentest mit Attrappe der Datenbank (kein echter Datenzugriff). Aufruf: node test/ui.mjs [ausgabeordner]
+import { readFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.argv[2] || '/tmp';
+mkdirSync(out, { recursive: true });
+const fx = JSON.parse(readFileSync(new URL('../fixtures/test-reihe.json', import.meta.url)));
+const kal = process.env.KAL ? JSON.parse(readFileSync(process.env.KAL)) : null;
+const feier = process.env.FEIER ? JSON.parse(readFileSync(process.env.FEIER)) : null;
+
+const store = {};
+const put = (p, d) => { store[p] = d; };
+put('faecher/test', fx.fach); put('faecher/test/lerngruppen/g1', fx.lerngruppe);
+put('faecher/test/reihen/r1', fx.reihe);
+for (const [id, s] of Object.entries(fx.stunden)) put('faecher/test/reihen/r1/stunden/' + id, s);
+if (kal) put('kalender/2026-27', kal);
+if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
+
+const browser = await chromium.launch();
+async function seite(daten, name) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const fehler = [];
+  page.on('pageerror', (e) => fehler.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
+  await page.addInitScript((d) => {
+    const store = d;
+    const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
+    const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
+    window.claude = { use: async (n) => n !== 'db' ? null : {
+      collection: (col) => ({ onSnapshot: (cb) => { setTimeout(() => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }), 5); return () => {}; } }),
+      doc: () => ({}),
+    } };
+  }, daten);
+  await page.goto(new URL('../dist/index.html', import.meta.url).href);
+  await page.waitForTimeout(600);
+  return { page, fehler };
+}
+
+// 1) Leere Datenbank
+{
+  const { page, fehler } = await seite({}, 'leer');
+  assert.match(await page.textContent('main'), /Noch keine Reihe/);
+  await page.screenshot({ path: out + '/ui-leer.png' });
+  assert.deepEqual(fehler, []); await page.close();
+}
+// 2) Fixture
+{
+  const { page, fehler } = await seite(store, 'voll');
+  const text = await page.textContent('main');
+  assert.match(text, /TESTREIHE/); assert.match(text, /Lernweg \(4 Unterthemen\)/);
+  assert.match(text, /Noch keine Stunde zugeordnet/);                       // u3 hat keine Stunde
+  const kapsel = await page.textContent('.faden .kapsel');
+  assert.match(kapsel, /Eins/);
+  await page.fill('#pos', '2'); await page.dispatchEvent('#pos', 'input');
+  assert.match(await page.textContent('.faden .kapsel'), /Zwei/);
+  assert.match(await page.textContent('.faden .nachbar.davor'), /Eins/);
+  await page.screenshot({ path: out + '/ui-reihe.png' });
+  await page.goto(page.url().split('#')[0] + '#pruefung'); await page.waitForTimeout(300);
+  assert.match(await page.textContent('main'), /Dokumente geprüft/);
+  await page.screenshot({ path: out + '/ui-pruefung.png', fullPage: true });
+  if (kal) { await page.goto(page.url().split('#')[0] + '#kalender'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Oktoberferien/);
+    await page.selectOption('#artwahl', 'unterrichtsfrei'); await page.waitForTimeout(300);
+    await page.screenshot({ path: out + '/ui-kalender.png', fullPage: true }); }
+  assert.deepEqual(fehler, []); await page.close();
+}
+await browser.close();
+console.log('UI-Test bestanden');

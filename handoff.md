@@ -98,7 +98,7 @@ Quelle: öffentlicher Nextcloud-Kalender der Schule, Titel "Jahresplan ESZ_2026 
 
 ## 6. Datenmodell v2
 
-Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und werden nie neu vergeben. Pfade so, dass jedes Fach einen abgeschlossenen Bereich hat.
+Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und werden nie neu vergeben. Pfade so, dass jedes Fach einen abgeschlossenen Bereich hat. Die Datenbank kennt Dokumente nur bei gerader Segmentzahl (`faecher/englisch` ist ein Dokument, `kalender/2026-27` ebenfalls). Ein Fachdokument `faecher/<fach>` muss existieren, sonst findet die App die Reihen darunter nicht.
 
 ```
 faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
@@ -130,10 +130,11 @@ faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   notiz, nachbereitet: bool }
 faecher/<fach>/termine/<id>                     { lerngruppeId?, typ, datum, titel }
 faecher/<fach>/ideen/<id>                       { reiheId?, text, quelle, status: "neu"|"uebernommen"|"verworfen" }
-app/kalender/<schuljahr>                        { schuljahr: "2026-27", quelle, abgerufen,
+kalender/<schuljahr>                            { schuljahr: "2026-27", quelle, abgerufen,
                                                   ereignisse: [ { uid, von, bis,                      // beide inklusive, YYYY-MM-DD
-                                                                  titel, art, jahrgaenge? } ] }       // ca. 150 Ereignisse, deutlich unter 256 KiB
-app/feiertage/<jahr>                            { tage: [ { datum, name } ] }                         // Sachsen, eigene Liste
+                                                                  titel, art, ganztaegig, jahrgaenge? } ] }  // art: ferien|frei|feiertag|projektwoche|klausur|verkuerzt|sonstiges
+                                                                                                              // 90 Ereignisse, rund 18 KiB
+feiertage/<jahr>                                { tage: [ { datum, name } ] }                         // Sachsen, eigene Liste
 live/tafel                                      { folieId, timer, t }        // nur Laufzeitzustand
 ```
 
@@ -190,7 +191,7 @@ Vorlagen für den Jahresplan (Leonart hat zwei Beispiele geliefert):
 * Leonarts eigener Plan (xlsx, Englisch LK 12, 2023/24): Spalten Schulwoche, Datum, Stoffeinheit, Bemerkungen/Leistungsnachweise. Klausuren und Vorabitur stehen in der Bemerkung. Zeile 7 hat vermutlich einen Tippfehler im Datum (28.08. bis 01.08.).
 * Std./Wo verstehe ich als Wochenstunden. Das ist nicht bestätigt.
 
-Für den Jahresplan braucht das Modell: Schuljahreskalender mit Wochen (KW, Datumsbereich), Ferien, Feiertage, Projektwochen (kommen aus `app/kalender`), Zeitraum je Lauf (`start`, `ende`), Lernbereichsnummer und Stundenumfang je Reihe. Der Jahresplan wird aus Kalender, Wochenraster und Läufen gerechnet, nicht von Hand geführt. Die Ferientermine in der docx gelten für 2025/26 und sind nicht die Quelle.
+Für den Jahresplan braucht das Modell: Schuljahreskalender mit Wochen (KW, Datumsbereich), Ferien, Feiertage, Projektwochen (kommen aus `kalender`), Zeitraum je Lauf (`start`, `ende`), Lernbereichsnummer und Stundenumfang je Reihe. Der Jahresplan wird aus Kalender, Wochenraster und Läufen gerechnet, nicht von Hand geführt. Die Ferientermine in der docx gelten für 2025/26 und sind nicht die Quelle.
 
 ## 11. Paketplan
 
@@ -225,6 +226,15 @@ Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von 
 * [ ] Mehrere Klassen pro Jahrgang (zum Beispiel Reli 7a und 7b)?
 * [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
 * [ ] Läuft Claude Code auf dem PC mit den Artifact-Werkzeugen (Werkzeuge mit "claude-artifacts" im Namen)?
+
+## 12a. Stand Paket 1 (11.12.2026)
+
+* Neue Seite "Unterrichtsorganizer" (Kennung `5ad89a5e-3582-428e-817f-18613acf5482`), Datenbank deklariert. Die Testseite bleibt getrennt.
+* Im Repo: `src/core.js` (Prüfung nach Schema v2, Lernweg, Roter Faden, Datumsformate), `src/app.html`, `tools/build.mjs` (baut `dist/index.html`), `tools/kalender_import.py`, `test/core.test.mjs` (15 Tests), `test/ui.mjs` (Oberflächentest mit Datenbank-Attrappe), `fixtures/test-reihe.json`, `prompts/`.
+* Geschrieben in die Datenbank: `kalender/2026-27` (90 Ereignisse), `feiertage/2026` und `feiertage/2027` (berechnet, ungeprüft).
+* Offen für die Abnahme: Die Fachprojekte schreiben Fach, Lerngruppe, Reihe und Stunden (Prompts in `prompts/`). Erst dann ist "zweiter Schreibvorgang aktualisiert statt zu duplizieren" mit echten Daten belegt. Die Seite meldet Dubletten (gleicher Titel, andere ID) in der Ansicht Prüfung.
+* Nicht gebaut: Läufe, echte Füllstände (Paket 4), Material (Paket 5). Der Rote Faden zeigt eine Vorschau mit Regler.
+* Nicht im Browser auf dem Tafel-Laptop geprüft. Die Oberfläche lief bisher nur in Chromium mit Attrappe der Datenbank.
 
 ## 13. Hinweise zur Zusammenarbeit
 

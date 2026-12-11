@@ -1,0 +1,116 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const UO = createRequire(import.meta.url)('../src/core.js');
+const fx = JSON.parse(readFileSync(new URL('../fixtures/test-reihe.json', import.meta.url)));
+const klon = (o) => JSON.parse(JSON.stringify(o));
+const fehler = (l) => l.filter((x) => x.level === 'fehler');
+
+test('Fixture ist gültig', () => {
+  assert.deepEqual(UO.pruefeFach(fx.fach, {}), []);
+  assert.deepEqual(UO.pruefeLerngruppe(fx.lerngruppe, {}), []);
+  const ctx = { fach: 'test', stundenIds: new Set(Object.keys(fx.stunden)) };
+  assert.deepEqual(UO.pruefeReihe(fx.reihe, ctx), []);
+  for (const [id, s] of Object.entries(fx.stunden)) assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }), [], id);
+});
+
+test('Reihe: doppelte Unterthema-ID, fehlende Pflichtfelder', () => {
+  const r = klon(fx.reihe); r.unterthemen[1].id = 'u1'; delete r.ziele;
+  const f = fehler(UO.pruefeReihe(r, {}));
+  assert.ok(f.some((x) => x.text.includes('doppelt')));
+  assert.ok(f.some((x) => x.pfad === 'ziele'));
+});
+
+test('Reihe: gelistete Stunde ohne Dokument ist Warnung, Dokument ohne Listeneintrag auch', () => {
+  const l = UO.pruefeReihe(fx.reihe, { stundenIds: new Set(['s01', 's02', 's03', 'sXX']) });
+  assert.equal(fehler(l).length, 0);
+  assert.ok(l.some((x) => x.level === 'warnung' && x.text.includes('"s04"')));
+  assert.ok(l.some((x) => x.level === 'warnung' && x.text.includes('"sXX"')));
+});
+
+test('Stunde: unbekannte unterthemaId ist Fehler', () => {
+  const s = klon(fx.stunden.s01); s.unterthemaId = 'u9';
+  assert.ok(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })).some((x) => x.pfad === 'unterthemaId'));
+});
+
+test('Stunde: doppelte Auftrags-ID über Phasen hinweg ist Fehler', () => {
+  const s = klon(fx.stunden.s01); s.phasen[1].auftraege[0].id = 'a1';
+  assert.ok(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })).some((x) => x.text.includes('"a1"')));
+});
+
+test('Stunde: Minutensumme weicht ab ist Warnung', () => {
+  const s = klon(fx.stunden.s01); s.phasen[0].minuten = 10;
+  const l = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.equal(fehler(l).length, 0);
+  assert.ok(l.some((x) => x.pfad === 'minuten'));
+});
+
+test('Stunde ohne Phasen ist nur Warnung (Rahmen)', () => {
+  const s = klon(fx.stunden.s01); s.phasen = [];
+  assert.equal(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })).length, 0);
+});
+
+test('Fach im Dokument weicht vom Pfad ab: Warnung', () => {
+  const r = klon(fx.reihe); r.fach = 'englisch';
+  assert.ok(UO.pruefeReihe(r, { fach: 'religion' }).some((x) => x.pfad === 'fach' && x.level === 'warnung'));
+});
+
+test('Falsche schemaVersion', () => {
+  const r = klon(fx.reihe); r.schemaVersion = 1;
+  assert.ok(fehler(UO.pruefeReihe(r, {})).some((x) => x.pfad === 'schemaVersion'));
+});
+
+test('Lernweg ordnet Stunden zu, Unterthema ohne Stunde bleibt leer', () => {
+  const w = UO.lernweg(fx.reihe, fx.stunden);
+  assert.deepEqual(w.unterthemen.map((u) => u.stunden.length), [2, 1, 0, 1]);
+  assert.deepEqual(w.unterthemen.map((u) => u.auftraege), [5, 1, 0, 2]);
+  assert.equal(w.lose.length, 0);
+});
+
+test('Lernweg meldet fehlende und unzuordenbare Stunden als lose', () => {
+  const st = klon(fx.stunden); delete st.s02; st.s03.unterthemaId = 'u9';
+  const w = UO.lernweg(fx.reihe, st);
+  assert.deepEqual(w.lose.map((x) => x.id), ['s02', 's03']);
+});
+
+test('Roter Faden: Füllstand und Zustände', () => {
+  const w = UO.lernweg(fx.reihe, fx.stunden);
+  const a = UO.faden(w, 0);
+  assert.equal(a.aktuell, 0); assert.equal(a.fuellstand, 0);
+  const b = UO.faden(w, 1); // s02 steht an, s01 (3 von 5 Aufträgen) ist erledigt
+  assert.equal(b.aktuell, 0); assert.equal(b.fuellstand, 3 / 5);
+  const c = UO.faden(w, 2); // s03 in u2
+  assert.equal(c.aktuell, 1); assert.equal(c.fuellstand, 0);
+  assert.deepEqual(c.punkte.map((p) => p.zustand), ['erledigt', 'aktuell', 'kommend', 'kommend']);
+  const d = UO.faden(w, 3); // u3 hat keine Stunde, s04 liegt in u4
+  assert.equal(d.aktuell, 3);
+  assert.deepEqual(d.punkte.map((p) => p.zustand), ['erledigt', 'erledigt', 'erledigt', 'aktuell']);
+});
+
+test('Roter Faden: Position außerhalb wird begrenzt, leere Reihe gibt null', () => {
+  const w = UO.lernweg(fx.reihe, fx.stunden);
+  assert.equal(UO.faden(w, 99).position, 3);
+  assert.equal(UO.faden(UO.lernweg(fx.reihe, {}), 0), null);
+});
+
+test('Kalender: gültig und Fehlerfälle', () => {
+  const k = { schemaVersion: 2, schuljahr: '2026-27', quelle: 'x', abgerufen: '2026-12-11', ereignisse: [
+    { uid: 'a', von: '2026-10-12', bis: '2026-10-25', titel: 'Oktoberferien', art: 'ferien' }] };
+  assert.deepEqual(UO.pruefeKalender(k, {}), []);
+  const k2 = klon(k); k2.ereignisse.push({ uid: 'a', von: '2026-10-30', bis: '2026-10-01', titel: 'x', art: 'unbekannt' });
+  const f = fehler(UO.pruefeKalender(k2, {}));
+  assert.ok(f.some((x) => x.text.includes('doppelt')));
+  assert.ok(f.some((x) => x.text.includes('liegt vor')));
+  assert.ok(f.some((x) => x.pfad.endsWith('.art')));
+});
+
+test('Datumsformate laut Handoff', () => {
+  assert.equal(UO.datumDe('2026-12-11'), '11.12.2026');
+  assert.equal(UO.datumEn('2026-12-11'), 'December 11th, 2026');
+  assert.equal(UO.datumEn('2026-12-01'), 'December 1st, 2026');
+  assert.equal(UO.datumEn('2026-12-02'), 'December 2nd, 2026');
+  assert.equal(UO.datumEn('2026-12-03'), 'December 3rd, 2026');
+  assert.equal(UO.datumEn('2026-12-12'), 'December 12th, 2026');
+  assert.equal(UO.datumEn('2026-12-22'), 'December 22nd, 2026');
+});
