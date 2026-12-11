@@ -56,6 +56,9 @@ faecher/<FACH-ID>/laeufe/<laufId>       { schemaVersion:2, lerngruppeId, reiheId
                                           position:{ stundeId, phaseId },          // nur beim laufenden Lauf
                                           unsicher:[] }
                                         ID zum Beispiel <lerngruppeId>-<reiheId>, bei Überlänge kürzen
+faecher/<FACH-ID>/termine/<terminId>    { schemaVersion:2, lerngruppeId, typ:"klausur"|"abgabe"|"rueckgabe"|"sonstiges",
+                                          datum:"JJJJ-MM-TT", titel, dauerMinuten, unsicher:[] }
+                                        Klausuren und Abgaben stehen nicht im Schulkalender, sondern hier.
 
 NAMEN UND WERTE
 - IDs: Reihe sprechend (individual-and-society), Unterthemen u01, u02 ..., Stunden s01, s02 ..., Phasen p1, p2 ..., Aufträge a1, a2 ... Auftrags-IDs sind innerhalb einer Stunde eindeutig, Phasen-IDs ebenfalls.
@@ -72,4 +75,5 @@ Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) u
 
 KALENDER (nur lesen)
 kalender/<schuljahr>, zum Beispiel kalender/2026-27, enthält den Schulkalender. von und bis sind beide inklusive, Format JJJJ-MM-TT. art ist aus dem Titel geraten und ungeprüft. jahrgaenge fehlt, wenn der Titel nicht eindeutig war: Dann gilt das Ereignis für alle oder ist unklar, frag mich im Zweifel. feiertage/<jahr> enthält die gesetzlichen Feiertage in Sachsen, berechnet und ungeprüft. Gibt es kalender/<schuljahr> für ein Jahr noch nicht, plane ohne und sag es mir.
+faecher/<FACH-ID>/kalenderentscheidungen/<lerngruppeId> (nur lesen) enthält meine Antworten, ob ein Kalenderereignis für die Gruppe Unterricht ausfallen lässt: entscheidungen.<ereignis-uid>.wirkung ist "ausfall", "keine" oder "verkuerzt" (dann mit minuten). Die schreibt die App, nicht du.
 ```
