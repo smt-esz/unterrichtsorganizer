@@ -305,3 +305,11 @@ Pakete (Modelle sind Einschätzung, nicht verifiziert):
 1 Layout, drei Richtungen (Opus 5.5) | 2 Dashboard (Opus 5.5) | 3 Termine und Fristen (Sonnet 5.5) | 4 Katalog mit Filter (Sonnet 5.5) | 5 Tafelfolien-Renderer (Opus 5.5) | 6 Editor mit Drag and Drop (Opus 5.5) | 7 Diese Einheit unterrichten (Opus 5.5) | 8 Advance-Organizer-Editor (Sonnet 5.5) | 9 Stundenfüller (Sonnet 5.5) | 10 Stoffverteilungsplan PDF (Opus 5.5) | 11 Prüfung auf echtem Gerät (Sonnet 5.5).
 
 Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Klausurdauer K2 bis K4, Sommernachtstraum, Uploads ins Englisch-Projekt, Religion-Ergebnis, PPTX-Export ja oder nein.
+
+## 14. Stand Paket 1 neu: Layout, drei Richtungen (11.12.2026)
+
+* Seite "Unterrichtsorganizer Layoutentwürfe" (Kennung `a5c6154b-deb3-4c3d-a60a-27f1c69b7d2a`), privat. Quelle `entwuerfe/vorlage.html`, gebaut mit `node tools/build-entwuerfe.mjs` nach `entwuerfe/index.html` (setzt die SOUL-Symbole als Sprite ein, 24er-Symbole mit `viewBox="-2.6 -2.6 29.2 29.2"`).
+* Drei Richtungen, je Dashboard, Katalog, Tafelfolie: A Schreibtisch (Seitenleiste, Wochenraster, Katalog als Tabelle), B Ein Tag, eine Spalte (nächster Tag groß, Fristen als Balken, Katalog mit Lernwegen), C Lerngruppen nebeneinander (Spalte je Lerngruppe, Karteikarten).
+* Daten: Reihen, Unterthemen, Stunde 3 von "Individual and Society", Kalender und Klausur 2 aus der Datenbank. Erfunden und als "Beispiel" markiert: Religionsstunden im Wochenplan, Blocknummern, Korrektur- und Notenfristen, Stand in "Wirklichkeit und Wahrheit".
+* Geprüft nur in Chromium (1280 und 400 px), ohne Webfont. Nicht auf iPad oder Tafel-Laptop.
+* Offen: Leonart wählt eine Richtung oder eine Mischung. Erst danach Arbeitsstand-Artefakt aktualisieren und Paket 2 beginnen.

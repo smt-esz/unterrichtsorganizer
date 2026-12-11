@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unterrichtsorganizer Layoutentwürfe</title>
+<meta name="claude:search" content="Drei Layoutentwürfe für eine Planungs-App für Unterricht: je Richtung ein Dashboard mit Wochenplan und Fristen, ein Katalog der Unterrichtsreihen mit Filter nach Fach und Jahrgang und eine Tafelfolie im 16:9-Format. Umschalter oben zwischen den Richtungen A, B und C. Weißer Grund, Georgia-Titel in Kapitälchen, Fachfarben Gelb und Lila.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#17151a);--ink:light-dark(#1d1b1e,#ece8ee);--mut:light-dark(#5d5a60,#aaa4ad);
+ --line:light-dark(#dcd7dd,#37323b);--soft:light-dark(#f6f4f6,#211e24);--card:light-dark(#ffffff,#1f1c22);
+ --en:#F2C230;--en-d:light-dark(#6E5200,#f2c230);--en-h:light-dark(#FDF3D3,#3a3217);
+ --re:light-dark(#5E3144,#c198a9);--re-h:light-dark(#F4EAEF,#33232b);--re-z:#C198A9;
+ --warn:light-dark(#8a5a00,#e8b54a);--ok:light-dark(#1c6b3a,#7cc995)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3","Segoe UI",system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-variant:small-caps;font-weight:700;margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--re);outline-offset:2px}
+.sym{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.15em}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.kopf{border-bottom:1px solid var(--line)}
+.kopf h1{font-size:clamp(32px,5vw,48px)}
+.kopf p{max-width:68ch;margin:.6em 0 0;color:var(--mut)}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.wahl button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.wahl button b{display:block;font-family:Georgia,serif;font-variant:small-caps;font-size:1.2rem}
+.wahl button span{display:block;color:var(--mut);font-size:.92rem;line-height:1.3;margin-top:2px}
+.wahl button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+@media(max-width:640px){.wahl{grid-template-columns:1fr}.wahl button span{display:none}}
+.hinweis{font-size:.88rem;color:var(--mut);margin-top:14px}
+.abschnitt{margin-top:34px}
+.abschnitt>h2{font-size:clamp(24px,3vw,30px)}
+.abschnitt>p{margin:.3em 0 12px;color:var(--mut);max-width:72ch}
+.rahmen{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);container-type:inline-size}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.9rem;min-height:36px;background:var(--card);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.knopf.leise{background:transparent;color:var(--ink);border-color:var(--line)}
+.en{--f:var(--en);--fd:var(--en-d);--fh:var(--en-h)}
+.re{--f:var(--re);--fd:var(--re);--fh:var(--re-h)}
+.neutral{--f:var(--mut);--fd:var(--mut);--fh:var(--soft)}
+.bsp{font-size:.78rem;color:var(--mut);font-style:italic}
+.reife{display:inline-block;font-size:.8rem;border-radius:6px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.reife.r-rahmen{border-color:var(--ok);color:var(--ok)}
+.reife.r-skizze{border-style:dashed}
+.reife.r-fehlt{border-color:var(--warn);color:var(--warn)}
+.scroll{overflow-x:auto}
+
+/* ---------- Tafelfolie (fest 16:9, immer weiß wie am Beamer) ---------- */
+.folie{container-type:inline-size;position:relative;aspect-ratio:16/9;background:#fff;color:#1d1b1e;overflow:hidden;border-radius:4px;border:1px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0/.12)}
+.folie .rand{position:absolute;inset:0 auto 0 0;width:1.25cqw;background:#F2C230}
+.folie .datum{position:absolute;right:3cqw;top:2.4cqw;font-size:1.8cqw;color:#5d5a60}
+.folie h3{position:absolute;left:5cqw;top:2.6cqw;right:24cqw;font-size:4.2cqw;color:#1d1b1e}
+.folie .nr{font-family:Georgia,serif;font-weight:700;color:#6E5200;font-size:3.6cqw;line-height:1}
+.folie .syms{display:flex;gap:.6cqw;color:#6E5200}
+.folie .syms .sym{width:3.2cqw;height:3.2cqw}
+.folie .ziel{border:.2cqw solid #6E5200;border-radius:1cqw;background:#FDF3D3;text-align:center;display:flex;align-items:center;justify-content:center}
+.folie .ziel small{display:block;font-variant:small-caps;font-family:Georgia,serif;font-weight:700;color:#6E5200;font-size:1.7cqw}
+.faden{position:absolute;left:3cqw;right:3cqw;bottom:2.2cqw;display:flex;align-items:center;gap:1.2cqw;font-size:1.8cqw;white-space:nowrap;color:#1d1b1e}
+.faden .pkt{width:1.3cqw;height:1.3cqw;border-radius:50%;border:.3cqw solid #6E5200;flex:none}
+.faden .pkt.voll{background:#6E5200}
+.faden .nb{color:#5d5a60}
+.faden .nb.davor::before{content:"\2713\00a0";color:#6E5200;font-weight:700}
+.faden .kap{position:relative;flex:0 0 26cqw;height:4cqw;border:.3cqw solid #6E5200;border-radius:2cqw;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700}
+.faden .kap i{position:absolute;inset:0 auto 0 0;background:#F2C230;opacity:.55}
+.faden .kap span{position:relative}
+.faden .platz{flex:1}
+.tafelplatz{max-width:960px}
+.unter{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.92rem;color:var(--mut)}
+
+/* Folie A: nach Vorlage, Ziel mittig, Liste */
+.fa .ziel{position:absolute;left:22cqw;right:22cqw;top:10.5cqw;height:8cqw;font-size:2.2cqw;padding:0 2cqw;line-height:1.25}
+.fa ol{position:absolute;left:5cqw;right:6cqw;top:22cqw;margin:0;padding:0;list-style:none;display:grid;gap:2.4cqw}
+.fa li{display:grid;grid-template-columns:4cqw 8cqw 1fr;align-items:center;gap:1cqw;font-size:2.6cqw;line-height:1.3}
+/* Folie B: Ziel als Band, große Aufträge */
+.fb h3{font-size:3.2cqw;top:2.8cqw}
+.fb .ziel{position:absolute;left:1.25cqw;right:0;top:8.4cqw;height:7.5cqw;border:0;border-radius:0;border-bottom:.2cqw solid #6E5200;font-size:2.4cqw;justify-content:flex-start;text-align:left;padding:0 4cqw;gap:2cqw}
+.fb .ziel small{font-size:2cqw}
+.fb ol{position:absolute;left:5cqw;right:5cqw;top:19cqw;margin:0;padding:0;list-style:none;display:grid;gap:2.8cqw}
+.fb li{display:grid;grid-template-columns:6cqw 1fr auto;align-items:start;gap:1.5cqw;font-size:3cqw;line-height:1.25}
+.fb .nr{font-size:5cqw}
+.fb .sf{position:absolute;right:3cqw;top:20cqw}
+/* Folie C: Karten nebeneinander */
+.fc .ziel{position:absolute;left:18cqw;right:18cqw;top:10cqw;height:8cqw;font-size:2.2cqw;padding:0 2cqw;line-height:1.25;border-style:dashed}
+.fc ol{position:absolute;left:5cqw;right:4cqw;top:21.5cqw;bottom:10cqw;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.fc li{border:.2cqw solid #d9d4da;border-top:1cqw solid #F2C230;border-radius:1cqw;padding:1.8cqw;display:flex;flex-direction:column;gap:1.4cqw;font-size:2.3cqw;line-height:1.3}
+.fc li .kopfz{display:flex;justify-content:space-between;align-items:center}
+
+/* ---------- Richtung A: Schreibtisch ---------- */
+.a{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:520px}
+.a-rail{background:var(--soft);border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:4px}
+.a-rail b{font-family:Georgia,serif;font-variant:small-caps;font-size:1.1rem;padding:0 10px 12px}
+.a-rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none}
+.a-rail a[aria-current]{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--ink)}
+.a-main{padding:20px 22px;display:grid;gap:20px;align-content:start}
+.a-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline}
+.a-top h3{font-size:1.6rem}
+.a-top span{color:var(--mut)}
+.a-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.a-woche{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.a-tag{border-right:1px solid var(--line);min-height:210px;display:flex;flex-direction:column}
+.a-tag:last-child{border-right:0}
+.a-tag h4{font-family:inherit;font-variant:normal;font-size:.9rem;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+.a-tag .ev{font-size:.8rem;color:var(--warn);padding:6px 10px 0}
+.a-std{margin:8px;border-radius:8px;padding:8px 10px;background:var(--fh);border-left:5px solid var(--f);font-size:.9rem;line-height:1.25}
+.a-std b{display:block}
+.a-std small{color:var(--mut)}
+.a-fr{border:1px solid var(--line);border-radius:10px}
+.a-fr h4,.a-plan h4{font-size:1.15rem;padding:10px 14px;border-bottom:1px solid var(--line)}
+.a-fr li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.a-fr li:last-child{border-bottom:0}
+.a-fr .tage{font-family:Georgia,serif;font-size:1.5rem;font-weight:700;text-align:right;line-height:1}
+.a-fr .tage small{display:block;font-size:.7rem;font-family:"Source Sans 3",sans-serif;font-weight:400;color:var(--mut)}
+.a-fr .was small{display:block;color:var(--mut);font-size:.85rem}
+ul.l{list-style:none;margin:0;padding:0}
+.a-plan{border:1px solid var(--line);border-radius:10px}
+.a-plan li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line)}
+.a-plan li:last-child{border-bottom:0}
+.a-plan .punkt{width:10px;height:10px;border-radius:50%;background:var(--f);display:inline-block;margin-right:8px}
+.a-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.a-filter input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--card);font-size:16px;flex:1 1 180px}
+table.kat{width:100%;border-collapse:collapse;font-size:.95rem}
+.kat th,.kat td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.kat th{font-weight:600;color:var(--mut);font-size:.85rem}
+.kat td:first-child{border-left:5px solid var(--f)}
+.kat .t{font-weight:700}
+.kat .t small{display:block;font-weight:400;color:var(--mut)}
+.mini{display:flex;gap:3px;align-items:center}
+.mini i{width:18px;height:6px;border-radius:3px;background:var(--f)}
+.mini i.h{background:transparent;border:1px dashed var(--mut)}
+@container (max-width:760px){
+ .a{grid-template-columns:1fr}
+ .a-rail{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .a-rail b{display:none}
+ .a-grid{grid-template-columns:1fr}
+ .a-woche{grid-template-columns:1fr}
+ .a-tag{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+}
+@container (max-width:600px){
+ .kat thead{display:none}.kat tr{display:grid;grid-template-columns:1fr auto;border-left:5px solid var(--f);border-bottom:1px solid var(--line);padding:6px 0}
+ .kat td{border:0;padding:3px 12px}.kat td:first-child{border:0;grid-column:1/-1}
+ .kat td.lauf{grid-column:1/-1}
+}
+
+/* ---------- Richtung B: Ein Tag, eine Spalte ---------- */
+.b{padding:clamp(18px,3cqw,36px);display:grid;gap:26px;max-width:980px}
+.b-nav{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.b-nav a{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.b-nav a[aria-current]{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ink)}
+.b-tag small{color:var(--mut);font-size:1rem}
+.b-tag h3{font-size:clamp(28px,5cqw,44px);margin-top:2px}
+.b-std{display:grid;grid-template-columns:5px minmax(0,1fr);gap:0 18px;margin-top:14px}
+.b-std .str{background:var(--f);border-radius:3px}
+.b-std h4{font-size:1.5rem}
+.b-std p{margin:.3em 0}
+.b-std .leer{border:1px dashed var(--warn);border-radius:10px;padding:10px 14px;color:var(--warn);margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.b-danach{display:grid;gap:0}
+.b-danach li{display:grid;grid-template-columns:7.5em 12px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.b-danach .p{width:12px;height:12px;border-radius:50%;background:var(--f);align-self:center}
+.b-danach small{color:var(--mut)}
+.b-sec h4{font-size:1.3rem;margin-bottom:10px}
+.b-fr li{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:4px 14px;align-items:end;padding:8px 0}
+.b-fr .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.b-fr .bar i{display:block;height:100%;background:var(--f);border-radius:5px}
+.b-fr .bar i.dring{background:var(--warn)}
+.b-fr .z{font-family:Georgia,serif;font-weight:700;font-size:1.6rem;text-align:right;line-height:1}
+.b-fr small{display:block;color:var(--mut)}
+.b-reihe{padding:16px 0;border-bottom:1px solid var(--line)}
+.b-reihe .k{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.b-reihe h4{font-size:1.35rem}
+.b-reihe .lf{color:var(--mut);font-style:italic;margin:.2em 0 10px}
+.weg{display:flex;align-items:flex-start;overflow-x:auto;padding:4px 2px 6px}
+.weg div{flex:1 0 92px;position:relative;text-align:center;font-size:.85rem;padding-top:26px}
+.weg div::before{content:"";position:absolute;top:8px;left:50%;right:-50%;height:3px;background:var(--f)}
+.weg div:last-child::before{display:none}
+.weg div::after{content:attr(data-n);position:absolute;top:0;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--f);font-size:.7rem;line-height:14px;font-weight:700}
+.weg.leer{color:var(--mut);font-size:.9rem;border-top:3px dashed var(--line);padding-top:8px;display:block}
+.b-tabs{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- Richtung C: Lerngruppen nebeneinander ---------- */
+.c{display:grid;gap:0}
+.c-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 18px;background:var(--ink);color:var(--bg)}
+.c-top b{font-family:Georgia,serif;font-variant:small-caps;font-size:1.15rem;margin-right:auto}
+.c-top a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;opacity:.75}
+.c-top a[aria-current]{opacity:1;font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.c-ticker{display:flex;gap:10px;overflow-x:auto;padding:12px 18px;border-bottom:1px solid var(--line)}
+.c-ticker span{flex:none;display:flex;gap:8px;align-items:baseline;border-radius:8px;padding:6px 12px;background:var(--soft);font-size:.9rem}
+.c-ticker span b{font-family:Georgia,serif;font-size:1.15rem}
+.c-spalten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 18px 20px}
+.c-sp{border-radius:12px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.c-sp header{background:var(--f);color:#1d1b1e;padding:14px 16px}
+.c-sp.re header{color:#fff}
+.c-sp header h4{font-size:1.4rem}
+.c-sp header small{opacity:.85}
+.c-sp section{padding:12px 16px;border-bottom:1px solid var(--line)}
+.c-sp section:last-of-type{border-bottom:0}
+.c-sp .lab{font-size:.82rem;color:var(--mut);display:block}
+.c-sp .gross{font-family:Georgia,serif;font-weight:700;font-size:1.15rem}
+.c-sp footer{margin-top:auto;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--fd)}
+.dots i.v{background:var(--fd)}
+.dots i.j{background:linear-gradient(90deg,var(--fd) 40%,transparent 40%)}
+.c-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:16px 18px 20px}
+.c-k{border-radius:12px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;background:var(--card)}
+.c-k .feld{background:var(--f);color:#1d1b1e;padding:14px 14px 18px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.c-k.re .feld{color:#fff}
+.c-k .feld small{opacity:.85;font-size:.85rem}
+.c-k .feld h4{font-size:1.3rem}
+.c-k .info{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.c-k.neu{border:2px dashed var(--line);align-items:center;justify-content:center;min-height:170px;color:var(--mut);background:transparent;cursor:pointer;font:inherit}
+.c-k.fehlt .feld{background:var(--fh);color:var(--ink);border-bottom:1px dashed var(--line)}
+.c-filter{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
+@container (max-width:820px){.c-spalten{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.wahl button{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="category" viewBox="0 0 96 96"><rect x="13.604" y="25.115" width="28.799" height="28.799" transform="matrix(0.966 -0.258 0.258 0.966 -9.243 8.558)"/><path d="M54.894 48.421 45.31 82.969 80.25 73.768 54.894 48.421Z"/><circle cx="69.81" cy="28.5" r="15.5"/></symbol><symbol id="edit" viewBox="-2.6 -2.6 29.2 29.2"><path d="M0.800 23.811C0.224 23.524 -0.071 22.967 0.044 22.385C0.146 21.869 0.273 21.387 0.380 21.112C0.440 20.957 0.507 20.661 0.530 20.454C0.605 19.777 0.765 19.144 0.940 18.835C1.179 18.414 17.556 2.025 17.789 1.974C18.099 1.906 18.227 1.984 18.887 2.652C19.555 3.328 19.596 3.401 19.451 3.674C19.409 3.752 15.760 7.428 11.342 11.842C6.924 16.257 3.275 19.932 3.233 20.011C2.997 20.455 3.424 21.008 3.874 20.841C3.964 20.808 7.349 17.463 12.132 12.682L20.238 4.579 L20.464 4.579C20.588 4.579 20.753 4.612 20.832 4.653C21.053 4.770 22.158 5.918 22.157 6.031C22.157 6.086 22.134 6.166 22.107 6.209C22.006 6.368 5.388 22.959 5.232 23.055C5.143 23.111 4.903 23.179 4.699 23.208C4.495 23.237 4.260 23.288 4.177 23.320C3.863 23.444 3.063 23.639 2.670 23.689C2.445 23.717 2.114 23.787 1.933 23.843C1.473 23.988 1.135 23.978 0.800 23.811ZM8.016 23.423C7.773 23.275 7.672 23.092 7.672 22.797C7.672 22.476 7.738 22.352 7.967 22.244C8.131 22.166 8.835 22.158 15.805 22.158C23.078 22.158 23.468 22.163 23.578 22.252C23.825 22.451 23.807 23.182 23.550 23.408L23.415 23.526 L15.800 23.526C8.344 23.526 8.181 23.524 8.016 23.423ZM22.711 5.165C22.624 5.109 21.925 4.432 21.158 3.661C20.391 2.889 19.590 2.089 19.379 1.884C19.168 1.678 18.960 1.461 18.918 1.401C18.814 1.253 18.823 0.897 18.935 0.735C19.049 0.568 19.514 0.140 19.668 0.060C19.846 -0.033 20.454 -0.014 20.676 0.091C20.784 0.141 21.489 0.794 22.276 1.572C23.436 2.718 23.712 3.019 23.842 3.279C24.132 3.859 24.010 4.352 23.440 4.905C23.080 5.254 22.933 5.307 22.711 5.165Z"/></symbol><symbol id="forum" viewBox="0 0 96 96"><path d="M42 27 58 27 58 24C58 21.8 56.2 20 54 20L12 20C9.8 20 8 21.8 8 24L8 51C8 53.2 9.8 55 12 55L18 55 18 65 28 55 34 55 34 35C34 30.6 37.6 27 42 27Z"/><path d="M84 31 42 31C39.8 31 38 32.8 38 35L38 62C38 64.2 39.8 66 42 66L68 66 78 76 78 66 84 66C86.2 66 88 64.2 88 62L88 35C88 32.8 86.2 31 84 31Z"/></symbol><symbol id="groups" viewBox="0 0 96 96"><g><circle cx="24" cy="30.8" r="9"/><circle cx="72" cy="30.8" r="9"/><path d="M66 74.2 66 65.2C66 63.8 65.4 62.4 64.2 61.6 61.8 59.6 58.6 58.2 55.4 57.4 53.2 56.8 50.6 56.2 48 56.2 45.6 56.2 43 56.6 40.6 57.4 37.4 58.2 34.4 59.8 31.8 61.6 30.6 62.6 30 63.8 30 65.2L30 74.2 66 74.2Z"/><circle cx="48" cy="44.8" r="9"/><path d="M88.2 47.6C85.8 45.6 82.6 44.2 79.4 43.4 77.2 42.8 74.6 42.2 72 42.2 69.6 42.2 67 42.6 64.6 43.4 63.4 43.8 62.2 44.2 61 44.8L61 45C61 48.4 59.6 51.6 57.4 53.8 61.2 55 64.2 56.6 66.6 58.4 67.2 59 67.8 59.4 68.2 60.2L90 60.2 90 51.2C90 49.8 89.4 48.4 88.2 47.6Z"/><path d="M29.4 58.4 29.4 58.4C32.2 56.4 35.4 54.8 38.6 53.8 36.4 51.4 35 48.4 35 45 35 44.8 35 44.8 35 44.6 33.8 44.2 32.6 43.6 31.4 43.4 29.2 42.8 26.6 42.2 24 42.2 21.6 42.2 19 42.6 16.6 43.4 13.4 44.4 10.4 45.8 7.8 47.6 6.6 48.4 6 49.8 6 51.2L6 60.2 27.6 60.2C28.2 59.4 28.6 59 29.4 58.4Z"/></g></symbol><symbol id="headphones" viewBox="0 0 96 96"><path d="M48 14C27 14 10 31 10 52L10 70C10 71.7 11.3 73 13 73 14.7 73 16 71.7 16 70L16 69 20 69 20 78C20 80.2 21.8 82 24 82L30 82C32.2 82 34 80.2 34 78L34 56C34 53.8 32.2 52 30 52L24 52C21.8 52 20 53.8 20 56L20 65 16 65 16 52C16 34.4 30.4 20 48 20 65.6 20 80 34.4 80 52L80 65 76 65 76 56C76 53.8 74.2 52 72 52L66 52C63.8 52 62 53.8 62 56L62 78C62 80.2 63.8 82 66 82L72 82C74.2 82 76 80.2 76 78L76 69 80 69 80 70C80 71.7 81.3 73 83 73 84.7 73 86 71.7 86 70L86 52C86 31 69 14 48 14Z"/></symbol><symbol id="hourglass" viewBox="-2.6 -2.6 29.2 29.2"><path d="M1.856 23.926C1.569 23.852 1.494 23.626 1.517 22.896C1.540 22.149 1.605 22.026 2.104 21.785C2.283 21.699 2.469 21.566 2.519 21.491C2.568 21.416 2.638 21.134 2.674 20.865C2.710 20.597 2.800 20.207 2.873 20.000C2.947 19.793 3.100 19.354 3.214 19.024C3.328 18.695 3.487 18.313 3.567 18.176C3.648 18.038 3.776 17.767 3.852 17.573C3.928 17.378 4.048 17.139 4.118 17.040C4.189 16.941 4.324 16.700 4.419 16.503C4.515 16.306 4.665 16.054 4.752 15.942C4.840 15.830 4.957 15.651 5.012 15.543C5.110 15.352 5.287 15.117 5.957 14.290C6.364 13.786 7.059 13.109 7.725 12.565C8.312 12.086 8.364 11.945 8.043 11.710C7.327 11.186 6.513 10.402 5.932 9.678C5.324 8.921 5.217 8.775 4.991 8.401C4.864 8.191 4.722 7.988 4.676 7.950C4.630 7.912 4.534 7.744 4.463 7.578C4.391 7.411 4.254 7.160 4.157 7.019C4.060 6.878 3.911 6.574 3.825 6.344C3.738 6.113 3.616 5.850 3.552 5.759C3.488 5.668 3.357 5.346 3.260 5.043C3.163 4.741 3.017 4.334 2.935 4.141C2.853 3.947 2.747 3.547 2.699 3.251C2.588 2.562 2.491 2.399 2.057 2.177C1.586 1.937 1.507 1.771 1.507 1.026C1.507 0.433 1.584 0.166 1.774 0.093C1.827 0.072 6.436 0.056 12.016 0.056C23.087 0.056 22.383 0.034 22.468 0.373C22.487 0.450 22.494 0.801 22.484 1.152C22.465 1.759 22.456 1.798 22.301 1.959C22.212 2.052 22.038 2.159 21.914 2.196C21.614 2.286 21.408 2.542 21.360 2.884C21.269 3.541 21.141 4.054 20.982 4.398C20.888 4.601 20.770 4.927 20.720 5.123C20.670 5.318 20.544 5.635 20.440 5.826C20.335 6.017 20.191 6.325 20.118 6.509C20.045 6.693 19.934 6.909 19.870 6.990C19.807 7.070 19.677 7.297 19.581 7.495C19.486 7.693 19.335 7.946 19.248 8.058C19.160 8.170 19.042 8.352 18.985 8.464C18.885 8.659 18.726 8.870 18.071 9.678C17.528 10.348 17.084 10.788 16.391 11.341C15.951 11.693 15.710 11.924 15.710 11.995C15.710 12.063 15.885 12.249 16.158 12.473C16.843 13.035 17.590 13.771 18.062 14.348C18.296 14.635 18.563 14.961 18.654 15.072C18.745 15.184 18.893 15.406 18.984 15.565C19.075 15.725 19.212 15.931 19.288 16.023C19.365 16.116 19.503 16.341 19.596 16.525C19.689 16.709 19.829 16.954 19.907 17.070C19.986 17.185 20.094 17.416 20.148 17.582C20.202 17.748 20.320 18.007 20.411 18.157C20.502 18.307 20.618 18.568 20.670 18.737C20.807 19.181 20.901 19.455 21.075 19.913C21.159 20.136 21.267 20.554 21.313 20.841C21.360 21.128 21.438 21.423 21.487 21.498C21.535 21.573 21.710 21.694 21.874 21.767C22.039 21.841 22.239 21.971 22.319 22.056C22.455 22.202 22.465 22.257 22.483 22.930C22.502 23.633 22.499 23.651 22.355 23.795C22.274 23.876 22.161 23.942 22.104 23.943C17.144 23.970 1.978 23.958 1.856 23.926ZM7.681 21.671C7.965 21.521 8.352 21.233 9.091 20.622C9.293 20.455 9.585 20.214 9.739 20.087C10.595 19.379 10.849 19.141 10.930 18.973C11.006 18.813 11.016 18.451 11.002 16.451C10.986 14.250 10.979 14.103 10.870 13.884C10.796 13.738 10.694 13.632 10.590 13.596C10.408 13.534 10.352 13.560 9.645 14.036C8.994 14.475 7.746 15.841 7.333 16.569C7.259 16.699 7.121 16.905 7.027 17.026C6.933 17.147 6.812 17.362 6.758 17.503C6.704 17.644 6.584 17.865 6.491 17.995C6.398 18.125 6.272 18.377 6.211 18.555C6.150 18.732 6.020 19.032 5.921 19.221C5.823 19.411 5.688 19.783 5.622 20.048C5.556 20.313 5.451 20.660 5.389 20.818C5.200 21.297 5.254 21.684 5.526 21.799C5.595 21.829 6.043 21.846 6.522 21.838C7.335 21.825 7.410 21.814 7.681 21.671ZM18.614 21.689C18.755 21.514 18.757 21.186 18.617 20.860C18.558 20.722 18.453 20.363 18.384 20.062C18.312 19.750 18.188 19.402 18.095 19.251C18.005 19.105 17.874 18.811 17.803 18.598C17.732 18.385 17.597 18.104 17.503 17.974C17.408 17.843 17.270 17.600 17.196 17.433C17.122 17.267 16.997 17.052 16.918 16.957C16.840 16.861 16.713 16.678 16.636 16.551C16.002 15.490 14.625 14.098 13.760 13.645C13.478 13.498 13.291 13.574 13.149 13.894C13.036 14.149 13.031 14.270 13.033 16.487C13.035 17.841 13.059 18.875 13.092 18.961C13.144 19.096 13.748 19.675 14.049 19.878C14.118 19.924 14.295 20.068 14.442 20.198C14.590 20.328 14.859 20.552 15.039 20.696C15.220 20.839 15.464 21.037 15.582 21.134C16.392 21.805 16.546 21.858 17.643 21.840C18.469 21.827 18.508 21.821 18.614 21.689ZM17.681 5.342C17.967 5.028 18.293 4.338 18.397 3.826C18.446 3.587 18.527 3.277 18.576 3.138C18.679 2.849 18.693 2.535 18.610 2.379C18.579 2.321 18.470 2.244 18.369 2.209C18.240 2.164 16.356 2.145 11.959 2.145C5.339 2.145 5.472 2.140 5.369 2.408C5.307 2.570 5.330 2.874 5.423 3.138C5.472 3.277 5.552 3.574 5.601 3.797C5.701 4.254 6.155 5.210 6.364 5.407L6.502 5.536 L11.758 5.568C14.649 5.586 17.119 5.592 17.246 5.582C17.430 5.568 17.521 5.518 17.681 5.342Z"/></symbol><symbol id="lightbulb" viewBox="-2.6 -2.6 29.2 29.2"><path d="M10.421 23.864C10.294 23.779 10.149 23.625 10.039 23.456C9.941 23.307 9.837 23.173 9.808 23.158C9.779 23.143 9.637 23.118 9.493 23.104C9.048 23.060 8.848 22.946 8.637 22.618C8.470 22.357 8.477 22.157 8.665 21.862C8.862 21.554 8.862 21.369 8.664 21.063C8.439 20.713 8.462 20.497 8.760 20.174C8.903 20.018 8.891 19.901 8.691 19.536C8.438 19.077 8.464 18.876 8.827 18.467C9.050 18.216 9.079 18.038 8.937 17.790C8.892 17.709 8.799 17.528 8.733 17.386C8.589 17.082 8.394 16.828 7.868 16.259C6.873 15.184 6.493 14.662 6.065 13.786C5.863 13.372 5.817 13.224 5.679 12.563C5.542 11.903 5.522 11.737 5.520 11.203C5.518 10.750 5.537 10.514 5.594 10.280C5.636 10.107 5.706 9.767 5.750 9.524C5.804 9.221 5.875 8.993 5.977 8.790C6.058 8.629 6.153 8.414 6.188 8.314C6.223 8.213 6.315 8.043 6.393 7.936C6.471 7.829 6.568 7.675 6.608 7.594C6.795 7.223 7.730 6.230 8.140 5.968C8.267 5.887 8.408 5.787 8.455 5.745C8.501 5.704 8.690 5.593 8.874 5.498C9.059 5.404 9.295 5.281 9.399 5.225C9.502 5.169 9.663 5.111 9.755 5.095C9.848 5.080 10.095 5.005 10.305 4.929C10.761 4.765 11.236 4.699 11.979 4.700C12.672 4.700 13.138 4.754 13.452 4.869C13.588 4.919 13.880 5.012 14.102 5.074C14.323 5.136 14.597 5.244 14.710 5.313C14.823 5.382 14.982 5.464 15.063 5.495C15.144 5.526 15.304 5.622 15.420 5.708C15.535 5.794 15.705 5.911 15.797 5.968C16.019 6.106 16.716 6.769 16.939 7.054C17.326 7.550 17.437 7.710 17.563 7.951C17.635 8.090 17.743 8.289 17.804 8.394C17.865 8.499 17.960 8.735 18.016 8.918C18.071 9.102 18.166 9.388 18.227 9.554C18.456 10.182 18.473 12.126 18.255 12.778C18.005 13.527 17.877 13.859 17.780 14.005C17.722 14.094 17.614 14.279 17.542 14.415C17.470 14.552 17.345 14.749 17.265 14.853C16.767 15.503 16.333 16.016 15.881 16.490C15.543 16.844 15.141 17.426 15.044 17.701C15.008 17.802 14.979 17.978 14.979 18.092C14.979 18.283 14.995 18.316 15.195 18.527C15.381 18.724 15.414 18.784 15.431 18.960C15.456 19.228 15.386 19.430 15.185 19.662C15.095 19.766 15.021 19.887 15.021 19.931C15.021 20.009 15.171 20.182 15.239 20.182C15.321 20.182 15.440 20.463 15.440 20.657C15.441 20.888 15.401 20.979 15.204 21.199C15.024 21.401 15.025 21.524 15.208 21.727C15.382 21.919 15.441 22.060 15.441 22.285C15.441 22.505 15.359 22.653 15.139 22.832C14.889 23.037 14.827 23.063 14.528 23.097C14.197 23.135 14.046 23.235 13.809 23.576C13.512 24.002 13.528 23.998 11.952 23.999L10.625 24.000 L10.421 23.864ZM4.111 18.865C3.844 18.682 3.755 18.518 3.755 18.205C3.755 17.937 3.761 17.920 3.938 17.722C4.337 17.274 5.525 16.100 5.643 16.036C5.819 15.941 6.272 15.945 6.454 16.043C6.728 16.189 6.835 16.666 6.674 17.021C6.590 17.206 5.090 18.739 4.849 18.886C4.657 19.003 4.298 18.993 4.111 18.865ZM19.110 18.881C18.897 18.775 17.334 17.198 17.234 16.987C17.194 16.902 17.161 16.755 17.161 16.659C17.161 16.114 17.808 15.776 18.334 16.048C18.523 16.146 20.025 17.683 20.107 17.863C20.273 18.226 20.123 18.781 19.824 18.905C19.620 18.990 19.310 18.980 19.110 18.881ZM13.618 18.114C13.674 18.050 13.748 17.896 13.784 17.771C13.820 17.647 13.925 17.402 14.016 17.225C14.107 17.049 14.182 16.879 14.182 16.847C14.182 16.816 14.250 16.701 14.333 16.592C14.416 16.483 14.516 16.341 14.556 16.275C14.596 16.210 14.808 15.962 15.028 15.725C15.727 14.972 16.034 14.609 16.280 14.245C16.358 14.129 16.472 13.969 16.533 13.888C16.595 13.807 16.670 13.675 16.700 13.594C16.730 13.514 16.820 13.340 16.899 13.210C17.203 12.707 17.327 11.291 17.163 10.206C17.068 9.579 17.006 9.350 16.867 9.126C16.821 9.052 16.755 8.909 16.720 8.809C16.609 8.497 16.128 7.826 15.717 7.413C15.295 6.987 14.636 6.520 14.230 6.357C14.100 6.304 13.884 6.211 13.751 6.148C13.376 5.973 12.851 5.901 11.958 5.902C11.009 5.903 10.519 5.978 10.091 6.188C9.929 6.267 9.712 6.362 9.608 6.399C9.505 6.435 9.353 6.517 9.273 6.582C9.192 6.646 9.041 6.748 8.937 6.809C8.717 6.938 8.038 7.589 7.746 7.950C7.635 8.088 7.489 8.305 7.421 8.433C7.353 8.560 7.260 8.723 7.214 8.796C7.168 8.868 7.085 9.076 7.029 9.257C6.973 9.439 6.875 9.729 6.810 9.902C6.695 10.214 6.694 10.225 6.694 11.224C6.694 12.172 6.700 12.246 6.790 12.483C6.843 12.621 6.942 12.895 7.010 13.091C7.079 13.287 7.188 13.523 7.254 13.615C7.320 13.708 7.416 13.868 7.468 13.972C7.521 14.076 7.632 14.239 7.715 14.334C7.799 14.429 7.971 14.636 8.098 14.794C8.225 14.952 8.481 15.243 8.667 15.439C9.142 15.940 9.469 16.341 9.572 16.545C9.621 16.642 9.724 16.824 9.801 16.951C9.878 17.078 9.987 17.339 10.042 17.530C10.148 17.899 10.267 18.067 10.505 18.186C10.618 18.243 10.838 18.251 12.077 18.241L13.518 18.231 L13.618 18.114ZM1.276 11.725C1.205 11.690 1.065 11.577 0.965 11.475C0.806 11.313 0.781 11.263 0.765 11.065C0.740 10.769 0.817 10.625 1.120 10.396L1.357 10.217 L2.472 10.204C3.086 10.197 3.667 10.202 3.764 10.216C3.893 10.235 3.997 10.293 4.154 10.434C4.431 10.683 4.505 10.829 4.478 11.068C4.460 11.230 4.421 11.292 4.200 11.513L3.943 11.769 L2.674 11.780C1.599 11.789 1.386 11.780 1.276 11.725ZM20.062 11.745C19.640 11.576 19.437 11.099 19.610 10.684C19.682 10.511 19.927 10.306 20.137 10.244C20.347 10.181 22.364 10.179 22.594 10.242C22.793 10.296 22.961 10.443 23.107 10.691C23.250 10.933 23.225 11.166 23.028 11.442C22.781 11.788 22.771 11.790 21.378 11.787C20.708 11.786 20.116 11.767 20.062 11.745ZM8.119 11.718C7.901 11.666 7.594 11.229 7.594 10.971C7.594 10.678 7.917 9.367 8.042 9.151C8.104 9.045 8.201 8.864 8.258 8.748C8.496 8.269 9.305 7.396 9.700 7.192C9.777 7.152 9.920 7.059 10.018 6.984C10.587 6.551 11.340 6.843 11.226 7.453C11.190 7.644 10.946 7.910 10.685 8.042C10.362 8.206 9.836 8.666 9.621 8.973C9.514 9.127 9.390 9.293 9.346 9.342C9.219 9.486 8.900 10.467 8.855 10.852C8.834 11.040 8.789 11.258 8.756 11.337C8.693 11.488 8.465 11.706 8.371 11.706C8.340 11.706 8.289 11.713 8.259 11.722C8.228 11.731 8.165 11.729 8.119 11.718ZM5.749 6.002C5.543 5.931 5.435 5.837 4.713 5.106C4.269 4.656 3.868 4.225 3.820 4.148C3.763 4.054 3.735 3.935 3.734 3.790C3.734 3.609 3.757 3.543 3.871 3.395C3.946 3.298 4.056 3.181 4.116 3.137C4.237 3.047 4.514 2.997 4.672 3.037C4.824 3.075 5.182 3.389 5.937 4.150C6.414 4.629 6.629 4.877 6.680 5.003C6.849 5.428 6.700 5.891 6.361 5.996C6.089 6.080 5.975 6.081 5.749 6.002ZM17.521 5.947C17.302 5.822 17.198 5.671 17.172 5.443C17.132 5.087 17.192 4.998 18.117 4.062C18.663 3.509 19.041 3.160 19.152 3.106C19.522 2.927 19.877 3.032 20.065 3.378C20.201 3.626 20.218 3.916 20.111 4.148C20.013 4.361 18.532 5.853 18.314 5.958C18.075 6.074 17.735 6.069 17.521 5.947ZM11.622 3.529C11.219 3.317 11.224 3.335 11.224 1.825C11.224 0.608 11.229 0.514 11.308 0.357C11.416 0.141 11.680 -0.000 11.977 0.000C12.305 0.000 12.459 0.100 12.621 0.419L12.759 0.692 L12.747 1.847C12.734 2.987 12.733 3.005 12.629 3.211C12.543 3.380 12.480 3.441 12.296 3.535C12.009 3.681 11.909 3.680 11.622 3.529Z"/></symbol><symbol id="menu_book" viewBox="0 0 96 96"><g><rect x="56" y="32" width="15" height="2"/><rect x="56" y="38" width="15" height="2"/><rect x="56" y="44" width="10" height="2"/><path d="M87 24 81 24 81 19.6C81.0001 19.1729 80.7289 18.7928 80.325 18.654 69.8402 15.154 58.5083 15.1154 48 18.544 37.4918 15.1151 26.1599 15.1533 15.675 18.653 15.2707 18.7919 14.9994 19.1725 15 19.6L15 24 9 24C8.44771 24 8 24.4477 8 25L8 73C8 73.5523 8.44771 74 9 74L41.1 74C41.5195 75.7591 43.0916 77.0002 44.9 77L51.1 77C52.9084 77.0002 54.4805 75.7591 54.9 74L87 74C87.5523 74 88 73.5523 88 73L88 25C88 24.4477 87.5523 24 87 24ZM79 20.32 79 66.22C69.2196 63.256 58.7804 63.256 49 66.22L49 20.32C58.7608 17.2266 69.2392 17.2266 79 20.32ZM17 20.32C26.7608 17.2266 37.2392 17.2266 47 20.32L47 66.22C37.2196 63.256 26.7804 63.256 17 66.22ZM86 72 54 72C53.4477 72 53 72.4477 53 73L53 73.1C53 74.1493 52.1493 75 51.1 75L44.9 75C43.8507 75 43 74.1493 43 73.1L43 73C43 72.4477 42.5523 72 42 72L10 72 10 26 15 26 15 67.6C14.9998 68.1523 15.4474 68.6001 15.9997 68.6003 16.1104 68.6003 16.2203 68.582 16.325 68.546 26.4995 65.1527 37.5005 65.1527 47.675 68.546 47.6915 68.5497 47.7082 68.5524 47.725 68.554 47.7989 68.5757 47.8751 68.5885 47.952 68.592 47.968 68.592 47.984 68.6 48 68.6 48.016 68.6 48.025 68.595 48.037 68.594 48.1131 68.5916 48.1886 68.5802 48.262 68.56 48.278 68.56 48.295 68.554 48.312 68.549L48.325 68.549C58.4995 65.1557 69.5005 65.1557 79.675 68.549 79.7798 68.5836 79.8896 68.6008 80 68.6 80.5523 68.6 81 68.1523 81 67.6L81 26 86 26Z"/></g></symbol><symbol id="psychology" viewBox="0 0 96 96"><path d="M33.221 76.034 30.221 70.808 30.221 70.591C30.5494 63.3635 24.9565 57.2383 17.7291 56.9099 10.5016 56.5816 4.37637 62.1744 4.048 69.4019 4.03 69.798 4.03 70.1948 4.048 70.591 4.03057 74.7105 5.92747 78.6044 9.182 81.13L9.182 92.147 22.944 92.147 22.944 86.922 25.078 86.922C27.9162 86.9218 30.2169 84.6209 30.2167 81.7827 30.2167 81.7551 30.2164 81.7276 30.216 81.7L30.216 79.083 32.132 79.083C33.265 78.952 34.266 77.646 33.221 76.034Z"/><circle cx="34.314" cy="62.093" r="2.754"/><circle cx="42.976" cy="56.694" r="4.793"/><path d="M81.91 20.361C81.2045 20.3621 80.5021 20.4539 79.82 20.634 80.006 19.9527 80.0978 19.2492 80.093 18.543 80.0776 13.5281 76.0149 9.46718 71 9.454 68.964 9.4601 66.9855 10.1304 65.365 11.363 64.572 7.07566 60.82 3.97331 56.46 4 52.3277 4.04633 48.7281 6.82945 47.643 10.817 45.9793 8.26889 43.1432 6.7311 40.1 6.727 35.0861 6.74128 31.0248 10.8021 31.01 15.816 31.0111 16.5218 31.1028 17.2246 31.283 17.907 30.6006 17.7269 29.8978 17.6351 29.192 17.634 24.172 17.6867 20.1452 21.7988 20.1978 26.8188 20.2497 31.7645 24.2463 35.7611 29.192 35.813L29.283 35.813C29.7518 40.7781 34.1567 44.423 39.1218 43.9543 40.836 43.7924 42.4682 43.1438 43.826 42.085 43.826 42.358 43.735 42.721 43.735 43.085 43.7422 48.1158 47.8263 52.1881 52.8571 52.1809 57.5608 52.1742 61.4859 48.5871 61.915 43.903 63.5928 46.2487 66.302 47.6375 69.186 47.63 74.2001 47.6152 78.2612 43.5541 78.276 38.54L78.276 37.722C79.423 38.2282 80.6577 38.506 81.911 38.54 86.931 38.5927 91.0432 34.5658 91.0958 29.5458 91.1485 24.5258 87.1217 20.4137 82.1017 20.361 82.0381 20.3603 81.9746 20.3603 81.911 20.361Z"/></symbol><symbol id="search" viewBox="0 0 96 96"><path d="M85.5 75.6 73 63.1C71.3 61.4 69 60.8 66.8 61.2L62.4 56.8C66.3 51.8 68.6 45.4 68.6 38.6 68.6 22.1 55.1 8.6 38.6 8.6 22.1 8.6 8.6 22.1 8.6 38.6 8.6 55.1 22.1 68.6 38.6 68.6 45.4 68.6 51.7 66.3 56.8 62.4L61.2 66.8C60.8 69 61.4 71.3 63.1 73L75.6 85.5C77 86.9 78.8 87.6 80.6 87.6 82.4 87.6 84.2 86.9 85.6 85.5 88.2 82.7 88.2 78.3 85.5 75.6ZM38.5 62.5C25.3 62.5 14.5 51.7 14.5 38.5 14.5 25.3 25.3 14.5 38.5 14.5 51.7 14.5 62.5 25.3 62.5 38.5 62.5 51.7 51.7 62.5 38.5 62.5Z"/></symbol></svg>
+<header class="band kopf"><div class="wrap">
+ <h1>Drei Layoutrichtungen</h1>
+ <p>Paket 1: Du wählst eine Richtung, danach steht das Layout für Dashboard, Katalog und Tafelfolie fest. Jede Richtung zeigt alle drei Ansichten. Mischen geht auch, zum Beispiel Dashboard aus A und Katalog aus B.</p>
+ <div class="wahl" role="group" aria-label="Richtung wählen">
+  <button type="button" id="w-a" data-r="a"><b>A · Schreibtisch</b><span>Seitenleiste, ganze Woche auf einen Blick, Katalog als Tabelle. Dicht, für den Laptop.</span></button>
+  <button type="button" id="w-b" data-r="b"><b>B · Ein Tag, eine Spalte</b><span>Nur das Nächste groß, Fristen als Countdown, Katalog zeigt die Lernwege. Ruhig, gut auf dem iPad.</span></button>
+  <button type="button" id="w-c" data-r="c"><b>C · Lerngruppen nebeneinander</b><span>Eine Spalte je Lerngruppe, Katalog als Karteikarten in Fachfarbe.</span></button>
+ </div>
+ <p class="hinweis">Beispieldaten: Reihen, Unterthemen, Stunde 3 und Kalender stammen aus der Datenbank (Stand 11.12.2026), ebenso die Klausur am 11.01.2027. Mit „Beispiel“ markiert ist, was ich erfunden habe: Religionsstunden im Wochenplan, Blocknummern, Korrektur- und Notenfristen.</p>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap" id="ansicht"></div></main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sym=n=>`<svg class="sym" aria-hidden="true"><use href="#${n}"/></svg>`;
+const symName={edit:'Schreiben',forum:'Austausch',groups:'Partner oder Gruppe',menu_book:'Lesen',search:'Prüfen',category:'Zuordnen',lightbulb:'Merken',headphones:'Hören',psychology:'Nachdenken',hourglass:'Zeit'};
+
+// ---- Beispieldaten ----
+const LG={
+ en:{name:'Englisch LK 11',fach:'en',kurz:'LK 11'},
+ rgk:{name:'Religion GK 11',fach:'re',kurz:'GK 11'},
+ r7:{name:'Religion 7',fach:'re',kurz:'Kl. 7'}};
+const WOCHE=[
+ {tag:'Mo 14.12.',std:[{lg:'en',blk:'Block 1',was:'The Kite Runner',info:'Doppelstunde, A-Woche'}]},
+ {tag:'Di 15.12.',std:[{lg:'rgk',blk:'Block 2',was:'Wirklichkeit und Wahrheit',info:'Stunde 4: Glaube und Wissen',bsp:1},{lg:'r7',blk:'Block 3',was:'Islam',info:'Reihe fehlt noch',bsp:1}]},
+ {tag:'Mi 16.12.',ev:'Friedenslicht: Wirkung offen',std:[{lg:'en',blk:'Block 2',was:'The Kite Runner',info:'Doppelstunde'}]},
+ {tag:'Do 17.12.',std:[{lg:'en',blk:'Block 1',was:'The Kite Runner',info:'Doppelstunde'}]},
+ {tag:'Fr 18.12.',ev:'Schulweihnachtsmarkt',std:[]}];
+const FRISTEN=[
+ {t:7,was:'Korrektur zurück',wer:'Religion GK 11, Klausur 1',dat:'Fr 18.12.',fach:'re',bsp:1},
+ {t:12,was:'Weihnachtsferien',wer:'ab Mi 23.12., 21. und 22.12. frei',dat:'Mi 23.12.',fach:'neutral'},
+ {t:31,was:'Klausur 2',wer:'Englisch LK 11, noch 5 Doppelstunden, 1 davon offen',dat:'Mo 11.01.',fach:'en'},
+ {t:42,was:'Halbjahresnoten eintragen',wer:'alle Lerngruppen',dat:'Fr 22.01.',fach:'neutral',bsp:1}];
+const LUECKEN=[
+ {fach:'en',text:'The Kite Runner hat noch keine Stunden',tun:'Im Projekt planen'},
+ {fach:'re',text:'Wirklichkeit und Wahrheit: Stunden 4 bis 7 ohne Phasen',tun:'Phasen ergänzen'},
+ {fach:'re',text:'Religion 7: Reihe Islam fehlt',tun:'Reihe anlegen'},
+ {fach:'en',text:'22 Kalendertage ohne Entscheidung',tun:'Kalender öffnen'}];
+const REIHEN=[
+ {fach:'en',jg:11,titel:'Individual and Society',reife:'rahmen',ut:['Identity','Utopia','Imposed','Normalcy'],std:7,lauf:'LK 11, abgeschlossen',lf:'What kind of society do I want to live in, and who do I want to be?'},
+ {fach:'en',jg:11,titel:'The Kite Runner',reife:'skizze',ut:[],std:0,lauf:'LK 11, läuft'},
+ {fach:'re',jg:11,titel:'Religion',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:11,titel:'Wirklichkeit und Wahrheit',reife:'rahmen',ut:['Wirklichkeit','Konstruktivismus','Naturwissenschaft','Glaube, Wissen','Mythos, Logos','Schöpfung','Kreationismus'],std:7,lauf:'GK 11, läuft (Beispiel)',lf:'Wie erkennen wir Wirklichkeit, und was können Naturwissenschaft und Glaube jeweils über sie sagen?'},
+ {fach:'re',jg:11,titel:'Gott',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:11,titel:'Jesus',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:7,titel:'Islam',reife:'fehlt',ut:[],std:0,lauf:''}];
+const FACHNAME={en:'Englisch',re:'Religion'};
+const FOLIE={titel:'Reading and comprehension',datum:'December 11th, 2026',
+ ziel:'I can explain how apartheid sorted people into categories and why Trevor Noah’s birth was illegal.',
+ sf:'Einzelarbeit · 30 min',
+ auf:[{s:['menu_book','search'],t:'Read the excerpt. Mark where Noah shows how people were put into categories.'},
+  {s:['edit'],t:'Answer the comprehension questions in full sentences.'},
+  {s:['psychology'],t:'Explain in two sentences why the title <i>Born a Crime</i> fits.'}],
+ faden:{fertig:['Identity'],davor:'Utopia',jetzt:'Imposed',fuell:40,danach:'Normalcy',rest:[]}};
+
+// ---- Bausteine ----
+const reifeTxt={rahmen:'Rahmen',skizze:'Skizze',fehlt:'fehlt'};
+const reife=r=>`<span class="reife r-${r}">${reifeTxt[r]}</span>`;
+const bsp=b=>b?' <span class="bsp">Beispiel</span>':'';
+const fadenHtml=f=>`<div class="faden" aria-label="Roter Faden">
+ ${f.fertig.map(()=>'<span class="pkt voll"></span>').join('')}
+ <span class="nb davor">${esc(f.davor)}</span>
+ <span class="kap"><i style="width:${f.fuell}%"></i><span>${esc(f.jetzt)}</span></span>
+ <span class="nb">${esc(f.danach)}</span>
+ ${f.rest.map(()=>'<span class="pkt"></span>').join('')}<span class="platz"></span></div>`;
+const syms=s=>`<span class="syms" title="${s.map(n=>symName[n]).join(', ')}">${s.map(sym).join('')}</span>`;
+function folie(v){
+ const f=FOLIE;const nr=i=>`<span class="nr">${i+1}.</span>`;
+ let auf;
+ if(v==='a')auf=`<ol>${f.auf.map((a,i)=>`<li>${nr(i)}${syms(a.s)}<span>${a.t}</span></li>`).join('')}</ol>`;
+ if(v==='b')auf=`<ol>${f.auf.map((a,i)=>`<li>${nr(i)}<span>${a.t}</span>${syms(a.s)}</li>`).join('')}</ol>`;
+ if(v==='c')auf=`<ol>${f.auf.map((a,i)=>`<li><span class="kopfz">${nr(i)}${syms(a.s)}</span><span>${a.t}</span></li>`).join('')}</ol>`;
+ const ziel=v==='b'?`<div class="ziel"><small>Today</small><span>${esc(f.ziel)}</span></div>`:`<div class="ziel"><div><small>Today’s goal</small>${esc(f.ziel)}</div></div>`;
+ return `<div class="folie f${v}" role="img" aria-label="Tafelfolie Entwurf ${v.toUpperCase()}"><span class="rand"></span><span class="datum">${f.datum}</span><h3>${esc(f.titel)}</h3>${ziel}${auf}${fadenHtml(f.faden)}</div>`;
+}
+const navItems=['Heute','Katalog','Kalender','Stoffverteilung'];
+
+// ---- Richtung A ----
+function dashA(){
+ return `<div class="a"><nav class="a-rail" aria-label="Hauptnavigation"><b>Unterricht</b>${navItems.map((n,i)=>`<a href="#richtung-a"${i?'':' aria-current="page"'}>${n}</a>`).join('')}</nav>
+ <div class="a-main">
+  <div class="a-top"><h3>Freitag, 11. Dezember</h3><span>KW 50 · noch 5 Schultage bis zu den Ferien</span></div>
+  <div class="a-grid">
+   <div><div class="a-woche">${WOCHE.map(d=>`<div class="a-tag"><h4>${d.tag}</h4>${d.ev?`<div class="ev">${esc(d.ev)}</div>`:''}${d.std.map(s=>`<div class="a-std ${LG[s.lg].fach}"><b>${LG[s.lg].name}</b>${esc(s.was)}<br><small>${esc(s.blk)} · ${esc(s.info)}</small>${bsp(s.bsp)}</div>`).join('')}</div>`).join('')}</div></div>
+   <div class="a-fr"><h4>Fristen</h4><ul class="l">${FRISTEN.map(x=>`<li class="${x.fach}"><span class="tage">${x.t}<small>Tage</small></span><span class="was"><b>${esc(x.was)}</b>${bsp(x.bsp)}<small>${esc(x.wer)} · ${esc(x.dat)}</small></span></li>`).join('')}</ul></div>
+  </div>
+  <div class="a-plan"><h4>Als Nächstes planen</h4><ul class="l">${LUECKEN.map(l=>`<li class="${l.fach}"><span><span class="punkt"></span>${esc(l.text)}</span><button class="knopf leise" type="button">${esc(l.tun)}</button></li>`).join('')}</ul></div>
+ </div></div>`;
+}
+function katA(){
+ return `<div class="a"><nav class="a-rail" aria-label="Hauptnavigation"><b>Unterricht</b>${navItems.map((n,i)=>`<a href="#richtung-a"${i===1?' aria-current="page"':''}>${n}</a>`).join('')}</nav>
+ <div class="a-main"><div class="a-top"><h3>Katalog</h3><button class="knopf" type="button">Neue Reihe</button></div>
+ <div class="a-filter"><input id="a-suche" type="search" placeholder="Reihe suchen" aria-label="Reihe suchen">
+  <button class="chip" aria-pressed="true" type="button">Alle Fächer</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button>
+  <button class="chip" aria-pressed="false" type="button">Jg 7</button><button class="chip" aria-pressed="false" type="button">Jg 11</button></div>
+ <div class="scroll"><table class="kat"><thead><tr><th>Reihe</th><th>Jg</th><th>Reife</th><th>Lernweg</th><th>Std.</th><th>Lauf</th></tr></thead><tbody>
+ ${REIHEN.map(r=>`<tr class="${r.fach}"><td class="t">${esc(r.titel)}<small>${FACHNAME[r.fach]}</small></td><td>${r.jg}</td><td>${reife(r.reife)}</td>
+ <td><span class="mini" aria-label="${r.ut.length} Unterthemen">${r.ut.length?r.ut.map(()=>'<i></i>').join(''):'<i class="h"></i><i class="h"></i><i class="h"></i>'}</span></td><td>${r.std||'–'}</td><td class="lauf">${esc(r.lauf)}</td></tr>`).join('')}
+ </tbody></table></div></div></div>`;
+}
+
+// ---- Richtung B ----
+function dashB(){
+ const nav=`<nav class="b-nav" aria-label="Hauptnavigation">${navItems.map((n,i)=>`<a href="#richtung-b"${i?'':' aria-current="page"'}>${n}</a>`).join('')}</nav>`;
+ const rest=WOCHE.slice(1).flatMap(d=>d.std.map(s=>({...s,tag:d.tag})));
+ return `<div class="b">${nav}
+ <div class="b-tag"><small>Nächster Unterrichtstag · in 3 Tagen</small><h3>Montag, 14. Dezember</h3>
+  <div class="b-std en"><span class="str"></span><div><small class="bsp">Block 1, Beispiel</small><h4>Englisch LK 11 · The Kite Runner</h4><p>Doppelstunde, 80 Minuten, A-Woche.</p>
+  <div class="leer"><span>Für diese Reihe ist noch keine Stunde geplant.</span><button class="knopf" type="button">Stunde planen</button></div></div></div></div>
+ <div class="b-sec"><h4>Danach diese Woche</h4><ul class="l b-danach">${rest.map(s=>`<li class="${LG[s.lg].fach}"><small>${s.tag}</small><span class="p"></span><span><b>${LG[s.lg].name}</b> · ${esc(s.info)}${bsp(s.bsp)}</span></li>`).join('')}</ul></div>
+ <div class="b-sec"><h4>Fristen</h4><ul class="l b-fr">${FRISTEN.map(x=>`<li class="${x.fach}"><span><b>${esc(x.was)}</b>${bsp(x.bsp)}<small>${esc(x.wer)} · ${esc(x.dat)}</small></span><span class="z">${x.t}<small>Tage</small></span><span class="bar"><i class="${x.t<=10?'dring':''}" style="width:${Math.max(6,100-x.t/42*100)}%"></i></span></li>`).join('')}</ul>
+ <p class="bsp">Der Balken füllt sich, je näher die Frist rückt. Unter zehn Tagen wird er orange.</p></div></div>`;
+}
+function katB(){
+ const nav=`<nav class="b-nav" aria-label="Hauptnavigation">${navItems.map((n,i)=>`<a href="#richtung-b"${i===1?' aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+ return `<div class="b">${nav}<div class="b-tabs"><button class="chip" aria-pressed="true" type="button">Alle</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button><span style="width:16px"></span><button class="chip" aria-pressed="false" type="button">Jahrgang 7</button><button class="chip" aria-pressed="true" type="button">Jahrgang 11</button></div>
+ <div>${REIHEN.filter(r=>r.jg===11).map(r=>`<div class="b-reihe ${r.fach}"><div class="k"><h4>${esc(r.titel)}</h4><span>${reife(r.reife)} <small class="bsp" style="font-style:normal">${FACHNAME[r.fach]}${r.std?` · ${r.std} Stunden`:''}${r.lauf?` · ${esc(r.lauf)}`:''}</small></span></div>
+ ${r.lf?`<p class="lf">${esc(r.lf)}</p>`:''}
+ ${r.ut.length?`<div class="weg">${r.ut.map((u,i)=>`<div data-n="${i+1}">${esc(u)}</div>`).join('')}</div>`:`<div class="weg leer">Noch keine Unterthemen. Skizze aus der Jahresplanung.</div>`}</div>`).join('')}</div>
+ <p class="bsp">Gefiltert auf Jahrgang 11. Religion 7 erscheint mit Jahrgang 7.</p></div>`;
+}
+
+// ---- Richtung C ----
+const cTop=(i)=>`<div class="c-top"><b>Unterricht</b>${navItems.map((n,j)=>`<a href="#richtung-c"${i===j?' aria-current="page"':''}>${n}</a>`).join('')}</div>`;
+function dashC(){
+ const sp=[
+  {lg:'en',naechst:'Mo 14.12., Block 1',reihe:'The Kite Runner',stand:'Skizze, noch keine Stunden',dots:'',fr:'Klausur 2 in 31 Tagen',knopf:'Stunde planen'},
+  {lg:'rgk',naechst:'Di 15.12., Block 2',reihe:'Wirklichkeit und Wahrheit',stand:'Stunde 4 von 7: Glaube und Wissen',dots:'vvvjooo',fr:'Korrektur zurück in 7 Tagen',knopf:'Unterrichten',bsp:1},
+  {lg:'r7',naechst:'Di 15.12., Block 3',reihe:'Islam',stand:'Reihe fehlt',dots:'',fr:'keine',knopf:'Reihe anlegen',bsp:1}];
+ return `<div class="c">${cTop(0)}
+ <div class="c-ticker" aria-label="Fristen">${FRISTEN.map(x=>`<span><b>${x.t}</b> Tage · ${esc(x.was)}${x.bsp?' <i class="bsp">Beispiel</i>':''}</span>`).join('')}</div>
+ <div class="c-spalten">${sp.map(s=>{const g=LG[s.lg];return `<article class="c-sp ${g.fach}"><header><small>${g.fach==='en'?'Englisch':'Religion'}</small><h4>${g.kurz}</h4></header>
+  <section><span class="lab">Nächste Stunde${s.bsp?' (Beispiel)':''}</span><span class="gross">${esc(s.naechst)}</span></section>
+  <section><span class="lab">Reihe</span><b>${esc(s.reihe)}</b><br>${esc(s.stand)}${s.dots?`<div class="dots" aria-hidden="true">${[...s.dots].map(c=>`<i class="${c==='v'?'v':c==='j'?'j':''}"></i>`).join('')}</div>`:''}</section>
+  <section><span class="lab">Frist</span>${esc(s.fr)}</section>
+  <footer><button class="knopf" type="button">${esc(s.knopf)}</button></footer></article>`}).join('')}</div></div>`;
+}
+function katC(){
+ return `<div class="c">${cTop(1)}<div class="c-filter"><button class="chip" aria-pressed="true" type="button">Alle Fächer</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button><button class="chip" aria-pressed="false" type="button">Jg 7</button><button class="chip" aria-pressed="false" type="button">Jg 11</button></div>
+ <div class="c-karten">${REIHEN.map(r=>`<article class="c-k ${r.fach}${r.reife==='fehlt'?' fehlt':''}"><div class="feld"><small>${FACHNAME[r.fach]} · Jahrgang ${r.jg}</small><h4>${esc(r.titel)}</h4></div>
+  <div class="info">${reife(r.reife)}<span>${r.ut.length?`${r.ut.length} Unterthemen`:'ohne Unterthemen'}</span>${r.std?`<span>${r.std} Std.</span>`:''}${r.lauf?`<span>${esc(r.lauf)}</span>`:''}</div></article>`).join('')}
+  <button class="c-k neu" type="button">+ Neue Reihe</button></div></div>`;
+}
+
+// ---- Seite ----
+const TEXT={
+ a:{dash:'Links die feste Seitenleiste. Oben die Woche als Raster, rechts die Fristen nach Restzeit, unten die Lücken in der Planung mit direktem Sprung.',
+    kat:'Eine Tabelle mit allen Reihen. Filter als Knöpfe und Suche. Der Lernweg ist nur als Strichreihe angedeutet.',
+    tafel:'Nah an deiner Vorlage: Titel oben, Tagesziel mittig im Kasten, Aufträge als Liste mit Nummer und Symbolen davor.'},
+ b:{dash:'Nur der nächste Unterrichtstag steht groß da, die restliche Woche als Liste. Fristen als Balken, die sich füllen.',
+    kat:'Jede Reihe mit Leitfrage und ihrem Lernweg als Stationen. Man sieht sofort, welche Reihen nur Skizzen sind.',
+    tafel:'Das Tagesziel läuft als Band quer über die Folie. Aufträge größer, Symbole rechts, damit die Nummern links eine klare Kante bilden.'},
+ c:{dash:'Jede Lerngruppe hat eine eigene Spalte mit nächster Stunde, Stand in der Reihe und Frist. Fristen aller Gruppen als Leiste oben.',
+    kat:'Karteikarten mit Fachfarbe als Fläche. Gut zum schnellen Greifen, zeigt aber weniger Details.',
+    tafel:'Aufträge nebeneinander als Karten. Trägt gut bei drei Aufträgen, wird bei fünf und mehr eng.'}};
+const FN={a:[dashA,katA],b:[dashB,katB],c:[dashC,katC]};
+const ansicht=document.getElementById('ansicht');
+function zeige(r){
+ const [d,k]=FN[r];const t=TEXT[r];
+ ansicht.innerHTML=`
+ <section class="abschnitt"><h2>Dashboard</h2><p>${t.dash}</p><div class="rahmen">${d()}</div></section>
+ <section class="abschnitt"><h2>Katalog</h2><p>${t.kat}</p><div class="rahmen">${k()}</div></section>
+ <section class="abschnitt"><h2>Tafelfolie</h2><p>${t.tafel}</p><div class="tafelplatz">${folie(r)}</div>
+  <div class="unter"><span>Englisch LK 11 · Stunde 3 „Born a Crime“ · Phase ${esc(FOLIE.sf)}</span><span>Roter Faden: Imposed zu 40 % erledigt (Beispielwert)</span></div></section>`;
+ document.querySelectorAll('.wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));
+}
+function ausHash(){const m=location.hash.match(/^#richtung-([abc])$/);zeige(m?m[1]:'a');}
+document.querySelectorAll('.wahl button').forEach(b=>b.addEventListener('click',()=>{location.hash='richtung-'+b.dataset.r;}));
+ansicht.addEventListener('click',e=>{const a=e.target.closest('a[href^="#richtung"]');if(a)e.preventDefault();});
+addEventListener('hashchange',ausHash);
+ausHash();
+}
+</script>
+</body>
+</html>

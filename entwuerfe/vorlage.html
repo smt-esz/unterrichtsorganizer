@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unterrichtsorganizer Layoutentwürfe</title>
+<meta name="claude:search" content="Drei Layoutentwürfe für eine Planungs-App für Unterricht: je Richtung ein Dashboard mit Wochenplan und Fristen, ein Katalog der Unterrichtsreihen mit Filter nach Fach und Jahrgang und eine Tafelfolie im 16:9-Format. Umschalter oben zwischen den Richtungen A, B und C. Weißer Grund, Georgia-Titel in Kapitälchen, Fachfarben Gelb und Lila.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#17151a);--ink:light-dark(#1d1b1e,#ece8ee);--mut:light-dark(#5d5a60,#aaa4ad);
+ --line:light-dark(#dcd7dd,#37323b);--soft:light-dark(#f6f4f6,#211e24);--card:light-dark(#ffffff,#1f1c22);
+ --en:#F2C230;--en-d:light-dark(#6E5200,#f2c230);--en-h:light-dark(#FDF3D3,#3a3217);
+ --re:light-dark(#5E3144,#c198a9);--re-h:light-dark(#F4EAEF,#33232b);--re-z:#C198A9;
+ --warn:light-dark(#8a5a00,#e8b54a);--ok:light-dark(#1c6b3a,#7cc995)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Source Sans 3","Segoe UI",system-ui,sans-serif;letter-spacing:-.005em;overflow-x:clip}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-variant:small-caps;font-weight:700;margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--re);outline-offset:2px}
+.sym{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.15em}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.kopf{border-bottom:1px solid var(--line)}
+.kopf h1{font-size:clamp(32px,5vw,48px)}
+.kopf p{max-width:68ch;margin:.6em 0 0;color:var(--mut)}
+.wahl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.wahl button{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.wahl button b{display:block;font-family:Georgia,serif;font-variant:small-caps;font-size:1.2rem}
+.wahl button span{display:block;color:var(--mut);font-size:.92rem;line-height:1.3;margin-top:2px}
+.wahl button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+@media(max-width:640px){.wahl{grid-template-columns:1fr}.wahl button span{display:none}}
+.hinweis{font-size:.88rem;color:var(--mut);margin-top:14px}
+.abschnitt{margin-top:34px}
+.abschnitt>h2{font-size:clamp(24px,3vw,30px)}
+.abschnitt>p{margin:.3em 0 12px;color:var(--mut);max-width:72ch}
+.rahmen{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);container-type:inline-size}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.9rem;min-height:36px;background:var(--card);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.knopf{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.knopf.leise{background:transparent;color:var(--ink);border-color:var(--line)}
+.en{--f:var(--en);--fd:var(--en-d);--fh:var(--en-h)}
+.re{--f:var(--re);--fd:var(--re);--fh:var(--re-h)}
+.neutral{--f:var(--mut);--fd:var(--mut);--fh:var(--soft)}
+.bsp{font-size:.78rem;color:var(--mut);font-style:italic}
+.reife{display:inline-block;font-size:.8rem;border-radius:6px;padding:1px 8px;border:1px solid var(--line);white-space:nowrap}
+.reife.r-rahmen{border-color:var(--ok);color:var(--ok)}
+.reife.r-skizze{border-style:dashed}
+.reife.r-fehlt{border-color:var(--warn);color:var(--warn)}
+.scroll{overflow-x:auto}
+
+/* ---------- Tafelfolie (fest 16:9, immer weiß wie am Beamer) ---------- */
+.folie{container-type:inline-size;position:relative;aspect-ratio:16/9;background:#fff;color:#1d1b1e;overflow:hidden;border-radius:4px;border:1px solid var(--line);box-shadow:0 6px 24px rgb(0 0 0/.12)}
+.folie .rand{position:absolute;inset:0 auto 0 0;width:1.25cqw;background:#F2C230}
+.folie .datum{position:absolute;right:3cqw;top:2.4cqw;font-size:1.8cqw;color:#5d5a60}
+.folie h3{position:absolute;left:5cqw;top:2.6cqw;right:24cqw;font-size:4.2cqw;color:#1d1b1e}
+.folie .nr{font-family:Georgia,serif;font-weight:700;color:#6E5200;font-size:3.6cqw;line-height:1}
+.folie .syms{display:flex;gap:.6cqw;color:#6E5200}
+.folie .syms .sym{width:3.2cqw;height:3.2cqw}
+.folie .ziel{border:.2cqw solid #6E5200;border-radius:1cqw;background:#FDF3D3;text-align:center;display:flex;align-items:center;justify-content:center}
+.folie .ziel small{display:block;font-variant:small-caps;font-family:Georgia,serif;font-weight:700;color:#6E5200;font-size:1.7cqw}
+.faden{position:absolute;left:3cqw;right:3cqw;bottom:2.2cqw;display:flex;align-items:center;gap:1.2cqw;font-size:1.8cqw;white-space:nowrap;color:#1d1b1e}
+.faden .pkt{width:1.3cqw;height:1.3cqw;border-radius:50%;border:.3cqw solid #6E5200;flex:none}
+.faden .pkt.voll{background:#6E5200}
+.faden .nb{color:#5d5a60}
+.faden .nb.davor::before{content:"\2713\00a0";color:#6E5200;font-weight:700}
+.faden .kap{position:relative;flex:0 0 26cqw;height:4cqw;border:.3cqw solid #6E5200;border-radius:2cqw;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700}
+.faden .kap i{position:absolute;inset:0 auto 0 0;background:#F2C230;opacity:.55}
+.faden .kap span{position:relative}
+.faden .platz{flex:1}
+.tafelplatz{max-width:960px}
+.unter{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:.92rem;color:var(--mut)}
+
+/* Folie A: nach Vorlage, Ziel mittig, Liste */
+.fa .ziel{position:absolute;left:22cqw;right:22cqw;top:10.5cqw;height:8cqw;font-size:2.2cqw;padding:0 2cqw;line-height:1.25}
+.fa ol{position:absolute;left:5cqw;right:6cqw;top:22cqw;margin:0;padding:0;list-style:none;display:grid;gap:2.4cqw}
+.fa li{display:grid;grid-template-columns:4cqw 8cqw 1fr;align-items:center;gap:1cqw;font-size:2.6cqw;line-height:1.3}
+/* Folie B: Ziel als Band, große Aufträge */
+.fb h3{font-size:3.2cqw;top:2.8cqw}
+.fb .ziel{position:absolute;left:1.25cqw;right:0;top:8.4cqw;height:7.5cqw;border:0;border-radius:0;border-bottom:.2cqw solid #6E5200;font-size:2.4cqw;justify-content:flex-start;text-align:left;padding:0 4cqw;gap:2cqw}
+.fb .ziel small{font-size:2cqw}
+.fb ol{position:absolute;left:5cqw;right:5cqw;top:19cqw;margin:0;padding:0;list-style:none;display:grid;gap:2.8cqw}
+.fb li{display:grid;grid-template-columns:6cqw 1fr auto;align-items:start;gap:1.5cqw;font-size:3cqw;line-height:1.25}
+.fb .nr{font-size:5cqw}
+.fb .sf{position:absolute;right:3cqw;top:20cqw}
+/* Folie C: Karten nebeneinander */
+.fc .ziel{position:absolute;left:18cqw;right:18cqw;top:10cqw;height:8cqw;font-size:2.2cqw;padding:0 2cqw;line-height:1.25;border-style:dashed}
+.fc ol{position:absolute;left:5cqw;right:4cqw;top:21.5cqw;bottom:10cqw;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.fc li{border:.2cqw solid #d9d4da;border-top:1cqw solid #F2C230;border-radius:1cqw;padding:1.8cqw;display:flex;flex-direction:column;gap:1.4cqw;font-size:2.3cqw;line-height:1.3}
+.fc li .kopfz{display:flex;justify-content:space-between;align-items:center}
+
+/* ---------- Richtung A: Schreibtisch ---------- */
+.a{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:520px}
+.a-rail{background:var(--soft);border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:4px}
+.a-rail b{font-family:Georgia,serif;font-variant:small-caps;font-size:1.1rem;padding:0 10px 12px}
+.a-rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:8px;color:inherit;text-decoration:none}
+.a-rail a[aria-current]{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--ink)}
+.a-main{padding:20px 22px;display:grid;gap:20px;align-content:start}
+.a-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline}
+.a-top h3{font-size:1.6rem}
+.a-top span{color:var(--mut)}
+.a-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.a-woche{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.a-tag{border-right:1px solid var(--line);min-height:210px;display:flex;flex-direction:column}
+.a-tag:last-child{border-right:0}
+.a-tag h4{font-family:inherit;font-variant:normal;font-size:.9rem;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--soft)}
+.a-tag .ev{font-size:.8rem;color:var(--warn);padding:6px 10px 0}
+.a-std{margin:8px;border-radius:8px;padding:8px 10px;background:var(--fh);border-left:5px solid var(--f);font-size:.9rem;line-height:1.25}
+.a-std b{display:block}
+.a-std small{color:var(--mut)}
+.a-fr{border:1px solid var(--line);border-radius:10px}
+.a-fr h4,.a-plan h4{font-size:1.15rem;padding:10px 14px;border-bottom:1px solid var(--line)}
+.a-fr li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}
+.a-fr li:last-child{border-bottom:0}
+.a-fr .tage{font-family:Georgia,serif;font-size:1.5rem;font-weight:700;text-align:right;line-height:1}
+.a-fr .tage small{display:block;font-size:.7rem;font-family:"Source Sans 3",sans-serif;font-weight:400;color:var(--mut)}
+.a-fr .was small{display:block;color:var(--mut);font-size:.85rem}
+ul.l{list-style:none;margin:0;padding:0}
+.a-plan{border:1px solid var(--line);border-radius:10px}
+.a-plan li{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line)}
+.a-plan li:last-child{border-bottom:0}
+.a-plan .punkt{width:10px;height:10px;border-radius:50%;background:var(--f);display:inline-block;margin-right:8px}
+.a-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.a-filter input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 12px;background:var(--card);font-size:16px;flex:1 1 180px}
+table.kat{width:100%;border-collapse:collapse;font-size:.95rem}
+.kat th,.kat td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.kat th{font-weight:600;color:var(--mut);font-size:.85rem}
+.kat td:first-child{border-left:5px solid var(--f)}
+.kat .t{font-weight:700}
+.kat .t small{display:block;font-weight:400;color:var(--mut)}
+.mini{display:flex;gap:3px;align-items:center}
+.mini i{width:18px;height:6px;border-radius:3px;background:var(--f)}
+.mini i.h{background:transparent;border:1px dashed var(--mut)}
+@container (max-width:760px){
+ .a{grid-template-columns:1fr}
+ .a-rail{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+ .a-rail b{display:none}
+ .a-grid{grid-template-columns:1fr}
+ .a-woche{grid-template-columns:1fr}
+ .a-tag{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+}
+@container (max-width:600px){
+ .kat thead{display:none}.kat tr{display:grid;grid-template-columns:1fr auto;border-left:5px solid var(--f);border-bottom:1px solid var(--line);padding:6px 0}
+ .kat td{border:0;padding:3px 12px}.kat td:first-child{border:0;grid-column:1/-1}
+ .kat td.lauf{grid-column:1/-1}
+}
+
+/* ---------- Richtung B: Ein Tag, eine Spalte ---------- */
+.b{padding:clamp(18px,3cqw,36px);display:grid;gap:26px;max-width:980px}
+.b-nav{display:flex;flex-wrap:wrap;gap:6px 22px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.b-nav a{color:var(--mut);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.b-nav a[aria-current]{color:var(--ink);font-weight:700;border-bottom:3px solid var(--ink)}
+.b-tag small{color:var(--mut);font-size:1rem}
+.b-tag h3{font-size:clamp(28px,5cqw,44px);margin-top:2px}
+.b-std{display:grid;grid-template-columns:5px minmax(0,1fr);gap:0 18px;margin-top:14px}
+.b-std .str{background:var(--f);border-radius:3px}
+.b-std h4{font-size:1.5rem}
+.b-std p{margin:.3em 0}
+.b-std .leer{border:1px dashed var(--warn);border-radius:10px;padding:10px 14px;color:var(--warn);margin:10px 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.b-danach{display:grid;gap:0}
+.b-danach li{display:grid;grid-template-columns:7.5em 12px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.b-danach .p{width:12px;height:12px;border-radius:50%;background:var(--f);align-self:center}
+.b-danach small{color:var(--mut)}
+.b-sec h4{font-size:1.3rem;margin-bottom:10px}
+.b-fr li{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:4px 14px;align-items:end;padding:8px 0}
+.b-fr .bar{grid-column:1/-1;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.b-fr .bar i{display:block;height:100%;background:var(--f);border-radius:5px}
+.b-fr .bar i.dring{background:var(--warn)}
+.b-fr .z{font-family:Georgia,serif;font-weight:700;font-size:1.6rem;text-align:right;line-height:1}
+.b-fr small{display:block;color:var(--mut)}
+.b-reihe{padding:16px 0;border-bottom:1px solid var(--line)}
+.b-reihe .k{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.b-reihe h4{font-size:1.35rem}
+.b-reihe .lf{color:var(--mut);font-style:italic;margin:.2em 0 10px}
+.weg{display:flex;align-items:flex-start;overflow-x:auto;padding:4px 2px 6px}
+.weg div{flex:1 0 92px;position:relative;text-align:center;font-size:.85rem;padding-top:26px}
+.weg div::before{content:"";position:absolute;top:8px;left:50%;right:-50%;height:3px;background:var(--f)}
+.weg div:last-child::before{display:none}
+.weg div::after{content:attr(data-n);position:absolute;top:0;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--f);font-size:.7rem;line-height:14px;font-weight:700}
+.weg.leer{color:var(--mut);font-size:.9rem;border-top:3px dashed var(--line);padding-top:8px;display:block}
+.b-tabs{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ---------- Richtung C: Lerngruppen nebeneinander ---------- */
+.c{display:grid;gap:0}
+.c-top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 18px;background:var(--ink);color:var(--bg)}
+.c-top b{font-family:Georgia,serif;font-variant:small-caps;font-size:1.15rem;margin-right:auto}
+.c-top a{color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center;opacity:.75}
+.c-top a[aria-current]{opacity:1;font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.c-ticker{display:flex;gap:10px;overflow-x:auto;padding:12px 18px;border-bottom:1px solid var(--line)}
+.c-ticker span{flex:none;display:flex;gap:8px;align-items:baseline;border-radius:8px;padding:6px 12px;background:var(--soft);font-size:.9rem}
+.c-ticker span b{font-family:Georgia,serif;font-size:1.15rem}
+.c-spalten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:16px 18px 20px}
+.c-sp{border-radius:12px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.c-sp header{background:var(--f);color:#1d1b1e;padding:14px 16px}
+.c-sp.re header{color:#fff}
+.c-sp header h4{font-size:1.4rem}
+.c-sp header small{opacity:.85}
+.c-sp section{padding:12px 16px;border-bottom:1px solid var(--line)}
+.c-sp section:last-of-type{border-bottom:0}
+.c-sp .lab{font-size:.82rem;color:var(--mut);display:block}
+.c-sp .gross{font-family:Georgia,serif;font-weight:700;font-size:1.15rem}
+.c-sp footer{margin-top:auto;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--fd)}
+.dots i.v{background:var(--fd)}
+.dots i.j{background:linear-gradient(90deg,var(--fd) 40%,transparent 40%)}
+.c-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:16px 18px 20px}
+.c-k{border-radius:12px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;background:var(--card)}
+.c-k .feld{background:var(--f);color:#1d1b1e;padding:14px 14px 18px;min-height:116px;display:flex;flex-direction:column;justify-content:space-between}
+.c-k.re .feld{color:#fff}
+.c-k .feld small{opacity:.85;font-size:.85rem}
+.c-k .feld h4{font-size:1.3rem}
+.c-k .info{padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.9rem;color:var(--mut)}
+.c-k.neu{border:2px dashed var(--line);align-items:center;justify-content:center;min-height:170px;color:var(--mut);background:transparent;cursor:pointer;font:inherit}
+.c-k.fehlt .feld{background:var(--fh);color:var(--ink);border-bottom:1px dashed var(--line)}
+.c-filter{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 0}
+@container (max-width:820px){.c-spalten{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.wahl button{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<!--SYMBOLE-->
+<header class="band kopf"><div class="wrap">
+ <h1>Drei Layoutrichtungen</h1>
+ <p>Paket 1: Du wählst eine Richtung, danach steht das Layout für Dashboard, Katalog und Tafelfolie fest. Jede Richtung zeigt alle drei Ansichten. Mischen geht auch, zum Beispiel Dashboard aus A und Katalog aus B.</p>
+ <div class="wahl" role="group" aria-label="Richtung wählen">
+  <button type="button" id="w-a" data-r="a"><b>A · Schreibtisch</b><span>Seitenleiste, ganze Woche auf einen Blick, Katalog als Tabelle. Dicht, für den Laptop.</span></button>
+  <button type="button" id="w-b" data-r="b"><b>B · Ein Tag, eine Spalte</b><span>Nur das Nächste groß, Fristen als Countdown, Katalog zeigt die Lernwege. Ruhig, gut auf dem iPad.</span></button>
+  <button type="button" id="w-c" data-r="c"><b>C · Lerngruppen nebeneinander</b><span>Eine Spalte je Lerngruppe, Katalog als Karteikarten in Fachfarbe.</span></button>
+ </div>
+ <p class="hinweis">Beispieldaten: Reihen, Unterthemen, Stunde 3 und Kalender stammen aus der Datenbank (Stand 11.12.2026), ebenso die Klausur am 11.01.2027. Mit „Beispiel“ markiert ist, was ich erfunden habe: Religionsstunden im Wochenplan, Blocknummern, Korrektur- und Notenfristen.</p>
+</div></header>
+<main class="band" style="padding-top:8px"><div class="wrap" id="ansicht"></div></main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sym=n=>`<svg class="sym" aria-hidden="true"><use href="#${n}"/></svg>`;
+const symName={edit:'Schreiben',forum:'Austausch',groups:'Partner oder Gruppe',menu_book:'Lesen',search:'Prüfen',category:'Zuordnen',lightbulb:'Merken',headphones:'Hören',psychology:'Nachdenken',hourglass:'Zeit'};
+
+// ---- Beispieldaten ----
+const LG={
+ en:{name:'Englisch LK 11',fach:'en',kurz:'LK 11'},
+ rgk:{name:'Religion GK 11',fach:'re',kurz:'GK 11'},
+ r7:{name:'Religion 7',fach:'re',kurz:'Kl. 7'}};
+const WOCHE=[
+ {tag:'Mo 14.12.',std:[{lg:'en',blk:'Block 1',was:'The Kite Runner',info:'Doppelstunde, A-Woche'}]},
+ {tag:'Di 15.12.',std:[{lg:'rgk',blk:'Block 2',was:'Wirklichkeit und Wahrheit',info:'Stunde 4: Glaube und Wissen',bsp:1},{lg:'r7',blk:'Block 3',was:'Islam',info:'Reihe fehlt noch',bsp:1}]},
+ {tag:'Mi 16.12.',ev:'Friedenslicht: Wirkung offen',std:[{lg:'en',blk:'Block 2',was:'The Kite Runner',info:'Doppelstunde'}]},
+ {tag:'Do 17.12.',std:[{lg:'en',blk:'Block 1',was:'The Kite Runner',info:'Doppelstunde'}]},
+ {tag:'Fr 18.12.',ev:'Schulweihnachtsmarkt',std:[]}];
+const FRISTEN=[
+ {t:7,was:'Korrektur zurück',wer:'Religion GK 11, Klausur 1',dat:'Fr 18.12.',fach:'re',bsp:1},
+ {t:12,was:'Weihnachtsferien',wer:'ab Mi 23.12., 21. und 22.12. frei',dat:'Mi 23.12.',fach:'neutral'},
+ {t:31,was:'Klausur 2',wer:'Englisch LK 11, noch 5 Doppelstunden, 1 davon offen',dat:'Mo 11.01.',fach:'en'},
+ {t:42,was:'Halbjahresnoten eintragen',wer:'alle Lerngruppen',dat:'Fr 22.01.',fach:'neutral',bsp:1}];
+const LUECKEN=[
+ {fach:'en',text:'The Kite Runner hat noch keine Stunden',tun:'Im Projekt planen'},
+ {fach:'re',text:'Wirklichkeit und Wahrheit: Stunden 4 bis 7 ohne Phasen',tun:'Phasen ergänzen'},
+ {fach:'re',text:'Religion 7: Reihe Islam fehlt',tun:'Reihe anlegen'},
+ {fach:'en',text:'22 Kalendertage ohne Entscheidung',tun:'Kalender öffnen'}];
+const REIHEN=[
+ {fach:'en',jg:11,titel:'Individual and Society',reife:'rahmen',ut:['Identity','Utopia','Imposed','Normalcy'],std:7,lauf:'LK 11, abgeschlossen',lf:'What kind of society do I want to live in, and who do I want to be?'},
+ {fach:'en',jg:11,titel:'The Kite Runner',reife:'skizze',ut:[],std:0,lauf:'LK 11, läuft'},
+ {fach:'re',jg:11,titel:'Religion',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:11,titel:'Wirklichkeit und Wahrheit',reife:'rahmen',ut:['Wirklichkeit','Konstruktivismus','Naturwissenschaft','Glaube, Wissen','Mythos, Logos','Schöpfung','Kreationismus'],std:7,lauf:'GK 11, läuft (Beispiel)',lf:'Wie erkennen wir Wirklichkeit, und was können Naturwissenschaft und Glaube jeweils über sie sagen?'},
+ {fach:'re',jg:11,titel:'Gott',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:11,titel:'Jesus',reife:'skizze',ut:[],std:0,lauf:''},
+ {fach:'re',jg:7,titel:'Islam',reife:'fehlt',ut:[],std:0,lauf:''}];
+const FACHNAME={en:'Englisch',re:'Religion'};
+const FOLIE={titel:'Reading and comprehension',datum:'December 11th, 2026',
+ ziel:'I can explain how apartheid sorted people into categories and why Trevor Noah’s birth was illegal.',
+ sf:'Einzelarbeit · 30 min',
+ auf:[{s:['menu_book','search'],t:'Read the excerpt. Mark where Noah shows how people were put into categories.'},
+  {s:['edit'],t:'Answer the comprehension questions in full sentences.'},
+  {s:['psychology'],t:'Explain in two sentences why the title <i>Born a Crime</i> fits.'}],
+ faden:{fertig:['Identity'],davor:'Utopia',jetzt:'Imposed',fuell:40,danach:'Normalcy',rest:[]}};
+
+// ---- Bausteine ----
+const reifeTxt={rahmen:'Rahmen',skizze:'Skizze',fehlt:'fehlt'};
+const reife=r=>`<span class="reife r-${r}">${reifeTxt[r]}</span>`;
+const bsp=b=>b?' <span class="bsp">Beispiel</span>':'';
+const fadenHtml=f=>`<div class="faden" aria-label="Roter Faden">
+ ${f.fertig.map(()=>'<span class="pkt voll"></span>').join('')}
+ <span class="nb davor">${esc(f.davor)}</span>
+ <span class="kap"><i style="width:${f.fuell}%"></i><span>${esc(f.jetzt)}</span></span>
+ <span class="nb">${esc(f.danach)}</span>
+ ${f.rest.map(()=>'<span class="pkt"></span>').join('')}<span class="platz"></span></div>`;
+const syms=s=>`<span class="syms" title="${s.map(n=>symName[n]).join(', ')}">${s.map(sym).join('')}</span>`;
+function folie(v){
+ const f=FOLIE;const nr=i=>`<span class="nr">${i+1}.</span>`;
+ let auf;
+ if(v==='a')auf=`<ol>${f.auf.map((a,i)=>`<li>${nr(i)}${syms(a.s)}<span>${a.t}</span></li>`).join('')}</ol>`;
+ if(v==='b')auf=`<ol>${f.auf.map((a,i)=>`<li>${nr(i)}<span>${a.t}</span>${syms(a.s)}</li>`).join('')}</ol>`;
+ if(v==='c')auf=`<ol>${f.auf.map((a,i)=>`<li><span class="kopfz">${nr(i)}${syms(a.s)}</span><span>${a.t}</span></li>`).join('')}</ol>`;
+ const ziel=v==='b'?`<div class="ziel"><small>Today</small><span>${esc(f.ziel)}</span></div>`:`<div class="ziel"><div><small>Today’s goal</small>${esc(f.ziel)}</div></div>`;
+ return `<div class="folie f${v}" role="img" aria-label="Tafelfolie Entwurf ${v.toUpperCase()}"><span class="rand"></span><span class="datum">${f.datum}</span><h3>${esc(f.titel)}</h3>${ziel}${auf}${fadenHtml(f.faden)}</div>`;
+}
+const navItems=['Heute','Katalog','Kalender','Stoffverteilung'];
+
+// ---- Richtung A ----
+function dashA(){
+ return `<div class="a"><nav class="a-rail" aria-label="Hauptnavigation"><b>Unterricht</b>${navItems.map((n,i)=>`<a href="#richtung-a"${i?'':' aria-current="page"'}>${n}</a>`).join('')}</nav>
+ <div class="a-main">
+  <div class="a-top"><h3>Freitag, 11. Dezember</h3><span>KW 50 · noch 5 Schultage bis zu den Ferien</span></div>
+  <div class="a-grid">
+   <div><div class="a-woche">${WOCHE.map(d=>`<div class="a-tag"><h4>${d.tag}</h4>${d.ev?`<div class="ev">${esc(d.ev)}</div>`:''}${d.std.map(s=>`<div class="a-std ${LG[s.lg].fach}"><b>${LG[s.lg].name}</b>${esc(s.was)}<br><small>${esc(s.blk)} · ${esc(s.info)}</small>${bsp(s.bsp)}</div>`).join('')}</div>`).join('')}</div></div>
+   <div class="a-fr"><h4>Fristen</h4><ul class="l">${FRISTEN.map(x=>`<li class="${x.fach}"><span class="tage">${x.t}<small>Tage</small></span><span class="was"><b>${esc(x.was)}</b>${bsp(x.bsp)}<small>${esc(x.wer)} · ${esc(x.dat)}</small></span></li>`).join('')}</ul></div>
+  </div>
+  <div class="a-plan"><h4>Als Nächstes planen</h4><ul class="l">${LUECKEN.map(l=>`<li class="${l.fach}"><span><span class="punkt"></span>${esc(l.text)}</span><button class="knopf leise" type="button">${esc(l.tun)}</button></li>`).join('')}</ul></div>
+ </div></div>`;
+}
+function katA(){
+ return `<div class="a"><nav class="a-rail" aria-label="Hauptnavigation"><b>Unterricht</b>${navItems.map((n,i)=>`<a href="#richtung-a"${i===1?' aria-current="page"':''}>${n}</a>`).join('')}</nav>
+ <div class="a-main"><div class="a-top"><h3>Katalog</h3><button class="knopf" type="button">Neue Reihe</button></div>
+ <div class="a-filter"><input id="a-suche" type="search" placeholder="Reihe suchen" aria-label="Reihe suchen">
+  <button class="chip" aria-pressed="true" type="button">Alle Fächer</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button>
+  <button class="chip" aria-pressed="false" type="button">Jg 7</button><button class="chip" aria-pressed="false" type="button">Jg 11</button></div>
+ <div class="scroll"><table class="kat"><thead><tr><th>Reihe</th><th>Jg</th><th>Reife</th><th>Lernweg</th><th>Std.</th><th>Lauf</th></tr></thead><tbody>
+ ${REIHEN.map(r=>`<tr class="${r.fach}"><td class="t">${esc(r.titel)}<small>${FACHNAME[r.fach]}</small></td><td>${r.jg}</td><td>${reife(r.reife)}</td>
+ <td><span class="mini" aria-label="${r.ut.length} Unterthemen">${r.ut.length?r.ut.map(()=>'<i></i>').join(''):'<i class="h"></i><i class="h"></i><i class="h"></i>'}</span></td><td>${r.std||'–'}</td><td class="lauf">${esc(r.lauf)}</td></tr>`).join('')}
+ </tbody></table></div></div></div>`;
+}
+
+// ---- Richtung B ----
+function dashB(){
+ const nav=`<nav class="b-nav" aria-label="Hauptnavigation">${navItems.map((n,i)=>`<a href="#richtung-b"${i?'':' aria-current="page"'}>${n}</a>`).join('')}</nav>`;
+ const rest=WOCHE.slice(1).flatMap(d=>d.std.map(s=>({...s,tag:d.tag})));
+ return `<div class="b">${nav}
+ <div class="b-tag"><small>Nächster Unterrichtstag · in 3 Tagen</small><h3>Montag, 14. Dezember</h3>
+  <div class="b-std en"><span class="str"></span><div><small class="bsp">Block 1, Beispiel</small><h4>Englisch LK 11 · The Kite Runner</h4><p>Doppelstunde, 80 Minuten, A-Woche.</p>
+  <div class="leer"><span>Für diese Reihe ist noch keine Stunde geplant.</span><button class="knopf" type="button">Stunde planen</button></div></div></div></div>
+ <div class="b-sec"><h4>Danach diese Woche</h4><ul class="l b-danach">${rest.map(s=>`<li class="${LG[s.lg].fach}"><small>${s.tag}</small><span class="p"></span><span><b>${LG[s.lg].name}</b> · ${esc(s.info)}${bsp(s.bsp)}</span></li>`).join('')}</ul></div>
+ <div class="b-sec"><h4>Fristen</h4><ul class="l b-fr">${FRISTEN.map(x=>`<li class="${x.fach}"><span><b>${esc(x.was)}</b>${bsp(x.bsp)}<small>${esc(x.wer)} · ${esc(x.dat)}</small></span><span class="z">${x.t}<small>Tage</small></span><span class="bar"><i class="${x.t<=10?'dring':''}" style="width:${Math.max(6,100-x.t/42*100)}%"></i></span></li>`).join('')}</ul>
+ <p class="bsp">Der Balken füllt sich, je näher die Frist rückt. Unter zehn Tagen wird er orange.</p></div></div>`;
+}
+function katB(){
+ const nav=`<nav class="b-nav" aria-label="Hauptnavigation">${navItems.map((n,i)=>`<a href="#richtung-b"${i===1?' aria-current="page"':''}>${n}</a>`).join('')}</nav>`;
+ return `<div class="b">${nav}<div class="b-tabs"><button class="chip" aria-pressed="true" type="button">Alle</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button><span style="width:16px"></span><button class="chip" aria-pressed="false" type="button">Jahrgang 7</button><button class="chip" aria-pressed="true" type="button">Jahrgang 11</button></div>
+ <div>${REIHEN.filter(r=>r.jg===11).map(r=>`<div class="b-reihe ${r.fach}"><div class="k"><h4>${esc(r.titel)}</h4><span>${reife(r.reife)} <small class="bsp" style="font-style:normal">${FACHNAME[r.fach]}${r.std?` · ${r.std} Stunden`:''}${r.lauf?` · ${esc(r.lauf)}`:''}</small></span></div>
+ ${r.lf?`<p class="lf">${esc(r.lf)}</p>`:''}
+ ${r.ut.length?`<div class="weg">${r.ut.map((u,i)=>`<div data-n="${i+1}">${esc(u)}</div>`).join('')}</div>`:`<div class="weg leer">Noch keine Unterthemen. Skizze aus der Jahresplanung.</div>`}</div>`).join('')}</div>
+ <p class="bsp">Gefiltert auf Jahrgang 11. Religion 7 erscheint mit Jahrgang 7.</p></div>`;
+}
+
+// ---- Richtung C ----
+const cTop=(i)=>`<div class="c-top"><b>Unterricht</b>${navItems.map((n,j)=>`<a href="#richtung-c"${i===j?' aria-current="page"':''}>${n}</a>`).join('')}</div>`;
+function dashC(){
+ const sp=[
+  {lg:'en',naechst:'Mo 14.12., Block 1',reihe:'The Kite Runner',stand:'Skizze, noch keine Stunden',dots:'',fr:'Klausur 2 in 31 Tagen',knopf:'Stunde planen'},
+  {lg:'rgk',naechst:'Di 15.12., Block 2',reihe:'Wirklichkeit und Wahrheit',stand:'Stunde 4 von 7: Glaube und Wissen',dots:'vvvjooo',fr:'Korrektur zurück in 7 Tagen',knopf:'Unterrichten',bsp:1},
+  {lg:'r7',naechst:'Di 15.12., Block 3',reihe:'Islam',stand:'Reihe fehlt',dots:'',fr:'keine',knopf:'Reihe anlegen',bsp:1}];
+ return `<div class="c">${cTop(0)}
+ <div class="c-ticker" aria-label="Fristen">${FRISTEN.map(x=>`<span><b>${x.t}</b> Tage · ${esc(x.was)}${x.bsp?' <i class="bsp">Beispiel</i>':''}</span>`).join('')}</div>
+ <div class="c-spalten">${sp.map(s=>{const g=LG[s.lg];return `<article class="c-sp ${g.fach}"><header><small>${g.fach==='en'?'Englisch':'Religion'}</small><h4>${g.kurz}</h4></header>
+  <section><span class="lab">Nächste Stunde${s.bsp?' (Beispiel)':''}</span><span class="gross">${esc(s.naechst)}</span></section>
+  <section><span class="lab">Reihe</span><b>${esc(s.reihe)}</b><br>${esc(s.stand)}${s.dots?`<div class="dots" aria-hidden="true">${[...s.dots].map(c=>`<i class="${c==='v'?'v':c==='j'?'j':''}"></i>`).join('')}</div>`:''}</section>
+  <section><span class="lab">Frist</span>${esc(s.fr)}</section>
+  <footer><button class="knopf" type="button">${esc(s.knopf)}</button></footer></article>`}).join('')}</div></div>`;
+}
+function katC(){
+ return `<div class="c">${cTop(1)}<div class="c-filter"><button class="chip" aria-pressed="true" type="button">Alle Fächer</button><button class="chip" aria-pressed="false" type="button">Englisch</button><button class="chip" aria-pressed="false" type="button">Religion</button><button class="chip" aria-pressed="false" type="button">Jg 7</button><button class="chip" aria-pressed="false" type="button">Jg 11</button></div>
+ <div class="c-karten">${REIHEN.map(r=>`<article class="c-k ${r.fach}${r.reife==='fehlt'?' fehlt':''}"><div class="feld"><small>${FACHNAME[r.fach]} · Jahrgang ${r.jg}</small><h4>${esc(r.titel)}</h4></div>
+  <div class="info">${reife(r.reife)}<span>${r.ut.length?`${r.ut.length} Unterthemen`:'ohne Unterthemen'}</span>${r.std?`<span>${r.std} Std.</span>`:''}${r.lauf?`<span>${esc(r.lauf)}</span>`:''}</div></article>`).join('')}
+  <button class="c-k neu" type="button">+ Neue Reihe</button></div></div>`;
+}
+
+// ---- Seite ----
+const TEXT={
+ a:{dash:'Links die feste Seitenleiste. Oben die Woche als Raster, rechts die Fristen nach Restzeit, unten die Lücken in der Planung mit direktem Sprung.',
+    kat:'Eine Tabelle mit allen Reihen. Filter als Knöpfe und Suche. Der Lernweg ist nur als Strichreihe angedeutet.',
+    tafel:'Nah an deiner Vorlage: Titel oben, Tagesziel mittig im Kasten, Aufträge als Liste mit Nummer und Symbolen davor.'},
+ b:{dash:'Nur der nächste Unterrichtstag steht groß da, die restliche Woche als Liste. Fristen als Balken, die sich füllen.',
+    kat:'Jede Reihe mit Leitfrage und ihrem Lernweg als Stationen. Man sieht sofort, welche Reihen nur Skizzen sind.',
+    tafel:'Das Tagesziel läuft als Band quer über die Folie. Aufträge größer, Symbole rechts, damit die Nummern links eine klare Kante bilden.'},
+ c:{dash:'Jede Lerngruppe hat eine eigene Spalte mit nächster Stunde, Stand in der Reihe und Frist. Fristen aller Gruppen als Leiste oben.',
+    kat:'Karteikarten mit Fachfarbe als Fläche. Gut zum schnellen Greifen, zeigt aber weniger Details.',
+    tafel:'Aufträge nebeneinander als Karten. Trägt gut bei drei Aufträgen, wird bei fünf und mehr eng.'}};
+const FN={a:[dashA,katA],b:[dashB,katB],c:[dashC,katC]};
+const ansicht=document.getElementById('ansicht');
+function zeige(r){
+ const [d,k]=FN[r];const t=TEXT[r];
+ ansicht.innerHTML=`
+ <section class="abschnitt"><h2>Dashboard</h2><p>${t.dash}</p><div class="rahmen">${d()}</div></section>
+ <section class="abschnitt"><h2>Katalog</h2><p>${t.kat}</p><div class="rahmen">${k()}</div></section>
+ <section class="abschnitt"><h2>Tafelfolie</h2><p>${t.tafel}</p><div class="tafelplatz">${folie(r)}</div>
+  <div class="unter"><span>Englisch LK 11 · Stunde 3 „Born a Crime“ · Phase ${esc(FOLIE.sf)}</span><span>Roter Faden: Imposed zu 40 % erledigt (Beispielwert)</span></div></section>`;
+ document.querySelectorAll('.wahl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));
+}
+function ausHash(){const m=location.hash.match(/^#richtung-([abc])$/);zeige(m?m[1]:'a');}
+document.querySelectorAll('.wahl button').forEach(b=>b.addEventListener('click',()=>{location.hash='richtung-'+b.dataset.r;}));
+ansicht.addEventListener('click',e=>{const a=e.target.closest('a[href^="#richtung"]');if(a)e.preventDefault();});
+addEventListener('hashchange',ausHash);
+ausHash();
+}
+</script>
+</body>
+</html>
