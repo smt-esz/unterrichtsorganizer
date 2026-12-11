@@ -319,4 +319,5 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Dashboard: Richtung C. Hat eine Lerngruppe an dem Tag Unterricht, leuchtet das auf. Gewünscht ist ein Wechsel zwischen Wochen- und Tagesansicht. Langfristig sollen alle drei Dashboards als Ansichten bleiben (C als Start, A als Woche, B als Tag). Zuerst wird nur C gebaut.
 * Katalog: Tendenz Richtung C (Karteikarten).
 * Tafelfolie: zwischen A und B, braucht noch viel Arbeit (Paket 5).
+* Zur Frage, was am alten Layout störte: `src/app.html` war nur eine Prüfübersicht zum Testen und nie als fertige Oberfläche gedacht. Es gibt also keine alte Gestaltung, von der man sich absetzen muss. Die neue Oberfläche baut auf den Entwürfen in `entwuerfe/` auf. Ob die Prüfansicht als internes Werkzeug bleibt, ist offen.
 * Nächstes Paket: 2, Dashboard nach Richtung C. Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Quelle sind `handoff.md` und `arbeitsstand/index.html`.
