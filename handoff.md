@@ -385,8 +385,38 @@ Entwurf (Vorschlag von Claude, Schnitt entscheidet Leonart in der gemeinsamen Pl
 
 ### Nachtrag: Logbuch Reli GK 11 und Fehler in `UO.zuordnen` (11.12.2026)
 
-* Auf Leonarts Wort in die echte Datenbank geschrieben, unter `faecher/religion/laeufe/gk11-2026-27-wirklichkeit-und-wahrheit/stunden/<datum>`: 2026-11-20 `s02` (Datum abgeleitet, Projektnotiz nennt den 24.11.), 2026-11-27 ausgefallen (Hausaufgabe, abgeleitet), 2026-12-04 ausgefallen (Klausur), 2026-12-11 ausgefallen (Krankheit). Das Datum von s01 ist unbekannt und steht nicht drin. `position` blieb auf `s03`.
+* Auf Leonarts Wort in die echte Datenbank geschrieben, unter `faecher/religion/laeufe/gk11-2026-27-wirklichkeit-und-wahrheit/stunden/<datum>`: 2026-11-20 `s02` (von Leonart am 11.12.2026 bestätigt, die Projektnotiz nennt den 24.11.), 2026-11-27 ausgefallen (Hausaufgabe, abgeleitet), 2026-12-04 ausgefallen (Klausur), 2026-12-11 ausgefallen (Krankheit). Das Datum von s01 ist unbekannt und steht nicht drin. `position` blieb auf `s03`.
 * Fehler gefunden und behoben: Ein Tag mit Logbuch-Eintrag verbrauchte weiter eine Plan-Stunde. Mit dem Eintrag vom 11.12. hätte der 18.12. s04 statt s03 gezeigt. Jetzt verbrauchen Tage mit Eintrag keine Plan-Stunde, der Anker (erster freier Tag ab heute bekommt `position`) zählt nur Tage ohne Eintrag. Zwei neue Tests belegen es.
 * Bekannt und weiter offen: Trägt jemand eine gelaufene Stunde ein (zum Beispiel s03 am 18.12.), schreibt die App `lauf.position` nicht fort. Der Plan zeigt für den folgenden Tag dann wieder s03, bis das Projekt die Position nachführt. Das ist die Frage aus Paket 4 in `PLAN.md`.
 * Die Korrektur ist auf `main`, aber nicht veröffentlicht: Die parallele Sitzung (Zweig `claude/compassionate-brahmagupta-aclh0a`, Paket 3a) hat die App mit ihrem Stand veröffentlicht, und ein Veröffentlichen von hier hätte ihn überschrieben. Wer als Zweites nach `main` mergt, veröffentlicht die App.
 
+## Tafelfolie: Gestaltungsregeln (Gedanken von Leonart, 11.12.2026)
+
+Notiert aus dem Chat, während Leonart in der Tafelansicht arbeitete. Sie ergänzen Abschnitt 5 und ersetzen dort, wo sie widersprechen, die ältere Festlegung. Entscheidungen von Leonart sind Regeln, Vorschläge von Claude sind als solche gekennzeichnet. Noch nichts gebaut oder geprüft. Umgesetzt wird es mit Paket 5.
+
+**Haltung:** Freundlich, professionell und ernstzunehmend, nicht verspielt, nicht kitschig, nicht überladen, nicht martialisch. Klar, auf den Punkt, übersichtlich, strukturiert. Alles hat seinen Platz. Die Formatierung passt zum Anlass und wiederholt sich, damit sie wiedererkennbar ist.
+
+**Aufbau einer Folie, von oben nach unten:**
+1. Das Thema des Tages als kleiner Titel ganz oben.
+2. Darunter der Titel der Folie.
+3. Darunter die Aufgaben.
+4. Das Tagesziel ist sichtbar. Auf welchen Folien, steht als Frage in `PLAN.md`.
+5. Fußzeile: der Rote Faden.
+
+**Roter Faden (Klarstellung):** Es soll immer klar sein, welcher gesamten Frage wir gerade nachgehen. Gemeint ist die Leitfrage des aktuellen Unterthemas, gezeigt in einer Fußzeile. Die Kapselreihe mit Füllstand aus Abschnitt 5 bleibt als Vorschlag stehen, ob sie zusätzlich in die Fußzeile kommt, ist offen.
+
+**Fach und Akzente:** Das Fach zeigt sich nur über die Farbe. Alle Akzente leiten sich aus der Fachfarbe ab.
+
+**Schrift:** Ästhetisch, nicht drückend, insgesamt freundlich. Die Festlegung aus Abschnitt 5 (Titel Georgia, fett, Kapitälchen) wirkt auf Leonart zu schwer. Vorschlag von Claude, nicht entschieden: Muster mit leichterem Titel (nicht fett, normale Groß- und Kleinschreibung) neben dem alten, dazu Source Sans 3 im Text, wie bisher. Eine weichere Serifenschrift könnte Source Serif 4 sein. Dass sie existiert und unter freier Lizenz steht, ist von Claude nicht geprüft und muss vor der Nutzung in den Quellen des Anbieters verifiziert werden. Leonart entscheidet an Mustern, nicht an Namen.
+
+**Aufgaben:**
+* Aufgabenstellungen sind nummeriert.
+* Unterpunkte sind wählbar als Bullet Points, a. b. c. oder I. II. III. Das Modell braucht dafür Unterpunkte mit einem Stil je Aufgabe. Der Stand heute (`auftraege[].ebene`, Pflicht oder Vertiefung) deckt das nicht ab.
+* Reihenfolge in der Zeile: Symbol, Nummer, Aufgabe. Das Symbol steht immer vor der Nummer. (Die ältere Festlegung "nur wo nötig" in Abschnitt 5 ist damit zu klären.)
+
+**Reihensymbol (Idee von Leonart):** Ein Symbol zeigt die Zugehörigkeit zur Einheit. Es kann über mehrere Stunden wachsen: Je mehr bearbeitet ist, desto fertiger wird das Symbol oder Bild. Das passt zum Roten Faden, dass Dinge verfolgt und fertiggestellt werden. Gedanke von Claude: Fortschritt als Anteil der erledigten Aufträge der Reihe, dieselbe Rechnung wie der Füllstand der Kapsel (`UO.faden`), nur über die ganze Reihe. Als Linienbild in Fachfarbe in einzelnen Etappen wirkt es ruhiger als ein gezeichnetes Bild. Das ist ein Vorschlag, weil "nicht verspielt" und "wächst" in Spannung stehen. Offene Fragen dazu stehen in `PLAN.md`.
+
+**Folgen für Daten und Pakete:**
+* Paket 4a (Leitfragen) kommt vor Paket 5, weil die Fußzeile die Leitfrage braucht.
+* Neue Felder, noch nicht entschieden: Unterpunkte je Aufgabe mit Stil, ein Symbol je Reihe.
+* Paket 5 beginnt mit zwei bis drei Mustern (wie die Layoutentwürfe aus Paket 1), Leonart wählt, dann folgt der Renderer.
