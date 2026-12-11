@@ -27,7 +27,7 @@ b) Schreibe faecher/<FACH-ID>/lerngruppen/<LERNGRUPPE-ID> mit schuljahr 2026-27 
 c) Schreibe die Reihe <REIHE-ID> mit reife "rahmen": Titel, Jahrgang, Leitfrage, Ziele, Unterthemen, Advance Organizer, geplanteStunden, quelle, stand und die geordnete Stundenliste.
    Zur Gliederung: Nimm die Zahl der Unterthemen, nach der du die Stunden tatsächlich planst. Gibt es in diesem Projekt eine zweite, gröbere oder feinere Gliederung, trag sie in unsicher[] ein und sag mir im Bericht, wie viele es jeweils sind und welche du gewählt hast. Ich weiß es selbst gerade nicht.
 d) Lege für JEDE Stunde der Reihe ein Stundendokument an (Titel, unterthemaId, tagesziel, minuten, phasen). Die ersten drei Stunden schreibst du vollständig mit Phasen, Aufträgen, Symbolen und Erwartungshorizonten. Bei allen anderen reichen die Rahmendaten, phasen darf dort eine leere Liste sein.
-e) Lies alles zurück und gib mir eine Tabelle: Pfad, Version, Zeichenzahl.
+e) Lies alles zurück und gib mir eine Tabelle: Pfad, Version.
 f) Sag mir, was du nicht wusstest oder nur geschätzt hast.
 
 TEST 2: Schuljahresplan 2026-27 mit Läufen

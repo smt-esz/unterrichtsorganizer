@@ -21,7 +21,7 @@ REGELN
 5. Trage Unsicheres nicht als Tatsache ein. Schreib es in die Liste unsicher[] des Dokuments, jeweils als { text, grund, stand } (text = worum es geht, grund = warum unsicher, stand = Datum).
 6. Erfinde nichts. Fehlt dir eine Angabe, lass das Feld weg oder trag es in unsicher[] ein.
 7. Jedes Dokument trägt "schemaVersion": 2. Eine Stunde ist ein Dokument, alle Phasen stehen darin.
-8. Nach dem Schreiben liest du jedes Dokument zurück und meldest mir Pfad, Version und Größe in Zeichen.
+8. Nach dem Schreiben liest du jedes Dokument zurück und meldest mir Pfad und Version. Eine Größe liefert das Werkzeug nicht, die musst du nicht melden.
 
 SCHEMA
 faecher/<FACH-ID>                       { schemaVersion:2, name, sprache:"en"|"de", farbe:"#RRGGBB" }
