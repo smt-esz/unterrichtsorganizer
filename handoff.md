@@ -1,6 +1,8 @@
 # Handoff v2.1: Unterrichtsorganizer von Leonart Schmitt
 
-Stand: 11.12.2026 (Nachtrag: Schulkalender, Stundenplan, Jahresplan-Vorlagen). Ersetzt Handoff v1. Gedacht als `docs/handoff.md` im Repo `unterrichtsorganizer`. Jede Bau-Sitzung liest dieses Dokument zuerst und arbeitet genau ein Paket aus Abschnitt 11 ab.
+Stand: 11.12.2026 (Nachtrag: Schulkalender, Stundenplan, Jahresplan-Vorlagen). Ersetzt Handoff v1. Gedacht als `docs/handoff.md` im Repo `unterrichtsorganizer`. Dieses Dokument ist das Nachschlagewerk für Entscheidungen, Datenmodell und Befunde.
+
+> **Was als Nächstes dran ist, steht nur in `PLAN.md`. Wie jede Sitzung arbeitet, steht in `CLAUDE.md`.** Paketlisten und offene Fragen in älteren Abschnitten dieses Dokuments sind überholt. Neue Paketberichte werden unten als `## Paket <Nr>: <Titel> (<Datum>)` angehängt.
 
 ## 1. Ziel
 
@@ -204,39 +206,13 @@ Vorlagen für den Jahresplan (Leonart hat zwei Beispiele geliefert):
 
 Für den Jahresplan braucht das Modell: Schuljahreskalender mit Wochen (KW, Datumsbereich), Ferien, Feiertage, Projektwochen (kommen aus `kalender`), Zeitraum je Lauf (`start`, `ende`), Lernbereichsnummer und Stundenumfang je Reihe. Der Jahresplan wird aus Kalender, Wochenraster und Läufen gerechnet, nicht von Hand geführt. Die Ferientermine in der docx gelten für 2025/26 und sind nicht die Quelle.
 
-## 11. Paketplan
+## 11. Paketplan (überholt)
 
-Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von Claude, deshalb kommt der Editor spät.
+Der erste Paketplan (Pakete 0 bis 11, Stand Handoff v2) ist durch den Plan in Abschnitt 14 ersetzt worden. Der gültige Plan steht in `PLAN.md`. Die alte Tabelle ist in der Git-Geschichte erhalten.
 
-| Nr. | Paket | Abnahme |
-| --- | --- | --- |
-| 0 | Spike | Erledigt bis auf Tafeltest und OneDrive (Abschnitt 3). |
-| 1 | Schema mit Validierung (Zod oder JSON Schema), Import aus Projekten, Reihenansicht mit Lernweg und Rotem Faden | Beispielreihe "Individual and Society" aus dem Projekt schreiben lassen. Lernweg stimmt. Zweiter Schreibvorgang aktualisiert statt zu duplizieren. |
-| 2 | Folienrenderer: die sechs häufigsten Folientypen (ausgezählt aus "Individual and Society.pptx"), Fachfarbe, Datum, Roter Faden, Symbole normalisiert | Folien im Browser neben der PPT verglichen, Leonart nimmt ab. |
-| 3 | Tafelmodus: zwei Fenster, Synchronisation über den im Tafeltest besten Weg, Timer mit freier Ecke, Phasenwechsel, Whiteboard, Touch | Test am Tafel-Laptop mit Zweitbildschirm. |
-| 4 | Läufe, Abhaken je Auftrag, Abschluss, Wiedereinstieg, Abweichungen, Nachbereitung | Gruppe A bis zur Mitte, Gruppe B mit offenen Aufträgen abbrechen, beide neu öffnen, jede steht richtig. Claude liest im Projekt die offenen Aufträge und schlägt die nächste Stunde vor. |
-| 5 | Material: PDF-Viewer (Upload über `assets`), Links, QR, Querverweise, Folienarchiv, OneDrive-Test | Phase zeigt auf PDF-Seite. Archivfolie auf der Tafel, ohne die Stunde zu verlieren. |
-| 6 | Exporte: Stundenverlauf, Verlaufsplan der Einheit, Jahresplan | Alle drei als PDF aus echten Daten. |
-| 7 | Editor zum Nachjustieren in der Lehreransicht | Folie und Auftrag unterwegs ändern, als Abweichung gespeichert. |
-| 8 | Heute, Stundenplan, Termine | Übersicht mit Stundenplan und Fristen. |
-| 9 | Ideenspeicher und Übernahme in Verlaufspläne | Idee aus Projekt landet im Speicher und lässt sich in eine Stunde ziehen. |
-| 10 | Feinschliff: Barrierefreiheit, Kontraste, Tastatur. Optional später PowerPoint-Export | |
-| 11 | Später: Noten und Klassenlisten, erst nach Klärung des Datenschutzes | |
+## 12. Offene Fragen an Leonart (verschoben)
 
-## 12. Offene Fragen an Leonart
-
-* [ ] Tafeltest mit der Testseite: zwei Fenster, Kanal und Verzögerung, Touch, Vollbild, Browser am Tafel-Laptop.
-* [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Leonart weiß es selbst nicht. Wird nach Vorlage der pptx und des ersten Imports entschieden. Das Schema nimmt beliebig viele.
-* [ ] Differenzierung als Hilfe- oder Experten-Kasten auch auf der Tafel, oder nur in der Lehreransicht?
-* [ ] "Individual and Society.pptx" anhängen, spätestens für Paket 2.
-* [x] Jahresplan: Schulvorlage und Leonarts eigener Plan liegen vor (Abschnitt 10). Offen: Welche der beiden gilt, oder sollen beide erzeugt werden?
-* [ ] Gesetzliche Feiertage Sachsen 2026/27: eigene Liste anlegen und gegen eine offizielle Quelle prüfen.
-* [ ] Kalenderereignisse einzelnen Jahrgängen zuordnen: automatisch nur bei eindeutigem Titel, Rest manuell?
-* [ ] Kann die Seite den Kalender selbst abrufen, oder schreibt immer ein Claude-Chat den Stand in die Datenbank? Im Tafeltest mitprüfen.
-* [ ] Wie sehen die bestehenden Pläne in den Projekten aus (Tabellen, Word, Markdown), und wie viele sind es?
-* [ ] Mehrere Klassen pro Jahrgang (zum Beispiel Reli 7a und 7b)?
-* [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
-* [ ] Läuft Claude Code auf dem PC mit den Artifact-Werkzeugen (Werkzeuge mit "claude-artifacts" im Namen)?
+Die noch offenen Fragen stehen jetzt in `PLAN.md` unter "Offene Fragen an Leonart". Erledigt waren: Jahresplan-Vorlagen liegen vor, Wochenraster und Turnusanker (02.11.2026) sind bestätigt. In Cloud-Sitzungen von Claude Code stehen die Artifact-Werkzeuge zur Verfügung; ob das auch in Claude Code auf dem PC so ist, wurde nicht geprüft.
 
 ## 12a. Stand Paket 1 (11.12.2026)
 
@@ -285,7 +261,7 @@ Das Projekt hat Kalender, Feiertage und Wochenraster von Hand verrechnet. Ich ha
 * Nichts als fertig melden, was nur in einer Vorschau lief. Tafelfunktionen gelten erst nach dem Test auf der echten Hardware als abgenommen.
 * Der Prototyp "Unterrichtsorganizer-Baukasten.html" (Maple Hill) ist nur eine Ideenskizze. Die Testseite aus Paket 0 ist ein Spike, kein Gerüst für die App.
 
-## 13. Vision und neuer Paketplan (Stand 11.12.2026, v3)
+## 14. Vision und neuer Paketplan (Stand 11.12.2026, v3)
 
 Quelle: Nachricht des Nutzers mit Vorlage_Englisch.pptx (13 Folien, 960x540, gelber Rand, Kapitälchen-Titel, Roter Faden unten mit Kapseln, Datum oben rechts, Folientypen: Titel, Wo sind wir, Aufgaben mit Tagesziel-Kasten und Symbolen, Drei Stufen Basic/Standard/Expert, Merkkasten, Mindmap, Tabelle, Advance Organizer mit vier Spalten, Boxen, Symbolseite) und Individual_and_Society.pptx (121 Folien, Praxisbeispiel mit Exit Ticket 3-2-1).
 
@@ -298,15 +274,15 @@ Gewünschte App:
 - Exit-Ticket als fester Bestandteil jeder Stunde, die App erinnert daran.
 - Stundenfüller: Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle.
 - Das bisherige Layout der Arbeitsoberfläche gefällt dem Nutzer nicht. Layout wird zuerst neu entworfen (Paket 1, drei Richtungen zur Auswahl).
-- Buchführung der Funktionspunkte nach Lichtung-Vorbild: Artefakt "Unterrichtsorganizer Pakete" (Slug be28bcd0-59fd-4d3b-946b-1629dfbbe4c8, Quelle im Repo: arbeitsstand/index.html). Nach jedem Paket dort Stand, Werkbank, erledigt aktualisieren und dasselbe Artefakt überschreiben.
+- Buchführung der Funktionspunkte nach Lichtung-Vorbild: Artefakt "Unterrichtsorganizer Pakete" (Slug be28bcd0-59fd-4d3b-946b-1629dfbbe4c8). Seit dem 11.12.2026 wird es mit `node tools/build-arbeitsstand.mjs` aus `PLAN.md` gebaut und nicht mehr von Hand gepflegt.
 - Handoff immer aktuell halten, Prompts im Chat kopierbar.
 
-Pakete (Modelle sind Einschätzung, nicht verifiziert):
+Pakete (Stand v3, inzwischen fortgeschrieben in `PLAN.md`; Modelle sind Einschätzung, nicht verifiziert):
 1 Layout, drei Richtungen (Opus 5.5) | 2 Dashboard (Opus 5.5) | 3 Termine und Fristen (Sonnet 5.5) | 4 Katalog mit Filter (Sonnet 5.5) | 5 Tafelfolien-Renderer (Opus 5.5) | 6 Editor mit Drag and Drop (Opus 5.5) | 7 Diese Einheit unterrichten (Opus 5.5) | 8 Advance-Organizer-Editor (Sonnet 5.5) | 9 Stundenfüller (Sonnet 5.5) | 10 Stoffverteilungsplan PDF (Opus 5.5) | 11 Prüfung auf echtem Gerät (Sonnet 5.5).
 
-Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Klausurdauer K2 bis K4, Sommernachtstraum, Uploads ins Englisch-Projekt, Religion-Ergebnis, PPTX-Export ja oder nein.
+Offene Fragen an den Nutzer (Stand v3, gültige Liste in `PLAN.md`): welche Layoutrichtung genau stört, Turnusanker, Klausurdauer K2 bis K4, Sommernachtstraum, Uploads ins Englisch-Projekt, Religion-Ergebnis, PPTX-Export ja oder nein.
 
-## 14. Stand Paket 1 neu: Layout, drei Richtungen (11.12.2026)
+## 15. Stand Paket 1 neu: Layout, drei Richtungen (11.12.2026)
 
 * Seite "Unterrichtsorganizer Layoutentwürfe" (Kennung `a5c6154b-deb3-4c3d-a60a-27f1c69b7d2a`), privat. Quelle `entwuerfe/vorlage.html`, gebaut mit `node tools/build-entwuerfe.mjs` nach `entwuerfe/index.html` (setzt die SOUL-Symbole als Sprite ein, 24er-Symbole mit `viewBox="-2.6 -2.6 29.2 29.2"`).
 * Drei Richtungen, je Dashboard, Katalog, Tafelfolie: A Schreibtisch (Seitenleiste, Wochenraster, Katalog als Tabelle), B Ein Tag, eine Spalte (nächster Tag groß, Fristen als Balken, Katalog mit Lernwegen), C Lerngruppen nebeneinander (Spalte je Lerngruppe, Karteikarten).
@@ -321,9 +297,9 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Katalog: Tendenz Richtung C (Karteikarten).
 * Tafelfolie: zwischen A und B, braucht noch viel Arbeit (Paket 5).
 * Zur Frage, was am alten Layout störte: `src/app.html` war nur eine Prüfübersicht zum Testen und nie als fertige Oberfläche gedacht. Es gibt also keine alte Gestaltung, von der man sich absetzen muss. Die neue Oberfläche baut auf den Entwürfen in `entwuerfe/` auf. Ob die Prüfansicht als internes Werkzeug bleibt, ist offen.
-* Nächstes Paket: 2, Dashboard nach Richtung C (erledigt, siehe Abschnitt 15). Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Quelle sind `handoff.md` und `arbeitsstand/index.html`.
+* Nächstes Paket: 2, Dashboard nach Richtung C (erledigt, siehe Abschnitt 16). Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Seit dem 11.12.2026 gilt `PLAN.md` (siehe Abschnitt 17).
 
-## 15. Stand Paket 2: Dashboard (11.12.2026)
+## 16. Stand Paket 2: Dashboard (11.12.2026)
 
 * Startansicht der App ist jetzt `#heute`. Kopfleiste dunkel wie in Entwurf C, Menü: Heute, Reihen, Kalender, Prüfung.
 * Je Lerngruppe des laufenden Schuljahrs eine Spalte in Fachfarbe: Unterrichtstage der Woche (oder des Tages) mit Ausfall, offenen Kalenderfragen und Verkürzung, nächste Stunde, laufende oder nächste geplante Reihe mit Stand ("Stunde 3 von 7") und Punkten für die Unterthemen, nächste Frist, Knopf "Reihe öffnen" (springt in die Reihenansicht auf die aktuelle Stunde).
@@ -355,3 +331,10 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Fachfarbe als Schrift nur noch in der dunklen Variante `--fd` bzw. `--fachdunkel` (bei hellen Farben 40 % Fachfarbe, 60 % Schwarz). Gelb bleibt Fläche, Rand und Füllung.
 * Regel für alle weiteren Pakete: nach Änderungen an der Oberfläche `node test/kontrast.cjs <store.json>` laufen lassen, Ziel 7:1 für Text, nie unter 4,5:1. Kein `opacity` auf Text.
 * Die Fristenliste behält die Ferien (Leonart: Weihnachtsferien gehören nicht zu den auszublendenden Jahresplanterminen).
+
+## 17. Arbeitsprotokoll für alle Chats (11.12.2026)
+
+* Befund: Neue Sitzungen starten vom Zweig `main`. Dort lag noch Handoff v2 vom Vormittag, der ganze Stand ab Paket 1 lag auf Arbeitszweigen (`claude/zen-cray-8hfnzm`, `claude/blissful-hypatia-wx1t6j`). Dazu kamen zwei Paketpläne in diesem Dokument (Abschnitt 11 und 14), zwei Abschnitte mit der Nummer 13, ein von Hand gepflegtes Arbeitsstand-Artifact und ein Startsatz, der auf eine nicht vorhandene Datei `PLAN.md` und auf Abschnittsnummern zeigte. Jeder Chat fand deshalb einen anderen Stand.
+* Entscheidung: `main` ist der gemeinsame Stand. `PLAN.md` ist die einzige Quelle für das, was dran ist. `CLAUDE.md` enthält das Protokoll für Start und Ende jeder Sitzung, Claude Code lädt diese Datei automatisch. Das Arbeitsstand-Artifact wird mit `node tools/build-arbeitsstand.mjs` aus `PLAN.md` gebaut (Vorlage `arbeitsstand/vorlage.html`). Der Startsatz ist fest und enthält keine Abschnittsnummern.
+* Abschnitte 11 und 12 sind durch Verweise auf `PLAN.md` ersetzt. Die doppelte 13 ist aufgelöst, die folgenden Abschnitte sind um eins weitergezählt.
+* Die offenen Fragen aus dem alten Abschnitt 12 stehen jetzt in `PLAN.md`. Nicht übernommen, weil inzwischen beantwortet oder überholt: Jahresplan-Vorlagen, Claude Code mit Artifact-Werkzeugen (in der Cloud ja, auf dem PC ungeprüft), mehrere Klassen je Jahrgang (steckt in der Frage zu Religion 7), Kalenderereignisse Jahrgängen zuordnen (über die Fragekarten gelöst, Abschnitt 12c).

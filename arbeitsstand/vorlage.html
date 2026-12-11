@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unterrichtsorganizer Pakete</title>
+<style>
+:root{--bg:#faf8f3;--ink:#2a2622;--mut:#6f675d;--card:#fff;--line:#e4ddd0;--gelb:#F2C230;--gd:#6E5200;--gh:#FDF3D3;--lila:#5E3144}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1b18;--ink:#ece6da;--mut:#a39a8b;--card:#26231f;--line:#3a352e;--gh:#3a3217}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:24px 18px 80px}
+h1{font:700 30px Georgia,serif;margin:0 0 4px}h2{font:700 21px Georgia,serif;margin:38px 0 10px}
+.stand{color:var(--mut);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.werk{border:2px solid var(--gelb);background:var(--gh)}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:2px 4px 2px 0;color:var(--mut)}
+.nr{font-weight:700;color:var(--gd)}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--gd);background:var(--gelb);color:#2a2200;cursor:pointer}
+button.ok{background:#cfe8c8}
+textarea{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
+.t{font-size:15px;color:var(--mut)}
+</style></head><body><main>
+<h1>Unterrichtsorganizer</h1>
+<p class="stand" id="stand"></p>
+
+<h2>Auf der Werkbank</h2><div id="werk"></div>
+
+<h2>Funktionskatalog (was die App können soll)</h2><div id="kat"></div>
+
+<h2>Später, als Paket geschnitten</h2><div id="pakete"></div>
+
+<h2>Ideen, noch roh</h2>
+<div class="card"><textarea id="idee" placeholder="Idee eintippen"></textarea>
+<p><button id="ideeBtn">Als Satz für den Chat kopieren</button></p><div id="ideen"></div></div>
+
+<h2>Wartet auf dich</h2><div id="dich"></div>
+
+<h2>Zuletzt erledigt</h2><details class="card"><summary>Aufklappen</summary><div id="erl"></div></details>
+
+<p class="t">Diese Seite wird aus PLAN.md im Repo gebaut (Zweig main). Gebaut am <span id="gebaut"></span>. Modellempfehlungen sind meine Einschätzung. Ich habe keine geprüften Vergleichswerte zu den Modellen, die Zuordnung solltest du nach den ersten Paketen selbst überprüfen.</p>
+</main>
+<script>
+/*DATEN*/
+const $=s=>document.querySelector(s);
+const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1500)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('#stand').textContent=STAND;$('#gebaut').textContent=GEBAUT;
+$('#werk').innerHTML=`<div class="card werk"><div><span class="nr">Paket ${WERK.nr}</span> · ${esc(WERK.titel)}</div><p>${esc(WERK.ziel)}</p><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.abnahme.length?'<p><b>Abnahme</b></p><ul>'+WERK.abnahme.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':''}${WERK.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}<span class="tag">Empfohlenes Modell: ${esc(WERK.modell)}</span><p><button data-c="${esc(START)}">Startsatz für den nächsten Chat kopieren</button></p></div>`;
+$('#kat').innerHTML=KAT.map(k=>`<div class="card"><b>${esc(k[0])}</b><br>${esc(k[1])}</div>`).join('');
+$('#pakete').innerHTML=PAKETE.map(p=>`<div class="card"><span class="nr">${p[0]}</span> · <b>${esc(p[1])}</b><br>${esc(p[2])}<br>${p.slice(3).map(t=>'<span class="tag">'+t+'</span>').join('')}<p><button data-c="${esc(START+' Abweichend vom Plan: Paket '+p[0]+', '+p[1]+'.')}">Stattdessen dieses Paket</button></p></div>`).join('');
+$('#dich').innerHTML=DICH.map(d=>`<div class="card">${esc(d)}</div>`).join('');
+$('#erl').innerHTML='<ul>'+ERL.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)cp(b.dataset.c,b)});
+$('#ideeBtn').onclick=e=>{const t=$('#idee').value.trim();if(t)cp('Neue Idee für den Unterrichtsorganizer: '+t,e.target)};
+</script></body></html>
