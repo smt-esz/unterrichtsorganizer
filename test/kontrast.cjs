@@ -1,0 +1,38 @@
+// Kontrastprüfung (WCAG 2.x) aller sichtbaren Texte in Dashboard, Dialog, Reihen, Kalender und Prüfung.
+// Aufruf nach node tools/build.mjs: node test/kontrast.cjs <store.json>  (store.json: Pfad -> Dokument, z. B. aus .daten/)
+// Meldet Texte unter 4,5:1 (große Schrift 3:1) und zwischen 4,5 und 7:1. Endet mit Code 1, wenn etwas unter AA liegt.
+// Misst den Kontrast jedes sichtbaren Textes gegen seinen tatsächlichen Hintergrund (WCAG 2.x).
+const {chromium}=require('playwright');const fs=require('fs');
+const store=JSON.parse(fs.readFileSync(process.argv[2]));
+const faelle=[['heute-woche','heute',null],['heute-tag','heute','#dash-tag'],['heute-tag-fr','heute','#dash-tag|#dash-vor'],['dialog','heute','#std-religion-gk11-2026-27-2026-12-11'],['reihen','reihen',null],['kalender','kalender',null],['pruefung','pruefung',null]];
+(async()=>{const b=await chromium.launch();let schlecht=0;
+for(const [name,hash,klick] of faelle){
+const p=await b.newPage({viewport:{width:1280,height:900}});
+await p.addInitScript(([d,h])=>{window.__UO_HEUTE=h;const store=d;
+const kinder=c=>Object.keys(store).filter(x=>x.startsWith(c+'/')&&!x.slice(c.length+1).includes('/'));
+window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot:cb=>{setTimeout(()=>cb({docs:kinder(c).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))}),5);return()=>{}}}),doc:x=>({get:async()=>({exists:x in store,data:()=>store[x]}),set:async v=>{store[x]=v}})}};},[store,'2026-12-11']);
+await p.goto('file://'+process.cwd()+'/dist/index.html#'+hash);await p.waitForTimeout(600);
+if(klick)for(const k of klick.split('|')){await p.click(k);await p.waitForTimeout(250);}
+await p.emulateMedia({reducedMotion:'reduce'});await p.waitForTimeout(100);
+const r=await p.evaluate(()=>{
+ const parse=s=>{const c=s.match(/color\(srgb ([^)]+)\)/);if(c){const v=c[1].split(/[ \/]+/).filter(Boolean).map(Number);return [v[0]*255,v[1]*255,v[2]*255,v.length>3?v[3]:1]}const m=s.match(/rgba?\(([^)]+)\)/);if(!m)return [0,0,0,0];const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};
+ const mix=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1);
+ const lum=c=>{const a=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};
+ const bgOf=el=>{const st=[];let n=el;while(n&&n.nodeType===1){const cs=getComputedStyle(n);const c=parse(cs.backgroundColor);if(c&&c[3]>0)st.push(c);if(c&&c[3]===1)break;n=n.parentElement;}let bg=[255,255,255,1];for(let i=st.length-1;i>=0;i--)bg=mix(st[i],bg);return bg};
+ const opac=el=>{let o=1,n=el;while(n&&n.nodeType===1){o*=Number(getComputedStyle(n).opacity);n=n.parentElement}return o};
+ const out=[];const seen=new Set();
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;
+ while(t=w.nextNode()){const s=t.textContent.trim();if(!s)continue;const el=t.parentElement;if(seen.has(el))continue;seen.add(el);
+  const rc=el.getBoundingClientRect();if(!rc.width||!rc.height)continue;const cs=getComputedStyle(el);if(cs.visibility==='hidden')continue;
+  if(el.closest('dialog:not([open])'))continue;
+  const bg=bgOf(el);let fg=parse(cs.color);fg=mix([fg[0],fg[1],fg[2],fg[3]*opac(el)],bg);
+  const L1=lum(fg),L2=lum(bg);const k=(Math.max(L1,L2)+.05)/(Math.min(L1,L2)+.05);
+  const px=parseFloat(cs.fontSize),fw=Number(cs.fontWeight);const gross=px>=24||(px>=18.66&&fw>=700);
+  out.push({s:s.slice(0,40),k:Math.round(k*100)/100,px,soll:gross?3:4.5});}
+ return out});
+const low=r.filter(x=>x.k<x.soll);const knapp=r.filter(x=>x.k>=x.soll&&x.k<7);
+schlecht+=low.length;
+console.log(`\n== ${name}: ${r.length} Texte, ${low.length} unter WCAG AA, ${knapp.length} zwischen AA und 7:1, kleinste Schrift ${Math.min(...r.map(x=>x.px))}px`);
+[...new Map(knapp.concat(low).map(x=>[x.s+x.k,x])).values()].slice(0,25).forEach(x=>console.log('  ',x.k,'/',x.soll,`${x.px}px`,JSON.stringify(x.s)));
+await p.close();}
+await b.close();console.log("\nSUMME unter AA:",schlecht);process.exit(schlecht?1:0);})();

@@ -346,3 +346,12 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Oberstufe: "Leistungskurs 11" und "Grundkurs 11" (`UO.kursName`), das Fach steht darüber.
 * Ein Klick auf eine Stunde mit Thema öffnet die Stundenübersicht als Dialog: Tagesziel, Phasen mit Minuten und Sozialform, Aufträge mit Erwartungshorizont, Knopf "In der Reihe ansehen".
 * 33 Tests in `test/core.test.mjs`, Oberflächentest erweitert (Reihenfolge, Dialog, Kursname).
+
+### Nachtrag Paket 2: Kontraste (11.12.2026)
+
+* Leonart: Schrift- und Hintergrundfarben schlecht lesbar. Gemessen mit `test/kontrast.cjs` (WCAG-Kontrast jedes sichtbaren Textes gegen seinen tatsächlichen Hintergrund, Ansichten Heute Woche/Tag, Dialog, Reihen, Kalender, Prüfung): vorher 217 Texte unter 4,5:1, kleinste Schrift 11,5 px.
+* Ursachen: Abdimmen per `opacity` (Karten ohne Unterricht, vergangene Kalenderzeilen), Fachfarbe Gelb als Schriftfarbe auf Weiß (1,7:1 in der Reihenansicht), helles Grau `#5d5a60` in kleiner Schrift.
+* Jetzt: 0 Texte unter 4,5:1, alle Texte mindestens 7:1, kleinste Schrift 13,6 px. Grundfarben `--text #141215`, `--muted #3f3b42`, `--line #c4bec7`, Seitengrund `#efedf0`. Kein Abdimmen per `opacity` mehr. Karten ohne Unterricht bekommen einen grauen Kopf mit Fachfarben-Streifen und dem Text "An diesem Tag kein Unterricht".
+* Fachfarbe als Schrift nur noch in der dunklen Variante `--fd` bzw. `--fachdunkel` (bei hellen Farben 40 % Fachfarbe, 60 % Schwarz). Gelb bleibt Fläche, Rand und Füllung.
+* Regel für alle weiteren Pakete: nach Änderungen an der Oberfläche `node test/kontrast.cjs <store.json>` laufen lassen, Ziel 7:1 für Text, nie unter 4,5:1. Kein `opacity` auf Text.
+* Die Fristenliste behält die Ferien (Leonart: Weihnachtsferien gehören nicht zu den auszublendenden Jahresplanterminen).

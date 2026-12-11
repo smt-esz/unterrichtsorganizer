@@ -7,18 +7,18 @@
 <meta name="claude:search" content="Planungsseite für Unterricht: startet mit einem Dashboard, das je Lerngruppe eine Spalte mit Unterrichtstagen, nächster Stunde, Stand in der Reihe und Frist zeigt, umschaltbar zwischen Woche und Tag, daneben eine Fristenliste. Dazu Reihen mit Lernweg, Rotem Faden und Stunden, den Schulkalender mit unterrichtsfreien Tagen und eine Prüfansicht für die gespeicherten Daten. Die Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
-:root { --f:#5E3144; --text:#1d1b1e; --muted:#5d5a60; --line:#d9d4da; --bg:#faf8f9; --ok:#1c6b3a; --warn:#8a5a00; --err:#a3201f; }
+:root { --f:#5E3144; --fd:#5E3144; --text:#141215; --muted:#3f3b42; --line:#c4bec7; --bg:#efedf0; --ok:#14572e; --warn:#734a00; --err:#8f1a19; }
 * { box-sizing: border-box; }
 body { margin:0; font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); letter-spacing:-0.005em; font-size:17px; line-height:1.4; }
 h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-variant:small-caps; margin:0 0 .4em; }
 header { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding:6px 20px; background:#1d1b1e; color:#fff; }
 header h1 { font-size:1.2rem; margin:0; }
 nav { display:flex; flex-wrap:wrap; gap:2px 18px; }
-nav a { min-height:44px; display:flex; align-items:center; color:#fff; opacity:.72; text-decoration:none; }
-nav a[aria-current="page"] { opacity:1; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
+nav a { min-height:44px; display:flex; align-items:center; color:#d6d2d9; text-decoration:none; }
+nav a[aria-current="page"] { color:#fff; font-weight:700; text-decoration:underline; text-underline-offset:6px; }
 nav a:focus-visible { outline:3px solid #F2C230; outline-offset:2px; }
 select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid var(--f); outline-offset:2px; }
-#status { margin-left:auto; font-size:.85rem; opacity:.72; }
+#status { margin-left:auto; font-size:.9rem; color:#d6d2d9; }
 main { max-width:1100px; margin:0 auto; padding:20px; }
 .leer { padding:28px; border:1px dashed var(--line); border-radius:8px; background:#fff; color:var(--muted); }
 .reihe-kopf { border-left:12px solid var(--f); padding:4px 0 4px 16px; margin-bottom:20px; }
@@ -27,7 +27,7 @@ main { max-width:1100px; margin:0 auto; padding:20px; }
 .pillen li { background:color-mix(in srgb,var(--f) 10%,white); border-radius:14px; padding:2px 10px; font-size:.92rem; }
 .pfad { display:flex; gap:10px; overflow-x:auto; padding:6px 2px 14px; margin:0; list-style:none; counter-reset:u; }
 .pfad > li { min-width:210px; max-width:260px; flex:1 0 210px; background:#fff; border:1px solid var(--line); border-top:6px solid var(--f); border-radius:8px; padding:10px 12px; }
-.pfad .nr { font-family:Georgia,serif; font-weight:700; font-size:1.6rem; color:var(--f); line-height:1; }
+.pfad .nr { font-family:Georgia,serif; font-weight:700; font-size:1.6rem; color:var(--fd); line-height:1; }
 .pfad h3 { font-size:1.02rem; margin:.2em 0 .3em; }
 .pfad .zahl { font-size:.88rem; color:var(--muted); }
 .pfad ol { margin:.5em 0 0; padding-left:1.2em; font-size:.92rem; }
@@ -43,22 +43,23 @@ input[type=range] { flex:1 1 260px; accent-color:var(--f); }
 .folie .rand { position:absolute; left:0; top:0; bottom:0; width:1.25cqw; background:var(--f); }
 .folie .datum { position:absolute; right:3cqw; top:2.2cqw; font-size:1.9cqw; color:var(--muted); }
 .folie .inhalt { position:absolute; left:5cqw; right:5cqw; top:7cqw; bottom:11cqw; }
-.folie h2 { font-size:4.2cqw; color:var(--f); }
+.folie h2 { font-size:4.2cqw; color:var(--text); }
 .folie ol { margin:0; padding-left:3cqw; font-size:2.6cqw; line-height:1.45; }
-.folie ol li[aria-current="step"] { font-weight:700; color:var(--f); }
+.folie ol li[aria-current="step"] { font-weight:700; color:var(--fd); }
 .faden { position:absolute; left:3cqw; right:3cqw; bottom:2.4cqw; display:flex; align-items:center; gap:1.2cqw; font-size:1.9cqw; white-space:nowrap; }
-.faden .punkt { width:1.3cqw; height:1.3cqw; border-radius:50%; border:.3cqw solid var(--f); flex:0 0 auto; }
-.faden .punkt.voll { background:var(--f); }
+.faden .punkt { width:1.3cqw; height:1.3cqw; border-radius:50%; border:.3cqw solid var(--fd); flex:0 0 auto; }
+.faden .punkt.voll { background:var(--fd); }
 .faden .nachbar { color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:16cqw; }
-.faden .nachbar.davor::before { content:"\2713\00a0"; color:var(--f); font-weight:700; }
-.faden .kapsel { position:relative; flex:0 0 28cqw; height:4.2cqw; border:.3cqw solid var(--f); border-radius:2.1cqw; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text); }
+.faden .nachbar.davor::before { content:"\2713\00a0"; color:var(--fd); font-weight:700; }
+.faden .kapsel { position:relative; flex:0 0 28cqw; height:4.2cqw; border:.3cqw solid var(--fd); border-radius:2.1cqw; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text); }
 .faden .kapsel .fuell { position:absolute; inset:0 auto 0 0; background:color-mix(in srgb,var(--f) 28%,white); }
 .faden .kapsel span { position:relative; padding:0 1.5cqw; overflow:hidden; text-overflow:ellipsis; }
 .faden .platz { flex:1 1 0; }
 .tabelle { width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
 .tabelle th,.tabelle td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-.tabelle th { background:#f1edf0; position:sticky; top:0; }
-.art { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.82rem; background:#eee; white-space:nowrap; }
+.tabelle tr.vorbei td { color:var(--muted); background:#f6f5f7; }
+.tabelle th { background:#e6e3e8; position:sticky; top:0; }
+.art { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.88rem; color:var(--text); background:#e6e3e8; white-space:nowrap; }
 .art.ferien { background:#d6e8fb; } .art.frei { background:#fbe0b8; } .art.feiertag { background:#f6c9d0; }
 .art.projektwoche { background:#d8f0d2; } .art.klausur { background:#e5d5f3; } .art.verkuerzt { background:#fff1a8; }
 .werkzeug { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
@@ -98,26 +99,27 @@ main.breit { max-width:1320px; }
 .sp { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
 .sp > header { display:block; background:var(--fach); color:var(--fachtext); padding:12px 16px; }
 .sp > header h3 { font-size:1.35rem; margin:0; }
-.sp > header small { opacity:.85; }
+.sp > header small { font-size:.92rem; }
 .sp .badge { display:inline-block; margin-top:6px; font-size:.85rem; font-weight:700; padding:2px 10px; border-radius:99px; background:#fff; color:#1d1b1e; }
 .sp section { padding:10px 16px; border-bottom:1px solid var(--line); }
 .sp section:last-of-type { border-bottom:0; }
-.sp .lab { display:block; font-size:.82rem; color:var(--muted); }
+.sp .lab { display:block; font-size:.88rem; font-weight:600; color:var(--muted); margin-bottom:2px; }
 .sp .gross { font-family:Georgia,serif; font-weight:700; font-size:1.12rem; }
 .sp footer { margin-top:auto; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; }
 .sp.jetzt { border-color:var(--fach); box-shadow:0 0 0 3px var(--fach), 0 0 26px color-mix(in srgb,var(--fach) 55%,transparent); }
-.sp.still { opacity:.55; }
+.sp.still > header { background:#e6e3e8; color:var(--text); box-shadow:inset 10px 0 0 var(--fach); padding-left:24px; }
+.sp.still > header::after { content:'An diesem Tag kein Unterricht'; display:block; margin-top:4px; font-size:.92rem; }
 .sp .warnung { color:var(--warn); font-size:.92rem; }
 .sp .liste { margin-top:8px; }
 .std { display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; border-radius:8px; padding:6px 8px; margin:2px -8px 0; width:calc(100% + 16px); }
 button.std { cursor:pointer; } button.std:hover { background:color-mix(in srgb,var(--fach) 12%,white); }
-.std .wann { font-size:.82rem; color:var(--muted); }
+.std .wann { font-size:.92rem; color:var(--muted); }
 .std .thema { font-size:.95rem; line-height:1.25; }
 .std .thema.ohne, .std.haupt .thema.ohne { color:var(--muted); font-family:inherit; font-weight:400; font-size:.95rem; }
 .std.haupt .wann { font-size:.9rem; font-weight:600; color:var(--text); }
 .std.haupt .thema { font-family:Georgia,serif; font-weight:700; font-size:1.12rem; }
-.std .ziel { font-size:.88rem; color:var(--muted); margin-top:2px; }
-.std.haupt.heute { background:color-mix(in srgb,var(--fach) 16%,white); }
+.std .ziel { font-size:.95rem; color:var(--text); margin-top:2px; }
+.std.haupt.heute { background:color-mix(in srgb,var(--fach) 9%,white); box-shadow:inset 4px 0 0 var(--fach); }
 .zuletzt .std .thema { color:var(--muted); }
 .sp .reihe { background:#fcfbfc; }
 .reihe-zeile { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
@@ -126,7 +128,7 @@ button.std { cursor:pointer; } button.std:hover { background:color-mix(in srgb,v
 .minifaden { display:flex; align-items:center; gap:5px; margin-top:6px; flex-wrap:wrap; }
 .minifaden .pkt { width:11px; height:11px; border-radius:50%; border:2px solid var(--fachdunkel); }
 .minifaden .pkt.erledigt { background:var(--fachdunkel); }
-.minifaden .kap { position:relative; border:2px solid var(--fachdunkel); border-radius:99px; padding:0 10px; font-size:.8rem; font-weight:700; overflow:hidden; line-height:1.5; }
+.minifaden .kap { position:relative; border:2px solid var(--fachdunkel); border-radius:99px; padding:0 10px; font-size:.9rem; font-weight:700; overflow:hidden; line-height:1.5; }
 .minifaden .kap i { position:absolute; inset:0 auto 0 0; background:var(--fach); opacity:.35; }
 .minifaden .kap span { position:relative; }
 dialog.sd { width:min(760px,calc(100vw - 24px)); max-height:calc(100vh - 32px); border:0; border-top:10px solid var(--fach); border-radius:12px; padding:0; color:var(--text); }
@@ -139,7 +141,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .sd-zeit { font-family:Georgia,serif; font-weight:700; color:var(--fachdunkel); }
 .sd-phase h3 { font-size:1.08rem; margin:0 0 4px; } .sd-phase h3 small { font-family:"Source Sans 3",sans-serif; font-variant:normal; font-weight:400; color:var(--muted); }
 .sd-phase ol { margin:0; padding-left:1.3em; } .sd-phase li { margin:4px 0; }
-.sd-phase .eh { display:block; font-size:.9rem; color:var(--muted); }
+.sd-phase .eh { display:block; font-size:.95rem; color:var(--muted); }
 .sd-fuss { padding:14px 20px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; }
 @media (max-width:520px) { .sd-phase { grid-template-columns:1fr; gap:2px; } }
 .knopf { font:inherit; display:inline-flex; align-items:center; min-height:44px; padding:6px 16px; border-radius:10px; border:1px solid #1d1b1e; background:#1d1b1e; color:#fff; font-weight:600; cursor:pointer; text-decoration:none; }
@@ -149,8 +151,8 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .fr li { display:grid; grid-template-columns:3.4em minmax(0,1fr); gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
 .fr li:last-child { border-bottom:0; }
 .fr .zahl { font-family:Georgia,serif; font-weight:700; font-size:1.6rem; text-align:right; line-height:1; color:var(--fachdunkel,#1d1b1e); }
-.fr .zahl small { display:block; font-family:"Source Sans 3",sans-serif; font-weight:400; font-size:.72rem; color:var(--muted); }
-.fr .was small { display:block; color:var(--muted); font-size:.88rem; }
+.fr .zahl small { display:block; font-family:"Source Sans 3",sans-serif; font-weight:400; font-size:.85rem; color:var(--muted); }
+.fr .was small { display:block; color:var(--muted); font-size:.92rem; }
 .fr .leer { margin:12px 16px; padding:14px; }
 @media (max-width:900px) { .d-raster { grid-template-columns:1fr; } }
 @media (prefers-reduced-motion:no-preference) { .sp.jetzt { animation:leuchten 1.6s ease-out 1; } }
@@ -282,7 +284,9 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     let akt = liste.find((x) => x.fach === sel.fach && x.id === sel.reihe) || liste[0];
     sel = { fach: akt.fach, reihe: akt.id };
     const fachDoc = S.faecher[akt.fach] || {};
-    document.documentElement.style.setProperty('--f', /^#[0-9A-Fa-f]{6}$/.test(fachDoc.farbe || '') ? fachDoc.farbe : '#5E3144');
+    const fFarbe = /^#[0-9A-Fa-f]{6}$/.test(fachDoc.farbe || '') ? fachDoc.farbe : '#5E3144';
+    document.documentElement.style.setProperty('--f', fFarbe);
+    document.documentElement.style.setProperty('--fd', /--fachdunkel:([^;]+)/.exec(fachStil(akt.fach))[1]);
 
     const auswahl = el('select', { id: 'reihenwahl', 'aria-label': 'Reihe wählen', onchange: (e) => {
       const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
@@ -378,7 +382,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     const c = /^#[0-9A-Fa-f]{6}$/.test(roh || '') ? roh : '#5E3144';
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     const hell = 0.299 * r + 0.587 * g + 0.114 * b > 150;
-    return '--fach:' + c + ';--fachtext:' + (hell ? '#1d1b1e' : '#fff') + ';--fachdunkel:' + (hell ? 'color-mix(in srgb,' + c + ' 45%,black)' : c);
+    return '--fach:' + c + ';--fachtext:' + (hell ? '#1d1b1e' : '#fff') + ';--fachdunkel:' + (hell ? 'color-mix(in srgb,' + c + ' 40%,black)' : c);
   }
   function feiertagsMap() {
     const fe = new Map();
@@ -643,7 +647,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
     const ev = (k.ereignisse || []).filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter));
     const heute = new Date().toISOString().slice(0, 10);
     const t = el('table', { class: 'tabelle' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
-      el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { style: 'opacity:.55' } : {},
+      el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { class: 'vorbei' } : {},
         el('td', {}, UO.bereichDe(e)), el('td', {}, String(UO.tageZwischen(e.von, e.bis) + 1)),
         el('td', {}, el('span', { class: 'art ' + e.art }, e.art)), el('td', {}, e.titel), el('td', {}, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
     wurzel.append(t);
