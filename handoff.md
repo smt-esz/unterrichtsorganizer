@@ -1,0 +1,205 @@
+# Handoff v2: Unterrichtsorganizer von Leonart Schmitt
+
+Stand: 11.12.2026. Ersetzt Handoff v1. Gedacht als `docs/handoff.md` im Repo `unterrichtsorganizer`. Jede Bau-Sitzung liest dieses Dokument zuerst und arbeitet genau ein Paket aus Abschnitt 11 ab.
+
+## 1. Ziel
+
+Leonart ist Lehrer (Englisch und ev. Religion, ESZ Bad Düben). Er klärt nur noch den Inhalt: Aufgaben, Erwartungshorizonte, Fragen, Material. Die App übernimmt Layout, Nummerierung, Lernweg, Folien für die Tafel, Verlaufsplan, Fortschreibung zur nächsten Stunde und Exporte. Die Inhalte kommen aus seinen Claude-Projekten. Langfristig entsteht so eine vollständige Bibliothek aller Unterrichtseinheiten mit Advance Organizer, Verlaufsplan der Einheit und Stundenverläufen.
+
+Kein Ordner-Suchen, kein OneNote, keine selbst gebaute PowerPoint mehr.
+
+## 2. Entscheidungen
+
+| Thema | Entscheidung |
+| --- | --- |
+| Plattform | Veröffentlichte Claude-Seite (Artifact) mit eingebauter Datenbank. Netz im Klassenraum ist laut Leonart zuverlässig. |
+| Datenfluss | In beide Richtungen über dieselbe Datenbank. Claude schreibt aus den Fachprojekten, die App schreibt Änderungen und Abhakungen, Claude liest sie zurück. Kein Export dazwischen. |
+| Mehrere Projekte | Jedes Fach hat einen festen Bereich in der Datenbank (`faecher/<fach>/...`). Jedes Projekt schreibt nur in seinen Bereich. |
+| Plan und Lauf | Der Plan ist die Optimalversion. Jede Lerngruppe hat einen Lauf mit der laufenden Fassung. |
+| Änderungen in der Stunde | Gelten nur für heute (Abweichung im Lauf). In den Plan kommen sie erst über die Nachbereitung. |
+| Abhaken | Auf Ebene einzelner Aufträge: erledigt, offen, ausgelassen. |
+| Offenes | Wird in die nächste Stunde der Lerngruppe mitgenommen und dort zuerst eingeplant. |
+| Folien | Feste Folien mit eigener ID je Phase, klar definiert. Unterwegs in der Lehreransicht anpassbar. |
+| Timer | Von Lehrer- und Tafelseite startbar. Setzt sich in eine freie Ecke und überdeckt nichts. |
+| Erwartungshorizont | Je Auftrag. Steht in der Lehreransicht immer sichtbar neben der laufenden Phase, ohne Klicken. |
+| Exporte | Drei Ebenen als PDF, wählbar: Stundenverlauf, Verlaufsplan der Einheit, Jahresplan. |
+| Arbeitsweise | GitHub-Repo für Code und Doku. Pro Paket ein neuer Chat (oder Claude Code, falls dort die Artifact-Werkzeuge verfügbar sind). Fachprojekte nur für Inhalte. |
+
+## 3. Ergebnisse des Spikes (Paket 0)
+
+Testseite: https://claude.ai/artifact/L7xfhqqhZwSRNnHG4ngA5N (Kennung `9ad66742-a33b-48b6-8629-96aa631d7cc9`). Die Testseite bleibt bestehen, bis der Tafeltest gemacht ist.
+
+| Frage | Ergebnis |
+| --- | --- |
+| Claude schreibt aus einem Projekt in die Seite | Belegt am 11.12.2026 für Leistungskurs Englisch und Grundkurs Religion, jeweils in den eigenen Bereich. |
+| Claude liest Änderungen aus der App | Belegt. Claude hat abgehakte Aufträge korrekt gelesen, inklusive Unterschied erledigt und ausgelassen. |
+| Einträge erscheinen live in der App | Belegt, ohne Neuladen. |
+| PDF-Export über die Plattform | Belegt. Erzeugt mit jsPDF 2.5.1 (cdnjs), gespeichert über die Fähigkeit `downloads`. |
+| Zwei Fenster, Synchronisation, Touch, Vollbild auf zweitem Bildschirm | Offen. Test an der Tafel folgt. |
+| OneDrive-Dateien anzeigen | Offen. Eigenes Paket (Paket 5). |
+
+Bekannte Plattformgrenzen (aus der Plattformbeschreibung, Stand 11.12.2026):
+
+* Datenbank: höchstens 25.000 Dokumente, 100 MB gesamt, 256 KiB pro Dokument, 64 Abos pro Ansicht.
+* `window.open` scheitert bei den meisten Betrachtern, `window.print` wird ignoriert, eigene Downloads nur über die Fähigkeit `downloads`.
+* Die Seite braucht eine angemeldete claude.ai-Sitzung, sonst kein Datenzugriff.
+* Synchronisation zwischen Fenstern: drei Wege verfügbar (BroadcastChannel, Fähigkeit `room`, Datenbank mit `onSnapshot`). Welcher an der Tafel am schnellsten und zuverlässigsten ist, klärt der Tafeltest. Die Testseite zeigt Kanal und Verzögerung an.
+* PDFs als Material: Upload über die Fähigkeit `assets` bis 32 MiB. Noch nicht getestet.
+
+## 4. Struktur und Inhalte
+
+* Ebenen: Fach, Jahrgang, Unterrichtsreihe, Unterthema, Stunde, Phase, Auftrag.
+* Lerngruppen aktuell: Englisch Leistungskurs Klasse 11 (Reihe "Individual and Society"), Religion Klasse 7 (Islam), Religion Grundkurs 11 ("Wirklichkeit und Wahrheit").
+* Bibliothek: Eine Reihe wird einmal angelegt und kann für mehrere Lerngruppen gestartet werden, jede mit eigenem Lauf.
+* Stundenplan pflegt Leonart in der App selbst. Termine (Klausuren, Rückgaben) kommen aus den Projekten. Noten und Klassenlisten erst später, Schülerdaten vorerst gar nicht.
+* Phase: Sozialform, Dauer, Aufträge (automatisch nummeriert), Folien, Material. Für die Lehreransicht zusätzlich Differenzierung, vertiefende Aufgabe, Gedanken, Diskussionsfragen, private Notiz.
+* Material: PDF, Links (OneDrive), QR-Codes, Querverweise. Hängt an der Phase. Eine Phase kann auf eine PDF-Seite oder eine Folie zeigen. Alles aus der Reihe bleibt jederzeit erreichbar, auch frühere Folien.
+* Ideen entstehen in den Projekten und landen im Ideenspeicher, aus dem sie in Verlaufspläne übernommen werden.
+
+## 5. Gestaltung (entschieden, in PowerPoint-Vorlagen umgesetzt)
+
+* Fachcodierung nur über Farbe, kein Fachlabel auf der Folie. Englisch gelb (Akzent `#F2C230`, dunkel `#6E5200`, hell `#FDF3D3`). Religion lila (`#5E3144`, hell `#F4EAEF`, Zwischenton `#C198A9`).
+* Farbrand links, 12 pt breit auf 960 x 540.
+* Titel: Georgia, fett, Kapitälchen. Text: Source Sans Pro (in der App als Webfont "Source Sans 3" laden, freie Lizenz SIL OFL), Fallback Segoe UI, enge Laufweite. Georgia ist auf Windows, Mac und iPad vorinstalliert. Ob sie als Webfont mitgeliefert werden darf, ist ungeklärt, also nicht einbetten.
+* Roter Faden unten: aktuelles Unterthema als Kapsel mit Füllstand, davor das vorige mit Haken und Namen, danach das nächste mit Namen, weitere als Punkte (erledigt gefüllt, kommende hohl). Keine Anzeige "Folie x von y". Passt sich an die Zahl der Unterthemen an.
+* Füllstand der Kapsel: erledigte Aufträge des Unterthemas im Lauf geteilt durch alle Aufträge des Unterthemas.
+* Zu Beginn jedes Unterthemas automatisch eine Folie "Where are we? / Wo sind wir?" mit der Liste aller Unterthemen.
+* Datum automatisch oben rechts. Englisch "December 11th, 2026", Deutsch "11.12.2026".
+* Englisch-Folien komplett Englisch, Religion komplett Deutsch.
+* Aufträge: automatische Nummern (1., 2., a), b)), Nummer groß und in Fachfarbe. Symbole davor, nur wo nötig, Größe auf die Nummer abgestimmt.
+* SOUL-Symbole (Ordner `icons/`): edit = Schreiben, forum = Austausch, groups = Partner/Gruppe, menu_book = Lesen, search = Prüfen, category = Zuordnen, lightbulb = Merken, headphones = Hören, psychology = Nachdenken bzw. Think-Pair-Share, hourglass = Zeit. Auf der Symbolfolie steht nicht "SOUL".
+* Form-Glossar als Kästen: Beispiel (durchgezogen, leicht wellig), Hilfe (gestrichelt), Referenz (lang gestrichelt), Info (dünn durchgezogen), Expertenaufgabe (strichpunktiert, wellig).
+* Ziel-Kasten mittig. Text in Tabellen und Kästen horizontal und vertikal mittig.
+* Folientypen: Titel, Wo sind wir, Zielorientierung, Advance Organizer (Weg von links nach rechts, nummerierte Stationen, Stichpunkte, Leitfrage, Ziele als "I can ..."-Sätze, Einblenden per Klick), nummerierte Aufgaben, Inhalt mit Text, Zitat/Beispiel, Tabelle, Vergleich, Mindmap, Brainstorm, Bild/leer, Vollbild-Bild, Gedicht in zwei Spalten, Exit Ticket (3-2-1), Drei-Schritte-Karten, Frage-Folie, Symbolübersicht.
+* Barrierefreiheit: hoher Kontrast, Schrift ab 16 pt, Alternativtexte.
+* Referenz: "01 - Individual in society.pptx" und "Individual and Society.pptx" (neue Vorlage) als Anschauung für Layouts.
+
+### Befunde zu den Symbolen
+
+* edit, hourglass und lightbulb haben eine 24er-viewBox ohne Rand und wirken neben den anderen größer. Die übrigen sieben haben eine 96er-viewBox mit Rand. Vor Paket 2 alle auf dieselbe viewBox und denselben Rand bringen (auf der Testseite für edit gelöst mit `viewBox="-2.6 -2.6 29.2 29.2"`).
+* Keine feste Füllfarbe, also per CSS `fill` einfärbbar.
+* Sieben Dateien tragen IDs wie `Icons_Users`, das sieht nach der Office-Symbolbibliothek aus. Ob die Nutzung außerhalb von Office erlaubt ist, ist ungeklärt. Für die private App unkritisch, vor einer Weitergabe ans Kollegium prüfen.
+
+## 6. Datenmodell v2
+
+Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und werden nie neu vergeben. Pfade so, dass jedes Fach einen abgeschlossenen Bereich hat.
+
+```
+faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
+faecher/<fach>/lerngruppen/<id>                 { name, jahrgang }
+faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, ziele[],
+                                                  unterthemen: [ { id, titel, kurzname, ziele[] } ],   // Reihenfolge = Listenreihenfolge
+                                                  stunden: [ stundeId, ... ],                          // Reihenfolge = Listenreihenfolge
+                                                  advanceOrganizer: { stationen[], leitfrage, ziele[] },
+                                                  geplanteStunden, quelle, unsicher[] }
+faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
+                                                { titel, unterthemaId, tagesziel, minuten,
+                                                  phasen: [ {
+                                                    id, titel, sozialform, minuten, unterthemaId?,     // erbt von der Stunde, wenn leer
+                                                    auftraege: [ { id, text, ebene: 1|2, symbole[],
+                                                                   erwartungshorizont, hilfe?, experte? } ],
+                                                    folien: [ { id, typ, inhalt } ],                   // feste Folien
+                                                    material: [ { materialId, seite?, folieId? } ],
+                                                    differenzierung, vertiefung, gedanken,
+                                                    diskussionsfragen[], notizPrivat } ] }
+faecher/<fach>/material/<id>                    { typ: "pdf"|"link"|"qr"|"bild"|"verweis", titel,
+                                                  url | assetId, seiten?, tags[],
+                                                  status: "vorhanden"|"platzhalter" }
+faecher/<fach>/laeufe/<laufId>                  { lerngruppeId, reiheId, status, start, ende?,
+                                                  position: { stundeId, phaseId } }
+faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
+                                                  auftraege: { <auftragId>: "erledigt"|"offen"|"ausgelassen" },
+                                                  abweichungen: [ { ziel: { typ, id }, neu } ],
+                                                  notiz, nachbereitet: bool }
+faecher/<fach>/termine/<id>                     { lerngruppeId?, typ, datum, titel }
+faecher/<fach>/ideen/<id>                       { reiheId?, text, quelle, status: "neu"|"uebernommen"|"verworfen" }
+app/stundenplan/<slotId>                        { wochentag, stunde, lerngruppeId, fach, raum? }
+live/tafel                                      { folieId, timer, t }        // nur Laufzeitzustand
+```
+
+Regeln:
+
+* Der Lauf zeigt auf eine Phasen-ID, nie auf einen Index. Ein Re-Import darf Phasen umsortieren, ohne Läufe zu beschädigen.
+* Folien werden aus `folien[]` gerendert. Automatisch erzeugt werden nur "Wo sind wir", Zielorientierung und die Aufgabenfolie aus `auftraege`.
+* Eine Stunde ist ein Dokument mit allen Phasen darin. Das hält jedes Dokument deutlich unter 256 KiB.
+* Abweichungen werden nie direkt in den Plan geschrieben. Nur die Nachbereitung überträgt sie.
+* Notizen speichert die App automatisch nach kurzer Tipppause, nicht erst beim Verlassen des Feldes (auf der Testseite ging eine Notiz deshalb verloren).
+* Das Tafelfenster bekommt nur Schülerdaten. Erwartungshorizont, Gedanken, Differenzierung und private Notiz werden gar nicht erst übertragen, auch nicht über Synchronisationsnachrichten.
+
+## 7. Standard-Prompt für die Fachprojekte
+
+Kommt in die Projektanweisungen jedes Fachprojekts, mit Seitenkennung und eigenem Fach. Kernregeln:
+
+1. Nur unter `faecher/<eigenes fach>/` schreiben.
+2. Vor jeder Änderung den aktuellen Stand mit `db_get` lesen und vorhandene IDs behalten. Neue IDs nur für neue Dinge.
+3. Bei vorhandenen Dokumenten `ifVersion` mitgeben (verlangt das Werkzeug ohnehin).
+4. Unsichere Angaben nicht als Tatsache eintragen, sondern in `unsicher[]` vermerken, mit Stand (im Test hat Claude das von sich aus gemacht: "Stand vom 16.11.").
+5. Fehlendes Material als `status: "platzhalter"` anlegen.
+6. Nachbereitung auf Zuruf ("Bereite die Stunde von heute nach"): Logbuch und Abweichungen lesen, nächste Stunde vorschlagen, offene Aufträge zuerst, Übernahme in den Plan erst nach Bestätigung.
+
+Hinweis: Die Datenbank unterscheidet nach Personen, nicht nach Projekten. Jeder Chat schreibt als Leonart und könnte technisch überall schreiben. Die Trennung beruht auf dem Prompt. Die App warnt, wenn ein Dokument ein anderes Fach angibt als sein Pfad.
+
+## 8. Lehreransicht und Tafel
+
+* Laptop an der Tafel, Bildschirm erweitert. Tafel zeigt die Schüleransicht, Laptop die Lehreransicht.
+* Lehreransicht fest aufgeteilt: links aktuelle Folie und Vorschau der nächsten, rechts die Aufträge der laufenden Phase, jeder mit seinem Erwartungshorizont. Wechselt mit der Phase mit.
+* Aufträge in der Lehreransicht direkt abhakbar (erledigt, offen, ausgelassen).
+* Text der aktuellen Folie in der Lehreransicht direkt bearbeitbar, Tafel zeigt es sofort. Gespeichert als Abweichung im Lauf.
+* Timer, Phasenwechsel und Whiteboard (Stift, Rückgängig, Leeren) auch von der Tafel aus per Touch bedienbar.
+* Timer-Platzierung: Jede Folie markiert fest belegte Zonen (Datum, Roter Faden, Farbrand). Die App misst die Inhaltsblöcke der aktuellen Folie und setzt den Timer in die erste freie Ecke (oben rechts unter dem Datum, unten rechts, unten links, rechts mittig). Ist keine frei, rückt der Inhalt nach links und macht rechts Platz. Auf der Testseite umgesetzt, Funktion `platziereTimer`.
+* Frühere Folien der Reihe jederzeit zeigen, ohne den Stand der Stunde zu verlieren.
+* Private Notizen erscheinen nie auf der Tafel.
+
+## 9. Stundenabschluss, Wiedereinstieg, Nachbereitung
+
+* Abschluss: Stand der Aufträge wird im Logbuch des Laufs gespeichert.
+* Wiedereinstieg: Beim nächsten Öffnen derselben Lerngruppe steht die App an der richtigen Stelle. Offene Aufträge kommen zuerst. Die App rechnet die Minuten zusammen und warnt, wenn die Stunde zu voll wird.
+* Nachbereitung: Liste aller Abweichungen mit "in den Plan übernehmen" oder "verwerfen". Alternativ im Projekt-Chat durch Claude.
+
+## 10. Exporte
+
+Alle als PDF über die Fähigkeit `downloads`, Ebene wählbar:
+
+1. **Stundenverlauf:** Tabelle Zeit, Phase, Sozialform, Auftrag, Erwartungshorizont, Material. Im Spike belegt.
+2. **Verlaufsplan der Einheit:** Reihe mit Leitfrage, Zielen, Unterthemen, Stunden in Reihenfolge mit Tagesziel und Kernaufträgen. Wichtigster Export für Leonart.
+3. **Jahresplan:** pro Lerngruppe die Reihen über das Schuljahr, mit Zeitraum, Stundenzahl und Terminen (Klausuren).
+
+Für den Jahresplan fehlen noch Daten im Modell: Zeitraum je Lauf (`start`, `ende` sind vorgesehen), Ferien und Feiertage. Ob es dafür eine Schulvorlage gibt, ist offen (Abschnitt 12).
+
+## 11. Paketplan
+
+Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von Claude, deshalb kommt der Editor spät.
+
+| Nr. | Paket | Abnahme |
+| --- | --- | --- |
+| 0 | Spike | Erledigt bis auf Tafeltest und OneDrive (Abschnitt 3). |
+| 1 | Schema mit Validierung (Zod oder JSON Schema), Import aus Projekten, Reihenansicht mit Lernweg und Rotem Faden | Beispielreihe "Individual and Society" aus dem Projekt schreiben lassen. Lernweg stimmt. Zweiter Schreibvorgang aktualisiert statt zu duplizieren. |
+| 2 | Folienrenderer: die sechs häufigsten Folientypen (ausgezählt aus "Individual and Society.pptx"), Fachfarbe, Datum, Roter Faden, Symbole normalisiert | Folien im Browser neben der PPT verglichen, Leonart nimmt ab. |
+| 3 | Tafelmodus: zwei Fenster, Synchronisation über den im Tafeltest besten Weg, Timer mit freier Ecke, Phasenwechsel, Whiteboard, Touch | Test am Tafel-Laptop mit Zweitbildschirm. |
+| 4 | Läufe, Abhaken je Auftrag, Abschluss, Wiedereinstieg, Abweichungen, Nachbereitung | Gruppe A bis zur Mitte, Gruppe B mit offenen Aufträgen abbrechen, beide neu öffnen, jede steht richtig. Claude liest im Projekt die offenen Aufträge und schlägt die nächste Stunde vor. |
+| 5 | Material: PDF-Viewer (Upload über `assets`), Links, QR, Querverweise, Folienarchiv, OneDrive-Test | Phase zeigt auf PDF-Seite. Archivfolie auf der Tafel, ohne die Stunde zu verlieren. |
+| 6 | Exporte: Stundenverlauf, Verlaufsplan der Einheit, Jahresplan | Alle drei als PDF aus echten Daten. |
+| 7 | Editor zum Nachjustieren in der Lehreransicht | Folie und Auftrag unterwegs ändern, als Abweichung gespeichert. |
+| 8 | Heute, Stundenplan, Termine | Übersicht mit Stundenplan und Fristen. |
+| 9 | Ideenspeicher und Übernahme in Verlaufspläne | Idee aus Projekt landet im Speicher und lässt sich in eine Stunde ziehen. |
+| 10 | Feinschliff: Barrierefreiheit, Kontraste, Tastatur. Optional später PowerPoint-Export | |
+| 11 | Später: Noten und Klassenlisten, erst nach Klärung des Datenschutzes | |
+
+## 12. Offene Fragen an Leonart
+
+* [ ] Tafeltest mit der Testseite: zwei Fenster, Kanal und Verzögerung, Touch, Vollbild, Browser am Tafel-Laptop.
+* [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? (v1 nennt beides.)
+* [ ] Differenzierung als Hilfe- oder Experten-Kasten auch auf der Tafel, oder nur in der Lehreransicht?
+* [ ] "Individual and Society.pptx" anhängen, spätestens für Paket 2.
+* [ ] Jahresplan: Gibt es eine Schulvorlage? Was muss drinstehen?
+* [ ] Wie sehen die bestehenden Pläne in den Projekten aus (Tabellen, Word, Markdown), und wie viele sind es?
+* [ ] Mehrere Klassen pro Jahrgang (zum Beispiel Reli 7a und 7b)?
+* [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
+* [ ] Läuft Claude Code auf dem PC mit den Artifact-Werkzeugen (Werkzeuge mit "claude-artifacts" im Namen)?
+
+## 13. Hinweise zur Zusammenarbeit
+
+* Leonart schreibt Deutsch. Rückmeldungen direkt, kollegial, ohne Füllsätze. Keine Gedankenstriche, keine Ausrufezeichen, keine "Es geht nicht um X, sondern um Y"-Konstruktionen.
+* Unsicheres kennzeichnen statt behaupten. Keine erfundenen Quellen oder API-Namen, im Zweifel in der Plattformbeschreibung (`describe_capabilities`) nachsehen.
+* Nichts als fertig melden, was nur in einer Vorschau lief. Tafelfunktionen gelten erst nach dem Test auf der echten Hardware als abgenommen.
+* Der Prototyp "Unterrichtsorganizer-Baukasten.html" (Maple Hill) ist nur eine Ideenskizze. Die Testseite aus Paket 0 ist ein Spike, kein Gerüst für die App.
