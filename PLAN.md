@@ -6,32 +6,38 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 Stand: 11.12.2026.
 
+Logik der Reihe geklärt (Konzept, noch kein Code): Jedes Unterthema bekommt eine kurze Leitfrage, mehrere Stunden hängen darunter. Geplantes wird nie gelöscht, sondern als Variante aufbewahrt (Baukasten, die Phase ist der Baustein). Beides steht in `handoff.md`, Abschnitt "Reihenlogik und Baukasten".
+
 Neu: Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife sichtbar, "Neue Reihe" legt eine Skizze an) und ein Logbuch je Lauf und Tag. "Zuletzt" im Dashboard zeigt, was laut Logbuch gelaufen ist, sonst den Plan mit dem Hinweis "laut Plan". Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
 
 ## Als Nächstes
 
-Hinweis: Paket 4 wurde auf Leonarts Wunsch vorgezogen und ist erledigt. Paket 3 steht unverändert an.
+Hinweis: Auf Leonarts Wunsch geklärt und vorgezogen. Paket 3 (Termine und Fristen) steht unverändert in der Paketliste.
 
-Paket: 3
-Titel: Termine und Fristen erweitern
+Paket: 4a
+Titel: Leitfragen je Unterthema
 Modell: Sonnet 5.5
 Phase: vor der 1.0
 Umfang: klein
-Ziel: Die Fristenliste im Dashboard füllt sich. Klausuren, Korrekturen und Noteneintrag stehen mit Restzeit da.
+Ziel: Jedes Unterthema trägt eine kurze Leitfrage, mehrere Stunden hängen unter einem Unterthema. Lernweg, Roter Faden und "Wo sind wir" zeigen das.
 Punkte:
-- Termintypen ergänzen: Korrektur zurück, Noten eintragen (bisher klausur, abgabe, rueckgabe, sonstiges)
-- Korrekturfrist aus dem Klausurtermin ableiten, wenn das Projekt keine nennt. Die Regel (wie viele Tage) vorher mit Leonart klären, nicht raten.
-- Klausurtermine Englisch aus dem Projekt eintragen lassen (Nachtrag 2 liegt in prompts/)
-- Das Dashboard zeigt die Fristen schon an, sobald Termine in der Datenbank stehen. Prüfen, ob die neuen Typen dort richtig benannt werden.
+- Feld `leitfrage` an jedem Unterthema (ein kurzer Satz). Die Prüfung warnt, wenn sie fehlt. Eine Warngrenze für die Länge mit Leonart abstimmen, nicht raten.
+- Reihenansicht: Unterthema mit Leitfrage, darunter seine Stunden (mehrere möglich). Katalog und Dashboard bleiben unverändert lesbar.
+- Roter Faden: Kapsel je Unterthema, Füllstand über alle Aufträge aller Stunden des Unterthemas (die Rechnung in `UO.faden` tut das schon, mit Test belegen). "Wo sind wir" zeigt die Leitfragen.
+- `prompts/00-projektanweisung.md`: Regel ergänzen, dass jedes Unterthema eine kurze Leitfrage hat und Stunden darunter hängen, nicht eine Stunde je Unterthema.
+- Wirklichkeit und Wahrheit umgliedern erst nach der gemeinsamen Planung mit Leonart (Entwurf in `handoff.md`). Stunden-IDs und Läufe bleiben, geändert werden nur `unterthemen[]` und `unterthemaId` der Stunden. Nichts Geplantes wird gelöscht.
+- Logbuch für Reli GK 11 eintragen (20.11. s02, 27.11. ausgefallen mit Hausaufgabe, 04.12. Klausur, 11.12. ausgefallen wegen Krankheit), sobald Leonart die Daten bestätigt hat.
 Abnahme:
-- Mit mindestens einer Klausur in der Datenbank zeigt die Fristenliste Klausur, Korrektur zurück und Noten eintragen mit Resttagen
+- Eine Reihe mit Leitfragen und mehreren Stunden je Unterthema zeigt Lernweg, Roten Faden und "Wo sind wir" richtig (Fixture und echte Daten)
 - Tests, Oberflächentest und Kontrastprüfung laufen ohne Fehler
-- Leonart hat die Fristenliste in der echten App angesehen
+- Leonart hat die Reihenansicht in der echten App angesehen
 
 ## Paketliste
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
+| 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
+| 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
 | 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket), Roter Faden aus den Daten. | Opus 5.5 | vor der 1.0 | groß |
 | 6 | Editor mit Drag and Drop | Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank. | Opus 5.5 | vor der 1.0 | groß |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
@@ -42,6 +48,11 @@ Abnahme:
 
 ## Offene Fragen an Leonart
 
+- [ ] Gliederung Wirklichkeit und Wahrheit unter Leitfragen: Schnitt in der gemeinsamen Planung festlegen (Entwurf in handoff.md, vier Leitfragen, 7 Stunden)
+- [ ] Logbuch Reli GK 11 (20.11., 27.11., 04.12., 11.12.) in die echte Datenbank schreiben lassen? 20.11. und 27.11. sind aus "zwei" und "eine Woche vor der Klausur" abgeleitet, das Projekt nennt den 24.11.
+- [ ] Umgliederung der Reihe direkt durch die Code-Sitzung in die Datenbank schreiben oder durch das Reli-Projekt?
+- [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
+- [ ] Baukasten: Wie sollen Aufträge innerhalb einer Phase tauschbar sein (einzeln wählbar oder nur ganze Phasenvarianten)? Bisher entschieden: Baustein ist die Phase
 - [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet
 - [ ] Logbuch: Soll der Lauf seine Position nach einem Eintrag selbst weiterschieben? Bisher liest nur "Zuletzt" das Logbuch, `position` im Lauf schreibt weiter nur das Projekt (kommt mit "Diese Einheit unterrichten")
 - [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
@@ -105,3 +116,9 @@ Ferien, freie Tage, Feiertage, Fragen zu offenen Tagen. Läuft bereits in einer 
 
 ### Stoffverteilungsplan
 Berechnete Wochenzeilen, PDF im Layout der Schulvorlage.
+
+### Leitfragen und Unterthemen
+Jedes Unterthema hat eine kurze Leitfrage, in allen Reihen. Mehrere Stunden hängen unter einem Unterthema. Der Rote Faden zeigt Unterthemen, die Folie "Wo sind wir" zeigt die Leitfragen.
+
+### Baukasten
+Idee von Leonart (11.12.2026): Bereits Geplantes wird nie gelöscht. Wer eine Stunde später nochmal hält, wählt aus Phasen-Varianten, auch aus solchen, die er schon genutzt hat. Die App zeigt, was mit welcher Gruppe schon lief. Konzept in `handoff.md`.

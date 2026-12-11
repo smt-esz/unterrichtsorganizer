@@ -351,3 +351,35 @@ Offene Fragen an den Nutzer (Stand v3, gültige Liste in `PLAN.md`): welche Layo
 * Datenbank: `claude.use("db")` bietet laut Plattformbeschreibung `get`, `set`, `update`, `delete` auf Dokumenten. Die App nutzt `get`, `set` und `delete`. Der Löschweg lief nur gegen die Attrappe im Oberflächentest, nicht gegen die echte Datenbank.
 * Geprüft: 39 Tests in `test/core.test.mjs` (einer davon übersprungen, braucht `.daten/`), Oberflächentest `test/ui.mjs` gegen Attrappe (Katalog, Filter, Anlegen, Dublette, Logbuch eintragen, ändern, Ausfall, löschen, unbekannte Stunde, 1280 und 400 px), Kontrastprüfung mit Fixture-Daten und gelbem Zweitfach: alle Texte mindestens 7:1, kleinste Schrift 14 px. `test/kontrast.cjs` kennt jetzt Katalog, Filter, Anlegen-Dialog und Logbuch. Die Dialogstunde lässt sich mit der Umgebungsvariable `DIALOG` umstellen, wenn der Store nicht die echten Daten enthält.
 * Nicht geprüft: echte Datenbank (kein `.daten/store.json`, nur Fixtures), iPad, Tafel-Laptop, Webfont. Schreiben und Löschen im Logbuch und das Anlegen einer Reihe sind in der echten Seite noch nicht ausprobiert.
+
+## Reihenlogik und Baukasten (Entscheidungen vom 11.12.2026, Konzept, noch kein Code)
+
+Gespräch mit Leonart am Beispiel Religion GK 11, Reihe "Wirklichkeit und Wahrheit". Alles hier ist beschlossen oder als Vorschlag gekennzeichnet. Geprüft ist nichts außer dem Lesen der Datenbank.
+
+**Stand der Reihe (Angaben von Leonart, 11.12.2026):** Stunde 1 und 2 (Kleist, Platon, Matrix; Roth) liefen. Roth lief zwei Wochen vor der Klausur am 04.12., also vermutlich am 20.11. Eine Woche vor der Klausur (27.11.) fiel der Unterricht aus, Hausaufgabe war Konstruktivismus. Am 11.12. fiel der Unterricht wegen Krankheit aus. Stunde 3 ist noch nicht gelaufen, `position` auf `s03` stimmt. Die Daten sind abgeleitet und nicht ins Logbuch geschrieben. Das Projekt nennt in einer Notiz den 24.11.
+
+**Gliederung:** Es bleibt bei 7 Stunden. Die Reihe hat im Projekt Gliederungen mit 7, 8 und 14 bis 16 Stunden, Leonart startet mit 7.
+
+**Unterthema = Leitfrage.** In allen Reihen bekommt jedes Unterthema eine kurze Leitfrage, zum Beispiel "Wie nehmen wir die Welt wahr?". Die Leitfragen sollen insgesamt kürzer und prägnanter sein als die bisherigen Titel. Stunden sind in einem Unterthema verankert, mehrere Stunden pro Unterthema sind der Normalfall. Ein Unterthema je Stunde ist ausdrücklich nicht gewollt. Das Modell trägt das schon (`unterthemaId` an der Stunde). Neu ist nur `unterthemen[].leitfrage`. Der Rote Faden zeigt Unterthemen, der Füllstand zählt alle Aufträge aller Stunden darunter.
+
+Entwurf (Vorschlag von Claude, Schnitt entscheidet Leonart in der gemeinsamen Planung, Stunden-IDs und Läufe bleiben):
+
+| Leitfrage | Stunden |
+| --- | --- |
+| Wie nehmen wir wahr? | s01 Kleist, Platon, Matrix; s02 Roth |
+| Was weiß die Naturwissenschaft? | s03 |
+| Glaube oder Wissen? | s04 Glaube und Wissen; s05 Mythos und Logos |
+| Woher kommt die Welt? | s06 Schöpfung und Evolution; s07 Kreationismus und Intelligent Design |
+
+**Auftragsebene:** `ebene` 1 ist Pflicht, 2 ist Vertiefung (`prompts/00-projektanweisung.md`, Zeile 66). Leonart erinnert die Festlegung nicht. Ob sie bleibt, ist offen. Die App wertet sie bisher nicht aus.
+
+**Baukasten (Idee von Leonart, Entscheidungen im Gespräch):**
+* Geplantes wird nie einfach gelöscht. Löschen gibt es nur als Archivieren, jederzeit zurückholbar.
+* Der Baustein ist die Phase (mit Aufträgen, Erwartungshorizont, Folien, Material). Eine Stunde besteht aus Plätzen, an jedem Platz liegen Varianten, eine ist aktiv. Wiederholt Leonart die Stunde später, wählt er aus Varianten, auch aus solchen, die er schon genutzt hat.
+* Das Logbuch merkt sich die genutzte Variante je Lauf und Tag. Die App zeigt Wiederholung an, zum Beispiel "mit dem LK am 20.11. genutzt".
+* Ändert Leonart oder ein Projekt eine Phase, entsteht eine neue Fassung. Die alte bleibt als Variante erhalten. Das ersetzt Regel 2 der Projektanweisung, die bisher vorhandene IDs behält und überschreibt.
+* Varianten liegen als eigene Dokumente, nicht in der Stunde. Grund sind die Plattformgrenzen aus Abschnitt 3: 256 KiB je Dokument, 25.000 Dokumente, 100 MB gesamt (Stand der Plattformbeschreibung vom 11.12.2026, vor dem Bau neu nachsehen).
+* Noch nicht entschieden: genaue Dokumentstruktur (Pfad, Verweis vom Platz auf die Varianten), ob einzelne Aufträge innerhalb einer Phase tauschbar sein sollen, wie die vorhandenen Stunden s01 bis s03 in das neue Modell übernommen werden, wie ein Projekt eine Variante schreibt, und die Reihenfolge der Anzeige.
+
+**Reihenfolge:** Erst die Leitfragen (Paket 4a, klein, ändern nur das Reihendokument), danach das Baukasten-Modell (Paket 4b). Begründung: Beide Änderungen fassen verschiedene Dokumente an, und das Baukasten-Konzept braucht noch Entscheidungen von Leonart, bevor Code entsteht. Das ist eine Empfehlung von Claude, Leonart hat sie freigegeben ("was du für sinnvoller erachtest").
+
