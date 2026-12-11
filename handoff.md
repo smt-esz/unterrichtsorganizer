@@ -313,3 +313,10 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Daten: Reihen, Unterthemen, Stunde 3 von "Individual and Society", Kalender und Klausur 2 aus der Datenbank. Erfunden und als "Beispiel" markiert: Religionsstunden im Wochenplan, Blocknummern, Korrektur- und Notenfristen, Stand in "Wirklichkeit und Wahrheit".
 * Geprüft nur in Chromium (1280 und 400 px), ohne Webfont. Nicht auf iPad oder Tafel-Laptop.
 * Offen: Leonart wählt eine Richtung oder eine Mischung. Erst danach Arbeitsstand-Artefakt aktualisieren und Paket 2 beginnen.
+
+### Entscheidung zu Paket 1 (11.12.2026, Leonart)
+
+* Dashboard: Richtung C. Hat eine Lerngruppe an dem Tag Unterricht, leuchtet das auf. Gewünscht ist ein Wechsel zwischen Wochen- und Tagesansicht. Langfristig sollen alle drei Dashboards als Ansichten bleiben (C als Start, A als Woche, B als Tag). Zuerst wird nur C gebaut.
+* Katalog: Tendenz Richtung C (Karteikarten).
+* Tafelfolie: zwischen A und B, braucht noch viel Arbeit (Paket 5).
+* Nächstes Paket: 2, Dashboard nach Richtung C. Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Quelle sind `handoff.md` und `arbeitsstand/index.html`.

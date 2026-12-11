@@ -39,27 +39,26 @@ ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
 <p class="t">Modellempfehlungen sind meine Einschätzung. Ich habe keine geprüften Vergleichswerte zu den Modellen, die Zuordnung solltest du nach den ersten Paketen selbst überprüfen.</p>
 </main>
 <script>
-const STAND="Stand 11.12.2026. Kalender, Reihenansicht, Prüfung und Kalenderfragen laufen. Die Oberfläche gefällt dir nicht, das Layout wird als Erstes neu entworfen.";
-const WERK={nr:"1",titel:"Layout festlegen: drei Richtungen für Dashboard, Katalog und Tafelfolie",modell:"Opus 5.5",
- ziel:"Du siehst drei Entwürfe der Arbeitsoberfläche und wählst einen. Danach steht das Layout fest, bevor Funktionen gebaut werden.",
- punkte:["Dashboard: Stundenplan, kommende Einheiten, Fristen (Klausur, Korrektur zurück, Noten eintragen)","Katalog der Reihen, Filter nach Fach und Jahrgang","Tafelfolie auf Basis deiner Vorlage_Englisch.pptx (gelber Rand, Kapitälchen-Titel, Roter Faden unten)","Entwürfe nur als Ansicht mit Beispieldaten, noch ohne Datenbank"],
- tags:["vor allem anderen","mittel"]};
+const STAND="Stand 11.12.2026. Layout entschieden: Dashboard und Katalog nach Richtung C, Tafelfolie zwischen A und B. Als Nächstes wird das Dashboard gebaut.";
+const WERK={nr:"2",titel:"Dashboard nach Richtung C",modell:"Opus 5.5",
+ ziel:"Beim Öffnen siehst du je Lerngruppe eine Spalte mit nächster Stunde, Stand in der Reihe und Frist, gerechnet aus echten Daten.",
+ punkte:["Spalte je Lerngruppe: nächste Stunde aus Wochenraster und Kalender, Reihe mit Stand, nächste Frist, Knopf in die Planung","Hat eine Lerngruppe heute Unterricht, leuchtet ihre Spalte auf","Fristenleiste oben aus den Terminen","Umschalter Woche und Tag. Später als weitere Ansichten: Wochenraster aus Richtung A, Tagesansicht aus Richtung B","Vorlage: Entwurf C in entwuerfe/vorlage.html"],
+ tags:["vor der 1.0","mittel"]};
 const KAT=[
- ["Dashboard","Stundenplan, kommende Einheiten, Fristen: Zeit bis zur nächsten Klausur, Korrektur muss in 2 Wochen zurück, Noten fehlen, Noten in die Software eintragen. Von dort direkt in die Verlaufsplanung."],
- ["Katalog","Alle Reihen, Filter nach Fach und Jahrgang. Einheiten einfügen, terminieren, planen."],
+ ["Dashboard (Richtung C)","Spalte je Lerngruppe, Tag mit Unterricht leuchtet auf, Wechsel zwischen Wochen- und Tagesansicht. Stundenplan, kommende Einheiten, Fristen: Zeit bis zur nächsten Klausur, Korrektur muss in 2 Wochen zurück, Noten fehlen, Noten in die Software eintragen. Von dort direkt in die Verlaufsplanung."],
+ ["Katalog (Richtung C)","Karteikarten in Fachfarbe. Alle Reihen, Filter nach Fach und Jahrgang. Einheiten einfügen, terminieren, planen."],
  ["Editor, WYSIWYG","Stunden bearbeiten und die Tafelfolie dabei genau so sehen, wie sie gezeigt wird. Eingabefelder für den Tafelscreen. Drag and Drop zum Verschieben und Umordnen."],
  ["Diese Einheit unterrichten","Startet einen Lauf: Position merken, Tafelfenster öffnen, Abhaken, Abweichungen im Lauf festhalten."],
  ["Aufbau einer Einheit","Zuerst Advance Organizer (Blumenstrauß: Lernweg, Themen, Kompetenzen, Ziele), dann Unterthemen, dann Stunden."],
- ["Tafelbild","Immer sichtbar: Standort in der Einheit, Tagesziel(e), Roter Faden. Layout darf überarbeitet werden."],
+ ["Tafelbild","Immer sichtbar: Standort in der Einheit, Tagesziel(e), Roter Faden. Layout zwischen Entwurf A und B, wird noch ausgearbeitet."],
  ["Exit-Ticket","Fester Bestandteil am Ende jeder Stunde. Die App erinnert, wenn es fehlt."],
  ["Stundenfüller","Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle und Ähnliches, schnell aus der Stunde heraus startbar."],
  ["Schuljahr und Kalender","Ferien, freie Tage, Feiertage, Fragen zu offenen Tagen. Läuft bereits in einer ersten Fassung."],
  ["Stoffverteilungsplan","Berechnete Wochenzeilen, PDF im Layout der Schulvorlage."]];
 const PAKETE=[
- ["2","Dashboard","Stundenplan aus Wochenraster und Kalender, kommende Einheiten, Fristenliste aus Terminen.","Opus 5.5","vor der 1.0","mittel"],
  ["3","Termine und Fristen erweitern","Typen Klausur, Korrektur zurück, Noten eintragen; Anzeige als Restzeit.","Sonnet 5.5","vor der 1.0","klein"],
- ["4","Katalog mit Filter","Reihenliste nach Fach und Jahrgang, Reife sichtbar, Einheit anlegen.","Sonnet 5.5","vor der 1.0","mittel"],
- ["5","Tafelfolien-Renderer","Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket), Roter Faden aus den Daten.","Opus 5.5","vor der 1.0","groß"],
+ ["4","Katalog mit Filter","Karteikarten nach Entwurf C, Filter Fach und Jahrgang, Reife sichtbar, Einheit anlegen.","Sonnet 5.5","vor der 1.0","mittel"],
+ ["5","Tafelfolien-Renderer","Layout zwischen Entwurf A und B. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket), Roter Faden aus den Daten.","Opus 5.5","vor der 1.0","groß"],
  ["6","Editor mit Drag and Drop","Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank.","Opus 5.5","vor der 1.0","groß"],
  ["7","Diese Einheit unterrichten","Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen.","Opus 5.5","vor der 1.0","groß"],
  ["8","Advance Organizer bearbeiten","Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie.","Sonnet 5.5","vor der 1.0","mittel"],
@@ -67,19 +66,20 @@ const PAKETE=[
  ["10","Stoffverteilungsplan als PDF","Wochenzeilen berechnen, Export im Layout der Schulvorlage.","Opus 5.5","nach der 1.0","mittel"],
  ["11","Prüfung auf echtem Gerät","Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank.","Sonnet 5.5","vor der 1.0","klein"]];
 const DICH=[
- "Welche Richtung stört am Layout: die Arbeitsoberfläche, die Folien oder beides?",
+ "Dashboard: Soll bei Unterricht heute die ganze Spalte der Lerngruppe aufleuchten, oder nur die Zeile mit der Stunde?",
+ "Stundenplan: Welche Blöcke haben Religion GK 11 und Religion 7?",
  "Turnusanker für A/B-Wochen (Vorschlag 2.11.2026, nicht bestätigt)",
  "Klausurformat und Dauer K2 bis K4 in Englisch",
  "Ist die Sommernachtstraum-Aufführung (20./25.03.2027) Teil deines LK?",
  "Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt hochladen",
  "Religion: Ergebnis der Tests zurückmelden",
  "Soll es zusätzlich einen PPTX-Export geben, oder zeigst du nur im Artefakt?"];
-const ERL=["Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
+const ERL=["Paket 1: drei Layoutrichtungen entworfen, entschieden: Dashboard C, Katalog C, Tafelfolie zwischen A und B","Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
 const $=s=>document.querySelector(s);
 const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1500)};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 $('#stand').textContent=STAND;
-$('#werk').innerHTML=`<div class="card werk"><div><span class="nr">Paket ${WERK.nr}</span> · ${esc(WERK.titel)}</div><p>${esc(WERK.ziel)}</p><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}<span class="tag">Empfohlenes Modell: ${WERK.modell}</span><p><button data-c="Wir arbeiten an Paket ${WERK.nr}: ${esc(WERK.titel)}. Lies handoff.md und PLAN.md.">Das als Nächstes</button></p></div>`;
+$('#werk').innerHTML=`<div class="card werk"><div><span class="nr">Paket ${WERK.nr}</span> · ${esc(WERK.titel)}</div><p>${esc(WERK.ziel)}</p><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}<span class="tag">Empfohlenes Modell: ${WERK.modell}</span><p><button data-c="Wir arbeiten an Paket ${WERK.nr}: ${esc(WERK.titel)}. Lies handoff.md (Abschnitte 13 und 14) und arbeitsstand/index.html.">Das als Nächstes</button></p></div>`;
 $('#kat').innerHTML=KAT.map(k=>`<div class="card"><b>${esc(k[0])}</b><br>${esc(k[1])}</div>`).join('');
 $('#pakete').innerHTML=PAKETE.map(p=>`<div class="card"><span class="nr">${p[0]}</span> · <b>${esc(p[1])}</b><br>${esc(p[2])}<br>${p.slice(3).map(t=>'<span class="tag">'+t+'</span>').join('')}<p><button data-c="Als Nächstes Paket ${p[0]}: ${esc(p[1])}. Empfohlenes Modell: ${p[3]}.">Das als Nächstes</button></p></div>`).join('');
 $('#dich').innerHTML=DICH.map(d=>`<div class="card">${esc(d)}</div>`).join('');
