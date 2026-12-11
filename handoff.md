@@ -284,3 +284,24 @@ Das Projekt hat Kalender, Feiertage und Wochenraster von Hand verrechnet. Ich ha
 * Unsicheres kennzeichnen statt behaupten. Keine erfundenen Quellen oder API-Namen, im Zweifel in der Plattformbeschreibung (`describe_capabilities`) nachsehen.
 * Nichts als fertig melden, was nur in einer Vorschau lief. Tafelfunktionen gelten erst nach dem Test auf der echten Hardware als abgenommen.
 * Der Prototyp "Unterrichtsorganizer-Baukasten.html" (Maple Hill) ist nur eine Ideenskizze. Die Testseite aus Paket 0 ist ein Spike, kein Gerüst für die App.
+
+## 13. Vision und neuer Paketplan (Stand 11.12.2026, v3)
+
+Quelle: Nachricht des Nutzers mit Vorlage_Englisch.pptx (13 Folien, 960x540, gelber Rand, Kapitälchen-Titel, Roter Faden unten mit Kapseln, Datum oben rechts, Folientypen: Titel, Wo sind wir, Aufgaben mit Tagesziel-Kasten und Symbolen, Drei Stufen Basic/Standard/Expert, Merkkasten, Mindmap, Tabelle, Advance Organizer mit vier Spalten, Boxen, Symbolseite) und Individual_and_Society.pptx (121 Folien, Praxisbeispiel mit Exit Ticket 3-2-1).
+
+Gewünschte App:
+- Beim Öffnen zuerst ein Dashboard: Stundenplan, kommende Einheiten, Fristen (Zeit bis zur Klausur, Korrektur muss zurück, Noten fehlen, Noten in die Software eintragen). Von dort direkt in die Verlaufsplanung.
+- Katalog der Reihen mit Filter Fach und Jahrgang, Bearbeitung im Artefakt: Einheiten einfügen, terminieren, planen, Tafelscreen über Eingabefelder erstellen.
+- Drag and Drop zum Verschieben und Umordnen, WYSIWYG.
+- Funktion "diese Einheit unterrichten".
+- Aufbau Einheit: Advance Organizer (Blumenstrauß: Lernweg, Themen, Kompetenzen, Ziele), Unterthemen, Stunden. Tafelbild zeigt immer Standort, Tagesziel, Roten Faden.
+- Exit-Ticket als fester Bestandteil jeder Stunde, die App erinnert daran.
+- Stundenfüller: Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle.
+- Das bisherige Layout der Arbeitsoberfläche gefällt dem Nutzer nicht. Layout wird zuerst neu entworfen (Paket 1, drei Richtungen zur Auswahl).
+- Buchführung der Funktionspunkte nach Lichtung-Vorbild: Artefakt "Unterrichtsorganizer Pakete" (Slug be28bcd0-59fd-4d3b-946b-1629dfbbe4c8, Quelle im Repo: arbeitsstand/index.html). Nach jedem Paket dort Stand, Werkbank, erledigt aktualisieren und dasselbe Artefakt überschreiben.
+- Handoff immer aktuell halten, Prompts im Chat kopierbar.
+
+Pakete (Modelle sind Einschätzung, nicht verifiziert):
+1 Layout, drei Richtungen (Opus 5.5) | 2 Dashboard (Opus 5.5) | 3 Termine und Fristen (Sonnet 5.5) | 4 Katalog mit Filter (Sonnet 5.5) | 5 Tafelfolien-Renderer (Opus 5.5) | 6 Editor mit Drag and Drop (Opus 5.5) | 7 Diese Einheit unterrichten (Opus 5.5) | 8 Advance-Organizer-Editor (Sonnet 5.5) | 9 Stundenfüller (Sonnet 5.5) | 10 Stoffverteilungsplan PDF (Opus 5.5) | 11 Prüfung auf echtem Gerät (Sonnet 5.5).
+
+Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Klausurdauer K2 bis K4, Sommernachtstraum, Uploads ins Englisch-Projekt, Religion-Ergebnis, PPTX-Export ja oder nein.
