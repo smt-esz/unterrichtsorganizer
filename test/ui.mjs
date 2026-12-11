@@ -12,7 +12,7 @@ const feier = process.env.FEIER ? JSON.parse(readFileSync(process.env.FEIER)) : 
 const store = {};
 const put = (p, d) => { store[p] = d; };
 put('faecher/test', fx.fach); put('faecher/test/lerngruppen/g1', fx.lerngruppe);
-put('faecher/test/reihen/r1', fx.reihe);
+put('faecher/test/reihen/r1', fx.reihe); put('faecher/test/laeufe/l1', fx.lauf);
 for (const [id, s] of Object.entries(fx.stunden)) put('faecher/test/reihen/r1/stunden/' + id, s);
 if (kal) put('kalender/2026-27', kal);
 if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
@@ -49,7 +49,8 @@ async function seite(daten, name) {
   const { page, fehler } = await seite(store, 'voll');
   const text = await page.textContent('main');
   assert.match(text, /TESTREIHE/); assert.match(text, /Lernweg \(4 Unterthemen\)/);
-  assert.match(text, /Noch keine Stunde zugeordnet/);                       // u3 hat keine Stunde
+  assert.match(text, /Noch keine Stunde zugeordnet/);
+  assert.match(text, /Testgruppe 2026-27 \(laufend, 24\.08\.2026 bis 18\.12\.2026\)/);                       // u3 hat keine Stunde
   const kapsel = await page.textContent('.faden .kapsel');
   assert.match(kapsel, /Eins/);
   await page.fill('#pos', '2'); await page.dispatchEvent('#pos', 'input');

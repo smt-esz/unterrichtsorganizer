@@ -5,6 +5,8 @@
 
   const ARTEN = ['ferien', 'frei', 'feiertag', 'projektwoche', 'klausur', 'verkuerzt', 'sonstiges'];
   const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr'];
+  const SCHULJAHR_RE = /^\d{4}-\d{2}$/;
+  const STATI = ['geplant', 'laufend', 'abgeschlossen', 'abgebrochen'];
   const ID_RE = /^[A-Za-z0-9_.~:@+-]{1,60}$/;
 
   const isS = (v) => typeof v === 'string' && v.trim() !== '';
@@ -59,6 +61,7 @@
     if (!grund(d, m, ctx)) return m.liste;
     if (!isS(d.name)) m.f('name', 'fehlt');
     if (!isS(String(d.jahrgang === undefined ? '' : d.jahrgang))) m.f('jahrgang', 'fehlt');
+    if (!SCHULJAHR_RE.test(d.schuljahr || '')) m.f('schuljahr', 'fehlt oder hat nicht die Form 2026-27 (eine Lerngruppe gilt für ein Schuljahr)');
     if (d.wochenraster === undefined) m.w('wochenraster', 'fehlt noch (kommt aus dem Fachprojekt)');
     else if (!isA(d.wochenraster)) m.f('wochenraster', 'muss eine Liste sein');
     else d.wochenraster.forEach((e, i) => {
@@ -78,8 +81,11 @@
     strings(d.ziele, 'ziele', m, true);
 
     const utIds = [];
-    if (!isA(d.unterthemen) || d.unterthemen.length === 0) m.f('unterthemen', 'fehlt oder ist leer');
-    else d.unterthemen.forEach((u, i) => {
+    if (d.reife !== undefined && !['skizze', 'rahmen', 'voll'].includes(d.reife)) m.f('reife', 'muss skizze, rahmen oder voll sein');
+    if (!isA(d.unterthemen) || d.unterthemen.length === 0) {
+      if (d.reife === 'skizze') m.w('unterthemen', 'Skizze ohne Unterthemen (noch nicht ausgearbeitet)');
+      else m.f('unterthemen', 'fehlt oder ist leer');
+    } else d.unterthemen.forEach((u, i) => {
       const p = 'unterthemen[' + i + ']';
       if (!isO(u)) { m.f(p, 'muss ein Objekt sein'); return; }
       if (!isS(u.id) || !ID_RE.test(u.id)) m.f(p + '.id', 'fehlt oder enthält ungültige Zeichen'); else utIds.push(u.id);
@@ -152,6 +158,25 @@
     eindeutig(phasenIds, 'phasen', m, 'Phasen-ID');
     eindeutig(auftragIds, 'phasen', m, 'Auftrags-ID');
     if (isN(d.minuten) && d.phasen.length && summe !== d.minuten) m.w('minuten', 'Phasen ergeben ' + summe + ' min, Stunde nennt ' + d.minuten + ' min');
+    return m.liste;
+  }
+
+  function pruefeLauf(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.lerngruppeId)) m.f('lerngruppeId', 'fehlt');
+    else if (ctx && ctx.lerngruppen && !ctx.lerngruppen.has(d.lerngruppeId)) m.f('lerngruppeId', '"' + d.lerngruppeId + '" hat kein Lerngruppen-Dokument');
+    if (!isS(d.reiheId)) m.f('reiheId', 'fehlt');
+    else if (ctx && ctx.reihen && !ctx.reihen.has(d.reiheId)) m.f('reiheId', '"' + d.reiheId + '" hat kein Reihen-Dokument');
+    if (!SCHULJAHR_RE.test(d.schuljahr || '')) m.f('schuljahr', 'fehlt oder hat nicht die Form 2026-27');
+    if (!STATI.includes(d.status)) m.f('status', 'muss eine von ' + STATI.join(', ') + ' sein');
+    if (d.start !== undefined && !isDatum(d.start)) m.f('start', 'muss YYYY-MM-DD sein');
+    if (d.ende !== undefined && !isDatum(d.ende)) m.f('ende', 'muss YYYY-MM-DD sein');
+    if (isDatum(d.start) && isDatum(d.ende) && d.ende < d.start) m.f('ende', 'liegt vor "start"');
+    if (d.start === undefined && d.status !== 'geplant') m.w('start', 'fehlt bei Status ' + d.status);
+    if (d.start === undefined && d.status === 'geplant') m.w('start', 'geplanter Zeitraum fehlt noch');
+    if (d.position !== undefined && (!isO(d.position) || !isS(d.position.stundeId))) m.f('position', 'braucht stundeId (und phaseId)');
+    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
     return m.liste;
   }
 
@@ -235,6 +260,13 @@
 
   // ---- Kalender ------------------------------------------------------------------
 
+  // Schuljahr beginnt am 1. August: 2026-12-11 gehört zu "2026-27", 2027-03-01 ebenfalls.
+  function schuljahrVon(iso) {
+    const [y, m] = iso.split('-').map(Number);
+    const start = m >= 8 ? y : y - 1;
+    return start + '-' + String((start + 1) % 100).padStart(2, '0');
+  }
+
   const tageZwischen = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
   function datumDe(iso) { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; }
@@ -252,7 +284,7 @@
 
   root.UO = {
     ARTEN, WOCHENTAGE,
-    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeKalender, pruefeFeiertage,
+    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI,
     lernweg, faden, anzahlAuftraege, tageZwischen, datumDe, datumEn, bereichDe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

@@ -15,6 +15,35 @@ test('Fixture ist gültig', () => {
   for (const [id, s] of Object.entries(fx.stunden)) assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }), [], id);
 });
 
+test('Lerngruppe braucht ein Schuljahr', () => {
+  const g = klon(fx.lerngruppe); delete g.schuljahr;
+  assert.ok(fehler(UO.pruefeLerngruppe(g, {})).some((x) => x.pfad === 'schuljahr'));
+});
+
+test('Schuljahr aus Datum, Wechsel am 1. August', () => {
+  assert.equal(UO.schuljahrVon('2026-12-11'), '2026-27');
+  assert.equal(UO.schuljahrVon('2027-07-31'), '2026-27');
+  assert.equal(UO.schuljahrVon('2027-08-01'), '2027-28');
+  assert.equal(UO.schuljahrVon('2099-09-01'), '2099-00');
+});
+
+test('Reihe als Skizze darf ohne Unterthemen bleiben, sonst Fehler', () => {
+  const r = klon(fx.reihe); r.unterthemen = []; r.stunden = [];
+  assert.ok(fehler(UO.pruefeReihe(r, {})).some((x) => x.pfad === 'unterthemen'));
+  r.reife = 'skizze';
+  assert.equal(fehler(UO.pruefeReihe(r, {})).length, 0);
+});
+
+test('Lauf: gültig, unbekannte Verweise, falscher Status, Zeitraum', () => {
+  const ctx = { lerngruppen: new Set(['g1']), reihen: new Set(['r1']) };
+  assert.deepEqual(UO.pruefeLauf(fx.lauf, ctx), []);
+  const l = klon(fx.lauf); l.reiheId = 'x'; l.status = 'fertig'; l.ende = '2026-01-01';
+  const f = fehler(UO.pruefeLauf(l, ctx));
+  assert.ok(f.some((x) => x.pfad === 'reiheId'));
+  assert.ok(f.some((x) => x.pfad === 'status'));
+  assert.ok(f.some((x) => x.pfad === 'ende'));
+});
+
 test('Reihe: doppelte Unterthema-ID, fehlende Pflichtfelder', () => {
   const r = klon(fx.reihe); r.unterthemen[1].id = 'u1'; delete r.ziele;
   const f = fehler(UO.pruefeReihe(r, {}));

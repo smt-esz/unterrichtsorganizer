@@ -62,6 +62,14 @@ Quelle: öffentlicher Nextcloud-Kalender der Schule, Titel "Jahresplan ESZ_2026 
 * Die Einordnung in Art (ferien, frei, feiertag, projektwoche, klausur, sonstiges) läuft über Stichwörter im Titel. Diese Regeln sind ungeprüft und gehören an einer Stelle gesammelt.
 * Aktualisierung: Der Kalender meldet eine Aktualisierungszeit von vier Stunden. Die App braucht trotzdem nur einen Abruf pro Woche oder auf Zuruf.
 
+## 3b. Schuljahre und Fortschreibung (Entscheidung vom 11.12.2026)
+
+* Die App plant das Schuljahr 2026/27 und läuft in den folgenden Jahren weiter.
+* Reihen sind eine Bibliothek ohne Schuljahr. Im nächsten Jahr entsteht für dieselbe Reihe nur eine neue Lerngruppe und ein neuer Lauf. Eine Reihe wird nur neu angelegt, wenn sie inhaltlich eine andere ist. Änderungen stehen mit Datum in `aenderungen[]`.
+* Lerngruppen und Läufe tragen immer ein `schuljahr` in der Form `2026-27`. Lerngruppen-IDs enthalten es (`lk11-2026-27`). Das Schuljahr wechselt am 1. August (`schuljahrVon` in `src/core.js`).
+* Der Schuljahresplan besteht aus den Läufen einer Lerngruppe mit `status` und Zeitraum. Reihen, die noch nicht ausgearbeitet sind, gibt es als `reife: "skizze"` ohne Unterthemen. So lässt sich das ganze Jahr planen, bevor jede Stunde geschrieben ist.
+* Kalender und Feiertage liegen je Schuljahr bzw. Jahr. Für 2026/27 ist der Schulkalender importiert, Feiertage sind für 2026 bis 2029 berechnet (ungeprüft). Für jedes weitere Schuljahr wird `tools/kalender_import.py` mit dem neuen Schuljahr erneut aufgerufen, sobald die Schule den Kalender dafür gepflegt hat. Das Dokument `kalender/2027-28` gibt es heute noch nicht. Projekte sagen es, wenn es fehlt.
+
 ## 4. Struktur und Inhalte
 
 * Ebenen: Fach, Jahrgang, Unterrichtsreihe, Unterthema, Stunde, Phase, Auftrag.
@@ -102,13 +110,14 @@ Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und 
 
 ```
 faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
-faecher/<fach>/lerngruppen/<id>                 { name, jahrgang,
+faecher/<fach>/lerngruppen/<id>                 { name, jahrgang, schuljahr: "2026-27",
                                                   wochenraster: [ { wochentag, stunde, raum? } ] }     // aus dem Projekt
 faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, ziele[],
                                                   unterthemen: [ { id, titel, kurzname, ziele[] } ],   // Reihenfolge = Listenreihenfolge
                                                   stunden: [ stundeId, ... ],                          // Reihenfolge = Listenreihenfolge
                                                   advanceOrganizer: { stationen[], leitfrage, ziele[] },
-                                                  geplanteStunden, quelle, unsicher[] }
+                                                  geplanteStunden, quelle, unsicher[],
+                                                  reife: "skizze"|"rahmen"|"voll", stand, aenderungen: [ { datum, text } ] }
 faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
                                                 { titel, unterthemaId, tagesziel, minuten,
                                                   phasen: [ {
@@ -122,8 +131,8 @@ faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
 faecher/<fach>/material/<id>                    { typ: "pdf"|"link"|"qr"|"bild"|"verweis", titel,
                                                   url | assetId, seiten?, tags[],
                                                   status: "vorhanden"|"platzhalter" }
-faecher/<fach>/laeufe/<laufId>                  { lerngruppeId, reiheId, status, start, ende?,
-                                                  position: { stundeId, phaseId } }
+faecher/<fach>/laeufe/<laufId>                  { lerngruppeId, reiheId, schuljahr, status: "geplant"|"laufend"|"abgeschlossen"|"abgebrochen",
+                                                  start, ende, position?: { stundeId, phaseId }, unsicher[] }   // start/ende geplant oder tatsächlich
 faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   auftraege: { <auftragId>: "erledigt"|"offen"|"ausgelassen" },
                                                   abweichungen: [ { ziel: { typ, id }, neu } ],
@@ -231,7 +240,8 @@ Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von 
 
 * Neue Seite "Unterrichtsorganizer" (Kennung `5ad89a5e-3582-428e-817f-18613acf5482`), Datenbank deklariert. Die Testseite bleibt getrennt.
 * Im Repo: `src/core.js` (Prüfung nach Schema v2, Lernweg, Roter Faden, Datumsformate), `src/app.html`, `tools/build.mjs` (baut `dist/index.html`), `tools/kalender_import.py`, `test/core.test.mjs` (15 Tests), `test/ui.mjs` (Oberflächentest mit Datenbank-Attrappe), `fixtures/test-reihe.json`, `prompts/`.
-* Geschrieben in die Datenbank: `kalender/2026-27` (90 Ereignisse), `feiertage/2026` und `feiertage/2027` (berechnet, ungeprüft).
+* Geschrieben in die Datenbank: `kalender/2026-27` (90 Ereignisse), `feiertage/2026` bis `feiertage/2029` (berechnet mit `tools/feiertage_sachsen.py`, ungeprüft).
+* Schuljahr, Läufe und Skizzen sind im Schema und in der Prüfansicht (19 Tests). Die Reihenansicht zeigt die Läufe einer Reihe, die Kalenderansicht wählt das Schuljahr nach heutigem Datum.
 * Offen für die Abnahme: Die Fachprojekte schreiben Fach, Lerngruppe, Reihe und Stunden (Prompts in `prompts/`). Erst dann ist "zweiter Schreibvorgang aktualisiert statt zu duplizieren" mit echten Daten belegt. Die Seite meldet Dubletten (gleicher Titel, andere ID) in der Ansicht Prüfung.
 * Nicht gebaut: Läufe, echte Füllstände (Paket 4), Material (Paket 5). Der Rote Faden zeigt eine Vorschau mit Regler.
 * Nicht im Browser auf dem Tafel-Laptop geprüft. Die Oberfläche lief bisher nur in Chromium mit Attrappe der Datenbank.

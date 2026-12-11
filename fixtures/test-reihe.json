@@ -18,7 +18,8 @@
     "wochentag": "Do",
     "stunde": 5
    }
-  ]
+  ],
+  "schuljahr": "2026-27"
  },
  "reihe": {
   "schemaVersion": 2,
@@ -253,6 +254,19 @@
      "material": []
     }
    ]
+  }
+ },
+ "lauf": {
+  "schemaVersion": 2,
+  "lerngruppeId": "g1",
+  "reiheId": "r1",
+  "schuljahr": "2026-27",
+  "status": "laufend",
+  "start": "2026-08-24",
+  "ende": "2026-12-18",
+  "position": {
+   "stundeId": "s02",
+   "phaseId": "p1"
   }
  }
 }

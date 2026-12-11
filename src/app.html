@@ -88,9 +88,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle';
+  let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -124,6 +124,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
   function fachAbonnieren(f) {
     sub('lg/' + f, db.collection('faecher/' + f + '/lerngruppen'), (snap) => {
       S.lerngruppen[f] = {}; snap.docs.forEach((d) => { S.lerngruppen[f][d.id] = daten(d); }); planRender();
+    });
+    sub('la/' + f, db.collection('faecher/' + f + '/laeufe'), (snap) => {
+      S.laeufe[f] = {}; snap.docs.forEach((d) => { S.laeufe[f][d.id] = daten(d); }); planRender();
     });
     sub('re/' + f, db.collection('faecher/' + f + '/reihen'), (snap) => {
       S.reihen[f] = {}; snap.docs.forEach((d) => { S.reihen[f][d.id] = daten(d); reiheAbonnieren(f, d.id); }); planRender();
@@ -182,6 +185,14 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
       r.leitfrage ? el('p', {}, el('strong', {}, 'Leitfrage: '), r.leitfrage) : null,
       Array.isArray(r.ziele) && r.ziele.length ? el('ul', { class: 'pillen' }, r.ziele.map((z) => el('li', {}, z))) : null));
 
+    const meineLaeufe = Object.entries(S.laeufe[akt.fach] || {}).filter(([, l]) => l.reiheId === akt.id)
+      .sort((x, y) => String(x[1].schuljahr).localeCompare(String(y[1].schuljahr)) || String(x[1].start || '').localeCompare(String(y[1].start || '')));
+    if (meineLaeufe.length) {
+      wurzel.append(el('p', {}, el('strong', {}, 'Läufe: '), meineLaeufe.map(([id, l]) => {
+        const g = (S.lerngruppen[akt.fach] || {})[l.lerngruppeId];
+        return (g ? g.name : l.lerngruppeId) + ' ' + l.schuljahr + ' (' + l.status + (l.start ? ', ' + UO.datumDe(l.start) + (l.ende ? ' bis ' + UO.datumDe(l.ende) : '') : '') + ')';
+      }).join(' · ')));
+    }
     const meld = UO.pruefeReihe(r, { fach: akt.fach, stundenIds: new Set(Object.keys(stunden)) });
     const nF = meld.filter((m) => m.level === 'fehler').length, nW = meld.length - nF;
     if (nF) wurzel.append(el('div', { class: 'hinweis err' }, nF + ' Fehler und ' + nW + ' Warnungen in dieser Reihe. Details in der Ansicht Prüfung.'));
@@ -248,8 +259,12 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     const ids = Object.keys(S.kalender).sort();
     if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
     if (!ids.length) return el('div', { class: 'leer' }, 'Noch kein Kalender in der Datenbank (Dokument kalender/<schuljahr>).');
-    const k = S.kalender[ids[ids.length - 1]];
-    wurzel.append(el('h2', {}, 'Schuljahr ' + k.schuljahr),
+    const aktuell = UO.schuljahrVon(new Date().toISOString().slice(0, 10));
+    if (!kalJahr || !S.kalender[kalJahr]) kalJahr = S.kalender[aktuell] ? aktuell : ids[ids.length - 1];
+    const k = S.kalender[kalJahr];
+    wurzel.append(el('div', { class: 'werkzeug' }, el('h2', { style: 'margin:0' }, 'Schuljahr '),
+      el('select', { id: 'jahrwahl', 'aria-label': 'Schuljahr wählen', onchange: (e) => { kalJahr = e.target.value; render(); } },
+        ids.map((i) => el('option', { value: i, selected: i === kalJahr }, i.replace('-', '/'))))),
       el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.'));
     const wahl = el('select', { id: 'artwahl', 'aria-label': 'Art filtern', onchange: (e) => { kalFilter = e.target.value; render(); } },
       ['alle', 'unterrichtsfrei'].concat(UO.ARTEN).map((a) => el('option', { value: a, selected: a === kalFilter }, a === 'unterrichtsfrei' ? 'unterrichtsfrei (Ferien, frei, Feiertag)' : a)));
@@ -282,6 +297,8 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     Object.keys(S.faecher).sort().forEach((f) => {
       add('faecher/' + f, UO.pruefeFach(S.faecher[f], { fach: f }));
       Object.entries(S.lerngruppen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/lerngruppen/' + id, UO.pruefeLerngruppe(d, { fach: f })));
+      const lgIds = new Set(Object.keys(S.lerngruppen[f] || {})), reIds = new Set(Object.keys(S.reihen[f] || {}));
+      Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds })));
       const titel = {};
       Object.entries(S.reihen[f] || {}).forEach(([id, d]) => {
         const st = S.stunden[f + '/' + id] || {};
