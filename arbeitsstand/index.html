@@ -65,8 +65,7 @@ const PAKETE=[
  ["10","Stoffverteilungsplan als PDF","Wochenzeilen berechnen, Export im Layout der Schulvorlage.","Opus 5.5","nach der 1.0","mittel"],
  ["11","Prüfung auf echtem Gerät","Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank.","Sonnet 5.5","vor der 1.0","klein"]];
 const DICH=[
- "Dashboard: Gerade leuchtet die ganze Spalte der Lerngruppe. Passt das, oder lieber nur der Tag?",
- "Englisch: Dauert eine Stunde 40 Minuten (Doppelstunde 80)? So eingetragen, als unsicher markiert.",
+ "Fristenliste: Sollen Ferien dort stehen bleiben, oder nur Klausuren und Korrekturen?",
  "Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?",
  "Klausurtermine Englisch ins Projekt-Chat geben lassen (Nachtrag 2), dann erscheinen sie als Fristen",
  "Klausurformat und Dauer K2 bis K4 in Englisch",
@@ -74,7 +73,7 @@ const DICH=[
  "Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt hochladen",
  "Religion: Ergebnis der Tests zurückmelden",
  "Soll es zusätzlich einen PPTX-Export geben, oder zeigst du nur im Artefakt?"];
-const ERL=["Paket 2: Dashboard nach Richtung C mit echten Daten, Woche und Tag, leuchtende Spalte bei Unterricht heute, Fristen wie Entwurf A","Wochenraster LK 11, GK 11 und Klasse 7 eingetragen, Turnusanker 02.11.2026","Paket 1: drei Layoutrichtungen entworfen, entschieden: Dashboard C, Katalog C, Tafelfolie zwischen A und B","Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
+const ERL=["Paket 2: Dashboard nach Richtung C mit echten Daten. Karten nach Reihenfolge, heutige Stunde mit Thema und Stundenübersicht, Zuletzt laut Plan, Fristen wie Entwurf A","Wochenraster LK 11, GK 11 und Klasse 7 eingetragen, Turnusanker 02.11.2026","Paket 1: drei Layoutrichtungen entworfen, entschieden: Dashboard C, Katalog C, Tafelfolie zwischen A und B","Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
 const $=s=>document.querySelector(s);
 const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1500)};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
