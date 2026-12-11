@@ -111,7 +111,8 @@ Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und 
 ```
 faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
 faecher/<fach>/lerngruppen/<id>                 { name, jahrgang, schuljahr: "2026-27",
-                                                  wochenraster: [ { wochentag, stunde, raum? } ] }     // aus dem Projekt
+                                                  wochenraster: [ { wochentag, stunde?, minuten?, turnus?: "jede"|"A"|"B" } ],  // aus dem Projekt
+                                                  turnusAnker?, unsicher[] }                            // Montag einer A-Woche
 faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, ziele[],
                                                   unterthemen: [ { id, titel, kurzname, ziele[] } ],   // Reihenfolge = Listenreihenfolge
                                                   stunden: [ stundeId, ... ],                          // Reihenfolge = Listenreihenfolge
@@ -245,6 +246,16 @@ Jedes Paket ist ein senkrechter Schnitt mit Abnahmetest. Die Inhalte kommen von 
 * Offen für die Abnahme: Die Fachprojekte schreiben Fach, Lerngruppe, Reihe und Stunden (Prompts in `prompts/`). Erst dann ist "zweiter Schreibvorgang aktualisiert statt zu duplizieren" mit echten Daten belegt. Die Seite meldet Dubletten (gleicher Titel, andere ID) in der Ansicht Prüfung.
 * Nicht gebaut: Läufe, echte Füllstände (Paket 4), Material (Paket 5). Der Rote Faden zeigt eine Vorschau mit Regler.
 * Nicht im Browser auf dem Tafel-Laptop geprüft. Die Oberfläche lief bisher nur in Chromium mit Attrappe der Datenbank.
+
+## 12b. Erster Import Englisch (11.12.2026, probeweise)
+
+* In der Datenbank: Fachdokument `englisch`, Lerngruppe `lk11-2026-27`, Reihen `individual-and-society` (reife rahmen, 4 Unterthemen, 7 Stunden, die ersten drei ausgearbeitet) und `the-kite-runner` (Skizze), zwei Läufe (Individual and Society abgeschlossen, The Kite Runner laufend).
+* Das Projekt hat Unsicheres als Objekte `{ text, grund, stand }` abgelegt. Das ist besser als reiner Text und gilt jetzt als Format. Die Prüfung akzeptiert beides.
+* Das Projekt hat in den ersten drei Stunden selbst eine doppelt vergebene Auftrags-ID gefunden und beim Aktualisieren behoben. Beim zweiten Schreibvorgang entstanden keine Dubletten (Reihe Version 2, sieben Stunden, zwei Reihen).
+* Die Gliederung von "Individual and Society" ist weiterhin nicht entschieden. Laut Projekt gibt es drei nicht passende Quellen: 26 Lessons à 45 Minuten aus 2022/23, eine Blockliste mit fünf Einzelblöcken vom 25.08.2026 und eine Themenfolge aus den Chats im November. Gewählt sind 4 Unterthemen aus den Chats. Nicht aufgenommen: Klausurvorbereitung und der kreative Brief.
+* Stundenliste unvollständig: Was von August bis Oktober lief, steht nicht im Projekt. Start und Status der Läufe sind abgeleitet und nicht bestätigt.
+* Das Wochenraster fehlt, weil das Schema es nicht ausdrücken konnte: nur Doppelstunden (80 Minuten), Mittwoch und Donnerstag jede Woche, Montag jede zweite Woche. Dafür gibt es jetzt `minuten`, `turnus`, `turnusAnker`, und `stunde` ist optional. Die Zahlen (Wochentage) stehen in den Projektnotizen, den Turnusanker muss Leonart nennen.
+* Schemaänderungen daraus: `unsicher[]` als Text oder Objekt, `stunden` darf bei einer Skizze fehlen.
 
 ## 13. Hinweise zur Zusammenarbeit
 

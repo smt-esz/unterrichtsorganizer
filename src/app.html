@@ -198,7 +198,7 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     if (nF) wurzel.append(el('div', { class: 'hinweis err' }, nF + ' Fehler und ' + nW + ' Warnungen in dieser Reihe. Details in der Ansicht Prüfung.'));
     else if (nW) wurzel.append(el('div', { class: 'hinweis warn' }, nW + ' Warnungen. Details in der Ansicht Prüfung.'));
     if (Array.isArray(r.unsicher) && r.unsicher.length) {
-      wurzel.append(el('div', { class: 'hinweis warn' }, el('strong', {}, 'Unsicher laut Projekt: '), el('ul', { class: 'meld' }, r.unsicher.map((u) => el('li', {}, u)))));
+      wurzel.append(el('div', { class: 'hinweis warn' }, el('strong', {}, 'Unsicher laut Projekt: '), el('ul', { class: 'meld' }, r.unsicher.map((u) => el('li', {}, UO.unsicherText(u))))));
     }
 
     if (!Array.isArray(r.unterthemen) || !r.unterthemen.length) { wurzel.append(el('div', { class: 'leer' }, 'Reihe hat keine Unterthemen.')); return wurzel; }

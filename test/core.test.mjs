@@ -44,6 +44,33 @@ test('Lauf: gültig, unbekannte Verweise, falscher Status, Zeitraum', () => {
   assert.ok(f.some((x) => x.pfad === 'ende'));
 });
 
+test('unsicher darf Text oder Objekt mit text sein', () => {
+  const r = klon(fx.reihe); r.unsicher = ['a', { text: 'b', grund: 'c', stand: '2026-12-11' }];
+  assert.equal(fehler(UO.pruefeReihe(r, {})).length, 0);
+  r.unsicher.push({ grund: 'ohne text' });
+  assert.ok(fehler(UO.pruefeReihe(r, {})).some((x) => x.pfad === 'unsicher[2]'));
+  assert.equal(UO.unsicherText({ text: 'T', grund: 'G', stand: 'S' }), 'T: G (Stand S)');
+  assert.equal(UO.unsicherText('nur Text'), 'nur Text');
+});
+
+test('Skizze darf die Stundenliste weglassen, volle Reihe nicht', () => {
+  const r = klon(fx.reihe); delete r.stunden; r.unterthemen = []; r.reife = 'skizze';
+  assert.equal(fehler(UO.pruefeReihe(r, {})).length, 0);
+  r.reife = 'rahmen'; assert.ok(fehler(UO.pruefeReihe(r, {})).some((x) => x.pfad === 'stunden'));
+});
+
+test('Wochenraster: Doppelstunde ohne Stundennummer, Turnus braucht Anker', () => {
+  const g = klon(fx.lerngruppe);
+  g.wochenraster = [{ wochentag: 'Mi', minuten: 80 }, { wochentag: 'Do', minuten: 80 }, { wochentag: 'Mo', minuten: 80, turnus: 'A' }];
+  const l = UO.pruefeLerngruppe(g, {});
+  assert.ok(l.some((x) => x.level === 'fehler' && x.pfad === 'turnusAnker'));
+  assert.equal(l.filter((x) => x.level === 'warnung').length, 3);
+  g.turnusAnker = '2026-08-17';
+  assert.equal(fehler(UO.pruefeLerngruppe(g, {})).length, 0);
+  g.wochenraster[0].turnus = 'C';
+  assert.ok(fehler(UO.pruefeLerngruppe(g, {})).some((x) => x.pfad.endsWith('.turnus')));
+});
+
 test('Reihe: doppelte Unterthema-ID, fehlende Pflichtfelder', () => {
   const r = klon(fx.reihe); r.unterthemen[1].id = 'u1'; delete r.ziele;
   const f = fehler(UO.pruefeReihe(r, {}));

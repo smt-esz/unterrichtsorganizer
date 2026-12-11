@@ -18,7 +18,7 @@ REGELN
 2. Lies vor jeder Änderung den aktuellen Stand des Dokuments und behalte alle vorhandenen IDs. Neue IDs gibt es nur für neue Dinge. IDs werden nie umbenannt oder wiederverwendet. Erlaubt: Buchstaben, Ziffern, Bindestrich, Unterstrich, höchstens 60 Zeichen.
 3. Ein Schreibvorgang mit "set" ersetzt das ganze Dokument. Lies es deshalb vorher und schreibe es vollständig zurück. Bei vorhandenen Dokumenten gibst du die Version (ifVersion) mit.
 4. Schreibe das Fachdokument faecher/<FACH-ID> zuerst. Ohne dieses Dokument findet die App die Reihen darunter nicht.
-5. Trage Unsicheres nicht als Tatsache ein. Schreib es in die Liste unsicher[] des Dokuments, mit Stand (Datum) und Grund.
+5. Trage Unsicheres nicht als Tatsache ein. Schreib es in die Liste unsicher[] des Dokuments, jeweils als { text, grund, stand } (text = worum es geht, grund = warum unsicher, stand = Datum).
 6. Erfinde nichts. Fehlt dir eine Angabe, lass das Feld weg oder trag es in unsicher[] ein.
 7. Jedes Dokument trägt "schemaVersion": 2. Eine Stunde ist ein Dokument, alle Phasen stehen darin.
 8. Nach dem Schreiben liest du jedes Dokument zurück und meldest mir Pfad, Version und Größe in Zeichen.
@@ -27,8 +27,12 @@ SCHEMA
 faecher/<FACH-ID>                       { schemaVersion:2, name, sprache:"en"|"de", farbe:"#RRGGBB" }
                                         Englisch #F2C230, Religion #5E3144
 faecher/<FACH-ID>/lerngruppen/<id>      { schemaVersion:2, name, jahrgang, schuljahr:"2026-27",
-                                          wochenraster:[ { wochentag:"Mo"|"Di"|"Mi"|"Do"|"Fr", stunde:1..12 } ],
+                                          wochenraster:[ { wochentag:"Mo"|"Di"|"Mi"|"Do"|"Fr", stunde:1..12 (optional),
+                                                           minuten:80 (Dauer des Blocks, optional), turnus:"jede"|"A"|"B" (optional) } ],
+                                          turnusAnker:"JJJJ-MM-TT",   // Montag einer A-Woche, nur nötig bei turnus A oder B
                                           unsicher:[] }
+                                        Doppelstunden: ein Eintrag je Block mit minuten 80. Ist die Stundennummer nicht bekannt, lass stunde weg.
+                                        Zweiwochenrhythmus: turnus "A" oder "B" und turnusAnker setzen.
                                         ID mit Schuljahr, zum Beispiel lk11-2026-27
 faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leitfrage, ziele:[],
                                           reife:"skizze"|"rahmen"|"voll", stand:"JJJJ-MM-TT", aenderungen:[ {datum,text} ],
@@ -36,7 +40,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                           stunden:[ stundeId, ... ],            // Reihenfolge = Unterrichtsreihenfolge
                                           advanceOrganizer:{ stationen:[], leitfrage, ziele:[] },
                                           geplanteStunden, quelle, unsicher:[] }
-                                        skizze = Titel und Richtung, Unterthemen und Stunden dürfen fehlen
+                                        skizze = Titel und Richtung, Unterthemen und Stundenliste dürfen fehlen
                                         rahmen = Unterthemen und Stundenliste, Stunden mit Rahmendaten
                                         voll   = alle Stunden ausgearbeitet
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>

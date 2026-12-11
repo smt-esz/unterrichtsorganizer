@@ -39,6 +39,22 @@
     v.forEach((x, i) => { if (!isS(x)) m.f(pfad + '[' + i + ']', 'muss Text sein'); });
   }
 
+  // unsicher[] darf Text sein oder ein Objekt { text, grund?, stand? } (so schreiben es die Projekte).
+  function unsicher(v, pfad, m) {
+    if (v === undefined) return;
+    if (!isA(v)) { m.f(pfad, 'muss eine Liste sein'); return; }
+    v.forEach((x, i) => {
+      if (isS(x)) return;
+      if (!isO(x) || !isS(x.text)) m.f(pfad + '[' + i + ']', 'muss Text oder Objekt mit "text" sein');
+    });
+  }
+
+  function unsicherText(u) {
+    if (typeof u === 'string') return u;
+    if (!u || typeof u !== 'object') return String(u);
+    return (u.text || '') + (u.grund ? ': ' + u.grund : '') + (u.stand ? ' (Stand ' + u.stand + ')' : '');
+  }
+
   function eindeutig(ids, pfad, m, was) {
     const gesehen = new Set();
     ids.forEach((id) => {
@@ -64,11 +80,22 @@
     if (!SCHULJAHR_RE.test(d.schuljahr || '')) m.f('schuljahr', 'fehlt oder hat nicht die Form 2026-27 (eine Lerngruppe gilt für ein Schuljahr)');
     if (d.wochenraster === undefined) m.w('wochenraster', 'fehlt noch (kommt aus dem Fachprojekt)');
     else if (!isA(d.wochenraster)) m.f('wochenraster', 'muss eine Liste sein');
-    else d.wochenraster.forEach((e, i) => {
-      if (!isO(e) || !WOCHENTAGE.includes(e.wochentag)) m.f('wochenraster[' + i + '].wochentag', 'muss Mo, Di, Mi, Do oder Fr sein');
-      if (!isO(e) || !Number.isInteger(e.stunde) || e.stunde < 1 || e.stunde > 12) m.f('wochenraster[' + i + '].stunde', 'muss ganze Zahl von 1 bis 12 sein');
-    });
-    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
+    else {
+      let ab = false;
+      d.wochenraster.forEach((e, i) => {
+        const p = 'wochenraster[' + i + ']';
+        if (!isO(e) || !WOCHENTAGE.includes(e.wochentag)) m.f(p + '.wochentag', 'muss Mo, Di, Mi, Do oder Fr sein');
+        if (isO(e) && e.stunde !== undefined && (!Number.isInteger(e.stunde) || e.stunde < 1 || e.stunde > 12)) m.f(p + '.stunde', 'muss ganze Zahl von 1 bis 12 sein');
+        else if (isO(e) && e.stunde === undefined) m.w(p + '.stunde', 'Stundennummer fehlt (nur Wochentag bekannt)');
+        if (isO(e) && e.minuten !== undefined && (!isN(e.minuten) || e.minuten <= 0)) m.f(p + '.minuten', 'muss positive Zahl sein (Dauer des Blocks, zum Beispiel 80)');
+        if (isO(e) && e.turnus !== undefined) {
+          if (!['jede', 'A', 'B'].includes(e.turnus)) m.f(p + '.turnus', 'muss jede, A oder B sein');
+          else if (e.turnus !== 'jede') ab = true;
+        }
+      });
+      if (ab && !isDatum(d.turnusAnker)) m.f('turnusAnker', 'fehlt: Montag einer A-Woche als YYYY-MM-DD, nötig bei turnus A oder B');
+    }
+    unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
 
@@ -95,7 +122,7 @@
     });
     eindeutig(utIds, 'unterthemen', m, 'Unterthema-ID');
 
-    const sIds = isA(d.stunden) ? d.stunden : null;
+    const sIds = isA(d.stunden) ? d.stunden : (d.reife === 'skizze' && d.stunden === undefined ? [] : null);
     if (!sIds) m.f('stunden', 'fehlt oder ist keine Liste');
     else {
       sIds.forEach((id, i) => { if (!isS(id) || !ID_RE.test(id)) m.f('stunden[' + i + ']', 'muss eine gültige Stunden-ID sein'); });
@@ -113,7 +140,7 @@
       if (!isO(a)) m.f('advanceOrganizer', 'muss ein Objekt sein');
       else { strings(a.stationen, 'advanceOrganizer.stationen', m, true); strings(a.ziele, 'advanceOrganizer.ziele', m); }
     }
-    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
+    unsicher(d.unsicher, 'unsicher', m);
     if (!isS(d.quelle)) m.w('quelle', 'fehlt (woher kommt der Plan?)');
     return m.liste;
   }
@@ -176,7 +203,7 @@
     if (d.start === undefined && d.status !== 'geplant') m.w('start', 'fehlt bei Status ' + d.status);
     if (d.start === undefined && d.status === 'geplant') m.w('start', 'geplanter Zeitraum fehlt noch');
     if (d.position !== undefined && (!isO(d.position) || !isS(d.position.stundeId))) m.f('position', 'braucht stundeId (und phaseId)');
-    if (d.unsicher !== undefined) strings(d.unsicher, 'unsicher', m);
+    unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
 
@@ -285,7 +312,7 @@
   root.UO = {
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI,
-    lernweg, faden, anzahlAuftraege, tageZwischen, datumDe, datumEn, bereichDe,
+    lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
 })(typeof window !== 'undefined' ? window : globalThis);
