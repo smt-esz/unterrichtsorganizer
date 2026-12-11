@@ -430,3 +430,5 @@ Anlass: Leonart wollte seine Gestaltungsgedanken (Abschnitt "Tafelfolie: Gestalt
 - Geprüft: nur Screenshots in Chromium, 1320 px, Scale 2, Schriften lokal aus @fontsource (Source Sans 3, Source Serif 4, Fraunces). Lizenzen laut npm-Angabe OFL, vor Weitergabe verifizieren. Georgia fehlt auf dem Rechner, die "bisherige schwere Art" ist mit Source Serif 4 fett in Kapitälchen nur nachgestellt.
 - Nicht geprüft: Kontrast der Muster, Tafel-Laptop, iPad, Projektor.
 - Befund aus den Bildern: Das Weg-Symbol ist in der Fußzeile klein, die Pflanze wirkt bei 2 von 7 am besten, der Ring ist am ruhigsten.
+
+Entscheidung zu Paket 5a (11.12.2026, vorläufig): Leonart hat Richtung A (Leise) und das Reihensymbol Ring festhalten lassen ("a kannst du erstmal festhalten, ring ist gut"). Schrift, Unterpunkt-Stil und Fußzeile hat er nicht einzeln benannt. Wir nehmen die Werte aus Muster A (Source Serif 4 normal, a) b) c), Fußzeile mit Leitfrage) als Arbeitsstand, bis er etwas anderes sagt.

@@ -22,7 +22,8 @@ Umfang: klein
 Ziel: Leonart wählt anhand von Bildern, wie die Tafelfolie aussieht, bevor der Renderer (Paket 5) gebaut wird.
 Punkte:
 - Erledigt: drei Richtungen (A Leise, B Karten, C Spalte) je in Religion und Englisch als Screenshots, dazu Reihensymbole (Ring, Weg, Pflanze), Unterpunkt-Stile, Schriftvergleich. Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`.
-- Offen: Leonarts Auswahl (Richtung, Schrift, Reihensymbol, Unterpunkt-Stil, Fußzeile). Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
+- Entschieden (11.12.2026, vorläufig, "erstmal festhalten"): Richtung A Leise, Reihensymbol Ring. Damit gehören Serif-Titel, a) b) c) und Fußzeile mit Leitfrage zu A; ob Leonart das so übernimmt, ist nicht ausdrücklich bestätigt.
+- Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A. Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
 - Danach die Entscheidung in `handoff.md` festhalten und Paket 5 darauf aufbauen.
 Abnahme:
 - Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
