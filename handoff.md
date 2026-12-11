@@ -331,7 +331,18 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Umschalter Woche und Tag, Pfeile blättern (Tag überspringt das Wochenende), Knopf "Heute" erscheint, sobald man weggeblättert hat. Samstag und Sonntag zeigen die nächste Woche.
 * Fristenliste rechts (auf dem Handy unten) wie Entwurf A: Termine aus `faecher/<fach>/termine` ab heute und der nächste Ferienbeginn aus dem Kalender.
 * Neue Funktionen in `src/core.js`: `heuteIso` (Ortszeit statt UTC), `plusTage`, `wocheVon`, `kw`, `tagGruppen`, `naechsterTag`, `stundenText`, `standImLauf`, `fristen`. 31 Tests in `test/core.test.mjs` (Aufruf `node --test test/core.test.mjs`, nicht `node --test test/`), Oberflächentest `test/ui.mjs` mit festem Datum über `window.__UO_HEUTE`.
-* Daten am 11.12.2026 auf Leonarts Angabe direkt eingetragen (nicht über ein Fachprojekt): Wochenraster Englisch LK 11 (Mo nur A-Woche, Mi, Do jeweils 3./4. Stunde, 40 Minuten je Stunde abgeleitet, Turnusanker 02.11.2026, damit ist der 14.12. A-Woche), Religion GK 11 (Fr 1./2. Stunde, Unsicherheit entfernt), neue Lerngruppe `faecher/religion/lerngruppen/kl7-2026-27` "Klasse 7" (Do 7./8. Stunde).
+* Daten am 11.12.2026 auf Leonarts Angabe direkt eingetragen (nicht über ein Fachprojekt): Wochenraster Englisch LK 11 (Mo nur A-Woche, Mi, Do jeweils 3./4. Stunde, immer 80-Minuten-Doppelstunden, also 40 je Stunde, von Leonart bestätigt, Turnusanker 02.11.2026, damit ist der 14.12. A-Woche), Religion GK 11 (Fr 1./2. Stunde, Unsicherheit entfernt), neue Lerngruppe `faecher/religion/lerngruppen/kl7-2026-27` "Klasse 7" (Do 7./8. Stunde).
 * Geprüft in Chromium mit echten Datenbankinhalten (Stand 11.12.2026) bei 1280 und 400 px, ohne Webfont. Nicht auf iPad, Tafel-Laptop oder in der echten Seite mit Live-Datenbank angesehen.
 * Auffällig in den Daten: Es gibt noch keine Termine, die Fristenliste zeigt nur die Weihnachtsferien. Der Kalender schreibt "Weihnachferien" (Tippfehler in der Quelle, nicht korrigiert). Die meisten Kalenderfragen der vergangenen Tage sind unbeantwortet und erscheinen in der Wochenansicht als "Frage offen".
 * Bekannt und nicht behoben: Die übrigen Ansichten nutzen für "heute" weiter `toISOString` (UTC). Zwischen 0 und 1 Uhr (2 Uhr Sommerzeit) zeigen sie den Vortag.
+
+### Nachtrag Paket 2: Rückmeldung von Leonart umgesetzt (11.12.2026)
+
+* Karten stehen in der Reihenfolge, in der die Gruppen drankommen: wer heute (oder am gewählten Tag) Unterricht hat, steht vorne, dann nach nächstem Unterrichtstag und Stundennummer.
+* Hat eine Gruppe heute Unterricht, zeigt die Karte statt der Woche die heutige Stunde mit Thema und Tagesziel. Sonst "Als Nächstes" und in der Wochenansicht "Danach diese Woche".
+* "Zuletzt (laut Plan)": die zwei vorigen Stunden mit Thema. Abgeleitet: Der erste Unterrichtstag ab heute bekommt die Stunde an `lauf.position`, frühere Tage die Stunden davor (`UO.zuordnen`). Das stimmt nur, wenn ohne Ausfall nach Plan unterrichtet wurde. Beispiel für eine Abweichung: Der Grundkurs 11 hatte am 04.12. Klausur, angezeigt wird "Konstruktivismus". Paket 4 (Logbuch) ersetzt das für vergangene Tage durch das tatsächlich Gelaufene.
+* Termine aus dem Schulkalender (Jahresplan) erscheinen nicht mehr in den Karten, auch nicht als "Frage offen". Nur Ausfälle (Ferien, Feiertage, als Ausfall beantwortete Fragen) nehmen Tage heraus. Die Fristenliste zeigt weiter den nächsten Ferienbeginn.
+* Reihe kompakt: Titel als Link in die Reihenansicht, rechts "3/7" (oder "Skizze"), darunter ein Mini-Faden mit dem aktuellen Unterthema als Kapsel.
+* Oberstufe: "Leistungskurs 11" und "Grundkurs 11" (`UO.kursName`), das Fach steht darüber.
+* Ein Klick auf eine Stunde mit Thema öffnet die Stundenübersicht als Dialog: Tagesziel, Phasen mit Minuten und Sozialform, Aufträge mit Erwartungshorizont, Knopf "In der Reihe ansehen".
+* 33 Tests in `test/core.test.mjs`, Oberflächentest erweitert (Reihenfolge, Dialog, Kursname).

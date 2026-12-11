@@ -292,3 +292,22 @@ test('Dashboard: Fristen ab heute, nächster Ferienbeginn, Resttage', () => {
   assert.deepEqual(f.map((x) => [x.titel, x.tage]), [['Weihnachtsferien', 12], ['Klausur 2', 31]]);
   assert.equal(f[1].fach, 'en');
 });
+
+test('Dashboard: Stunden laut Plan auf Unterrichtstage verteilen', () => {
+  const st = UO.standImLauf(fx.lauf, fx.reihe, fx.stunden); // Position s02 (Index 1)
+  const tage = ['2026-12-03', '2026-12-09', '2026-12-10', '2026-12-16', '2026-12-17'].map((datum) => ({ datum }));
+  const z = UO.zuordnen(tage, '2026-12-10', st);
+  assert.deepEqual(z.map((t) => t.stunde && t.stunde.id), [null, 's01', 's02', 's03', 's04']);
+  assert.deepEqual(z.map((t) => t.nr), [null, 1, 2, 3, 4]);
+  const spaeter = UO.zuordnen(tage, '2026-12-11', st);
+  assert.equal(spaeter[3].stunde.id, 's02', 'erster Tag ab heute bekommt die Position');
+  assert.ok(UO.zuordnen(tage, '2026-12-10', { pos: -1, liste: [] }).every((t) => t.stunde === null));
+});
+
+test('Dashboard: Kursname in der Oberstufe ohne Fach und Klasse', () => {
+  assert.equal(UO.kursName({ name: 'Leistungskurs Englisch 11', jahrgang: 11 }), 'Leistungskurs 11');
+  assert.equal(UO.kursName({ name: 'Grundkurs Klasse 11', jahrgang: 11 }), 'Grundkurs 11');
+  assert.equal(UO.kursName({ name: 'GK Reli', jahrgang: 12 }), 'Grundkurs 12');
+  assert.equal(UO.kursName({ name: 'Klasse 7', jahrgang: 7 }), 'Klasse 7');
+  assert.equal(UO.kursName({ name: 'Profil 11', jahrgang: 11 }), 'Profil 11');
+});

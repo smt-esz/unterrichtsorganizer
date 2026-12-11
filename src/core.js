@@ -469,8 +469,34 @@
     const gesamt = (reihe.stunden || []).length;
     const sid = lauf.position && lauf.position.stundeId;
     const pos = sid ? flach.findIndex((s) => s.id === sid) : -1;
-    if (pos < 0) return { nr: null, gesamt, stunde: null, faden: null };
-    return { nr: pos + 1, gesamt, stunde: flach[pos], faden: faden(weg, pos) };
+    if (pos < 0) return { nr: null, gesamt, stunde: null, faden: null, liste: flach, pos: -1 };
+    return { nr: pos + 1, gesamt, stunde: flach[pos], faden: faden(weg, pos), liste: flach, pos };
+  }
+
+  // Ordnet Unterrichtstagen (ohne Ausfälle, sortiert) die Stunden der Reihe zu, laut Plan:
+  // Der erste Unterrichtstag ab heute bekommt die Stunde an der Position des Laufs, frühere Tage
+  // die Stunden davor, spätere die danach. Ohne Position oder außerhalb der Reihe: stunde null.
+  // Mit dem Logbuch (Paket 4) wird das für vergangene Tage durch das tatsächlich Gelaufene ersetzt.
+  function zuordnen(tage, heute, stand) {
+    const anker = tage.findIndex((t) => t.datum >= heute);
+    const a = anker < 0 ? tage.length : anker;
+    return tage.map((t, i) => {
+      const k = stand && stand.pos >= 0 ? stand.pos + (i - a) : -1;
+      const s = k >= 0 && stand.liste[k] ? stand.liste[k] : null;
+      return { ...t, stunde: s, nr: s ? k + 1 : null };
+    });
+  }
+
+  // Anzeigename einer Lerngruppe. Oberstufe (ab Jahrgang 11): "Leistungskurs 11" oder "Grundkurs 11",
+  // das Fach steht ohnehin darüber. Sonst der gespeicherte Name.
+  function kursName(lg) {
+    const n = String((lg && lg.name) || '');
+    const jg = Number(lg && lg.jahrgang);
+    if (jg >= 11) {
+      if (/leistungskurs|\blk\b/i.test(n)) return 'Leistungskurs ' + jg;
+      if (/grundkurs|\bgk\b/i.test(n)) return 'Grundkurs ' + jg;
+    }
+    return n;
   }
 
   // Fristen ab heute: Termine aus den Projekten und der nächste Ferienbeginn aus dem Kalender.
@@ -503,7 +529,7 @@
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
-    heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, fristen,
+    heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
 })(typeof window !== 'undefined' ? window : globalThis);

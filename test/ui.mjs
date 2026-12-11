@@ -86,25 +86,31 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) 
   assert.deepEqual(fehler, []); await page.close();
 }
 // 3) Dashboard mit festem Datum: Donnerstag 10.12.2026, die Testgruppe hat Unterricht
+const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, name: 'Grundkurs Test 11', jahrgang: 11, schuljahr: '2026-27', wochenraster: [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Fr', stunde: 2 }] } };
 {
-  const { page, fehler } = await seite(store, 'dash', 'heute', '2026-12-10');
+  const { page, fehler } = await seite(store2, 'dash', 'heute', '2026-12-10');
   assert.equal(await page.locator('.sp.jetzt').count(), 1, 'Spalte leuchtet');
-  assert.match(await page.textContent('.sp .badge'), /Heute/);
-  const sp = await page.textContent('.sp');
-  assert.match(sp, /Stunde 2 von 4: Stunde 2/);
-  assert.match(sp, /Klausur 2 in 32 Tagen/);
+  const namen = await page.locator('.sp h3').allTextContents();
+  assert.deepEqual(namen, ['Testgruppe', 'Grundkurs 11'], 'heute dran zuerst, Oberstufe ohne Fach');
+  const sp = await page.textContent('.sp.jetzt');
+  assert.match(sp, /Stunde 2/); assert.match(sp, /Zuletzt \(laut Plan\).*Mi 09\.12\..*Stunde 1/);
+  assert.doesNotMatch(sp, /Danach diese Woche/, 'kein Wochenblock, wenn heute Unterricht ist');
+  assert.match(sp, /2\/4/); assert.match(sp, /Klausur 2 in 32 Tagen/);
   assert.match(await page.textContent('.fr'), /32\s*Tage\s*Klausur 2/);
-  assert.match(await page.textContent('.d-kopf h2'), /Woche vom 7\. Dezember/);
-  assert.equal(await page.locator('.tage li').count(), 2, 'Mi und Do, Montag 07.12. ist B-Woche');
   await page.screenshot({ path: out + '/ui-dashboard-woche.png', fullPage: true });
+  await page.click('#std-test-g1-2026-12-10'); await page.waitForTimeout(200);
+  const dlg = await page.textContent('#stunden-dialog');
+  assert.match(dlg, /Tagesziel/); assert.match(dlg, /EH:/); assert.match(dlg, /Stunde 2 von 4/);
+  await page.screenshot({ path: out + '/ui-stunde.png' });
+  await page.click('#sd-zu'); await page.waitForTimeout(100);
+  assert.equal(await page.locator('#stunden-dialog').count(), 0);
   await page.click('#dash-tag'); await page.waitForTimeout(200);
-  assert.match(await page.textContent('.d-kopf h2'), /Donnerstag, 10\. Dezember/);
   await page.click('#dash-vor'); await page.waitForTimeout(200);
   assert.match(await page.textContent('.d-kopf h2'), /Freitag, 11\. Dezember/);
-  assert.equal(await page.locator('.sp.still').count(), 1, 'freitags kein Unterricht: Spalte tritt zurück');
+  assert.deepEqual(await page.locator('.sp h3').allTextContents(), ['Grundkurs 11', 'Testgruppe'], 'freitags ist der Grundkurs vorne');
+  assert.equal(await page.locator('.sp.still').count(), 1);
   await page.click('#dash-vor'); await page.waitForTimeout(200);
   assert.match(await page.textContent('.d-kopf h2'), /Montag, 14\. Dezember/, 'Wochenende übersprungen');
-  assert.equal(await page.locator('.sp.still').count(), 0, '14.12. ist A-Woche');
   await page.screenshot({ path: out + '/ui-dashboard-tag.png', fullPage: true });
   await page.click('#oeffne-test-g1'); await page.waitForTimeout(300);
   assert.match(await page.textContent('main'), /TESTREIHE/);
