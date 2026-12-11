@@ -310,6 +310,98 @@
     return start + '-' + String((start + 1) % 100).padStart(2, '0');
   }
 
+  // ---- Unterrichtsblöcke und Wirkung des Kalenders -------------------------------------
+
+  const WT_IDX = { Mo: 0, Di: 1, Mi: 2, Do: 3, Fr: 4 };
+  const WIRKUNGEN = ['ausfall', 'keine', 'verkuerzt'];
+  const HART = ['ferien', 'frei', 'feiertag'];
+  const TAG = 86400000;
+  const utc = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const iso = (t) => t.toISOString().slice(0, 10);
+  const wochentagIdx = (t) => (t.getUTCDay() + 6) % 7;
+  const montagVon = (t) => new Date(t.getTime() - wochentagIdx(t) * TAG);
+
+  // Alle Unterrichtsblöcke einer Lerngruppe zwischen von und bis (inklusive), aus wochenraster.
+  // turnus A gilt in Wochen mit geradem Abstand zum Montag turnusAnker, B in ungeraden. Der Rhythmus läuft kalendergenau.
+  function bloecke(lg, von, bis) {
+    const res = [];
+    if (!lg || !isA(lg.wochenraster)) return res;
+    for (let t = utc(von); t <= utc(bis); t = new Date(t.getTime() + TAG)) {
+      const wd = wochentagIdx(t);
+      lg.wochenraster.forEach((e) => {
+        if (!isO(e) || WT_IDX[e.wochentag] !== wd) return;
+        const turnus = e.turnus || 'jede';
+        if (turnus !== 'jede') {
+          if (!isDatum(lg.turnusAnker)) return;
+          const w = Math.round((montagVon(t) - montagVon(utc(lg.turnusAnker))) / (7 * TAG));
+          if ((turnus === 'A') !== (((w % 2) + 2) % 2 === 0)) return;
+        }
+        res.push({ datum: iso(t), wochentag: e.wochentag, minuten: e.minuten || null, stunde: e.stunde || null });
+      });
+    }
+    return res;
+  }
+
+  // Ordnet jedem Block einen Status zu: normal, ausfall, verkuerzt oder offen (Frage an den Lehrer).
+  // ctx: { ereignisse, feiertage: Map datum->name, jahrgang: Zahl, entscheidungen: { uid: { wirkung, minuten } } }
+  function bewerte(bl, ctx) {
+    const jg = Number.isFinite(ctx.jahrgang) ? ctx.jahrgang : null;
+    const relevant = (e) => !isA(e.jahrgaenge) || (jg !== null && e.jahrgaenge.includes(jg));
+    const ents = ctx.entscheidungen || {};
+    return bl.map((b) => {
+      const am = (ctx.ereignisse || []).filter((e) => e.von <= b.datum && b.datum <= e.bis && relevant(e));
+      const fn = ctx.feiertage && ctx.feiertage.get(b.datum);
+      const hart = am.filter((e) => HART.includes(e.art));
+      if (fn || hart.length) {
+        return { ...b, status: 'ausfall', hart: true, gruende: (fn ? [fn] : []).concat(hart.map((e) => e.titel)), ereignisse: [], offen: [] };
+      }
+      const weich = am.filter((e) => !HART.includes(e.art));
+      let status = 'normal', minuten = b.minuten;
+      const gruende = [], offen = [];
+      weich.forEach((e) => {
+        const d = ents[e.uid];
+        if (!d) { offen.push(e); return; }
+        if (d.wirkung === 'ausfall') { status = 'ausfall'; gruende.push(e.titel); }
+        else if (d.wirkung === 'verkuerzt' && status !== 'ausfall') { status = 'verkuerzt'; minuten = d.minuten || minuten; gruende.push(e.titel); }
+      });
+      if (status !== 'ausfall' && offen.length) status = 'offen';
+      return { ...b, status, hart: false, minuten, gruende, ereignisse: weich, offen };
+    });
+  }
+
+  function zaehle(tage) {
+    const z = { nominal: tage.length, ausfall: 0, verkuerzt: 0, offen: 0, normal: 0 };
+    tage.forEach((t) => { z[t.status] += 1; });
+    return z;
+  }
+
+  // Ereignisse, die mindestens einen nicht ohnehin ausfallenden Block berühren, mit ihren Terminen und der gespeicherten Entscheidung.
+  function betroffeneEreignisse(tage, entscheidungen) {
+    const m = new Map();
+    tage.forEach((t) => {
+      if (t.hart) return;
+      t.ereignisse.forEach((e) => {
+        if (!m.has(e.uid)) m.set(e.uid, { e, daten: [], entscheidung: (entscheidungen || {})[e.uid] || null });
+        m.get(e.uid).daten.push({ datum: t.datum, wochentag: t.wochentag });
+      });
+    });
+    return [...m.values()].sort((a, b) => a.daten[0].datum.localeCompare(b.daten[0].datum) || a.e.titel.localeCompare(b.e.titel));
+  }
+
+  function pruefeEntscheidungen(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!SCHULJAHR_RE.test(d.schuljahr || '')) m.f('schuljahr', 'fehlt oder hat nicht die Form 2026-27');
+    if (!isO(d.entscheidungen)) { m.f('entscheidungen', 'fehlt oder ist kein Objekt'); return m.liste; }
+    Object.entries(d.entscheidungen).forEach(([uid, e]) => {
+      const p = 'entscheidungen.' + uid;
+      if (!isO(e) || !WIRKUNGEN.includes(e.wirkung)) { m.f(p + '.wirkung', 'muss ' + WIRKUNGEN.join(', ') + ' sein'); return; }
+      if (e.wirkung === 'verkuerzt' && (!isN(e.minuten) || e.minuten <= 0)) m.f(p + '.minuten', 'fehlt bei verkuerzt');
+      if (ctx && ctx.uids && !ctx.uids.has(uid)) m.w(p, 'Ereignis steht nicht (mehr) im Kalender');
+    });
+    return m.liste;
+  }
+
   const tageZwischen = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
   function datumDe(iso) { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; }
@@ -327,7 +419,7 @@
 
   root.UO = {
     ARTEN, WOCHENTAGE,
-    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN,
+    pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

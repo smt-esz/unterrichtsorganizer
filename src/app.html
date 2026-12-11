@@ -68,6 +68,20 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 .dok code { font-size:.9rem; }
 .dok.ok { border-left:6px solid var(--ok); } .dok.w { border-left:6px solid #e0a82e; } .dok.f { border-left:6px solid var(--err); }
 .klein { color:var(--muted); font-size:.9rem; }
+.lg { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 26px; }
+.zahlen { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 14px; padding:0; list-style:none; }
+.zahlen li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; min-width:110px; background:#fcfbfc; }
+.zahlen b { display:block; font-family:Georgia,serif; font-size:1.5rem; line-height:1.1; }
+.zahlen .offen b { color:var(--warn); } .zahlen .aus b { color:var(--err); }
+.frage { border:1px solid var(--line); border-left:6px solid #e0a82e; border-radius:6px; padding:10px 12px; margin:8px 0; background:#fffdf7; }
+.frage.fertig { border-left-color:var(--ok); background:#fcfefc; }
+.frage h4 { margin:0 0 2px; font-size:1.02rem; }
+.frage .daten { font-size:.9rem; color:var(--muted); margin:0 0 8px; }
+.wahl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.wahl button { font:inherit; min-height:44px; padding:6px 16px; border:2px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+.wahl button[aria-pressed="true"] { border-color:var(--f); background:color-mix(in srgb,var(--f) 14%,white); font-weight:600; }
+.wahl input { font:inherit; width:5.5em; min-height:44px; padding:4px 8px; border:2px solid var(--line); border-radius:8px; }
+details.erledigt { margin-top:14px; } details.erledigt summary { cursor:pointer; font-weight:600; padding:6px 0; }
 </style>
 </head>
 <body>
@@ -88,9 +102,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, termine: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, termine: {}, entscheidungen: {}, stunden: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null;
+  let db = null, ansicht = 'reihen', sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -128,6 +142,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     sub('la/' + f, db.collection('faecher/' + f + '/laeufe'), (snap) => {
       S.laeufe[f] = {}; snap.docs.forEach((d) => { S.laeufe[f][d.id] = daten(d); }); planRender();
     });
+    sub('ke/' + f, db.collection('faecher/' + f + '/kalenderentscheidungen'), (snap) => {
+      S.entscheidungen[f] = {}; snap.docs.forEach((d) => { S.entscheidungen[f][d.id] = daten(d); }); planRender();
+    });
     sub('te/' + f, db.collection('faecher/' + f + '/termine'), (snap) => {
       S.termine[f] = {}; snap.docs.forEach((d) => { S.termine[f][d.id] = daten(d); }); planRender();
     });
@@ -139,6 +156,23 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
     sub('st/' + f + '/' + r, db.collection('faecher/' + f + '/reihen/' + r + '/stunden'), (snap) => {
       const k = f + '/' + r; S.stunden[k] = {}; snap.docs.forEach((d) => { S.stunden[k][d.id] = daten(d); }); planRender();
     });
+  }
+
+  let schreibKette = Promise.resolve();
+  function entscheide(f, lgId, uid, wirkung, minuten) {
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc('faecher/' + f + '/kalenderentscheidungen/' + lgId);
+        const snap = await ref.get();
+        const alt = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : { schemaVersion: 2, schuljahr: kalJahr, entscheidungen: {} };
+        alt.schemaVersion = 2; alt.schuljahr = kalJahr; alt.entscheidungen = alt.entscheidungen || {};
+        if (wirkung === null) delete alt.entscheidungen[uid];
+        else alt.entscheidungen[uid] = wirkung === 'verkuerzt' ? { wirkung, minuten } : { wirkung };
+        await ref.set(alt);
+        status('Gespeichert');
+      } catch (e) { status('Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'); }
+    });
+    return schreibKette;
   }
 
   // ---- Rendern -----------------------------------------------------------------
@@ -257,6 +291,68 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
       faden);
   }
 
+  function lerngruppenListe() {
+    const l = [];
+    Object.keys(S.lerngruppen).sort().forEach((f) => Object.entries(S.lerngruppen[f]).forEach(([id, d]) => { if (d.schuljahr === kalJahr) l.push({ f, id, d }); }));
+    return l;
+  }
+
+  function sektionLerngruppe(k) {
+    const box = el('section', { class: 'lg', 'aria-labelledby': 'lg-titel' });
+    box.append(el('h3', { id: 'lg-titel' }, 'Was der Kalender für meine Gruppe bedeutet'));
+    const liste = lerngruppenListe();
+    if (!liste.length) { box.append(el('div', { class: 'hinweis warn' }, 'Für dieses Schuljahr gibt es noch keine Lerngruppe in der Datenbank.')); return box; }
+    const akt = liste.find((x) => x.f + '|' + x.id === kalLG) || liste[0];
+    kalLG = akt.f + '|' + akt.id;
+    const lg = akt.d;
+    box.append(el('div', { class: 'werkzeug' },
+      el('select', { id: 'lgwahl', 'aria-label': 'Lerngruppe wählen', onchange: (e) => { kalLG = e.target.value; render(); } },
+        liste.map((x) => el('option', { value: x.f + '|' + x.id, selected: x === akt }, ((S.faecher[x.f] || {}).name || x.f) + ': ' + (x.d.name || x.id)))),
+      el('select', { id: 'zeitwahl', 'aria-label': 'Zeitraum', onchange: (e) => { kalZeitraum = e.target.value; render(); } },
+        [['heute', 'ab heute'], ['jahr', 'ganzes Schuljahr']].map(([v, t]) => el('option', { value: v, selected: v === kalZeitraum }, t)))));
+    if (!Array.isArray(lg.wochenraster) || !lg.wochenraster.length) {
+      box.append(el('div', { class: 'hinweis warn' }, 'Für diese Gruppe fehlt das Wochenraster. Ohne es lässt sich nicht sagen, welche Termine auf einen Unterrichtstag fallen. Das Fachprojekt schreibt es ins Dokument der Lerngruppe.'));
+      return box;
+    }
+    if (lg.wochenraster.some((e) => e.turnus === 'A' || e.turnus === 'B') && !/^\d{4}-\d{2}-\d{2}$/.test(lg.turnusAnker || '')) {
+      box.append(el('div', { class: 'hinweis err' }, 'Das Raster hat einen Zweiwochenrhythmus, aber keinen turnusAnker. Die Montage fehlen in der Rechnung.'));
+    }
+    const heute = new Date().toISOString().slice(0, 10);
+    const j0 = Number(kalJahr.slice(0, 4));
+    const beginn = j0 + '-08-01';
+    const letzter = (k.ereignisse || []).find((e) => /letzter schultag/i.test(e.titel));
+    const ende = letzter ? letzter.bis : (j0 + 1) + '-07-31';
+    const von = kalZeitraum === 'heute' && heute > beginn && heute <= ende ? heute : beginn;
+    const bl = UO.bloecke(lg, von, ende);
+    const fe = new Map();
+    Object.values(S.feiertage).forEach((d) => (d.tage || []).forEach((t) => fe.set(t.datum, t.name)));
+    const ents = (((S.entscheidungen[akt.f] || {})[akt.id]) || {}).entscheidungen || {};
+    const tage = UO.bewerte(bl, { ereignisse: k.ereignisse || [], feiertage: fe, jahrgang: Number(lg.jahrgang), entscheidungen: ents });
+    const z = UO.zaehle(tage);
+    const kachel = (zahl, text, klasse) => el('li', klasse ? { class: klasse } : {}, el('b', {}, String(zahl)), text);
+    box.append(el('p', { class: 'klein' }, 'Von ' + UO.datumDe(von) + ' bis ' + UO.datumDe(ende) + (letzter ? ' (letzter Schultag laut Kalender)' : ' (Ende geschätzt, kein "letzter Schultag" im Kalender)') + '. Ein Block ist eine Unterrichtseinheit nach Wochenraster.'),
+      el('ul', { class: 'zahlen' }, kachel(z.nominal, 'Blöcke nominal'), kachel(z.ausfall, 'fallen aus', 'aus'), kachel(z.verkuerzt, 'verkürzt'), kachel(z.offen, 'mit offener Frage', 'offen'), kachel(z.normal, 'normal')));
+    const fragen = UO.betroffeneEreignisse(tage, ents);
+    const offen = fragen.filter((x) => !x.entscheidung), fertig = fragen.filter((x) => x.entscheidung);
+    const karte = (x) => {
+      const id = 'min-' + x.e.uid.replace(/[^A-Za-z0-9_-]/g, '');
+      const w = x.entscheidung ? x.entscheidung.wirkung : null;
+      const wert = x.entscheidung && x.entscheidung.minuten ? x.entscheidung.minuten : 45;
+      const knopf = (v, text) => el('button', { type: 'button', 'aria-pressed': String(w === v), onclick: () => {
+        const m = document.getElementById(id); entscheide(akt.f, akt.id, x.e.uid, w === v ? null : v, m ? Number(m.value) || 45 : 45); } }, text);
+      return el('div', { class: 'frage' + (w ? ' fertig' : '') },
+        el('h4', {}, x.e.titel),
+        el('p', { class: 'daten' }, UO.bereichDe(x.e) + ' · ' + x.e.art + ' · betrifft ' + x.daten.map((d) => d.wochentag + ' ' + UO.datumDe(d.datum).slice(0, 6)).join(', ')),
+        el('div', { class: 'wahl' }, knopf('ausfall', 'Ausfall'), knopf('keine', 'Kein Ausfall'), knopf('verkuerzt', 'Verkürzt'),
+          el('label', { class: 'klein' }, 'auf ', el('input', { id, type: 'number', min: 5, max: 200, value: wert, 'aria-label': 'Minuten bei verkürztem Unterricht',
+            onchange: () => { if (w === 'verkuerzt') entscheide(akt.f, akt.id, x.e.uid, 'verkuerzt', Number(document.getElementById(id).value) || 45); } }), ' Minuten')));
+    };
+    box.append(el('h4', { style: 'margin:14px 0 4px' }, offen.length ? offen.length + ' Termine brauchen deine Antwort' : 'Alle Termine sind beantwortet'));
+    offen.forEach((x) => box.append(karte(x)));
+    if (fertig.length) box.append(el('details', { class: 'erledigt' }, el('summary', {}, fertig.length + ' beantwortet'), fertig.map(karte)));
+    return box;
+  }
+
   function ansichtKalender() {
     const wurzel = el('div');
     const ids = Object.keys(S.kalender).sort();
@@ -271,6 +367,8 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
       el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.'));
     const wahl = el('select', { id: 'artwahl', 'aria-label': 'Art filtern', onchange: (e) => { kalFilter = e.target.value; render(); } },
       ['alle', 'unterrichtsfrei'].concat(UO.ARTEN).map((a) => el('option', { value: a, selected: a === kalFilter }, a === 'unterrichtsfrei' ? 'unterrichtsfrei (Ferien, frei, Feiertag)' : a)));
+    wurzel.append(sektionLerngruppe(k));
+    wurzel.append(el('h3', {}, 'Alle Ereignisse'));
     wurzel.append(el('div', { class: 'werkzeug' }, el('label', {}, 'Zeigen: ', wahl)));
     const frei = ['ferien', 'frei', 'feiertag'];
     const ev = (k.ereignisse || []).filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter));
@@ -310,6 +408,8 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
       add('faecher/' + f, UO.pruefeFach(S.faecher[f], { fach: f }));
       Object.entries(S.lerngruppen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/lerngruppen/' + id, UO.pruefeLerngruppe(d, { fach: f })));
       Object.entries(S.termine[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/termine/' + id, UO.pruefeTermin(d, { fach: f, lerngruppen: new Set(Object.keys(S.lerngruppen[f] || {})) })));
+      const uidsAlle = new Set(); Object.values(S.kalender).forEach((kk) => (kk.ereignisse || []).forEach((e) => uidsAlle.add(e.uid)));
+      Object.entries(S.entscheidungen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/kalenderentscheidungen/' + id, UO.pruefeEntscheidungen(d, { fach: f, uids: uidsAlle })));
       const lgIds = new Set(Object.keys(S.lerngruppen[f] || {})), reIds = new Set(Object.keys(S.reihen[f] || {}));
       Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds })));
       const titel = {};

@@ -81,6 +81,68 @@ test('Termin: Klausur mit Dauer ist gültig, ohne Dauer Warnung, falscher Typ Fe
   assert.equal(fehler(UO.pruefeTermin(f, ctx)).length, 3);
 });
 
+const lgRaster = () => ({ schemaVersion: 2, name: 'x', jahrgang: 11, schuljahr: '2026-27', turnusAnker: '2026-11-02',
+  wochenraster: [{ wochentag: 'Mi', minuten: 80 }, { wochentag: 'Do', minuten: 80 }, { wochentag: 'Mo', minuten: 80, turnus: 'A' }] });
+
+test('Blöcke: Mittwoch, Donnerstag jede Woche, Montag nur in A-Wochen (kalendergenau)', () => {
+  const b = UO.bloecke(lgRaster(), '2026-12-14', '2026-12-31').map((x) => x.datum);
+  assert.deepEqual(b, ['2026-12-14', '2026-12-16', '2026-12-17', '2026-12-23', '2026-12-24', '2026-12-28', '2026-12-30', '2026-12-31']);
+  // B-Woche hat keinen Montag
+  assert.ok(!b.includes('2026-12-21'));
+  const k = UO.bloecke(lgRaster(), '2027-01-11', '2027-01-11'); assert.equal(k.length, 1);       // Klausurmontag liegt in einer A-Woche
+  assert.equal(UO.bloecke(lgRaster(), '2026-11-02', '2026-11-02').length, 1);
+  assert.equal(UO.bloecke(lgRaster(), '2026-11-09', '2026-11-09').length, 0);                    // B-Woche
+});
+
+test('Blöcke: Turnus ohne Anker liefert keine Montage, ohne Raster nichts', () => {
+  const g = lgRaster(); delete g.turnusAnker;
+  assert.ok(!UO.bloecke(g, '2026-12-14', '2026-12-14').length);
+  assert.deepEqual(UO.bloecke({}, '2026-12-14', '2026-12-18'), []);
+});
+
+test('Bewerten: Ferien und Feiertag fallen aus, Fragen bleiben offen, Entscheidung wirkt', () => {
+  const ereignisse = [
+    { uid: 'f', von: '2026-12-23', bis: '2027-01-03', titel: 'Weihnachtsferien', art: 'ferien' },
+    { uid: 'o', von: '2026-12-16', bis: '2026-12-16', titel: 'Friedenslicht', art: 'sonstiges' },
+    { uid: 'j', von: '2026-12-17', bis: '2026-12-17', titel: 'Klasse 8 Fahrt', art: 'sonstiges', jahrgaenge: [8] },
+  ];
+  const feiertage = new Map([['2026-12-14', 'Testfeiertag']]);
+  const bl = UO.bloecke(lgRaster(), '2026-12-14', '2026-12-24');
+  const tage = UO.bewerte(bl, { ereignisse, feiertage, jahrgang: 11, entscheidungen: {} });
+  const st = Object.fromEntries(tage.map((t) => [t.datum, t.status]));
+  assert.deepEqual(st, { '2026-12-14': 'ausfall', '2026-12-16': 'offen', '2026-12-17': 'normal', '2026-12-23': 'ausfall', '2026-12-24': 'ausfall' });
+  assert.deepEqual(UO.zaehle(tage), { nominal: 5, ausfall: 3, verkuerzt: 0, offen: 1, normal: 1 });
+  const be = UO.betroffeneEreignisse(tage, {});
+  assert.deepEqual(be.map((x) => x.e.uid), ['o']);                                               // Ferien und fremder Jahrgang tauchen nicht auf
+  const t2 = UO.bewerte(bl, { ereignisse, feiertage, jahrgang: 11, entscheidungen: { o: { wirkung: 'verkuerzt', minuten: 45 } } });
+  assert.equal(t2.find((t) => t.datum === '2026-12-16').status, 'verkuerzt');
+  assert.equal(t2.find((t) => t.datum === '2026-12-16').minuten, 45);
+  const t3 = UO.bewerte(bl, { ereignisse, feiertage, jahrgang: 11, entscheidungen: { o: { wirkung: 'keine' } } });
+  assert.equal(t3.find((t) => t.datum === '2026-12-16').status, 'normal');
+  const t4 = UO.bewerte(bl, { ereignisse, feiertage, jahrgang: 11, entscheidungen: { o: { wirkung: 'ausfall' } } });
+  assert.equal(t4.find((t) => t.datum === '2026-12-16').status, 'ausfall');
+});
+
+test('Entscheidungen: Prüfung', () => {
+  const d = { schemaVersion: 2, schuljahr: '2026-27', entscheidungen: { a: { wirkung: 'ausfall' }, b: { wirkung: 'verkuerzt' }, c: { wirkung: 'x' } } };
+  const f = fehler(UO.pruefeEntscheidungen(d, { uids: new Set(['a', 'b', 'c']) }));
+  assert.ok(f.some((x) => x.pfad === 'entscheidungen.b.minuten'));
+  assert.ok(f.some((x) => x.pfad === 'entscheidungen.c.wirkung'));
+  assert.ok(UO.pruefeEntscheidungen({ ...d, entscheidungen: { z: { wirkung: 'keine' } } }, { uids: new Set(['a']) }).some((x) => x.level === 'warnung'));
+});
+
+// Nur mit lokalen Echtdaten (Ordner .daten, nicht im Repo): Zahlen des Fachprojekts nachrechnen.
+import { existsSync } from 'node:fs';
+const echt = new URL('../.daten/kalender-2026-27.json', import.meta.url);
+test('Echtdaten 2026-27: 75 Blöcke, 15 Ausfall, 60 verbleibend, 22 offene Tage', { skip: !existsSync(echt) }, () => {
+  const kal = JSON.parse(readFileSync(echt));
+  const feiertage = new Map();
+  for (const j of [2026, 2027]) JSON.parse(readFileSync(new URL('../.daten/feiertage-' + j + '.json', import.meta.url))).tage.forEach((t) => feiertage.set(t.datum, t.name));
+  const tage = UO.bewerte(UO.bloecke(lgRaster(), '2026-12-14', '2027-07-09'), { ereignisse: kal.ereignisse, feiertage, jahrgang: 11, entscheidungen: {} });
+  const z = UO.zaehle(tage);
+  assert.equal(z.nominal, 75); assert.equal(z.ausfall, 15); assert.equal(z.offen, 22); assert.equal(z.normal, 38);
+});
+
 test('Reihe: doppelte Unterthema-ID, fehlende Pflichtfelder', () => {
   const r = klon(fx.reihe); r.unterthemen[1].id = 'u1'; delete r.ziele;
   const f = fehler(UO.pruefeReihe(r, {}));

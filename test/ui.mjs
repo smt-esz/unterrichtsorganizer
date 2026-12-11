@@ -11,7 +11,7 @@ const feier = process.env.FEIER ? JSON.parse(readFileSync(process.env.FEIER)) : 
 
 const store = {};
 const put = (p, d) => { store[p] = d; };
-put('faecher/test', fx.fach); put('faecher/test/lerngruppen/g1', fx.lerngruppe);
+put('faecher/test', fx.fach); put('faecher/test/lerngruppen/g1', { ...fx.lerngruppe, turnusAnker: '2026-11-02', wochenraster: [{ wochentag: 'Mi', minuten: 80 }, { wochentag: 'Do', minuten: 80 }, { wochentag: 'Mo', minuten: 80, turnus: 'A' }] });
 put('faecher/test/reihen/r1', fx.reihe); put('faecher/test/laeufe/l1', fx.lauf); put('faecher/test/termine/k1', { schemaVersion: 2, lerngruppeId: 'g1', typ: 'klausur', datum: '2027-01-11', titel: 'Klausur 2', dauerMinuten: 135 });
 for (const [id, s] of Object.entries(fx.stunden)) put('faecher/test/reihen/r1/stunden/' + id, s);
 if (kal) put('kalender/2026-27', kal);
@@ -24,12 +24,16 @@ async function seite(daten, name) {
   page.on('pageerror', (e) => fehler.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
   await page.addInitScript((d) => {
-    const store = d;
+    const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
+    const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
     window.claude = { use: async (n) => n !== 'db' ? null : {
-      collection: (col) => ({ onSnapshot: (cb) => { setTimeout(() => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }), 5); return () => {}; } }),
-      doc: () => ({}),
+      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; } }),
+      doc: (p) => ({
+        get: async () => ({ exists: p in store, data: () => store[p], id: p.split('/').pop() }),
+        set: async (v) => { window.__writes.push([p, JSON.parse(JSON.stringify(v))]); store[p] = v; melde(p.split('/').slice(0, -1).join('/')); },
+      }),
     } };
   }, daten);
   await page.goto(new URL('../dist/index.html', import.meta.url).href);
@@ -60,7 +64,20 @@ async function seite(daten, name) {
   await page.goto(page.url().split('#')[0] + '#pruefung'); await page.waitForTimeout(300);
   assert.match(await page.textContent('main'), /Dokumente geprüft/);
   await page.screenshot({ path: out + '/ui-pruefung.png', fullPage: true });
-  if (kal) { await page.goto(page.url().split('#')[0] + '#kalender'); await page.waitForTimeout(300);
+  if (kal) { await page.goto(page.url().split('#')[0] + '#kalender'); await page.waitForTimeout(400);
+    // Antippansicht: Zahlen wie im Projekt (ab 14.12. nur sinnvoll im Ganzjahres-Modus; hier ganzes Schuljahr wählen)
+    await page.selectOption('#zeitwahl', 'jahr'); await page.waitForTimeout(300);
+    const kopf = await page.textContent('.lg');
+    assert.match(kopf, /Testgruppe/); assert.match(kopf, /brauchen deine Antwort/);
+    const n0 = (await page.textContent('.lg h4:not(.frage h4)')).match(/(\d+) Termine/);
+    assert.ok(n0 && Number(n0[1]) > 5, 'offene Fragen erwartet');
+    await page.locator('.frage').first().locator('button').first().click(); await page.waitForTimeout(400);
+    const w = await page.evaluate(() => window.__writes);
+    assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/kalenderentscheidungen/g1');
+    assert.equal(w[0][1].schuljahr, '2026-27'); assert.equal(Object.values(w[0][1].entscheidungen)[0].wirkung, 'ausfall');
+    const n1 = (await page.textContent('.lg h4:not(.frage h4)')).match(/(\d+) Termine/);
+    assert.equal(Number(n1[1]), Number(n0[1]) - 1, 'beantworteter Termin wandert nach unten');
+    await page.screenshot({ path: out + '/ui-kalender-lg.png', fullPage: true });
     assert.match(await page.textContent('main'), /Oktoberferien/);
     assert.match(await page.textContent('main'), /Klausur 2.*135 min/);
     await page.selectOption('#artwahl', 'unterrichtsfrei'); await page.waitForTimeout(300);
