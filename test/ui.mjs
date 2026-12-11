@@ -18,11 +18,12 @@ if (kal) put('kalender/2026-27', kal);
 if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 
 const browser = await chromium.launch();
-async function seite(daten, name) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) {
+  const page = await browser.newPage({ viewport: { width: breite, height: 900 } });
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
+  if (heute) await page.addInitScript((h) => { window.__UO_HEUTE = h; }, heute);
   await page.addInitScript((d) => {
     const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
@@ -36,7 +37,7 @@ async function seite(daten, name) {
       }),
     } };
   }, daten);
-  await page.goto(new URL('../dist/index.html', import.meta.url).href);
+  await page.goto(new URL('../dist/index.html', import.meta.url).href + '#' + hash);
   await page.waitForTimeout(600);
   return { page, fehler };
 }
@@ -83,6 +84,43 @@ async function seite(daten, name) {
     await page.selectOption('#artwahl', 'unterrichtsfrei'); await page.waitForTimeout(300);
     await page.screenshot({ path: out + '/ui-kalender.png', fullPage: true }); }
   assert.deepEqual(fehler, []); await page.close();
+}
+// 3) Dashboard mit festem Datum: Donnerstag 10.12.2026, die Testgruppe hat Unterricht
+{
+  const { page, fehler } = await seite(store, 'dash', 'heute', '2026-12-10');
+  assert.equal(await page.locator('.sp.jetzt').count(), 1, 'Spalte leuchtet');
+  assert.match(await page.textContent('.sp .badge'), /Heute/);
+  const sp = await page.textContent('.sp');
+  assert.match(sp, /Stunde 2 von 4: Stunde 2/);
+  assert.match(sp, /Klausur 2 in 32 Tagen/);
+  assert.match(await page.textContent('.fr'), /32\s*Tage\s*Klausur 2/);
+  assert.match(await page.textContent('.d-kopf h2'), /Woche vom 7\. Dezember/);
+  assert.equal(await page.locator('.tage li').count(), 2, 'Mi und Do, Montag 07.12. ist B-Woche');
+  await page.screenshot({ path: out + '/ui-dashboard-woche.png', fullPage: true });
+  await page.click('#dash-tag'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('.d-kopf h2'), /Donnerstag, 10\. Dezember/);
+  await page.click('#dash-vor'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('.d-kopf h2'), /Freitag, 11\. Dezember/);
+  assert.equal(await page.locator('.sp.still').count(), 1, 'freitags kein Unterricht: Spalte tritt zurück');
+  await page.click('#dash-vor'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('.d-kopf h2'), /Montag, 14\. Dezember/, 'Wochenende übersprungen');
+  assert.equal(await page.locator('.sp.still').count(), 0, '14.12. ist A-Woche');
+  await page.screenshot({ path: out + '/ui-dashboard-tag.png', fullPage: true });
+  await page.click('#oeffne-test-g1'); await page.waitForTimeout(300);
+  assert.match(await page.textContent('main'), /TESTREIHE/);
+  assert.equal(await page.inputValue('#pos'), '1', 'Vorschau steht auf Stunde 2');
+  assert.deepEqual(fehler, []); await page.close();
+}
+// 4) Dashboard schmal und leer
+{
+  const { page, fehler } = await seite(store, 'dash-schmal', 'heute', '2026-12-10', 400);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 400, 'kein seitliches Scrollen');
+  await page.screenshot({ path: out + '/ui-dashboard-schmal.png', fullPage: true });
+  assert.deepEqual(fehler, []); await page.close();
+  const leer = await seite({}, 'dash-leer', 'heute', '2026-12-10');
+  assert.match(await leer.page.textContent('main'), /noch keine Lerngruppe/);
+  assert.match(await leer.page.textContent('main'), /Keine Fristen/);
+  assert.deepEqual(leer.fehler, []); await leer.page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

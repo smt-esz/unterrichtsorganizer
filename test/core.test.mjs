@@ -242,3 +242,53 @@ test('Datumsformate laut Handoff', () => {
   assert.equal(UO.datumEn('2026-12-12'), 'December 12th, 2026');
   assert.equal(UO.datumEn('2026-12-22'), 'December 22nd, 2026');
 });
+
+// ---- Dashboard ----
+test('Dashboard: Woche, Kalenderwoche, Ortsdatum', () => {
+  assert.deepEqual(UO.wocheVon('2026-12-11'), ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11']);
+  assert.deepEqual(UO.wocheVon('2026-12-12')[0], '2026-12-14', 'Samstag zeigt die nächste Woche');
+  assert.deepEqual(UO.wocheVon('2026-12-13')[0], '2026-12-14', 'Sonntag zeigt die nächste Woche');
+  assert.equal(UO.kw('2026-12-11'), 50);
+  assert.equal(UO.kw('2027-01-01'), 53);
+  assert.equal(UO.kw('2027-01-04'), 1);
+  assert.equal(UO.heuteIso(new Date(2026, 11, 11, 23, 59)), '2026-12-11');
+  assert.equal(UO.plusTage('2026-12-31', 1), '2027-01-01');
+});
+
+test('Dashboard: Blöcke je Tag zusammenfassen, nächster Unterrichtstag überspringt Ausfall', () => {
+  const lg = { jahrgang: 11, wochenraster: [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Fr', stunde: 2 }] };
+  const ev = [{ uid: 'f', art: 'ferien', von: '2026-12-23', bis: '2027-01-03', titel: 'Weihnachtsferien' },
+    { uid: 'm', art: 'sonstiges', von: '2026-12-18', bis: '2026-12-18', titel: 'Schulweihnachtsmarkt' }];
+  const g = UO.tagGruppen(UO.bewerte(UO.bloecke(lg, '2026-12-11', '2027-01-08'), { ereignisse: ev, jahrgang: 11 }));
+  assert.deepEqual(g.map((x) => x.datum), ['2026-12-11', '2026-12-18', '2026-12-25', '2027-01-01', '2027-01-08']);
+  assert.deepEqual(g[0].stunden, [1, 2]);
+  assert.equal(g[0].status, 'normal');
+  assert.equal(g[1].status, 'offen'); assert.equal(g[1].offen.length, 1, 'Ereignis nur einmal, obwohl zwei Blöcke');
+  assert.equal(g[2].status, 'ausfall');
+  assert.equal(UO.naechsterTag(g, '2026-12-11').datum, '2026-12-11', 'heute zählt');
+  assert.equal(UO.naechsterTag(g, '2026-12-19').datum, '2027-01-08', 'Ferien übersprungen');
+  assert.equal(UO.stundenText([1, 2]), '1./2. Stunde');
+  assert.equal(UO.stundenText([3]), '3. Stunde');
+  assert.equal(UO.stundenText([1, 4]), '1., 4. Stunde');
+});
+
+test('Dashboard: Stand im Lauf mit Rotem Faden', () => {
+  const st = UO.standImLauf(fx.lauf, fx.reihe, fx.stunden);
+  assert.equal(st.nr, 2); assert.equal(st.gesamt, 4); assert.equal(st.stunde.id, 's02');
+  assert.equal(st.faden.aktuell, 0);
+  assert.equal(st.faden.fuellstand, 3 / 5);
+  const ohne = UO.standImLauf({ ...fx.lauf, position: undefined }, fx.reihe, fx.stunden);
+  assert.equal(ohne.nr, null); assert.equal(ohne.gesamt, 4);
+  assert.equal(UO.standImLauf(null, fx.reihe, fx.stunden), null);
+});
+
+test('Dashboard: Fristen ab heute, nächster Ferienbeginn, Resttage', () => {
+  const t = [{ fach: 'en', id: 'k2', d: { typ: 'klausur', titel: 'Klausur 2', datum: '2027-01-11', lerngruppeId: 'g1' } },
+    { fach: 'en', id: 'k1', d: { typ: 'klausur', titel: 'Klausur 1', datum: '2026-11-02', lerngruppeId: 'g1' } }];
+  const ev = [{ art: 'ferien', von: '2026-10-12', bis: '2026-10-24', titel: 'Herbstferien' },
+    { art: 'ferien', von: '2027-02-08', bis: '2027-02-19', titel: 'Winterferien' },
+    { art: 'ferien', von: '2026-12-23', bis: '2027-01-03', titel: 'Weihnachtsferien' }];
+  const f = UO.fristen(t, ev, '2026-12-11');
+  assert.deepEqual(f.map((x) => [x.titel, x.tage]), [['Weihnachtsferien', 12], ['Klausur 2', 31]]);
+  assert.equal(f[1].fach, 'en');
+});

@@ -321,4 +321,17 @@ Offene Fragen an den Nutzer: welche Layoutrichtung genau stört, Turnusanker, Kl
 * Katalog: Tendenz Richtung C (Karteikarten).
 * Tafelfolie: zwischen A und B, braucht noch viel Arbeit (Paket 5).
 * Zur Frage, was am alten Layout störte: `src/app.html` war nur eine Prüfübersicht zum Testen und nie als fertige Oberfläche gedacht. Es gibt also keine alte Gestaltung, von der man sich absetzen muss. Die neue Oberfläche baut auf den Entwürfen in `entwuerfe/` auf. Ob die Prüfansicht als internes Werkzeug bleibt, ist offen.
-* Nächstes Paket: 2, Dashboard nach Richtung C. Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Quelle sind `handoff.md` und `arbeitsstand/index.html`.
+* Nächstes Paket: 2, Dashboard nach Richtung C (erledigt, siehe Abschnitt 15). Der Prompt "PLAN.md" in früheren Fassungen des Arbeitsstands war falsch, es gibt keine solche Datei. Quelle sind `handoff.md` und `arbeitsstand/index.html`.
+
+## 15. Stand Paket 2: Dashboard (11.12.2026)
+
+* Startansicht der App ist jetzt `#heute`. Kopfleiste dunkel wie in Entwurf C, Menü: Heute, Reihen, Kalender, Prüfung.
+* Je Lerngruppe des laufenden Schuljahrs eine Spalte in Fachfarbe: Unterrichtstage der Woche (oder des Tages) mit Ausfall, offenen Kalenderfragen und Verkürzung, nächste Stunde, laufende oder nächste geplante Reihe mit Stand ("Stunde 3 von 7") und Punkten für die Unterthemen, nächste Frist, Knopf "Reihe öffnen" (springt in die Reihenansicht auf die aktuelle Stunde).
+* Hat eine Lerngruppe heute Unterricht, leuchtet ihre Spalte (Rahmen und Schein in Fachfarbe, Abzeichen "Heute · 1./2. Stunde"). In der Tagesansicht treten Gruppen ohne Unterricht an dem Tag zurück.
+* Umschalter Woche und Tag, Pfeile blättern (Tag überspringt das Wochenende), Knopf "Heute" erscheint, sobald man weggeblättert hat. Samstag und Sonntag zeigen die nächste Woche.
+* Fristenliste rechts (auf dem Handy unten) wie Entwurf A: Termine aus `faecher/<fach>/termine` ab heute und der nächste Ferienbeginn aus dem Kalender.
+* Neue Funktionen in `src/core.js`: `heuteIso` (Ortszeit statt UTC), `plusTage`, `wocheVon`, `kw`, `tagGruppen`, `naechsterTag`, `stundenText`, `standImLauf`, `fristen`. 31 Tests in `test/core.test.mjs` (Aufruf `node --test test/core.test.mjs`, nicht `node --test test/`), Oberflächentest `test/ui.mjs` mit festem Datum über `window.__UO_HEUTE`.
+* Daten am 11.12.2026 auf Leonarts Angabe direkt eingetragen (nicht über ein Fachprojekt): Wochenraster Englisch LK 11 (Mo nur A-Woche, Mi, Do jeweils 3./4. Stunde, 40 Minuten je Stunde abgeleitet, Turnusanker 02.11.2026, damit ist der 14.12. A-Woche), Religion GK 11 (Fr 1./2. Stunde, Unsicherheit entfernt), neue Lerngruppe `faecher/religion/lerngruppen/kl7-2026-27` "Klasse 7" (Do 7./8. Stunde).
+* Geprüft in Chromium mit echten Datenbankinhalten (Stand 11.12.2026) bei 1280 und 400 px, ohne Webfont. Nicht auf iPad, Tafel-Laptop oder in der echten Seite mit Live-Datenbank angesehen.
+* Auffällig in den Daten: Es gibt noch keine Termine, die Fristenliste zeigt nur die Weihnachtsferien. Der Kalender schreibt "Weihnachferien" (Tippfehler in der Quelle, nicht korrigiert). Die meisten Kalenderfragen der vergangenen Tage sind unbeantwortet und erscheinen in der Wochenansicht als "Frage offen".
+* Bekannt und nicht behoben: Die übrigen Ansichten nutzen für "heute" weiter `toISOString` (UTC). Zwischen 0 und 1 Uhr (2 Uhr Sommerzeit) zeigen sie den Vortag.

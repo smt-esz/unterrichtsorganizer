@@ -404,6 +404,88 @@
 
   const tageZwischen = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
+  // ---- Dashboard -------------------------------------------------------------------
+
+  // Heutiges Datum in Ortszeit (nicht UTC), als YYYY-MM-DD.
+  function heuteIso(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  const plusTage = (d, n) => iso(new Date(utc(d).getTime() + n * TAG));
+
+  // Montag bis Freitag der Woche, in der d liegt. Samstag und Sonntag zählen zur folgenden Woche.
+  function wocheVon(d) {
+    const t = utc(d), wd = wochentagIdx(t);
+    const mo = wd >= 5 ? new Date(t.getTime() + (7 - wd) * TAG) : montagVon(t);
+    return [0, 1, 2, 3, 4].map((i) => iso(new Date(mo.getTime() + i * TAG)));
+  }
+
+  // Kalenderwoche nach ISO 8601.
+  function kw(d) {
+    const t = utc(d);
+    const do_ = new Date(t.getTime() + (3 - wochentagIdx(t)) * TAG);
+    const jan4 = new Date(Date.UTC(do_.getUTCFullYear(), 0, 4));
+    return 1 + Math.round((montagVon(do_) - montagVon(jan4)) / (7 * TAG));
+  }
+
+  // Fasst bewertete Blöcke (aus bewerte) je Datum zusammen: ein Unterrichtstag mit seinen Stunden.
+  // Status des Tages: normal, wenn ein Block normal ist; sonst der schwerste (offen vor verkuerzt vor ausfall).
+  function tagGruppen(tage) {
+    const m = new Map();
+    tage.forEach((b) => {
+      if (!m.has(b.datum)) m.set(b.datum, { datum: b.datum, wochentag: b.wochentag, stunden: [], minuten: 0, bloecke: [] });
+      const g = m.get(b.datum);
+      g.bloecke.push(b);
+      if (b.stunde) g.stunden.push(b.stunde);
+      if (b.status !== 'ausfall') g.minuten += b.minuten || 0;
+    });
+    const rang = { normal: 0, verkuerzt: 1, offen: 2, ausfall: 3 };
+    return [...m.values()].map((g) => {
+      const status = g.bloecke.reduce((s, b) => (rang[b.status] < rang[s] ? b.status : s), 'ausfall');
+      const gruende = [...new Set(g.bloecke.flatMap((b) => b.gruende || []))];
+      const offen = [...new Map(g.bloecke.flatMap((b) => b.offen || []).map((e) => [e.uid, e])).values()];
+      g.stunden.sort((a, b) => a - b);
+      return { datum: g.datum, wochentag: g.wochentag, stunden: g.stunden, minuten: g.minuten || null, status, gruende, offen };
+    }).sort((a, b) => a.datum.localeCompare(b.datum));
+  }
+
+  // Erster Unterrichtstag ab (inklusive) d, der nicht ausfällt.
+  function naechsterTag(gruppen, d) {
+    return gruppen.find((g) => g.datum >= d && g.status !== 'ausfall') || null;
+  }
+
+  // "1./2. Stunde" oder "3. Stunde" aus einer Liste von Stundennummern (Schreibweise wie im Stundenplan).
+  function stundenText(st) {
+    if (!st || !st.length) return '';
+    return st.map((x) => x + '.').join(st.length === 2 && st[1] === st[0] + 1 ? '/' : ', ') + ' Stunde';
+  }
+
+  // Wo steht ein Lauf in seiner Reihe? Stundennummer über alle zugeordneten Stunden, dazu der Rote Faden.
+  function standImLauf(lauf, reihe, stunden) {
+    if (!lauf || !reihe) return null;
+    const weg = lernweg(reihe, stunden || {});
+    const flach = [];
+    weg.unterthemen.forEach((u) => u.stunden.forEach((s) => flach.push(s)));
+    const gesamt = (reihe.stunden || []).length;
+    const sid = lauf.position && lauf.position.stundeId;
+    const pos = sid ? flach.findIndex((s) => s.id === sid) : -1;
+    if (pos < 0) return { nr: null, gesamt, stunde: null, faden: null };
+    return { nr: pos + 1, gesamt, stunde: flach[pos], faden: faden(weg, pos) };
+  }
+
+  // Fristen ab heute: Termine aus den Projekten und der nächste Ferienbeginn aus dem Kalender.
+  // termine: [{ fach, id, d }], ereignisse: Kalenderereignisse. Ergebnis nach Datum sortiert, mit Resttagen.
+  function fristen(termine, ereignisse, heute) {
+    const l = [];
+    (termine || []).forEach((t) => {
+      if (!t.d || !isDatum(t.d.datum) || t.d.datum < heute) return;
+      l.push({ art: 'termin', typ: t.d.typ, titel: t.d.titel, datum: t.d.datum, fach: t.fach, lerngruppeId: t.d.lerngruppeId, id: t.id });
+    });
+    const ferien = (ereignisse || []).filter((e) => e.art === 'ferien' && isDatum(e.von) && e.von > heute).sort((a, b) => a.von.localeCompare(b.von))[0];
+    if (ferien) l.push({ art: 'ferien', typ: 'ferien', titel: ferien.titel, datum: ferien.von, bis: ferien.bis });
+    return l.map((x) => ({ ...x, tage: tageZwischen(heute, x.datum) })).sort((a, b) => a.datum.localeCompare(b.datum));
+  }
+
   function datumDe(iso) { const [y, m, d] = iso.split('-'); return d + '.' + m + '.' + y; }
 
   function bereichDe(e) {
@@ -421,6 +503,7 @@
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
+    heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, fristen,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
 })(typeof window !== 'undefined' ? window : globalThis);

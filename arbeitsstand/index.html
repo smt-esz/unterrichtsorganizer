@@ -39,11 +39,11 @@ ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
 <p class="t">Modellempfehlungen sind meine Einschätzung. Ich habe keine geprüften Vergleichswerte zu den Modellen, die Zuordnung solltest du nach den ersten Paketen selbst überprüfen.</p>
 </main>
 <script>
-const STAND="Stand 11.12.2026. Layout entschieden: Dashboard und Katalog nach Richtung C, Fristen wie in A, Tafelfolie zwischen A und B. Als Nächstes wird das Dashboard gebaut.";
-const WERK={nr:"2",titel:"Dashboard nach Richtung C",modell:"Opus 5.5",
- ziel:"Beim Öffnen siehst du je Lerngruppe eine Spalte mit nächster Stunde, Stand in der Reihe und Frist, gerechnet aus echten Daten.",
- punkte:["Spalte je Lerngruppe: nächste Stunde aus Wochenraster und Kalender, Reihe mit Stand, nächste Frist, Knopf in die Planung","Hat eine Lerngruppe heute Unterricht, leuchtet ihre Spalte auf","Fristen als Liste wie in Entwurf A (große Tageszahl, Titel, Lerngruppe, Datum), Platz im Dashboard noch offen","Umschalter Woche und Tag. Später als weitere Ansichten: Wochenraster aus Richtung A, Tagesansicht aus Richtung B","Vorlage: Entwurf C in entwuerfe/vorlage.html"],
- tags:["vor der 1.0","mittel"]};
+const STAND="Stand 11.12.2026. Dashboard läuft mit echten Daten: Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A. Wochenraster aller drei Lerngruppen eingetragen. Als Nächstes: Termine und Fristen.";
+const WERK={nr:"3",titel:"Termine und Fristen erweitern",modell:"Sonnet 5.5",
+ ziel:"Die Fristenliste im Dashboard füllt sich: Klausuren, Korrekturen und Noteneintrag stehen mit Restzeit da.",
+ punkte:["Termintypen ergänzen: Korrektur zurück, Noten eintragen (bisher klausur, abgabe, rueckgabe, sonstiges)","Korrekturfrist aus dem Klausurtermin ableiten, wenn das Projekt keine nennt (Regel mit Leonart klären)","Klausurtermine Englisch aus dem Projekt eintragen lassen (Nachtrag 2 liegt in prompts/)","Dashboard zeigt die Fristen schon an, sobald Termine in der Datenbank stehen"],
+ tags:["vor der 1.0","klein"]};
 const KAT=[
  ["Dashboard (Richtung C)","Spalte je Lerngruppe, Tag mit Unterricht leuchtet auf, Wechsel zwischen Wochen- und Tagesansicht. Stundenplan, kommende Einheiten, Fristen: Zeit bis zur nächsten Klausur, Korrektur muss in 2 Wochen zurück, Noten fehlen, Noten in die Software eintragen. Von dort direkt in die Verlaufsplanung."],
  ["Katalog (Richtung C)","Karteikarten in Fachfarbe. Alle Reihen, Filter nach Fach und Jahrgang. Einheiten einfügen, terminieren, planen."],
@@ -56,7 +56,6 @@ const KAT=[
  ["Schuljahr und Kalender","Ferien, freie Tage, Feiertage, Fragen zu offenen Tagen. Läuft bereits in einer ersten Fassung."],
  ["Stoffverteilungsplan","Berechnete Wochenzeilen, PDF im Layout der Schulvorlage."]];
 const PAKETE=[
- ["3","Termine und Fristen erweitern","Typen Klausur, Korrektur zurück, Noten eintragen; Anzeige als Restzeit.","Sonnet 5.5","vor der 1.0","klein"],
  ["4","Katalog mit Filter","Karteikarten nach Entwurf C, Filter Fach und Jahrgang, Reife sichtbar, Einheit anlegen.","Sonnet 5.5","vor der 1.0","mittel"],
  ["5","Tafelfolien-Renderer","Layout zwischen Entwurf A und B. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket), Roter Faden aus den Daten.","Opus 5.5","vor der 1.0","groß"],
  ["6","Editor mit Drag and Drop","Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank.","Opus 5.5","vor der 1.0","groß"],
@@ -66,15 +65,16 @@ const PAKETE=[
  ["10","Stoffverteilungsplan als PDF","Wochenzeilen berechnen, Export im Layout der Schulvorlage.","Opus 5.5","nach der 1.0","mittel"],
  ["11","Prüfung auf echtem Gerät","Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank.","Sonnet 5.5","vor der 1.0","klein"]];
 const DICH=[
- "Dashboard: Soll bei Unterricht heute die ganze Spalte der Lerngruppe aufleuchten, oder nur die Zeile mit der Stunde?",
- "Stundenplan: Welche Blöcke haben Religion GK 11 und Religion 7?",
- "Turnusanker für A/B-Wochen (Vorschlag 2.11.2026, nicht bestätigt)",
+ "Dashboard: Gerade leuchtet die ganze Spalte der Lerngruppe. Passt das, oder lieber nur der Tag?",
+ "Englisch: Dauert eine Stunde 40 Minuten (Doppelstunde 80)? So eingetragen, als unsicher markiert.",
+ "Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?",
+ "Klausurtermine Englisch ins Projekt-Chat geben lassen (Nachtrag 2), dann erscheinen sie als Fristen",
  "Klausurformat und Dauer K2 bis K4 in Englisch",
  "Ist die Sommernachtstraum-Aufführung (20./25.03.2027) Teil deines LK?",
  "Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt hochladen",
  "Religion: Ergebnis der Tests zurückmelden",
  "Soll es zusätzlich einen PPTX-Export geben, oder zeigst du nur im Artefakt?"];
-const ERL=["Paket 1: drei Layoutrichtungen entworfen, entschieden: Dashboard C, Katalog C, Tafelfolie zwischen A und B","Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
+const ERL=["Paket 2: Dashboard nach Richtung C mit echten Daten, Woche und Tag, leuchtende Spalte bei Unterricht heute, Fristen wie Entwurf A","Wochenraster LK 11, GK 11 und Klasse 7 eingetragen, Turnusanker 02.11.2026","Paket 1: drei Layoutrichtungen entworfen, entschieden: Dashboard C, Katalog C, Tafelfolie zwischen A und B","Datenmodell v2 mit Schuljahren, Lerngruppen, Läufen, Terminen","Schulkalender 2026/27 importiert (90 Ereignisse), Feiertage berechnet, ungeprüft","Reihenansicht mit Lernweg und Roter-Faden-Vorschau","Kalenderansicht mit Fragekarten für offene Tage","Prüfansicht für alle Dokumente","Englisch-Reihe Individual and Society als Rahmen in der Datenbank"];
 const $=s=>document.querySelector(s);
 const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1500)};
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
