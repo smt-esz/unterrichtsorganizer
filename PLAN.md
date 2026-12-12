@@ -8,7 +8,7 @@ Stand: 12.12.2026.
 
 Neu: Leitfragen je Unterthema. Die Leitfrage ist der Name des Unterthemas und steht in Reihenansicht, Folie "Wo sind wir?", Dashboard-Karte, Stundendialog, Katalog und Editor, ohne Leitfrage springt der Titel ein. Im Editor gibt es den Bereich "Unterthemen und Leitfragen" (bearbeiten, anlegen, umordnen, ins Archiv legen, zurückholen). Religion "Wirklichkeit und Wahrheit" ist in der echten Datenbank unter vier Leitfragen umgegliedert, die alte Fassung ist gesichert.
 
-Weiter gilt: Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt.
+Weiter gilt: Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen erst am Ende mit Paket 12 (Fachprojekte auf die Struktur umstellen).
 
 ## Als Nächstes
 
@@ -69,15 +69,12 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
 | 11 | Prüfung auf echtem Gerät | Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank. | Sonnet 5.5 | vor der 1.0 | klein |
+| 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
 
 ## Offene Fragen an Leonart
 
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
-- [ ] Religion "Wirklichkeit und Wahrheit": Passen die vier Leitfragen aus dem Entwurf? Die Kurznamen im Roten Faden sind die alten (Wirklichkeit, Naturwissenschaft, "Glaube, Wissen", Schöpfung). Soll "Wirklichkeit" zu "Wie nehmen wir wahr?" passender werden, zum Beispiel "Wahrnehmung"?
-- [ ] Englisch "Individual and Society": Leitfragen eintragen. Selbst im Editor, oder soll das Englisch-Projekt Vorschläge machen?
-- [ ] Befund: Das Reli-Projekt schreibt in `unsicher[]` der Reihe Objekte mit `feld` statt `text`. Die Prüfansicht meldet das als Fehler. Soll die App `feld` auch annehmen, oder korrigiert das Projekt?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
-- [ ] Religion GK 11: In s01 bis s03 sind die Auftrags-IDs nur je Phase eindeutig (a1 in jeder Phase), die Projektanweisung verlangt Eindeutigkeit je Stunde. Soll das Reli-Projekt die IDs neu vergeben (bricht keine Logbuch-Einträge, dort stehen noch keine Aufträge), oder lassen wir es so? Der Editor speichert trotzdem.
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
 - [ ] Tafelfolie, Fußzeile: nur die Leitfrage des aktuellen Unterthemas, oder zusätzlich die Kapselreihe der Unterthemen aus der bisherigen Entscheidung?
 - [ ] Tafelfolie, Schrift: Die bisherige Festlegung (Georgia fett, Kapitälchen) wirkt auf Leonart zu schwer. Muster mit leichterem Titel zur Auswahl in Paket 5, einverstanden?
