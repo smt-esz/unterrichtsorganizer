@@ -64,6 +64,7 @@ Soll es ein anderes Paket sein, hängt Leonart einen Satz an, zum Beispiel "Abwe
 - App: Artifact `5ad89a5e-3582-428e-817f-18613acf5482`, Quelle `src/app.html` und `src/core.js`, Bau `node tools/build.mjs` nach `dist/index.html`. Die Fähigkeit `db` bleibt beim Veröffentlichen erhalten.
 - Arbeitsstand: Artifact `be28bcd0-59fd-4d3b-946b-1629dfbbe4c8`, Bau `node tools/build-arbeitsstand.mjs` aus `PLAN.md`.
 - Layoutentwürfe (Paket 1): Artifact `a5c6154b-deb3-4c3d-a60a-27f1c69b7d2a`, Bau `node tools/build-entwuerfe.mjs`.
+- Tafelfolie, Muster (Paket 5a): Artifact `b7f7a992-76f7-4843-b3c5-c620593f3e95`, Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs` nach `entwuerfe/tafel.html`.
 - Datenmodell: `handoff.md`, Abschnitt "Datenmodell v2".
 - `.daten/store.json` ist eine lokale Kopie der echten Datenbank zum Testen und steht nicht im Repo. Fehlt sie, mit `db_list` und `db_get` neu ziehen oder mit den Fixtures testen.
 
