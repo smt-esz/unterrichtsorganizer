@@ -36,7 +36,8 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
 .a .kopf { display:flex; justify-content:space-between; align-items:baseline; }
 .a .thema::before { content:""; display:inline-block; width:.9cqw; height:.9cqw; border-radius:50%; background:var(--f); margin-right:.9cqw; vertical-align:.1cqw; }
 .a h3 { font:400 3.2cqw/1.1 var(--serif); margin:.7cqw 0 0; }
-.a h3::after { content:""; display:block; width:5cqw; height:.35cqw; border-radius:.2cqw; background:var(--f); margin-top:.7cqw; }
+.a h3::after { content:""; display:block; width:9cqw; height:.7cqw; border-radius:.4cqw; background:var(--f); margin-top:.8cqw; }
+.a::before { content:""; position:absolute; inset:0 auto 0 0; width:1.5cqw; background:var(--f); }
 .a .meta { display:flex; align-items:center; gap:.8cqw; margin:.9cqw 0 0; font-size:1.6cqw; color:var(--mut); }
 .a .meta svg.ic { width:2.2cqw; height:2.2cqw; color:var(--fd); }
 .a .aufgaben { margin-top:1cqw; display:grid; gap:.9cqw; align-content:start; }
@@ -51,14 +52,16 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
 .a .unter.punkt li::before { content:""; width:.7cqw; height:.7cqw; min-width:.7cqw; border-radius:50%; background:var(--f); margin:1.1cqw .75cqw 0 .7cqw; }
 .a .kopf .frage { font:italic 400 2.4cqw/1.2 var(--serif); color:var(--ink); }
 .a .kopf .frage small { display:block; font:400 1.35cqw var(--sans); font-style:normal; color:var(--mut); margin-bottom:.3cqw; }
-.a .fuss .einordnung { flex:1.2; display:flex; flex-direction:column; gap:.5cqw; border-left:1px solid var(--rand); padding-left:2cqw; }
+.a .fuss .einordnung { flex:1.2; display:flex; flex-direction:column; gap:.5cqw; border-left:.15cqw solid var(--mittel); padding-left:2cqw; }
 .a .fuss .einordnung .lab b { color:var(--ink); font-weight:600; }
 .a .fuss .kapseln { display:flex; gap:.6cqw; }
-.a .fuss .kapseln span { font-size:1.35cqw; padding:.25cqw .9cqw; border-radius:99px; border:1px solid var(--rand); color:var(--mut); }
-.a .fuss .kapseln span.hier { background:var(--hell); border-color:var(--fd); color:var(--ink); font-weight:600; }
-.a .ziel { margin:0 0 1cqw; padding:.8cqw 2cqw; border-radius:1.2cqw; background:var(--hell); display:flex; gap:1.6cqw; align-items:baseline; font-size:2.1cqw; line-height:1.3; }
-.a .ziel b { font-weight:600; color:var(--fd); white-space:nowrap; }
-.a .fuss { border-top:1px solid var(--rand); margin:0 -5cqw; padding:.9cqw 5cqw; display:flex; align-items:center; gap:2cqw; }
+.a .fuss .kapseln span { position:relative; overflow:hidden; font-size:1.4cqw; padding:.3cqw 1cqw .5cqw; border-radius:99px; border:.15cqw solid var(--mittel); color:var(--ink); background:#fff; }
+.a .fuss .kapseln span.vor { background:var(--mittel); border-color:var(--mittel); }
+.a .fuss .kapseln span.hier { border-color:var(--fd); font-weight:600; }
+.a .fuss .kapseln span i { position:absolute; left:0; bottom:0; height:.35cqw; background:var(--fd); }
+.a .ziel { margin:0 0 1cqw; padding:.4cqw 0 .4cqw 1.8cqw; border-left:.8cqw solid var(--f); border-radius:.4cqw; display:flex; flex-direction:column; gap:.2cqw; font-size:2.1cqw; line-height:1.3; }
+.a .ziel b { font:600 1.4cqw var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--fd); }
+.a .fuss { border-top:.35cqw solid var(--f); background:var(--hell); margin:0 -5cqw; padding:.9cqw 5cqw; display:flex; align-items:center; gap:2cqw; }
 .a .fuss .leit { flex:1; display:flex; flex-direction:column; }
 .a .fuss .lab { font-size:1.35cqw; color:var(--mut); }
 .a .fuss q { quotes:none; font:italic 400 2.5cqw/1.2 var(--serif); color:var(--ink); }
@@ -256,14 +259,14 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
   const meta = (F) => '<div class="meta">' + ic(F.sfIcon) + '<span>' + esc(F.sf) + ' · ' + esc(F.min) + '</span></div>';
 
   function muster(a, F) {
-    const kap = F.unter.map((u, i) => '<span' + (i === F.aktUt ? ' class="hier"' : '') + '>' + esc(u) + '</span>').join('');
+    const kap = F.unter.map((u, i) => i === F.aktUt ? '<span class="hier">' + esc(u) + '<i style="width:' + Math.round(F.fuell * 100) + '%"></i></span>' : '<span' + (i < F.aktUt ? ' class="vor"' : '') + '>' + esc(u) + '</span>').join('');
     return '<div class="folie a ' + F.cls + '" role="img" aria-label="Muster A, ' + F.fachname + '">' +
       '<div class="kopf"><div class="frage"><small>' + esc(F.cls === 'reli' ? 'Unsere Frage heute' : 'Our question today') + '</small>' + esc(F.frage) + '</div>' + datumKopf(F) + '</div>' +
       '<h3>' + esc(F.titel) + '</h3>' + meta(F) +
       '<ol class="aufgaben">' + F.aufgaben.map(aufgabe).join('') + '</ol>' +
       '<div class="ziel"><b>' + esc(F.zielLab) + '</b><span>' + esc(F.ziel) + '</span></div>' +
       '<div class="fuss"><div class="leit"><span class="lab">' + esc(F.leitLab) + '</span><q>' + esc(F.leit) + '</q></div>' +
-      '<div class="einordnung"><span class="lab">' + esc(F.reihe) + ' · <b>' + esc(F.stunde) + '</b></span><div class="kapseln">' + kap + '</div></div>' + ring(F.p) + '</div></div>';
+      '<div class="einordnung"><span class="lab">' + esc(F.reihe) + '</span><div class="kapseln">' + kap + '</div></div>' + ring(F.p) + '</div></div>';
   }
   function musterB(F) {
     const kap = F.unter.map((u, i) => i < F.aktUt ? '<span class="kap vor"><span>' + esc(u) + '</span></span>' :
@@ -291,7 +294,7 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
   }
 
   const NAMEN = [
-    ['a', 'Muster A: Leise', 'Heller Grund, nur eine feine Linie und kleine Punkte in der Fachfarbe. Titel in Source Serif 4, nicht fett. Unterpunkte wahlweise a) b) c), 1. 2. 3. oder Bullets, je Aufgabe. Oben die Frage der Stunde, Fußzeile mit Leitfrage des Unterthemas und Einordnung in der Reihe. Reihensymbol: Ring. Stand 12.12.2026 nach Leonarts Entscheidung.', (F) => muster('a', F)],
+    ['a', 'Muster A: Leise', 'Heller Grund, nur eine feine Linie und kleine Punkte in der Fachfarbe. Titel in Source Serif 4, nicht fett. Unterpunkte wahlweise a) b) c), 1. 2. 3. oder Bullets, je Aufgabe. Oben die Frage der Stunde, Fußzeile mit Leitfrage des Unterthemas und den Unterthemen als Pillen, die laufende mit Fortschrittsbalken. Kräftigerer Fachfarbenakzent, Tagesziel mit Farbstreifen. Reihensymbol: Ring. Stand 12.12.2026 nach Leonarts Entscheidung.', (F) => muster('a', F)],
     ['b', 'Muster B: Karten', 'Zart getönter Grund, jede Aufgabe auf einer weißen Karte, Nummer im Kreis. Titel in Source Sans 3 halbfett. Fußzeile mit Leitfrage und der Kapselreihe der Unterthemen. Unterpunkte als Bullets. Reihensymbol: Weg.', musterB],
     ['c', 'Muster C: Spalte', 'Links eine schmale Spalte mit Tagesthema, Tagesziel und Reihensymbol, rechts Titel und Aufgaben. Fußzeile als Streifen in der Fachfarbe. Titel in Fraunces. Unterpunkte als I. II. III. Reihensymbol: Pflanze.', musterC],
   ];

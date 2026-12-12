@@ -6,7 +6,7 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 Stand: 12.12.2026.
 
-Die Gestaltung der Tafelfolie ist entschieden (Paket 5a): Richtung A Leise mit Reihensymbol Ring, Source Serif 4 im Titel. Oben steht die Frage der Stunde, in der Fußzeile die Leitfrage des Unterthemas und daneben die Einordnung in der Reihe. Unterpunkte gibt es als a) b) c), 1. 2. 3. oder Bullets, je Aufgabe wählbar. Muster stehen in `entwuerfe/tafel.html`.
+Die Gestaltung der Tafelfolie ist entschieden (Paket 5a): Richtung A Leise mit Reihensymbol Ring, Source Serif 4 im Titel. Oben steht die Frage der Stunde, in der Fußzeile die Leitfrage des Unterthemas und daneben die Unterthemen als Pillen, die laufende mit Fortschrittsbalken (kein "Stunde x von y"). Die Fachfarbe ist kräftiger (Randstreifen, Unterstrich, Fußzeile). Unterpunkte gibt es als a) b) c), 1. 2. 3. oder Bullets, je Aufgabe wählbar. Muster stehen in `entwuerfe/tafel.html`.
 
 Weiter gilt: Leitfragen je Unterthema (Paket 4a), Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen erst am Ende mit Paket 12.
 
@@ -22,7 +22,7 @@ Punkte:
 - Entschieden von Leonart (12.12.2026): Richtung A, Ring, Source Serif 4 im Titel, Source Sans 3 im Text.
 - Kopf: die Frage der Stunde ganz oben ("Unsere Frage heute"), darunter Folientitel und Sozialform mit Minuten, dann die Aufgaben (Symbol, Nummer, Aufgabe), dann das Tagesziel.
 - Unterpunkte je Aufgabe mit Stil `abc`, `num` oder `punkt`. Alle drei müssen im Datenmodell und im Editor wählbar sein.
-- Fußzeile: links die Leitfrage des Unterthemas, daneben die Einordnung in der Reihe (Reihenname, "Stunde x von y", Kapselreihe der Unterthemen mit dem aktuellen markiert), rechts der Ring. Fortschritt des Rings: erledigte Aufträge der Reihe.
+- Fußzeile: links die Leitfrage des Unterthemas, daneben die Einordnung in der Reihe (Reihenname und Pillen der Unterthemen, die laufende mit Fortschrittsbalken), rechts der Ring. Fortschritt des Rings: erledigte Aufträge der Reihe.
 - Neue Felder, vor dem Bau klären: `frage` je Stunde (Frage der Stunde), `stil` und `unterpunkte[]` je Auftrag. Fehlt `frage`, springt der Titel ein.
 - Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket): zuerst Aufgabenfolie und "Wo sind wir", die anderen danach.
 Abnahme:
@@ -74,7 +74,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 ## Offene Fragen an Leonart
 
 - [ ] Tafelfolie: Soll das Tagesthema (bisher klein oben) ganz entfallen, weil jetzt die Frage der Stunde oben steht? Muster A zeigt es nicht mehr. Und wer formuliert die Frage der Stunde, das Fachprojekt?
-- [ ] Tafelfolie, Muster A in `entwuerfe/tafel.html` ansehen: stimmt die Fußzeile (Leitfrage links, Einordnung mit Kapseln daneben)?
+- [ ] Tafelfolie, Muster A in `entwuerfe/tafel.html` ansehen: Tagesziel hat jetzt einen Farbstreifen statt der getönten Box. Passt das, oder soll es anders aussehen (zum Beispiel eigener Platz, größer, mit Symbol)?
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
