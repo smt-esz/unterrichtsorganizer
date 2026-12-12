@@ -12,23 +12,21 @@ Neu: Stundenkarten (Klick auf eine Stunde im Dashboard zeigt Phasenkarten mit Ze
 
 ## Als Nächstes
 
-Hinweis: Auf Leonarts Wunsch vorgezogen. Paket 4 und Paket 3a (Stundenkarten, Farben, Prompt-Seite) sind gebaut, 3a ist von Leonart noch nicht in der echten App angesehen. Paket 4a (Leitfragen) und Paket 3 (Termine und Fristen) stehen in der Paketliste.
+Hinweis: Auf Leonarts Wunsch vorgezogen (12.12.2026, "Abweichend vom Plan: Paket 6"). Paket 5a (Tafelfolie, Muster) bleibt offen und steht wieder in der Paketliste.
 
-
-Paket: 5a
-Titel: Tafelfolie, Muster zur Auswahl
-Modell: Sonnet 5.5
+Paket: 6
+Titel: Editor mit Drag and Drop
+Modell: Opus 5.5
 Phase: vor der 1.0
-Umfang: klein
-Ziel: Leonart wählt anhand von Bildern, wie die Tafelfolie aussieht, bevor der Renderer (Paket 5) gebaut wird.
+Umfang: groß
+Ziel: Leonart bearbeitet Stunden einer Reihe in der App, ordnet Phasen, Aufträge und Stunden per Ziehen um und speichert in die Datenbank, ohne dass Früheres verloren geht.
 Punkte:
-- Erledigt: drei Richtungen (A Leise, B Karten, C Spalte) je in Religion und Englisch als Screenshots, dazu Reihensymbole (Ring, Weg, Pflanze), Unterpunkt-Stile, Schriftvergleich. Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`.
-- Entschieden (11.12.2026, vorläufig, "erstmal festhalten"): Richtung A Leise, Reihensymbol Ring. Damit gehören Serif-Titel, a) b) c) und Fußzeile mit Leitfrage zu A; ob Leonart das so übernimmt, ist nicht ausdrücklich bestätigt.
-- Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A. Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
-- Danach die Entscheidung in `handoff.md` festhalten und Paket 5 darauf aufbauen.
+- Entschieden (12.12.2026): eigene Ansicht "Editor". Links die Stunden der Reihe nach Unterthemen, Mitte die Felder der Stunde, rechts die Stundenkarten als Vorschau. Die Live-Folie kommt erst mit Paket 5.
+- Ziehen: Phasen in einer Stunde, Aufträge auch zwischen Phasen, Stunden in der Reihe und in ein anderes Unterthema.
+- Speichern: überschreibt das Dokument, legt aber vorher die alte Fassung als Kopie unter `.../fassungen/<zeit>` ab. Passt später zum Baukasten (4b).
 Abnahme:
-- Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
-- Kontrast der gewählten Richtung mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
+- Leonart ändert in der echten App eine Stunde, ordnet um und speichert. Die alte Fassung ist zurückholbar.
+- Kontrast mindestens 7:1, Ziehen geht mit Maus und Finger, Umordnen geht auch ohne Ziehen.
 
 ## Paket 3a (vorgezogen): Stundenkarten, Farben, Prompt-Seite
 
@@ -48,7 +46,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | 4a | Leitfragen je Unterthema | Feld `leitfrage` je Unterthema, mehrere Stunden darunter, Reihenansicht, Roter Faden je Unterthema, Regel in `prompts/00-projektanweisung.md`. Umgliederung Wirklichkeit und Wahrheit erst nach gemeinsamer Planung. Details im Abschnitt Paket 4a von handoff.md, Konzept "Reihenlogik und Baukasten". | Sonnet 5.5 | vor der 1.0 | klein |
 | 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
 | 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B, Gestaltungsregeln von Leonart (handoff.md, Abschnitt "Tafelfolie: Gestaltungsregeln"): Kopf mit Tagesthema, Folientitel, Aufgaben (Symbol, Nummer, Aufgabe), Tagesziel sichtbar, Fußzeile mit Leitfrage als Roter Faden, Fachfarbe, freundliche Schrift, Reihensymbol das über die Stunden wächst. Zuerst zwei bis drei Muster zur Auswahl, dann der Renderer. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket). Setzt Paket 4a (Leitfragen) voraus. | Opus 5.5 | vor der 1.0 | groß |
-| 6 | Editor mit Drag and Drop | Phasen, Aufträge, Stunden umordnen, Eingabefelder mit Live-Folie daneben, Speichern in die Datenbank. | Opus 5.5 | vor der 1.0 | groß |
+| 5a | Tafelfolie, Muster zur Auswahl | Erledigt: drei Richtungen als Screenshots (Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`). Vorläufig entschieden (11.12.2026): Richtung A Leise, Reihensymbol Ring. Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A, Entscheidung in handoff.md festhalten, Kontrast prüfen. | Sonnet 5.5 | vor der 1.0 | klein |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
