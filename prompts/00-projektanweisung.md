@@ -15,7 +15,7 @@ Das Schuljahr wechselt am 1. August. Schreibe es immer in der Form 2026-27.
 
 REGELN
 1. Schreibe nur unter faecher/<FACH-ID>/. Alles andere liest du nur.
-2. Lies vor jeder Änderung den aktuellen Stand des Dokuments und behalte alle vorhandenen IDs. Neue IDs gibt es nur für neue Dinge. IDs werden nie umbenannt oder wiederverwendet. Erlaubt: Buchstaben, Ziffern, Bindestrich, Unterstrich, höchstens 60 Zeichen.
+2. Lies vor jeder Änderung den aktuellen Stand des Dokuments und behalte alle vorhandenen IDs. Neue IDs gibt es nur für neue Dinge. IDs werden nie umbenannt oder wiederverwendet. Erlaubt: Buchstaben, Ziffern, Bindestrich, Unterstrich, höchstens 60 Zeichen. Eine vorhandene Phase überschreibst du nie inhaltlich, du legst eine neue Variante an (Abschnitt BAUKASTEN).
 3. Ein Schreibvorgang mit "set" ersetzt das ganze Dokument. Lies es deshalb vorher und schreibe es vollständig zurück. Bei vorhandenen Dokumenten gibst du die Version (ifVersion) mit.
 4. Schreibe das Fachdokument faecher/<FACH-ID> zuerst. Ohne dieses Dokument findet die App die Reihen darunter nicht.
 5. Trage Unsicheres nicht als Tatsache ein. Schreib es in die Liste unsicher[] des Dokuments, jeweils als { text, grund, stand } (text = worum es geht, grund = warum unsicher, stand = Datum).
@@ -45,11 +45,15 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                         voll   = alle Stunden ausgearbeitet
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
-                                          phasen:[ { id, titel, phasentyp, sozialform, minuten,
+                                          phasen:[ { id, variante, titel, phasentyp, sozialform, minuten,
                                                      auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont } ],
                                                      folien:[], material:[],
                                                      differenzierung, vertiefung, gedanken,
-                                                     diskussionsfragen:[], notizPrivat } ] }
+                                                     diskussionsfragen:[], notizPrivat } ],
+                                          phasenArchiv:[] }                     // Phasen, die nicht mehr gebraucht werden
+faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>/varianten/<phaseId>-<variante>
+                                        { schemaVersion:2, phaseId, variante:"v1"|"v2"..., name, erstellt:"ISO-Zeitpunkt",
+                                          quelle, archiviert, phase:{ ...die ganze Phase wie in der Stunde, ohne variante } }
 faecher/<FACH-ID>/laeufe/<laufId>       { schemaVersion:2, lerngruppeId, reiheId, schuljahr,
                                           status:"geplant"|"laufend"|"abgeschlossen"|"abgebrochen",
                                           start:"JJJJ-MM-TT", ende:"JJJJ-MM-TT",   // geplant oder tatsächlich
@@ -78,8 +82,16 @@ NAMEN UND WERTE
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 
+BAUKASTEN (Varianten je Phase)
+Eine Phase der Stunde ist ein Platz. An jedem Platz kann es mehrere Varianten geben, eine ist aktiv. Die Stunde enthält immer den vollen Inhalt der aktiven Variante, variante nennt ihre Kennung (fehlt das Feld, ist es v1). Alle Varianten liegen zusätzlich als eigene Dokumente unter .../stunden/<stundeId>/varianten/<phaseId>-<variante>. Eine aktive v1 ohne eigenes Dokument ist erlaubt, solange die Phase nie geändert wurde.
+- Willst du eine vorhandene Phase inhaltlich ändern: Gibt es für ihre aktive Variante noch kein Dokument, schreibe es zuerst mit dem bisherigen Inhalt (quelle "bisherige Fassung"). Dann schreibe die neue Fassung als nächste freie Variante (v2, v3 ..., nie eine vorhandene Nummer) mit quelle "Fachprojekt" und einem kurzen name, und setze in der Stunde den neuen Inhalt mit variante auf diese Kennung.
+- Nur wenn ich ausdrücklich "korrigieren" sage (Tippfehler), änderst du die aktive Variante: Inhalt in der Stunde und, falls vorhanden, im Variantendokument (dort zusätzlich geaendert mit Zeitpunkt).
+- Phasen löschst du nicht. Wird eine nicht mehr gebraucht, verschiebe sie aus phasen in phasenArchiv. Ihre ID bleibt vergeben. Variantendokumente löschst du nie, archiviert:true blendet sie aus.
+- Auftrags-IDs sind in der ganzen Stunde eindeutig, auch über Varianten und phasenArchiv hinweg. Neue Aufträge bekommen eine ID, die dort nirgends vorkommt.
+- Das Logbuch merkt sich in varianten:{ <phaseId>: <variante> }, welche Variante an einem Tag lief. Das schreibt die App. Fragst du nach Wiederholungen, lies es dort.
+
 EDITOR DER APP
-Ich bearbeite Stunden, Unterthemen mit Leitfragen und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts.
+Ich bearbeite Stunden, Unterthemen mit Leitfragen und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts. Varianten (Abschnitt BAUKASTEN) legt der Editor ebenso an wie du.
 
 NACHBEREITUNG (nur auf Zuruf, zum Beispiel "Bereite die Stunde von heute nach")
 Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) und die Abweichungen, schlage die nächste Stunde vor, setze offene Aufträge nach vorn. In den Plan übernimmst du erst nach meiner Bestätigung.

@@ -540,3 +540,107 @@ test('tafelDaten: Englisch, Fortschritt der Reihe aus früheren Stunden', () => 
   assert.ok(Math.abs(d.fortschritt - vorher / alle) < 1e-9 && d.fortschritt > 0 && d.fortschritt < 1);
   assert.ok(d.pillen.some((p) => p.zustand === 'vor'));
 });
+
+// ---- Baukasten (Paket 4b) ----
+const Z = new Date('2026-12-12T10:00:00Z');
+test('Varianten: unveränderte Stunde schreibt nichts, geänderte Phase fragt nach', () => {
+  const b = klon(fx.stunden.s01), n = klon(b);
+  let r = UO.variantenSchritte({ basis: b, neu: n, docs: [], zeit: Z });
+  assert.deepEqual(r.schreiben, []); assert.deepEqual(r.fragen, []);
+  n.phasen[1].auftraege[0].text = 'Neu';
+  n.phasen.reverse();                                                   // Umordnen allein ist keine Änderung
+  r = UO.variantenSchritte({ basis: b, neu: n, docs: [], zeit: Z });
+  assert.deepEqual(r.fragen, ['p2']); assert.deepEqual(r.schreiben, []);
+});
+test('Varianten: neue Variante sichert die bisherige als v1 und legt v2 an', () => {
+  const b = klon(fx.stunden.s01), n = klon(b);
+  n.phasen[1].auftraege[0].text = 'Neu';
+  const r = UO.variantenSchritte({ basis: b, neu: n, docs: [], wahl: { p2: 'neu' }, zeit: Z });
+  assert.deepEqual(r.schreiben.map((x) => x.id), ['p2-v1', 'p2-v2']);
+  assert.equal(r.schreiben[0].doc.phase.auftraege[0].text, 'Auftrag 2');
+  assert.equal(r.schreiben[1].doc.phase.auftraege[0].text, 'Neu');
+  assert.equal(r.schreiben[1].doc.erstellt, Z.toISOString());
+  assert.equal(r.stunde.phasen[1].variante, 'v2'); assert.equal(r.stunde.phasen[0].variante, undefined);
+  r.schreiben.forEach((x) => assert.deepEqual(fehler(UO.pruefeVariante(x.doc, { id: x.id })), []));
+  assert.deepEqual(fehler(UO.pruefeStunde(r.stunde, { reihe: fx.reihe })), []);
+  // Nächste Änderung: v2 hat ein Dokument, es entsteht nur v3
+  const n2 = klon(r.stunde); n2.phasen[1].minuten = 25;
+  const r2 = UO.variantenSchritte({ basis: r.stunde, neu: n2, docs: r.schreiben.map((x) => x.doc), wahl: { p2: 'neu' }, zeit: Z });
+  assert.deepEqual(r2.schreiben.map((x) => x.id), ['p2-v3']);
+});
+test('Varianten: korrigieren überschreibt nur ein vorhandenes Variantendokument', () => {
+  const b = klon(fx.stunden.s01), n = klon(b);
+  n.phasen[0].titel = 'Einstieg korrigiert';
+  let r = UO.variantenSchritte({ basis: b, neu: n, docs: [], wahl: { p1: 'korrigieren' }, zeit: Z });
+  assert.deepEqual(r.schreiben, []); assert.equal(r.stunde.phasen[0].variante, undefined);
+  const v1 = UO.variantenDoc(b.phasen[0], 'v1', { zeit: new Date('2026-12-01T00:00:00Z') });
+  r = UO.variantenSchritte({ basis: b, neu: n, docs: [v1], wahl: { p1: 'korrigieren' }, zeit: Z });
+  assert.deepEqual(r.schreiben.map((x) => x.id), ['p1-v1']);
+  assert.equal(r.schreiben[0].doc.phase.titel, 'Einstieg korrigiert'); assert.equal(r.schreiben[0].doc.erstellt, '2026-12-01T00:00:00.000Z');
+});
+test('Varianten: Wechsel auf vorhandene Variante ohne Rückfrage, bisherige bleibt erhalten', () => {
+  const b = klon(fx.stunden.s01);
+  const v2 = UO.variantenDoc(Object.assign(klon(b.phasen[1]), { titel: 'Andere Arbeit' }), 'v2', { zeit: Z, name: 'mit Rollenkarten' });
+  const n = UO.setzeVariante(b, v2);
+  assert.equal(n.phasen[1].titel, 'Andere Arbeit'); assert.equal(n.phasen[1].variante, 'v2'); assert.equal(n.phasen[1].id, 'p2');
+  const r = UO.variantenSchritte({ basis: b, neu: n, docs: [v2], zeit: Z });
+  assert.deepEqual(r.fragen, []); assert.deepEqual(r.schreiben.map((x) => x.id), ['p2-v1']);
+  assert.equal(r.schreiben[0].doc.phase.titel, 'Arbeit');
+});
+test('Varianten: von außen geänderte Phase wird als eigene Variante gesichert', () => {
+  const b = klon(fx.stunden.s01);
+  const v1 = UO.variantenDoc(b.phasen[1], 'v1', { zeit: Z });
+  b.phasen[1].titel = 'Vom Projekt geändert';
+  const liste = UO.variantenListe(b.phasen[1], [v1]);
+  assert.equal(liste[0].abweichend, true);
+  const n = klon(b); n.phasen[1].minuten = 20;
+  const r = UO.variantenSchritte({ basis: b, neu: n, docs: [v1], wahl: { p2: 'neu' }, zeit: Z });
+  assert.deepEqual(r.schreiben.map((x) => [x.id, x.doc.quelle]), [['p2-v2', 'von außen geändert'], ['p2-v3', 'Editor der App']]);
+});
+test('Variantenliste: neueste zuerst, aktive ohne Dokument dabei', () => {
+  const p = klon(fx.stunden.s01.phasen[0]);
+  assert.deepEqual(UO.variantenListe(p, []).map((x) => [x.variante, x.aktiv, !!x.doc]), [['v1', true, false]]);
+  const d = [UO.variantenDoc(p, 'v1', { zeit: Z }), UO.variantenDoc(p, 'v10', { zeit: Z }), UO.variantenDoc(p, 'v2', { zeit: Z })];
+  assert.deepEqual(UO.variantenListe(Object.assign(p, { variante: 'v2' }), d).map((x) => x.variante + (x.aktiv ? '*' : '')), ['v10', 'v2*', 'v1']);
+});
+test('Phasen archivieren: ID bleibt vergeben, Prüfung kennt das Archiv', () => {
+  const s = UO.phaseArchivieren(klon(fx.stunden.s01), 'p2');
+  assert.deepEqual(s.phasen.map((p) => p.id), ['p1']); assert.deepEqual(s.phasenArchiv.map((p) => p.id), ['p2']);
+  assert.equal(UO.neuePhase(s).id, 'p3'); assert.equal(UO.neuerAuftrag(s).id, 'a4');
+  assert.equal(UO.neuerAuftrag(s, ['a9']).id, 'a10');
+  const k = klon(s); k.phasenArchiv.push(klon(k.phasen[0]));
+  assert.ok(fehler(UO.pruefeStunde(k, {})).some((m) => /zugleich aktiv/.test(m.text)));
+  const z = UO.phaseZurueck(s, 'p2');
+  assert.deepEqual(z.phasen.map((p) => p.id), ['p1', 'p2']); assert.equal(z.phasenArchiv, undefined);
+});
+test('Logbuch: varianten je Phase, Nutzung mit Vermutung für alte Einträge', () => {
+  const s = klon(fx.stunden.s01); s.phasen[1].variante = 'v2';
+  assert.deepEqual(UO.variantenDerStunde(s), { p1: 'v1', p2: 'v2' });
+  const log = { schemaVersion: 2, datum: '2026-12-10', stundeId: 's01', varianten: { p1: 'v1', p2: 'x' } };
+  assert.ok(fehler(UO.pruefeLogbuch(log, {})).some((m) => m.pfad === 'varianten.p2'));
+  const docs = [UO.variantenDoc(s.phasen[1], 'v2', { zeit: new Date('2026-12-01T00:00:00Z') })];
+  const e = [
+    { gruppe: 'GK 11', datum: '2026-11-20', stundeId: 's01' },
+    { gruppe: 'GK 11', datum: '2026-12-05', stundeId: 's01' },              // nach v2, ohne Angabe: unbekannt
+    { gruppe: 'LK 11', datum: '2026-12-10', stundeId: 's01', varianten: { p1: 'v1', p2: 'v2' } },
+    { gruppe: 'LK 11', datum: '2026-12-11', stundeId: 's02', varianten: { p2: 'v2' } },
+    { gruppe: 'LK 11', datum: '2026-12-12', ausgefallen: true },
+  ];
+  const n2 = UO.variantenNutzung(e, 's01', 'p2', docs);
+  assert.deepEqual(Object.keys(n2).sort(), ['v1', 'v2']);
+  assert.deepEqual(n2.v1, [{ gruppe: 'GK 11', datum: '2026-11-20', vermutlich: true }]);
+  assert.equal(UO.nutzungText(n2.v2), 'LK 11 am 10.12.2026');
+  assert.equal(UO.nutzungText(n2.v1), 'GK 11 am 20.11.2026 (vermutlich)');
+  assert.deepEqual(UO.variantenNutzung(e, 's01', 'p1', docs).v1.map((x) => x.datum), ['2026-12-10', '2026-12-05', '2026-11-20']);
+});
+test('Auftrag holen: Kopie mit freier ID, einfügen oder ersetzen, Quellen der Reihe', () => {
+  const s = klon(fx.stunden.s01), fremd = { id: 'a1', text: 'Fremd', ebene: 1, erwartungshorizont: 'EH' };
+  let n = UO.auftragHolen(s, 'p1', fremd, -1);
+  assert.deepEqual(n.phasen[0].auftraege.map((a) => a.id + ':' + a.text), ['a1:Auftrag 1', 'a4:Fremd']);
+  n = UO.auftragHolen(s, 'p2', fremd, 0, ['a7']);
+  assert.deepEqual(n.phasen[1].auftraege.map((a) => a.id + ':' + a.text), ['a8:Fremd', 'a3:Auftrag 3']);
+  const v2 = UO.variantenDoc(Object.assign(klon(s.phasen[1]), { auftraege: [{ id: 'a9', text: 'Aus v2', ebene: 1 }] }), 'v2', { zeit: Z });
+  const q = UO.auftragQuellen({ sid: 's01', phaseId: 'p2', stunde: s, docs: [v2], reihenfolge: fx.reihe.stunden, stunden: fx.stunden });
+  assert.equal(q[0].titel, 'Variante v2'); assert.equal(q[0].auftraege[0].text, 'Aus v2');
+  assert.ok(q.slice(1).every((g) => /^Stunde [2-9]/.test(g.titel)));
+});

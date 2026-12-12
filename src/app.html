@@ -319,6 +319,22 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-plus { margin:2px 14px 8px; }
 .ed-phase > .ed-feld, .ed-phase > p.klein { padding:4px 14px 8px; }
 .ed-extra { padding:4px 14px 12px; } .ed-extra summary { cursor:pointer; font-weight:600; min-height:36px; } .ed-extra .ed-feld { margin-top:8px; }
+.ed-var { margin:4px 14px 8px; background:#faf9fb; border:1px solid var(--line); border-radius:10px; padding:2px 12px; }
+.ed-var summary { cursor:pointer; font-weight:600; min-height:40px; padding-top:8px; }
+.ed-var ul, .ed-holen ul { list-style:none; margin:6px 0; padding:0; display:grid; gap:8px; }
+.ed-var li { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:space-between; border-top:1px solid var(--line); padding-top:6px; }
+.ed-var li > div:first-child { flex:1 1 240px; }
+.ed-var .knopf, .ed-holen .knopf, .ed-varwahl .knopf { min-height:40px; padding:4px 12px; }
+.ed-var .knoepfe { display:flex; gap:6px; flex-wrap:wrap; }
+.ed-vmarke { font-size:.88rem; font-weight:600; border:1px solid #6b6470; border-radius:6px; padding:0 6px; background:#fff; color:#1d1b1e; }
+.ed-holen { margin:4px 14px 8px; border:2px solid #6b6470; border-radius:10px; padding:8px 12px; background:#fff; }
+.ed-holen h4 { margin:8px 0 2px; font-size:.95rem; }
+.ed-holen li { display:flex; gap:10px; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:6px; }
+.ed-varwahl fieldset { border:1px solid #e8c46a; border-radius:8px; margin:8px 0; padding:6px 10px; background:#fff; }
+.ed-varwahl legend { font-weight:600; padding:0 4px; }
+.ed-varwahl label { display:flex; gap:8px; align-items:center; min-height:36px; }
+.ed-varwahl input[type=text] { font:inherit; padding:4px 8px; border:1px solid #6b6470; border-radius:6px; flex:1; }
+.pk-var { padding:6px 14px; margin:0; border-top:1px solid var(--line); font-size:.95rem; }
 .ed-fassungen { background:#fff; border:1px solid var(--line); border-radius:12px; padding:8px 14px; }
 .ed-fassungen summary { cursor:pointer; font-weight:600; min-height:36px; }
 .ed-fassungen ul { list-style:none; margin:6px 0; padding:0; display:grid; gap:6px; }
@@ -357,7 +373,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
   let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
@@ -443,8 +459,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         const ref = db.doc(logPfad(f, laufId, datum));
         const snap = await ref.get();
         const alt = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : {};
+        const vorher = alt.stundeId;
         alt.schemaVersion = 2; alt.datum = datum; delete alt.stundeId; delete alt.ausgefallen;
-        if (wert === '__aus__') alt.ausgefallen = true; else alt.stundeId = wert;
+        if (wert === '__aus__') { alt.ausgefallen = true; delete alt.varianten; }
+        else {
+          alt.stundeId = wert;
+          // Baukasten: welche Variante jeder Phase lief. Ein vorhandener Eintrag für dieselbe Stunde behält seine Angabe.
+          const lauf = (S.laeufe[f] || {})[laufId], st = lauf && (S.stunden[f + '/' + lauf.reiheId] || {})[wert];
+          if (!(vorher === wert && alt.varianten)) { if (st && Array.isArray(st.phasen) && st.phasen.length) alt.varianten = UO.variantenDerStunde(st); else delete alt.varianten; }
+        }
         if (notiz) alt.notiz = notiz; else delete alt.notiz;
         await ref.set(alt);
         status('Logbuch gespeichert');
@@ -759,6 +782,122 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   const kopie = (v) => JSON.parse(JSON.stringify(v));
   const stPfad = (f, r, sid) => 'faecher/' + f + '/reihen/' + r + '/stunden/' + sid;
   const SOZIALFORMEN = ['Plenum', 'Einzelarbeit', 'Partnerarbeit', 'Gruppenarbeit'];
+  const varPfad = (f, r, sid) => stPfad(f, r, sid) + '/varianten';
+
+  // ---- Baukasten (Paket 4b): Varianten je Phase ----------------------------------------
+  // Variantendokumente einer Stunde. null, solange das Abo noch nichts geliefert hat.
+  function edVarDocs(sid) {
+    const pfad = varPfad(ed.fach, ed.reihe, sid);
+    if (db) sub('va/' + pfad, db.collection(pfad), (snap) => { S.varianten[pfad] = snap.docs.map((d) => ohneId(daten(d))); if (ansicht === 'editor') planRender(); });
+    return S.varianten[pfad] || null;
+  }
+  // Beim Speichern: geladene Dokumente, sonst einzeln nachsehen (v1, v2 ... je Phase), damit keine Variante überschrieben wird.
+  async function varDocsLaden(sid, phasenIds) {
+    const da = S.varianten[varPfad(ed.fach, ed.reihe, sid)];
+    if (da) return da;
+    const out = [];
+    for (const pid of phasenIds) for (let k = 1; k < 200; k++) {
+      const snap = await db.doc(varPfad(ed.fach, ed.reihe, sid) + '/' + UO.variantenDocId(pid, 'v' + k)).get();
+      if (!snap.exists) break;
+      out.push(ohneId(snap.data()));
+    }
+    return out;
+  }
+  function edVarAuftragIds() { return (edVarDocs(ed.sid) || []).flatMap((d) => ((d.phase && d.phase.auftraege) || []).map((a) => a && a.id)).filter(Boolean); }
+  // Alle Logbuch-Einträge der Läufe einer Reihe, mit dem Namen der Lerngruppe.
+  function logEintraege(f, reiheId) {
+    const out = [];
+    Object.values(S.laeufe[f] || {}).filter((l) => l.reiheId === reiheId).forEach((l) => {
+      const g = (S.lerngruppen[f] || {})[l.lerngruppeId];
+      const name = g ? UO.kursName(g) : l.lerngruppeId;
+      Object.values((S.logbuch[f] || {})[l.id] || {}).forEach((e) => out.push(Object.assign({}, e, { gruppe: name })));
+    });
+    return out;
+  }
+  function edVarArchiv(doc, an) {
+    const pfad = varPfad(ed.fach, ed.reihe, ed.sid) + '/' + UO.variantenDocId(doc.phaseId, doc.variante);
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc(pfad); const snap = await ref.get(); if (!snap.exists) return;
+        const d = kopie(snap.data()); if (an) d.archiviert = true; else delete d.archiviert;
+        await ref.set(d); status(an ? 'Variante archiviert' : 'Variante zurückgeholt');
+      } catch (e) { status('Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'); }
+    });
+    return schreibKette;
+  }
+  const datumKurz = (iso) => (typeof iso === 'string' && iso.length >= 10 ? UO.datumDe(iso.slice(0, 10)) : '');
+  function edVariantenBlock(p, s) {
+    const docs = edVarDocs(ed.sid) || [];
+    const dbP = ((edDbStunde(ed.sid) || {}).phasen || []).find((x) => x && x.id === p.id);
+    const liste = UO.variantenListe(p, docs);
+    const nutz = UO.variantenNutzung(logEintraege(ed.fach, ed.reihe), ed.sid, p.id, docs);
+    const sichtbar = liste.filter((x) => !x.archiviert || x.aktiv), archiv = liste.filter((x) => x.archiviert && !x.aktiv);
+    const aktivNutz = UO.nutzungText(nutz[UO.varianteVon(p)]);
+    const zeile = (x) => {
+      const d = x.doc, n = UO.nutzungText(nutz[x.variante]);
+      const dbAktiv = dbP && UO.varianteVon(dbP) === x.variante;
+      return el('li', { id: 'ed-var-' + p.id + '-' + x.variante },
+        el('div', {},
+          el('strong', {}, x.variante + (d && d.name ? ': ' + d.name : '')), x.aktiv ? el('span', { class: 'ed-vmarke', style: 'margin-left:6px' }, 'aktiv') : null,
+          el('div', { class: 'klein' }, d ? (d.quelle === 'bisherige Fassung' ? 'als Variante gesichert ' : 'angelegt ') + datumKurz(d.erstellt) + (d.quelle && d.quelle !== 'bisherige Fassung' ? ' · ' + d.quelle : '') + (d.geaendert ? ' · korrigiert ' + datumKurz(d.geaendert) : '') : 'erste Fassung, noch ohne eigenes Dokument'),
+          el('div', { class: 'klein' }, n ? 'Lief mit: ' + n : 'Noch nicht im Logbuch.'),
+          x.abweichend ? el('div', { class: 'hinweis warn', style: 'margin:4px 0' }, 'Die Phase in der Stunde weicht von dieser Variante ab, vermutlich vom Fachprojekt geändert. Beim nächsten Speichern einer Änderung wird der Stand aus der Stunde als eigene Variante gesichert.') : null),
+        d ? el('div', { class: 'knoepfe' },
+          el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-' + x.variante + '-sehen', onclick: () => tafelGross(tafelFolie(edFolienDaten(UO.setzeVariante(s, d), p.id), ed.fach)) }, 'Ansehen'),
+          !x.aktiv && !x.archiviert ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-' + x.variante + '-aktiv', onclick: () => edAendern((st) => UO.setzeVariante(st, d), true) }, 'Aktiv setzen') : null,
+          !x.aktiv && !dbAktiv && !x.archiviert ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-' + x.variante + '-archiv', onclick: () => edVarArchiv(d, true) }, 'Archivieren') : null,
+          x.archiviert ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-' + x.variante + '-zurueck', onclick: () => edVarArchiv(d, false) }, 'Zurückholen') : null) : null);
+    };
+    return el('details', { class: 'ed-var', id: 'ed-var-' + p.id, open: ed.varOffen && ed.varOffen[p.id] ? true : null, ontoggle: (e) => { (ed.varOffen = ed.varOffen || {})[p.id] = e.target.open; } },
+      el('summary', {}, 'Varianten (' + sichtbar.length + ')' + (aktivNutz ? ' · aktive lief mit ' + aktivNutz : '')),
+      !dbP ? el('p', { class: 'klein' }, 'Neue Phase. Varianten entstehen, sobald sie gespeichert ist und später geändert wird.') : null,
+      el('ul', {}, sichtbar.map(zeile)),
+      archiv.length ? el('details', {}, el('summary', {}, 'Archiv (' + archiv.length + ')'), el('ul', {}, archiv.map(zeile))) : null);
+  }
+  function edHolenBlock(p, s) {
+    const ids = edReiheStunden();
+    const stunden = {}; ids.forEach((id) => { const x = edStunde(id); if (x) stunden[id] = x; });
+    const quellen = UO.auftragQuellen({ sid: ed.sid, phaseId: p.id, stunde: s, docs: edVarDocs(ed.sid) || [], reihenfolge: ids, stunden });
+    const ziel = el('select', { id: 'ed-holen-ziel' }, el('option', { value: '-1' }, 'Am Ende einfügen'),
+      (p.auftraege || []).map((a, j) => el('option', { value: String(j) }, 'Anstelle von Auftrag ' + (j + 1))));
+    return el('div', { class: 'ed-holen', id: 'ed-holen-' + p.id },
+      el('div', { class: 'ed-auftrag-kopf' }, el('strong', {}, 'Auftrag holen'),
+        el('label', { class: 'ed-feld inline' }, el('span', {}, 'Wohin'), ziel),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-holen-zu', onclick: () => { ed.holen = null; render(); } }, 'Schließen')),
+      el('p', { class: 'klein', style: 'margin:2px 0' }, 'Übernommen wird eine Kopie mit Erwartungshorizont und Unterpunkten. Gespeichert wird das Ergebnis wie jede Änderung der Phase.'),
+      quellen.length ? quellen.map((g, gi) => el('div', {}, el('h4', {}, g.titel),
+        el('ul', {}, g.auftraege.map((a, ai) => el('li', {}, el('span', {}, a.text),
+          el('button', { type: 'button', class: 'knopf hell', id: 'ed-holen-' + gi + '-' + ai, onclick: () => {
+            const z = Number(ziel.value); ed.holen = null; edAendern((st) => UO.auftragHolen(st, p.id, a, z, edVarAuftragIds()), true); } }, 'Übernehmen'))))))
+        : el('p', { class: 'klein' }, 'Keine anderen Aufträge in Varianten dieser Phase oder in anderen Stunden der Reihe.'));
+  }
+  // Rückfrage beim Speichern: je geänderter Phase neue Variante oder Korrektur der aktiven.
+  function edVarWahlBlock() {
+    const box = el('div', { class: 'hinweis warn ed-varwahl', id: 'ed-varwahl' },
+      el('strong', {}, 'Geänderte Phasen: Wie speichern?'),
+      el('p', { style: 'margin:4px 0' }, '"Neue Variante" behält die bisherige Fassung als Variante zum späteren Wechseln. "Korrigieren" ändert die aktive Variante, gedacht für Tippfehler. Die vorige Fassung der Stunde wird in beiden Fällen gesichert.'));
+    ed.varFragen.forEach(({ sid, pid }) => {
+      const st = edStunde(sid) || {}, i = (st.phasen || []).findIndex((x) => x.id === pid), p = (st.phasen || [])[i] || {};
+      const name = 'ed-vw-' + sid + '-' + pid;
+      box.append(el('fieldset', {}, el('legend', {}, (st.titel || sid) + ', Phase ' + (i + 1) + ' (' + (UO.phasenTyp(p) || p.titel || pid) + ', ' + UO.varianteVon(p) + ')'),
+        el('label', {}, el('input', { type: 'radio', name, value: 'neu', id: name + '-neu', checked: true }), 'Als neue Variante'),
+        el('label', {}, el('span', { class: 'klein' }, 'Name (optional)'), el('input', { type: 'text', id: name + '-name', placeholder: 'zum Beispiel "mit Rollenkarten"' })),
+        el('label', {}, el('input', { type: 'radio', name, value: 'korrigieren', id: name + '-korr' }), 'Diese Variante korrigieren')));
+    });
+    box.append(el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;margin-top:6px' },
+      el('button', { type: 'button', class: 'knopf', id: 'ed-var-ok', onclick: () => {
+        ed.varWahl = {}; ed.varNamen = {};
+        ed.varFragen.forEach(({ sid, pid }) => {
+          const n = 'ed-vw-' + sid + '-' + pid, w = document.querySelector('input[name="' + n + '"]:checked');
+          (ed.varWahl[sid] = ed.varWahl[sid] || {})[pid] = w ? w.value : 'neu';
+          const nm = (document.getElementById(n + '-name') || {}).value || '';
+          if (nm.trim()) (ed.varNamen[sid] = ed.varNamen[sid] || {})[pid] = nm.trim();
+        });
+        ed.varFragen = null; edSpeichern(false);
+      } }, 'Jetzt speichern'),
+      el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-abbr', onclick: () => { ed.varFragen = null; render(); } }, 'Abbrechen')));
+    return box;
+  }
 
   function edOeffnen(fach, reihe, sid) {
     if (!ed || ed.fach !== fach || ed.reihe !== reihe) {
@@ -931,10 +1070,10 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     }, sofort ? 0 : 150);
   }
   // Rechte Spalte im Editor: Live-Tafelfolie der gewählten Phase, umschaltbar auf die Stundenkarten.
-  function edFolienDaten(s) {
+  function edFolienDaten(s, phaseId) {
     const r = normReihe(edRD()), stunden = {};
     (r.stunden || []).forEach((sid) => { const x = edStunde(sid); if (x) stunden[sid] = UO.bereinigeStunde(x); });
-    return UO.tafelDaten({ stunde: UO.bereinigeStunde(s), sid: ed.sid, phaseId: ed.folPhase, reihe: r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache, heute: HEUTE() });
+    return UO.tafelDaten({ stunde: UO.bereinigeStunde(s), sid: ed.sid, phaseId: phaseId || ed.folPhase, reihe: r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache, heute: HEUTE() });
   }
   function edVorschauInhalt(s) {
     if (!s) return [];
@@ -1005,8 +1144,9 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('div', { class: 'ed-leiste' },
         el('p', { id: 'ed-zustand', class: 'ed-zustand', role: 'status' }),
         el('button', { type: 'button', class: 'knopf hell', id: 'ed-zurueck', onclick: edRueckgaengig }, 'Rückgängig'),
-        el('button', { type: 'button', class: 'knopf hell', id: 'ed-verwerfen', onclick: () => { ed.st = {}; ed.rd = null; ed.verlauf = []; ed.meld = []; ed.konflikt = []; render(); } }, 'Verwerfen'),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-verwerfen', onclick: () => { ed.st = {}; ed.rd = null; ed.verlauf = []; ed.meld = []; ed.konflikt = []; ed.varFragen = null; ed.holen = null; render(); } }, 'Verwerfen'),
         el('button', { type: 'button', class: 'knopf', id: 'ed-speichern', onclick: () => edSpeichern(false) }, 'Speichern'))));
+    if (ed.varFragen && ed.varFragen.length) wurzel.append(edVarWahlBlock());
     if (ed.meld.length) wurzel.append(el('div', { class: 'hinweis err', id: 'ed-meld' }, el('strong', {}, 'Nicht gespeichert. Bitte zuerst ergänzen:'), el('ul', { class: 'meld' }, ed.meld.map((m) => el('li', {}, m)))));
     if (ed.konflikt.length) wurzel.append(el('div', { class: 'hinweis warn', id: 'ed-konflikt' },
       el('strong', {}, 'Inzwischen von außen geändert (zum Beispiel vom Fachprojekt): '), ed.konflikt.map((k) => k === 'Reihe' ? 'Reihe (Unterthemen, Reihenfolge)' : ((edDbStunde(k) || {}).titel || k)).join(', '), '. Diese Dokumente sind nicht gespeichert. ',
@@ -1063,6 +1203,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
             { auswahl: (r.unterthemen || []).map((u) => [u.id, UO.utName(u)]) })),
         el('p', { class: 'klein', id: 'ed-summe' }, ...summeText(s))));
       const phasen = s.phasen || [];
+      const inDb = new Set(((edDbStunde(ed.sid) || {}).phasen || []).map((x) => x && x.id));
       const pListe = el('ol', { class: 'ed-phasen', 'data-ablage': 'phase' });
       phasen.forEach((p, i) => {
         const setzeP = (k) => (v) => edAendern((x) => { x.phasen[i][k] = v; });
@@ -1094,23 +1235,35 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         pListe.append(el('li', { class: 'ed-phase ' + szKlasse(p.sozialform), 'data-zieh': 'phase', 'data-phase-id': p.id },
           el('div', { class: 'ed-phase-kopf' }, griff('phase', p.id, { i }, 'Phase ' + (i + 1), tastenP), el('span', { class: 'pk-nr' }, String(i + 1)),
             el('strong', { class: 'ed-phase-name', id: 'ed-pname-' + p.id }, UO.phasenTyp(p) || p.titel || 'Neue Phase'),
-            el('button', { type: 'button', class: 'ed-weg', 'aria-label': 'Phase ' + (i + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen.splice(i, 1); }, true) }, 'Phase entfernen')),
+            el('span', { class: 'ed-vmarke', id: 'ed-' + p.id + '-vm', title: 'Aktive Variante' }, UO.varianteVon(p)),
+            inDb.has(p.id)
+              ? el('button', { type: 'button', class: 'ed-weg', id: 'ed-' + p.id + '-archiv', 'aria-label': 'Phase ' + (i + 1) + ' ins Archiv', onclick: () => edAendern((x) => UO.phaseArchivieren(x, p.id), true) }, 'Ins Archiv')
+              : el('button', { type: 'button', class: 'ed-weg', 'aria-label': 'Phase ' + (i + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen.splice(i, 1); }, true) }, 'Phase entfernen')),
           el('div', { class: 'ed-reihe4' },
             feld('Phasenart', 'ed-' + p.id + '-typ', p.phasentyp, setzeP('phasentyp'), { auswahl: [['', 'ohne Angabe']].concat(UO.PHASENTYPEN.map((x) => [x.id, x.text])) }),
             feld('Titel', 'ed-' + p.id + '-titel', p.titel, setzeP('titel')),
             feld('Sozialform', 'ed-' + p.id + '-soz', p.sozialform, setzeP('sozialform'), { liste: 'ed-sozialformen' }),
             feld('Minuten', 'ed-' + p.id + '-min', p.minuten, setzeP('minuten'), { typ: 'number', klasse: 'schmal' })),
           aListe,
-          el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-plus', onclick: () => edAendern((x) => { x.phasen[i].auftraege = x.phasen[i].auftraege || []; x.phasen[i].auftraege.push(UO.neuerAuftrag(x)); }, true) }, '+ Auftrag'),
+          el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+            el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-plus', onclick: () => edAendern((x) => { x.phasen[i].auftraege = x.phasen[i].auftraege || []; x.phasen[i].auftraege.push(UO.neuerAuftrag(x, edVarAuftragIds())); }, true) }, '+ Auftrag'),
+            el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-holen', 'aria-expanded': ed.holen === p.id ? 'true' : 'false', onclick: () => { ed.holen = ed.holen === p.id ? null : p.id; render(); } }, 'Auftrag holen')),
+          ed.holen === p.id ? edHolenBlock(p, s) : null,
           matText || p.material === undefined
             ? feld('Material (eine Zeile je Material)', 'ed-' + p.id + '-mat', (p.material || []).join('\n'), (v) => edAendern((x) => { x.phasen[i].material = v.split('\n'); }), { mehrzeilig: true })
             : el('p', { class: 'klein' }, 'Material enthält Verweise, die der Editor noch nicht bearbeiten kann. Sie bleiben unverändert.'),
           el('details', { class: 'ed-extra', open: ed.offen && ed.offen[p.id] ? true : null, ontoggle: (e) => { ed.offen = ed.offen || {}; ed.offen[p.id] = e.target.open; } },
             el('summary', {}, 'Differenzierung, Vertiefung, Gedanken, Notiz' + (extraGefuellt ? ' (' + extraGefuellt + ' ausgefüllt)' : '')),
-            extra.map(([k, t]) => feld(t, 'ed-' + p.id + '-' + k, p[k], setzeP(k), { mehrzeilig: true })))));
+            extra.map(([k, t]) => feld(t, 'ed-' + p.id + '-' + k, p[k], setzeP(k), { mehrzeilig: true }))),
+          edVariantenBlock(p, s)));
       });
       form.append(pListe);
       form.append(el('button', { type: 'button', class: 'knopf hell', id: 'ed-phase-plus', onclick: () => edAendern((x) => { x.phasen = x.phasen || []; x.phasen.push(UO.neuePhase(x)); }, true) }, '+ Phase'));
+      const pArchiv = Array.isArray(s.phasenArchiv) ? s.phasenArchiv : [];
+      if (pArchiv.length) form.append(el('details', { class: 'ed-fassungen', id: 'ed-parchiv' },
+        el('summary', {}, 'Archivierte Phasen (' + pArchiv.length + ')'),
+        el('ul', {}, pArchiv.map((p) => el('li', {}, el('span', {}, (UO.phasenTyp(p) || p.titel || p.id) + ' (' + p.id + ')'),
+          el('button', { type: 'button', class: 'knopf hell', id: 'ed-parchiv-' + p.id, onclick: () => edAendern((x) => UO.phaseZurueck(x, p.id), true) }, 'Zurückholen'))))));
       form.append(el('datalist', { id: 'ed-sozialformen' }, SOZIALFORMEN.map((x) => el('option', { value: x }))));
       form.append(edFassungen());
     }
@@ -1224,6 +1377,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         .forEach((m) => ed.meld.push((s.titel || sid) + ': ' + UO.pfadText(m.pfad) + ' ' + m.text));
     });
     if (ed.meld.length) { render(); return; }
+    // Baukasten: Wurde eine vorhandene Phase inhaltlich geändert, fragt der Editor einmal je Phase nach.
+    if (!ed.varWahl) {
+      const fragen = [];
+      ids.forEach((sid) => UO.variantenSchritte({ basis: UO.bereinigeStunde(ed.st[sid].basis), neu: UO.bereinigeStunde(ed.st[sid].doc), docs: S.varianten[varPfad(ed.fach, ed.reihe, sid)] || [] })
+        .fragen.forEach((pid) => fragen.push({ sid, pid })));
+      if (fragen.length) { ed.varFragen = fragen; render(); return; }
+    }
+    const varWahl = ed.varWahl || {}, varNamen = ed.varNamen || {};
+    ed.varWahl = null; ed.varNamen = null; ed.varFragen = null;
     const zeit = new Date(), fid = UO.fassungsId(zeit);
     const konflikt = [];
     status('Speichere ...');
@@ -1235,7 +1397,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
           const aktuell = snap.exists ? snap.data() : null;
           if (!trotzdem && aktuell && !UO.gleich(aktuell, ed.st[sid].basis)) { konflikt.push(sid); continue; }
           if (aktuell) await db.doc(stPfad(ed.fach, ed.reihe, sid) + '/fassungen/' + fid).set(UO.fassung(aktuell, 'Editor der App', zeit));
-          const neu = UO.bereinigeStunde(ed.st[sid].doc); neu.schemaVersion = 2;
+          const entwurf = UO.bereinigeStunde(ed.st[sid].doc);
+          const basis = UO.bereinigeStunde(aktuell || ed.st[sid].basis);
+          const pids = [...new Set([...(basis.phasen || []), ...(entwurf.phasen || [])].map((p) => p && p.id).filter(Boolean))];
+          const docs = await varDocsLaden(sid, pids);
+          const wahl = Object.assign({}, varWahl[sid] || {});
+          let vs = UO.variantenSchritte({ basis, neu: entwurf, docs, wahl, namen: varNamen[sid], zeit, quelle: 'Editor der App' });
+          if (vs.fragen.length) { vs.fragen.forEach((pid) => { wahl[pid] = 'neu'; }); vs = UO.variantenSchritte({ basis, neu: entwurf, docs, wahl, namen: varNamen[sid], zeit, quelle: 'Editor der App' }); }
+          for (const x of vs.schreiben) await db.doc(varPfad(ed.fach, ed.reihe, sid) + '/' + x.id).set(x.doc);
+          const neu = vs.stunde; neu.schemaVersion = 2;
           await ref.set(neu);
           ed.st[sid] = { basis: kopie(neu), doc: kopie(neu) };
         }
@@ -1406,7 +1576,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   }
 
   // Stundenkarten: Tagesziel, Zeitband, Sozialformen, Material, je Phase eine Karte. Für Dialog und Editor.
-  function stundenKarten(s) {
+  // opt.nutzung(phase) liefert optional eine Zeile zur Variante ("v2 · lief mit GK 11 am 20.11.2026").
+  function stundenKarten(s, opt) {
     const out = [];
     if (s.tagesziel) out.push(el('div', { class: 'sd-ziel' }, el('b', {}, 'Tagesziel: '), s.tagesziel));
     const phasen = Array.isArray(s.phasen) ? s.phasen : [];
@@ -1433,6 +1604,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
           el('h3', {}, typ || p.titel || p.id, typ && p.titel ? el('small', {}, p.titel) : null),
           el('span', { class: 'pk-zeit' }, (p.minuten || 0) + ' min · ' + vonMin + '–' + min),
           p.sozialform ? el('span', { class: 'soz' }, p.sozialform) : null),
+        (() => { const t = opt && opt.nutzung ? opt.nutzung(p) : ''; return t ? el('p', { class: 'pk-var' }, t) : null; })(),
         (p.auftraege || []).map((a, j) => el('div', { class: 'pk-zeile' },
           el('div', {}, el('span', { class: 'tag' }, 'Auftrag'), el('span', { class: 'nr' }, (j + 1) + '.'), a.text || '', a.ebene === 2 ? el('span', { class: 'v2' }, 'Vertiefung') : null),
           el('div', {}, el('span', { class: 'tag' }, 'Erwartungshorizont'), a.erwartungshorizont || el('span', { class: 'klein' }, 'noch nicht eingetragen')))),
@@ -1456,7 +1628,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': 'Schließen', onclick: zu }, '✕'));
     d.append(kopf);
     if (!s) { if (t.stunde) d.append(el('p', { class: 'klein', style: 'padding:0 20px' }, 'Das Dokument dieser Stunde fehlt in der Datenbank.')); }
-    else d.append(...stundenKarten(s));
+    else {
+      // Baukasten: Variante je Phase und wann sie schon lief (andere Tage, alle Lerngruppen dieser Reihe).
+      const eintr = logEintraege(k.g.f, k.lauf.d.reiheId).filter((e) => e.datum !== t.datum);
+      d.append(...stundenKarten(s, { nutzung: (p) => {
+        const n = UO.nutzungText(UO.variantenNutzung(eintr, t.stunde.id, p.id, [])[UO.varianteVon(p)]);
+        const v = typeof p.variante === 'string' ? 'Variante ' + p.variante : '';
+        return [v, n ? 'lief schon mit ' + n : ''].filter(Boolean).join(' · ');
+      } }));
+    }
     if (t.datum <= HEUTE() && k.stand) d.append(logbuchBereich(k, t, zu));
     d.append(el('div', { class: 'sd-fuss' },
       s ? el('button', { type: 'button', class: 'knopf hell', id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, 'Bearbeiten') : null,

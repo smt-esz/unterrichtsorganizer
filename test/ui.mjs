@@ -195,7 +195,7 @@ const store3 = { ...store2,
   await page.click('#lb-speichern'); await page.waitForTimeout(500);
   let w = await page.evaluate(() => window.__writes);
   assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/laeufe/l1/stunden/2026-12-09');
-  assert.deepEqual(w[0][1], { schemaVersion: 2, datum: '2026-12-09', stundeId: 's04', notiz: 'vorgezogen' });
+  assert.deepEqual(w[0][1], { schemaVersion: 2, datum: '2026-12-09', stundeId: 's04', varianten: { p1: 'v1' }, notiz: 'vorgezogen' });
   let z = await page.textContent('.sp.jetzt .zuletzt');
   assert.match(z, /Mi 09\.12\. · gelaufen/); assert.match(z, /Stunde 4/);
   assert.equal(await page.locator('#stunden-dialog').count(), 0, 'Dialog schließt nach dem Speichern');
@@ -282,7 +282,11 @@ const store3 = { ...store2,
   assert.match(liste, /^Unterthemen und Leitfragen bearbeiten Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 3\. Stunde 2 \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 ?$/);
   assert.match(await page.textContent('#ed-zustand'), /2 Stunden, Reihenfolge der Stunden/);
   await page.screenshot({ path: out + '/ui-editor.png', fullPage: true });
-  await page.click('#ed-speichern'); await page.waitForTimeout(500);
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  // Baukasten: geänderte Phasen fragen nach neuer Variante oder Korrektur, vorher wird nichts geschrieben
+  assert.equal(await page.locator('#ed-varwahl fieldset').count(), 2);
+  assert.equal((await page.evaluate(() => window.__writes)).length, 0);
+  await page.click('#ed-var-ok'); await page.waitForTimeout(500);
   const w = await page.evaluate(() => window.__writes);
   const pfade = w.map((x) => x[0]);
   assert.ok(pfade.some((p) => /^faecher\/test\/reihen\/r1\/stunden\/s01\/fassungen\/2\d{3}-/.test(p)), 'Sicherung s01');
@@ -431,6 +435,7 @@ const store3 = { ...store2,
   await page.click('#ed-v-folie'); await page.waitForTimeout(100);
   await page.screenshot({ path: out + '/ui-tafel-editor.png' });
   await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  await page.click('#ed-vw-s01-p2-korr'); await page.click('#ed-var-ok'); await page.waitForTimeout(300);
   const w = await page.evaluate(() => window.__writes);
   const st = w.find(([p]) => p === 'faecher/test/reihen/r1/stunden/s01')[1];
   assert.equal(st.frage, 'Was prüfen wir heute?');
@@ -448,6 +453,97 @@ const store3 = { ...store2,
   assert.match(await e.page.textContent('#ed-karten .tf-fuss'), /We are asking/);
   await e.page.screenshot({ path: out + '/ui-tafel-en.png' });
   assert.deepEqual(e.fehler, []); await e.page.close();
+}
+// Paket 4b: Baukasten, Varianten je Phase, Wechsel, Archiv, Auftrag holen, Phasenarchiv, Nutzung aus dem Logbuch
+{
+  const mitLog = { ...store, 'faecher/test/laeufe/l1/stunden/2026-12-01': { schemaVersion: 2, datum: '2026-12-01', stundeId: 's01' } };
+  const { page, fehler } = await seite(mitLog, 'baukasten', 'editor', '2026-12-10');
+  await page.setViewportSize({ width: 1280, height: 2400 }); await page.waitForTimeout(100);
+  const w = () => page.evaluate(() => window.__writes);
+  assert.match(await page.textContent('#ed-p2-vm'), /^v1$/);
+  assert.match(await page.textContent('#ed-var-p2 summary'), /Varianten \(1\).*01\.12\.2026 \(vermutlich\)/);
+  // Ändern und als neue Variante mit Namen speichern
+  await page.fill('#ed-p2-a2-text', 'Mit Rollenkarten arbeiten'); await page.waitForTimeout(200);
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  assert.match(await page.textContent('#ed-varwahl legend'), /Stunde 1, Phase 2 \(Arbeit, v1\)/);
+  await page.fill('#ed-vw-s01-p2-name', 'mit Rollenkarten');
+  await page.screenshot({ path: out + '/ui-baukasten-wahl.png' });
+  await page.click('#ed-var-ok'); await page.waitForTimeout(500);
+  let pf = (await w()).map((x) => x[0].replace(/\d{4}-.*Z$/, 'ZEIT'));
+  const V = 'faecher/test/reihen/r1/stunden/s01/varianten/';
+  assert.deepEqual(pf, ['faecher/test/reihen/r1/stunden/s01/fassungen/ZEIT', V + 'p2-v1', V + 'p2-v2', 'faecher/test/reihen/r1/stunden/s01']);
+  const ww = await w();
+  assert.equal(ww[1][1].phase.auftraege[0].text, 'Auftrag 2'); assert.equal(ww[2][1].name, 'mit Rollenkarten');
+  assert.equal(ww[3][1].phasen[1].variante, 'v2'); assert.equal(ww[3][1].phasen[0].variante, undefined);
+  await page.waitForTimeout(200);
+  assert.match(await page.textContent('#ed-p2-vm'), /^v2$/);
+  assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
+  // Zurück auf v1: reiner Wechsel, keine Rückfrage, keine neue Variante
+  await page.click('#ed-var-p2 > summary'); await page.waitForTimeout(100);
+  assert.match(await page.textContent('#ed-var-p2-v2'), /v2: mit Rollenkarten\s*aktiv/);
+  assert.match(await page.textContent('#ed-var-p2-v1'), /Lief mit: .*01\.12\.2026 \(vermutlich\)/);
+  await page.click('#ed-var-p2-v1-sehen'); await page.waitForTimeout(150);
+  assert.match(await page.textContent('dialog.tf-voll .tf'), /Auftrag 2/);
+  await page.click('#tf-zu'); await page.waitForTimeout(100);
+  await page.click('#ed-var-p2-v1-aktiv'); await page.waitForTimeout(200);
+  assert.equal(await page.inputValue('#ed-p2-a2-text'), 'Auftrag 2'); assert.match(await page.textContent('#ed-p2-vm'), /^v1$/);
+  await page.screenshot({ path: out + '/ui-baukasten-varianten.png' });
+  let n0 = (await w()).length;
+  await page.click('#ed-speichern'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('#ed-varwahl').count(), 0);
+  pf = (await w()).slice(n0).map((x) => x[0].replace(/\d{4}-.*Z$/, 'ZEIT'));
+  assert.deepEqual(pf, ['faecher/test/reihen/r1/stunden/s01/fassungen/ZEIT', 'faecher/test/reihen/r1/stunden/s01']);
+  assert.equal((await w()).at(-1)[1].phasen[1].variante, 'v1');
+  // v2 archivieren und zurückholen
+  await page.waitForTimeout(200);
+  if (!(await page.isVisible('#ed-var-p2-v2-archiv'))) await page.click('#ed-var-p2 > summary');
+  await page.click('#ed-var-p2-v2-archiv'); await page.waitForTimeout(300);
+  assert.equal((await w()).at(-1)[0], V + 'p2-v2'); assert.equal((await w()).at(-1)[1].archiviert, true);
+  assert.match(await page.textContent('#ed-var-p2 summary'), /Varianten \(1\)/);
+  assert.match(await page.textContent('#ed-var-p2'), /Archiv \(1\)/);
+  // Auftrag holen: aus der archivierten Variante anstelle von Auftrag 1, aus einer anderen Stunde am Ende
+  await page.click('#ed-p2-holen'); await page.waitForTimeout(150);
+  assert.match(await page.textContent('#ed-holen-p2 h4'), /Variante v2: mit Rollenkarten \(Archiv\)/);
+  await page.selectOption('#ed-holen-ziel', '0'); await page.click('#ed-holen-0-0'); await page.waitForTimeout(200);
+  let ids = await page.evaluate(() => [...document.querySelectorAll('.ed-phase')][1].querySelectorAll('.ed-auftrag').length);
+  assert.equal(ids, 2);
+  assert.equal(await page.inputValue('#ed-p2-a4-text'), 'Mit Rollenkarten arbeiten');            // neue ID, Erwartungshorizont mit
+  assert.equal(await page.inputValue('#ed-p2-a4-eh'), 'EH 2');
+  await page.click('#ed-p1-holen'); await page.waitForTimeout(150);
+  assert.match(await page.textContent('#ed-holen-p1 h4'), /^Stunde 2/);
+  await page.click('#ed-holen-0-0'); await page.waitForTimeout(200);
+  assert.equal(await page.locator('[id^="ed-p1-a"][id$="-text"]').count(), 2);
+  // Phase ins Archiv und zurück
+  await page.click('#ed-p1-archiv'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('.ed-phase').count(), 1);
+  assert.match(await page.textContent('#ed-parchiv summary'), /Archivierte Phasen \(1\)/);
+  await page.click('#ed-parchiv summary'); await page.click('#ed-parchiv-p1'); await page.waitForTimeout(150);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ed-griff[id^="g-phase-"]')].map((g) => g.id)), ['g-phase-p2', 'g-phase-p1']);
+  await page.click('#ed-p1-archiv'); await page.waitForTimeout(150);
+  // Speichern: beide geänderten Phasen fragen; p2 korrigieren (v1 hat ein Dokument), p1 ist archiviert und fragt nicht
+  n0 = (await w()).length;
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  assert.equal(await page.locator('#ed-varwahl fieldset').count(), 1);
+  await page.click('#ed-vw-s01-p2-korr'); await page.click('#ed-var-ok'); await page.waitForTimeout(500);
+  const neu = (await w()).slice(n0);
+  pf = neu.map((x) => x[0].replace(/\d{4}-.*Z$/, 'ZEIT'));
+  assert.deepEqual(pf, ['faecher/test/reihen/r1/stunden/s01/fassungen/ZEIT', V + 'p2-v1', 'faecher/test/reihen/r1/stunden/s01']);
+  assert.ok(neu[1][1].geaendert); assert.equal(neu[1][1].phase.auftraege[0].text, 'Mit Rollenkarten arbeiten');
+  const st = neu[2][1];
+  assert.deepEqual(st.phasen.map((p) => p.id), ['p2']); assert.deepEqual(st.phasenArchiv.map((p) => p.id), ['p1']);
+  assert.equal(st.phasenArchiv[0].auftraege.length, 2);
+  await page.setViewportSize({ width: 400, height: 900 }); await page.waitForTimeout(200);
+  await page.screenshot({ path: out + '/ui-baukasten-400.png' });
+  assert.deepEqual(fehler, []); await page.close();
+  // Stundendialog zeigt, wann die Variante schon lief
+  const d = await seite({ ...mitLog, 'faecher/test/reihen/r1/stunden/s01': { ...store['faecher/test/reihen/r1/stunden/s01'], phasen: store['faecher/test/reihen/r1/stunden/s01'].phasen.map((p) => p.id === 'p2' ? { ...p, variante: 'v2' } : p) } }, 'dlg-var', 'heute', '2026-12-10');
+  const knopf = d.page.locator('.sp button.std').filter({ hasText: 'Stunde 1' });
+  if (await knopf.count()) {
+    await knopf.first().click(); await d.page.waitForTimeout(200);
+    const t = await d.page.textContent('#stunden-dialog');
+    assert.match(t, /Variante v2/); assert.match(t, /lief schon mit .*01\.12\.2026 \(vermutlich\)/);
+  } else console.log('Hinweis: Stunde 1 im Dashboard nicht sichtbar, Dialogprüfung übersprungen');
+  assert.deepEqual(d.fehler, []); await d.page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

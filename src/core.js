@@ -8,6 +8,7 @@
   const SCHULJAHR_RE = /^\d{4}-\d{2}$/;
   const STATI = ['geplant', 'laufend', 'abgeschlossen', 'abgebrochen'];
   const ID_RE = /^[A-Za-z0-9_.~:@+-]{1,60}$/;
+  const VARIANTE_RE = /^v\d+$/;
 
   const isS = (v) => typeof v === 'string' && v.trim() !== '';
   const isN = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -178,6 +179,7 @@
       if (!isS(p.sozialform)) m.w(pp + '.sozialform', 'fehlt');
       if (p.phasentyp !== undefined && !PHASENTYPEN.some((x) => x.id === p.phasentyp)) m.w(pp + '.phasentyp', '"' + p.phasentyp + '" ist unbekannt, erlaubt: ' + PHASENTYPEN.map((x) => x.id).join(', '));
       if (p.material !== undefined) strings(p.material, pp + '.material', m);
+      if (p.variante !== undefined && !VARIANTE_RE.test(String(p.variante))) m.f(pp + '.variante', 'muss die Form v1, v2 ... haben');
       if (!isN(p.minuten) || p.minuten <= 0) m.f(pp + '.minuten', 'muss positive Zahl sein'); else summe += p.minuten;
       if (p.unterthemaId !== undefined && utIds && !utIds.includes(p.unterthemaId)) m.f(pp + '.unterthemaId', 'kommt in der Reihe nicht vor');
       if (!isA(p.auftraege)) m.f(pp + '.auftraege', 'fehlt oder ist keine Liste');
@@ -199,6 +201,14 @@
     });
     eindeutig(phasenIds, 'phasen', m, 'Phasen-ID');
     eindeutig(auftragIds, 'phasen', m, 'Auftrags-ID');
+    // Archivierte Phasen (Plätze): aus der Stunde genommen, nie gelöscht. Ihre IDs bleiben vergeben.
+    if (d.phasenArchiv !== undefined) {
+      if (!isA(d.phasenArchiv)) m.f('phasenArchiv', 'muss eine Liste sein');
+      else d.phasenArchiv.forEach((p, i) => {
+        if (!isO(p) || !isS(p.id)) { m.f('phasenArchiv[' + i + ']', 'braucht eine id'); return; }
+        if (phasenIds.includes(p.id)) m.f('phasenArchiv[' + i + ']', 'ID "' + p.id + '" ist zugleich aktiv');
+      });
+    }
     if (isN(d.minuten) && d.phasen.length && summe !== d.minuten) m.w('minuten', 'Phasen ergeben ' + summe + ' min, Stunde nennt ' + d.minuten + ' min');
     return m.liste;
   }
@@ -251,6 +261,25 @@
     } else if (!isS(d.stundeId) || !ID_RE.test(d.stundeId)) m.f('stundeId', 'fehlt (oder ausgefallen: true setzen)');
     else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe des Laufs nicht vor');
     if (d.notiz !== undefined && typeof d.notiz !== 'string') m.f('notiz', 'muss Text sein');
+    if (d.varianten !== undefined) {
+      if (!isO(d.varianten)) m.f('varianten', 'muss ein Objekt { phaseId: variante } sein');
+      else Object.entries(d.varianten).forEach(([k, v]) => { if (!VARIANTE_RE.test(String(v))) m.f('varianten.' + k, 'muss die Form v1, v2 ... haben'); });
+    }
+    return m.liste;
+  }
+
+  // Variante einer Phase: faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>/varianten/<phaseId>-<variante>
+  function pruefeVariante(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!isS(d.phaseId)) m.f('phaseId', 'fehlt');
+    if (!VARIANTE_RE.test(String(d.variante || ''))) m.f('variante', 'muss die Form v1, v2 ... haben');
+    if (ctx && ctx.id && isS(d.phaseId) && ctx.id !== d.phaseId + '-' + d.variante) m.f('', 'Dokument-ID "' + ctx.id + '" passt nicht zu ' + d.phaseId + '-' + d.variante);
+    if (!isO(d.phase)) m.f('phase', 'fehlt');
+    else if (d.phase.id !== d.phaseId) m.f('phase.id', 'muss gleich phaseId sein');
+    if (!isS(d.erstellt)) m.w('erstellt', 'fehlt');
+    if (d.archiviert !== undefined && typeof d.archiviert !== 'boolean') m.f('archiviert', 'muss true oder false sein');
+    if (d.name !== undefined && typeof d.name !== 'string') m.f('name', 'muss Text sein');
     return m.liste;
   }
 
@@ -680,13 +709,19 @@
       return n;
     });
   }
-  function phasenIds(s) { return new Set((s.phasen || []).map((p) => p && p.id).filter(Boolean)); }
-  function auftragIds(s) { return new Set((s.phasen || []).flatMap((p) => ((p && p.auftraege) || []).map((a) => a && a.id)).filter(Boolean)); }
+  // Aktive und archivierte Phasen zählen als vergeben, bei Aufträgen auch die aus Varianten (extra).
+  const allePhasen = (s) => [...(s.phasen || []), ...(isA(s.phasenArchiv) ? s.phasenArchiv : [])];
+  function phasenIds(s) { return new Set(allePhasen(s).map((p) => p && p.id).filter(Boolean)); }
+  function auftragIds(s, extra) {
+    const ids = new Set(allePhasen(s).flatMap((p) => ((p && p.auftraege) || []).map((a) => a && a.id)).filter(Boolean));
+    (extra || []).forEach((id) => ids.add(id));
+    return ids;
+  }
   function neuePhase(s) {
     return { id: neueId('p', phasenIds(s)), titel: '', sozialform: '', minuten: 10, auftraege: [], folien: [] };
   }
-  function neuerAuftrag(s) {
-    return { id: neueId('a', auftragIds(s)), text: '', ebene: 1, symbole: [], erwartungshorizont: '' };
+  function neuerAuftrag(s, extra) {
+    return { id: neueId('a', auftragIds(s, extra)), text: '', ebene: 1, symbole: [], erwartungshorizont: '' };
   }
   // Verschiebt einen Auftrag, auch in eine andere Phase. Gibt eine neue Stunde zurück.
   function verschiebeAuftrag(s, vonPhase, vonIdx, nachPhase, nachIdx) {
@@ -768,6 +803,151 @@
     }).join(', ');
   }
 
+
+  // ---- Baukasten: Varianten je Phase (Paket 4b) -------------------------------------
+  // Ein Platz ist eine Phase der Stunde (ihre ID). Die Stunde trägt den Inhalt der aktiven Variante,
+  // alle Varianten liegen als eigene Dokumente daneben. Ohne Feld variante ist die Phase v1.
+  const varianteVon = (p) => (p && isS(p.variante) ? p.variante : 'v1');
+  const variantenDocId = (phaseId, v) => phaseId + '-' + v;
+  const vNr = (v) => Number(String(v).slice(1)) || 0;
+  function phaseInhalt(p) { const n = kopie(p || {}); delete n.variante; return n; }
+  function bereinigePhase(p) { return bereinigeStunde({ phasen: [phaseInhalt(p)] }).phasen[0]; }
+  const gleichePhase = (a, b) => gleich(bereinigePhase(a), bereinigePhase(b));
+  function variantenDoc(phase, variante, o) {
+    const d = { schemaVersion: 2, phaseId: phase.id, variante, erstellt: (o.zeit || new Date()).toISOString(), quelle: o.quelle || 'Editor der App', phase: bereinigePhase(phase) };
+    if (isS(o.name)) d.name = o.name.trim();
+    return d;
+  }
+  // Varianten eines Platzes, neueste zuerst. Die aktive ist dabei, auch wenn sie noch kein Dokument hat.
+  function variantenListe(phase, docs) {
+    const eigene = (docs || []).filter((d) => d && d.phaseId === phase.id);
+    const aktiv = varianteVon(phase);
+    const liste = eigene.map((d) => ({ variante: d.variante, doc: d, aktiv: d.variante === aktiv, archiviert: d.archiviert === true,
+      abweichend: d.variante === aktiv && !gleichePhase(d.phase, phase) }));
+    if (!liste.some((x) => x.aktiv)) liste.push({ variante: aktiv, doc: null, aktiv: true, archiviert: false, abweichend: false });
+    return liste.sort((a, b) => vNr(b.variante) - vNr(a.variante));
+  }
+  // Was beim Speichern einer Stunde an Variantendokumenten entsteht.
+  // o = { basis, neu, docs, wahl: { <phaseId>: 'neu'|'korrigieren' }, namen?: { <phaseId>: Name der neuen Variante }, zeit, quelle }
+  // Ergebnis: { stunde, schreiben: [ { id, doc } ], fragen: [ phaseId ] }. Fragen = geänderte Phasen ohne Wahl.
+  function variantenSchritte(o) {
+    const stunde = kopie(o.neu), docs = (o.docs || []).slice(), schreiben = [], fragen = [], wahl = o.wahl || {};
+    const basisPhasen = new Map(((o.basis && o.basis.phasen) || []).filter(isO).map((p) => [p.id, p]));
+    const docVon = (pid, v) => docs.find((d) => d.phaseId === pid && d.variante === v) || null;
+    const naechste = (pid, aktiv) => neueId('v', new Set(['v1', aktiv].concat(docs.filter((d) => d.phaseId === pid).map((d) => d.variante))));
+    const lege = (phase, v, quelle, name) => { const doc = variantenDoc(phase, v, { zeit: o.zeit, quelle, name }); docs.push(doc); schreiben.push({ id: variantenDocId(phase.id, v), doc }); return doc; };
+    // Die bisher aktive Fassung bleibt als Variante erhalten.
+    const sichere = (b) => {
+      const vb = varianteVon(b), d = docVon(b.id, vb);
+      if (!d) lege(b, vb, 'bisherige Fassung');
+      else if (!gleichePhase(d.phase, b)) lege(b, naechste(b.id, vb), 'von außen geändert');
+    };
+    (stunde.phasen || []).forEach((p) => {
+      if (!isO(p)) return;
+      const b = basisPhasen.get(p.id);
+      if (!b) return;                                                   // neuer Platz: wird mit dem ersten Wechsel zur Variante
+      const va = varianteVon(b), vn = varianteVon(p);
+      const ziel = vn === va ? b : (docVon(p.id, vn) || {}).phase || b;
+      if (gleichePhase(p, ziel)) { if (vn !== va) sichere(b); return; }
+      const w = wahl[p.id];
+      if (!w) { fragen.push(p.id); return; }
+      if (w === 'korrigieren') {
+        if (vn !== va) sichere(b);
+        const d = docVon(p.id, vn);
+        if (d) { const neu = Object.assign(kopie(d), { phase: bereinigePhase(Object.assign(phaseInhalt(p), { id: p.id })), geaendert: (o.zeit || new Date()).toISOString() });
+          schreiben.push({ id: variantenDocId(p.id, vn), doc: neu }); docs.splice(docs.indexOf(d), 1, neu); }
+        return;
+      }
+      sichere(b);
+      const v = naechste(p.id, vn);
+      lege(p, v, o.quelle || 'Editor der App', (o.namen || {})[p.id]);
+      p.variante = v;
+    });
+    return { stunde, schreiben, fragen };
+  }
+  // Phase im Entwurf durch eine Variante ersetzen (aktiv setzen).
+  function setzeVariante(s, doc) {
+    const n = kopie(s);
+    const i = (n.phasen || []).findIndex((p) => p && p.id === doc.phaseId);
+    if (i < 0) return n;
+    n.phasen[i] = Object.assign(phaseInhalt(doc.phase), { id: doc.phaseId, variante: doc.variante });
+    return n;
+  }
+  // Platz ins Archiv der Stunde und zurück. Die ID bleibt vergeben.
+  function phaseArchivieren(s, phaseId) {
+    const n = kopie(s);
+    const i = (n.phasen || []).findIndex((p) => p && p.id === phaseId);
+    if (i < 0) return n;
+    const [p] = n.phasen.splice(i, 1);
+    n.phasenArchiv = (isA(n.phasenArchiv) ? n.phasenArchiv : []).concat([p]);
+    return n;
+  }
+  function phaseZurueck(s, phaseId) {
+    const n = kopie(s);
+    const i = (n.phasenArchiv || []).findIndex((p) => p && p.id === phaseId);
+    if (i < 0) return n;
+    const [p] = n.phasenArchiv.splice(i, 1);
+    if (!n.phasenArchiv.length) delete n.phasenArchiv;
+    n.phasen = (n.phasen || []).concat([p]);
+    return n;
+  }
+  // Welche Variante jeder Phase gerade aktiv ist (für das Logbuch).
+  function variantenDerStunde(s) {
+    const o = {};
+    ((s && s.phasen) || []).filter(isO).forEach((p) => { if (isS(p.id)) o[p.id] = varianteVon(p); });
+    return o;
+  }
+  // Wann welche Variante eines Platzes lief. eintraege = [ { gruppe, datum, stundeId, varianten? } ].
+  // Einträge ohne varianten (vor dem Baukasten) zählen als v1, wenn bis zu dem Tag keine andere Variante
+  // angelegt war. Das ist eine Vermutung und wird so markiert.
+  function variantenNutzung(eintraege, stundeId, phaseId, docs) {
+    const aus = {};
+    const spaeter = (docs || []).filter((d) => d && d.phaseId === phaseId && d.variante !== 'v1');
+    (eintraege || []).forEach((e) => {
+      if (!e || e.ausgefallen || e.stundeId !== stundeId || !isDatum(e.datum)) return;
+      let v = isO(e.varianten) ? e.varianten[phaseId] : undefined, vermutlich = false;
+      if (v === undefined) {
+        if (isO(e.varianten)) return;                                    // Platz gab es an dem Tag nicht
+        if (spaeter.some((d) => !isS(d.erstellt) || d.erstellt.slice(0, 10) <= e.datum)) return;
+        v = 'v1'; vermutlich = true;
+      }
+      (aus[v] = aus[v] || []).push({ gruppe: e.gruppe, datum: e.datum, vermutlich });
+    });
+    Object.values(aus).forEach((l) => l.sort((a, b) => b.datum.localeCompare(a.datum)));
+    return aus;
+  }
+  function nutzungText(liste) {
+    return (liste || []).map((x) => (x.gruppe ? x.gruppe + ' am ' : '') + datumDe(x.datum) + (x.vermutlich ? ' (vermutlich)' : '')).join(', ');
+  }
+  // Auftrag aus einer anderen Variante oder Stunde übernehmen: Kopie mit freier ID.
+  // ziel: Index des Auftrags, der ersetzt wird, oder -1 für "am Ende einfügen".
+  function auftragHolen(s, phaseId, auftrag, ziel, extraIds) {
+    const n = kopie(s);
+    const p = (n.phasen || []).find((x) => x && x.id === phaseId);
+    if (!p) return n;
+    const a = Object.assign(kopie(auftrag), { id: neueId('a', auftragIds(n, extraIds)) });
+    p.auftraege = isA(p.auftraege) ? p.auftraege : [];
+    if (ziel >= 0 && ziel < p.auftraege.length) p.auftraege.splice(ziel, 1, a); else p.auftraege.push(a);
+    return n;
+  }
+  // Aufträge, die sich in eine Phase holen lassen: andere Varianten desselben Platzes, dann die anderen Stunden der Reihe.
+  // o = { sid, phaseId, stunde, docs, reihenfolge: [sid], stunden: { sid: stunde } }
+  function auftragQuellen(o) {
+    const gruppen = [];
+    const aktiv = o.stunde && (o.stunde.phasen || []).find((p) => p && p.id === o.phaseId);
+    const av = aktiv ? varianteVon(aktiv) : null;
+    const eig = (o.docs || []).filter((d) => d && d.phaseId === o.phaseId && d.variante !== av && d.phase).sort((a, b) => vNr(b.variante) - vNr(a.variante));
+    eig.forEach((d) => { const l = (d.phase.auftraege || []).filter((a) => isO(a) && isS(a.text));
+      if (l.length) gruppen.push({ titel: 'Variante ' + d.variante + (d.name ? ': ' + d.name : '') + (d.archiviert ? ' (Archiv)' : ''), auftraege: l }); });
+    (o.reihenfolge || []).forEach((sid, i) => {
+      if (sid === o.sid) return;
+      const s = (o.stunden || {})[sid]; if (!s) return;
+      const l = (s.phasen || []).filter(isO).flatMap((p) => (p.auftraege || []).filter((a) => isO(a) && isS(a.text)));
+      if (l.length) gruppen.push({ titel: 'Stunde ' + (i + 1) + ': ' + (s.titel || sid), auftraege: l });
+    });
+    return gruppen;
+  }
+
   // ---- Tafelfolie (Paket 5) ---------------------------------------------------------
 
   const SOZIAL_EN = { Plenum: 'Whole class', Einzelarbeit: 'Individual work', Partnerarbeit: 'Pair work', Gruppenarbeit: 'Group work' };
@@ -837,6 +1017,8 @@
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
     utName, neuesUnterthema, bereinigeUnterthemen,
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
+    pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
+    phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
