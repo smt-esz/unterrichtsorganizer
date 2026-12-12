@@ -459,3 +459,40 @@ test('neueFehler: vorhandene Fehler sperren nicht, neue schon', () => {
   neu.phasen[1].auftraege.push({ id: 'a2', text: '', ebene: 1 });
   assert.deepEqual(UO.neueFehler(alt, neu, ctx).map((m) => m.pfad + ' ' + m.text), ['phasen[1].auftraege[1].text fehlt']);
 });
+
+// ---- Leitfragen (Paket 4a) ----
+test('utName: Leitfrage vor Titel vor ID', () => {
+  assert.equal(UO.utName({ id: 'u1', titel: 'T', leitfrage: 'Wie?' }), 'Wie?');
+  assert.equal(UO.utName({ id: 'u1', titel: 'T', leitfrage: '  ' }), 'T');
+  assert.equal(UO.utName({ id: 'u1' }), 'u1');
+});
+test('neuesUnterthema: freie ID im Format der Reihe, Archiv zählt mit', () => {
+  const r = { unterthemen: [{ id: 'u01' }, { id: 'u03' }], unterthemenArchiv: [{ id: 'u07' }] };
+  assert.equal(UO.neuesUnterthema(r).id, 'u08');
+  assert.equal(UO.neuesUnterthema({ unterthemen: [{ id: 'u1' }] }).id, 'u2');
+});
+test('bereinigeUnterthemen: leere Leitfrage und Titel fallen weg, Kurzname bleibt', () => {
+  assert.deepEqual(UO.bereinigeUnterthemen([{ id: 'u1', leitfrage: ' Wie? ', titel: '', kurzname: ' K ', x: 1 }]), [{ id: 'u1', leitfrage: 'Wie?', kurzname: 'K', x: 1 }]);
+});
+test('pruefeReihe: Leitfrage fehlt ist Warnung, Leitfrage ohne Titel reicht, Archiv', () => {
+  const r = klon(fx.reihe);
+  assert.deepEqual(UO.pruefeReihe(r, {}), []);
+  delete r.unterthemen[0].leitfrage;
+  assert.deepEqual(UO.pruefeReihe(r, {}).map((m) => m.level + ' ' + m.pfad), ['warnung unterthemen[0].leitfrage']);
+  const r2 = klon(fx.reihe); delete r2.unterthemen[1].titel;
+  assert.deepEqual(fehler(UO.pruefeReihe(r2, {})), []);
+  delete r2.unterthemen[1].leitfrage;
+  assert.deepEqual(fehler(UO.pruefeReihe(r2, {})).map((m) => m.pfad), ['unterthemen[1]']);
+  const r3 = klon(fx.reihe); r3.unterthemenArchiv = [{ id: 'u9', titel: 'alt' }, { id: 'u1' }, 'x'];
+  assert.deepEqual(fehler(UO.pruefeReihe(r3, {})).map((m) => m.pfad), ['unterthemenArchiv[1]', 'unterthemenArchiv[2]']);
+});
+test('neueFehler mit pruefeReihe: nur neue Fehler zählen', () => {
+  const alt = klon(fx.reihe); const neu = klon(alt);
+  neu.unterthemen.push(UO.neuesUnterthema(neu)); neu.unterthemen = UO.bereinigeUnterthemen(neu.unterthemen);
+  assert.deepEqual(UO.neueFehler(alt, neu, {}, UO.pruefeReihe).map((m) => UO.pfadText(m.pfad) + ' ' + m.text),
+    ['Unterthema 5 braucht eine Leitfrage oder einen Titel', 'Unterthema 5, Kurzname fehlt (steht im Roten Faden)']);
+});
+test('faden trägt die Leitfrage mit', () => {
+  const weg = UO.lernweg(fx.reihe, fx.stunden);
+  assert.equal(UO.faden(weg, 0).punkte[0].leitfrage, 'Frage eins?');
+});

@@ -33,6 +33,7 @@
   "unterthemen": [
    {
     "id": "u1",
+    "leitfrage": "Frage eins?",
     "titel": "Erstes Unterthema",
     "kurzname": "Eins",
     "ziele": [
@@ -41,6 +42,7 @@
    },
    {
     "id": "u2",
+    "leitfrage": "Frage zwei?",
     "titel": "Zweites Unterthema",
     "kurzname": "Zwei",
     "ziele": [
@@ -49,6 +51,7 @@
    },
    {
     "id": "u3",
+    "leitfrage": "Frage drei?",
     "titel": "Drittes Unterthema",
     "kurzname": "Drei",
     "ziele": [
@@ -57,6 +60,7 @@
    },
    {
     "id": "u4",
+    "leitfrage": "Frage vier?",
     "titel": "Viertes Unterthema",
     "kurzname": "Vier",
     "ziele": [

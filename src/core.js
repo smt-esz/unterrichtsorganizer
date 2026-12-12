@@ -116,10 +116,20 @@
       const p = 'unterthemen[' + i + ']';
       if (!isO(u)) { m.f(p, 'muss ein Objekt sein'); return; }
       if (!isS(u.id) || !ID_RE.test(u.id)) m.f(p + '.id', 'fehlt oder enthält ungültige Zeichen'); else utIds.push(u.id);
-      if (!isS(u.titel)) m.f(p + '.titel', 'fehlt');
+      if (!isS(u.titel) && !isS(u.leitfrage)) m.f(p, 'braucht eine Leitfrage oder einen Titel');
+      if (u.leitfrage !== undefined && typeof u.leitfrage !== 'string') m.f(p + '.leitfrage', 'muss Text sein');
+      else if (!isS(u.leitfrage)) m.w(p + '.leitfrage', 'fehlt (jedes Unterthema bekommt eine kurze Leitfrage)');
       if (!isS(u.kurzname)) m.f(p + '.kurzname', 'fehlt (steht im Roten Faden)');
       strings(u.ziele, p + '.ziele', m);
     });
+    // Archivierte Unterthemen: aus der Reihe genommen, aber nie gelöscht. Ihre IDs bleiben vergeben.
+    if (d.unterthemenArchiv !== undefined) {
+      if (!isA(d.unterthemenArchiv)) m.f('unterthemenArchiv', 'muss eine Liste sein');
+      else d.unterthemenArchiv.forEach((u, i) => {
+        if (!isO(u) || !isS(u.id)) { m.f('unterthemenArchiv[' + i + ']', 'braucht eine id'); return; }
+        if (utIds.includes(u.id)) m.f('unterthemenArchiv[' + i + ']', 'ID "' + u.id + '" ist zugleich aktiv');
+      });
+    }
     eindeutig(utIds, 'unterthemen', m, 'Unterthema-ID');
 
     const sIds = isA(d.stunden) ? d.stunden : (d.reife === 'skizze' && d.stunden === undefined ? [] : null);
@@ -315,7 +325,7 @@
       position: pos,
       aktuell,
       fuellstand: gesamt > 0 ? fertigImAktuellen / gesamt : 0,
-      punkte: weg.unterthemen.map((u, ui) => ({ id: u.id, kurzname: u.kurzname, titel: u.titel, zustand: ui < aktuell ? 'erledigt' : ui === aktuell ? 'aktuell' : 'kommend' })),
+      punkte: weg.unterthemen.map((u, ui) => ({ id: u.id, kurzname: u.kurzname, titel: u.titel, leitfrage: u.leitfrage, zustand: ui < aktuell ? 'erledigt' : ui === aktuell ? 'aktuell' : 'kommend' })),
     };
   }
 
@@ -641,12 +651,29 @@
     return l;
   }
   // Freie ID mit Präfix: p1, p2 ... oder a1, a2 ... (nie eine belegte, auch keine größere Lücke füllen).
+  // Übernimmt eine führende Null, wenn die vorhandenen IDs sie haben (u01, u02 -> u03).
   function neueId(prefix, belegt) {
-    let n = 0;
-    for (const id of belegt) { const m = new RegExp('^' + prefix + '(\\d+)$').exec(id); if (m) n = Math.max(n, Number(m[1])); }
-    let id = prefix + (n + 1);
-    while (belegt.has(id)) id = prefix + (++n + 1);
+    let n = 0, breite = 1;
+    for (const id of belegt) { const m = new RegExp('^' + prefix + '(\\d+)$').exec(id); if (m) { n = Math.max(n, Number(m[1])); if (m[1].startsWith('0')) breite = Math.max(breite, m[1].length); } }
+    const mach = (k) => prefix + String(k).padStart(breite, '0');
+    let id = mach(n + 1);
+    while (belegt.has(id)) id = mach(++n + 1);
     return id;
+  }
+  // Name eines Unterthemas in der Oberfläche: die Leitfrage, sonst der Titel.
+  const utName = (u) => (u && ((typeof u.leitfrage === 'string' && u.leitfrage.trim()) || u.titel || u.id)) || '';
+  // Neues Unterthema mit freier ID (aktive und archivierte zählen als vergeben).
+  function neuesUnterthema(reihe) {
+    const belegt = new Set([...(reihe.unterthemen || []), ...(reihe.unterthemenArchiv || [])].map((u) => u && u.id).filter(Boolean));
+    return { id: neueId('u', belegt), leitfrage: '', titel: '', kurzname: '', ziele: [] };
+  }
+  // Bereinigt die Unterthemen einer Reihe aus Formularfeldern. Leere Leitfrage oder Titel fallen weg.
+  function bereinigeUnterthemen(liste) {
+    return (liste || []).map((u) => {
+      const n = kopie(u);
+      ['leitfrage', 'titel', 'kurzname'].forEach((k) => { if (typeof n[k] === 'string') { n[k] = n[k].trim(); if (!n[k] && k !== 'kurzname') delete n[k]; } });
+      return n;
+    });
   }
   function phasenIds(s) { return new Set((s.phasen || []).map((p) => p && p.id).filter(Boolean)); }
   function auftragIds(s) { return new Set((s.phasen || []).flatMap((p) => ((p && p.auftraege) || []).map((a) => a && a.id)).filter(Boolean)); }
@@ -709,10 +736,12 @@
   }
   const gleich = (a, b) => stabil(a) === stabil(b);
   // Fehler der neuen Fassung, die es in der alten nicht (oder seltener) gab. Gezählt wird je Meldungstext.
-  function neueFehler(alt, neu, ctx) {
+  function neueFehler(alt, neu, ctx, pruef) {
+    const pf = pruef || ((d, c) => pruefeStunde(d, c));
+    const vor = pruef ? (d) => d : bereinigeStunde;
     const zaehl = new Map();
-    if (alt) pruefeStunde(bereinigeStunde(alt), ctx).filter((m) => m.level === 'fehler').forEach((m) => { const k = m.pfad + ' ' + m.text; zaehl.set(k, (zaehl.get(k) || 0) + 1); });
-    return pruefeStunde(neu, ctx).filter((m) => m.level === 'fehler').filter((m) => {
+    if (alt) pf(vor(alt), ctx).filter((m) => m.level === 'fehler').forEach((m) => { const k = m.pfad + ' ' + m.text; zaehl.set(k, (zaehl.get(k) || 0) + 1); });
+    return pf(neu, ctx).filter((m) => m.level === 'fehler').filter((m) => {
       const k = m.pfad + ' ' + m.text, n = zaehl.get(k) || 0;
       if (n > 0) { zaehl.set(k, n - 1); return false; }
       return true;
@@ -720,10 +749,10 @@
   }
   // Meldungspfad aus pruefeStunde in Worte: phasen[1].auftraege[0].text -> Phase 2, Auftrag 1, Text
   function pfadText(pfad) {
-    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material' };
+    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', kurzname: 'Kurzname', leitfrage: 'Leitfrage', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material' };
     return String(pfad).split('.').map((teil) => {
-      const m = /^(phasen|auftraege)\[(\d+)\]$/.exec(teil);
-      if (m) return (m[1] === 'phasen' ? 'Phase ' : 'Auftrag ') + (Number(m[2]) + 1);
+      const m = /^(phasen|auftraege|unterthemen)\[(\d+)\]$/.exec(teil);
+      if (m) return ({ phasen: 'Phase ', auftraege: 'Auftrag ', unterthemen: 'Unterthema ' })[m[1]] + (Number(m[2]) + 1);
       return namen[teil] || (teil === 'phasen' ? 'Phasen' : teil);
     }).join(', ');
   }
@@ -734,6 +763,7 @@
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
+    utName, neuesUnterthema, bereinigeUnterthemen,
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };

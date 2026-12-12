@@ -241,7 +241,7 @@ const store3 = { ...store2,
 {
   const { page, fehler } = await seite(store, 'editor', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
-  assert.match(await page.textContent('.ed-liste'), /Erstes Unterthema[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Zweites Unterthema[\s\S]*Stunde 3/);
+  assert.match(await page.textContent('.ed-liste'), /Frage eins\?[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Frage zwei\?[\s\S]*Stunde 3/);
   assert.equal(await page.inputValue('#ed-titel'), 'Stunde 1');
   assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
   assert.ok(await page.isDisabled('#ed-speichern'));
@@ -277,7 +277,7 @@ const store3 = { ...store2,
   // Stunde 2 per Maus ins Zweite Unterthema ziehen, hinter Stunde 3
   await ziehe('#g-stunde-s02', '#ed-s-s03', false);
   const liste = (await page.innerText('.ed-liste')).replace(/[⠿\s]+/g, ' ');
-  assert.match(liste, /^Erstes Unterthema 1\. Stunde 1 \(geändert\) Zweites Unterthema 2\. Stunde 3 3\. Stunde 2 \(geändert\) Drittes Unterthema Viertes Unterthema 4\. Stunde 4 ?$/);
+  assert.match(liste, /^Unterthemen und Leitfragen bearbeiten Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 3\. Stunde 2 \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 ?$/);
   assert.match(await page.textContent('#ed-zustand'), /2 Stunden, Reihenfolge der Stunden/);
   await page.screenshot({ path: out + '/ui-editor.png', fullPage: true });
   await page.click('#ed-speichern'); await page.waitForTimeout(500);
@@ -321,6 +321,73 @@ const store3 = { ...store2,
   await d.page.click('#sd-bearbeiten'); await d.page.waitForTimeout(300); assert.match(d.page.url(), /#editor$/);
   assert.equal(await d.page.locator('.ed-stunden li[aria-current="true"]').count(), 1);
   assert.deepEqual(d.fehler, []); await d.page.close();
+}
+// Paket 4a: Leitfragen überall sichtbar, Unterthemen im Editor bearbeiten
+{
+  const { page, fehler } = await seite(store, 'leitfragen', 'reihen', '2026-12-10');
+  assert.match(await page.innerText('.pfad'), /Frage eins\?\s*Erstes Unterthema/);
+  assert.match(await page.innerText('.folie'), /Wo sind wir\?[^]*Frage eins\?[^]*Frage zwei\?/);
+  await page.goto(page.url().split('#')[0] + '#heute'); await page.waitForTimeout(400);
+  assert.match(await page.innerText('.sp .reihe'), /Frage (eins|zwei|drei|vier)\?/);
+  await page.locator('.sp button.std').first().click(); await page.waitForTimeout(200);
+  assert.match(await page.innerText('.sd-leitfrage'), /Frage (eins|zwei|vier)\?/);
+  await page.click('#sd-zu');
+  await page.goto(page.url().split('#')[0] + '#katalog'); await page.waitForTimeout(300);
+  assert.match(await page.innerText('.kk-lf'), /Frage eins\?\s*Frage zwei\?\s*Frage drei\?\s*Frage vier\?/);
+  // Editor, Bereich Unterthemen
+  await page.goto(page.url().split('#')[0] + '#editor'); await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(300);
+  await page.click('#ed-uts'); await page.waitForTimeout(100);
+  assert.equal(await page.getAttribute('#ed-uts', 'aria-pressed'), 'true');
+  assert.ok(await page.isDisabled('#ed-ut-weg-u1'), 'Unterthema mit Stunden kann nicht ins Archiv');
+  await page.fill('#ed-ut-u2-lf', 'Neue Frage zwei?'); await page.waitForTimeout(250);
+  assert.match(await page.innerText('.ed-liste'), /Neue Frage zwei\?/);
+  assert.match(await page.innerText('#ed-ut-folie'), /Neue Frage zwei\?/);
+  // Neues Unterthema ohne Kurzname sperrt das Speichern
+  await page.click('#ed-ut-plus'); await page.waitForTimeout(100);
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  assert.match(await page.innerText('#ed-meld'), /Unterthema 5, Kurzname fehlt/);
+  assert.equal((await page.evaluate(() => window.__writes)).length, 0);
+  await page.fill('#ed-ut-u5-lf', 'Was kommt danach?'); await page.fill('#ed-ut-u5-kurz', 'Danach');
+  // u3 hat keine Stunde: ins Archiv, dann zurück und wieder ins Archiv
+  await page.click('#ed-ut-weg-u3'); await page.waitForTimeout(100);
+  assert.match(await page.innerText('#ed-ut-archiv'), /Frage drei\?/);
+  await page.click('#ed-ut-zurueck-u3'); await page.waitForTimeout(100);
+  assert.match(await page.innerText('#ed-ut-archiv summary'), /\(0\)/);
+  await page.click('#ed-ut-weg-u3'); await page.waitForTimeout(100);
+  // u4 per Pfeiltaste ganz nach oben: Stunde 4 rückt in der Reihe nach vorn
+  await page.focus('#g-ut-u4'); for (let i = 0; i < 2; i++) { await page.keyboard.press('ArrowUp'); await page.waitForTimeout(80); }
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'g-ut-u4');
+  await page.screenshot({ path: out + '/ui-unterthemen.png', fullPage: true });
+  await page.click('#ed-speichern'); await page.waitForTimeout(500);
+  const w = await page.evaluate(() => window.__writes);
+  assert.deepEqual(w.map((x) => x[0].replace(/\d{4}-.*Z$/, 'ZEIT')), ['faecher/test/reihen/r1/fassungen/ZEIT', 'faecher/test/reihen/r1']);
+  const r = w[1][1];
+  assert.deepEqual(r.unterthemen.map((u) => u.id), ['u4', 'u1', 'u2', 'u5']);
+  assert.equal(r.unterthemen[2].leitfrage, 'Neue Frage zwei?'); assert.equal(r.unterthemen[2].titel, 'Zweites Unterthema');
+  assert.deepEqual(r.unterthemen[3], { id: 'u5', leitfrage: 'Was kommt danach?', kurzname: 'Danach', ziele: [] });
+  assert.deepEqual(r.unterthemenArchiv.map((u) => u.id), ['u3']);
+  assert.deepEqual(r.stunden, ['s04', 's01', 's02', 's03']);
+  assert.match(r.aenderungen.at(-1).text, /Unterthemen und Reihenfolge der Stunden/);
+  assert.equal(w[0][1].dokument.unterthemen.length, 4);
+  await page.waitForTimeout(300);
+  assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
+  // Die Prüfung der App kennt das Archiv und meldet keinen Fehler
+  assert.deepEqual((await page.evaluate(() => UO.pruefeReihe(window.__writes[1][1], { fach: 'test' }))).filter((m) => m.level === 'fehler'), []);
+  assert.deepEqual(fehler, []); await page.close();
+}
+// Tippen und sofort klicken: Der Klick darf nicht verloren gehen (Fehler aus Paket 6, behoben in 4a)
+{
+  const { page, fehler } = await seite(store, 'klick', 'editor', '2026-12-10');
+  await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
+  await page.fill('#ed-titel', 'Stunde eins neu'); await page.click('#ed-phase-plus'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('.ed-phase').count(), 3);
+  assert.equal(await page.textContent('#ed-sname-s01'), 'Stunde eins neu');
+  await page.fill('#ed-p2-soz', 'Gruppenarbeit'); await page.click('#ed-p1-plus'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('.ed-phase').nth(0).locator('.ed-auftrag').count(), 2);
+  assert.match(await page.getAttribute('#ed-pname-p2 >> xpath=ancestor::li[1]', 'class'), /sz-gruppenarbeit/);
+  await page.click('#ed-uts'); await page.fill('#ed-ut-u1-lf', 'Erste Frage?'); await page.click('#ed-ut-plus'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('.ed-ut').count(), 5);
+  assert.deepEqual(fehler, []); await page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

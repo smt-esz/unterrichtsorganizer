@@ -36,7 +36,7 @@ faecher/<FACH-ID>/lerngruppen/<id>      { schemaVersion:2, name, jahrgang, schul
                                         ID mit Schuljahr, zum Beispiel lk11-2026-27
 faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leitfrage, ziele:[],
                                           reife:"skizze"|"rahmen"|"voll", stand:"JJJJ-MM-TT", aenderungen:[ {datum,text} ],
-                                          unterthemen:[ { id, titel, kurzname, ziele:[] } ],
+                                          unterthemen:[ { id, leitfrage, titel, kurzname, ziele:[] } ],
                                           stunden:[ stundeId, ... ],            // Reihenfolge = Unterrichtsreihenfolge
                                           advanceOrganizer:{ stationen:[], leitfrage, ziele:[] },
                                           geplanteStunden, quelle, unsicher:[] }
@@ -62,6 +62,10 @@ faecher/<FACH-ID>/termine/<terminId>    { schemaVersion:2, lerngruppeId, typ:"kl
 
 NAMEN UND WERTE
 - IDs: Reihe sprechend (individual-and-society), Unterthemen u01, u02 ..., Stunden s01, s02 ..., Phasen p1, p2 ..., Aufträge a1, a2 ... Auftrags-IDs sind innerhalb einer Stunde eindeutig, Phasen-IDs ebenfalls.
+- leitfrage eines Unterthemas: kurz und prägnant, kürzer als ein Titel, zum Beispiel "Wie nehmen wir die Welt wahr?". Sie ist der Name des Unterthemas in der App und auf der Tafel. Meist ist sie eine Frage, muss es aber nicht sein. Jedes Unterthema bekommt eine.
+- titel eines Unterthemas bleibt im Hintergrund und springt ein, solange keine Leitfrage da ist. Ein Unterthema braucht leitfrage oder titel.
+- Unterthemen fassen mehrere Stunden zusammen. Ein Unterthema je Stunde ist nicht gewollt. Jede Stunde nennt ihr Unterthema in unterthemaId.
+- Unterthemen werden nie gelöscht. Wird eines nicht mehr gebraucht, verschiebe es aus unterthemen in die Liste unterthemenArchiv der Reihe. Seine ID bleibt vergeben.
 - kurzname eines Unterthemas: höchstens zwei Wörter. Er steht im Roten Faden unten auf jeder Folie.
 - Aufträge: ebene 1 = Pflicht, ebene 2 = Vertiefung. Die Nummerierung macht die App, schreibe keine Nummern in den Text.
 - symbole: edit (Schreiben), forum (Austausch), groups (Partner oder Gruppe), menu_book (Lesen), search (Prüfen), category (Zuordnen), lightbulb (Merken), headphones (Hören), psychology (Nachdenken oder Think-Pair-Share), hourglass (Zeit). Nur setzen, wo es nötig ist.
@@ -73,7 +77,7 @@ NAMEN UND WERTE
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 
 EDITOR DER APP
-Ich bearbeite Stunden und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts.
+Ich bearbeite Stunden, Unterthemen mit Leitfragen und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts.
 
 NACHBEREITUNG (nur auf Zuruf, zum Beispiel "Bereite die Stunde von heute nach")
 Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) und die Abweichungen, schlage die nächste Stunde vor, setze offene Aufträge nach vorn. In den Plan übernimmst du erst nach meiner Bestätigung.
