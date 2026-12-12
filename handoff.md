@@ -478,3 +478,7 @@ Entscheidung zu Paket 5a (11.12.2026, vorläufig): Leonart hat Richtung A (Leise
 
 * Entscheidung von Leonart: Leitfragen für Englisch, Kurznamen der Reli-Unterthemen und die Datenbefunde (Auftrags-IDs nur je Phase eindeutig, `unsicher[]` mit `feld` statt `text`) werden nicht jetzt einzeln geklärt. "Am Ende, wenn wir hier soweit sind und hier die klare Struktur haben, wie das dann aussieht, dann müssen die Projekte entsprechend darauf getrimmt werden, angewiesen werden, dass sie die Struktur übernehmen und sie weitergeben." Dafür steht Paket 12 in `PLAN.md`. Die vier offenen Fragen dazu sind dort als Punkte aufgegangen.
 * Folge für Code-Sitzungen bis dahin: Änderungen an der Struktur gehen nach `prompts/00-projektanweisung.md`. Die Fachprojekte werden nicht nach jedem Paket neu eingerichtet.
+
+## Paket 5a: Stand der Rückfrage (12.12.2026)
+
+Sitzung zu Paket 5a ohne Bau. Geprüft: `node --test test/core.test.mjs` (56 bestanden), `node tools/build.mjs`, `node test/ui.mjs`, `node tools/build-tafelmuster.mjs` (keine Änderung an `entwuerfe/tafel.html`). Nicht geprüft: Kontrast der Muster, `.daten/store.json` fehlt in dieser Sitzung. Befund: Die Religion-Leitfrage im Muster entspricht der echten Leitfrage des Unterthemas. Es fehlt Leonarts Bestätigung zu Schrift, Unterpunkt-Stil und Fußzeile, ohne die Paket 5 nicht sinnvoll beginnt.
