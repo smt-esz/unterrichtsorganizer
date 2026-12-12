@@ -629,12 +629,112 @@
     return out;
   }
 
+  // ---- Editor (Paket 6) -----------------------------------------------------------
+
+  const kopie = (v) => JSON.parse(JSON.stringify(v));
+  // Verschiebt ein Element innerhalb einer Liste. `nach` ist der Index in der Liste ohne das Element.
+  function verschiebe(liste, von, nach) {
+    const l = liste.slice();
+    if (von < 0 || von >= l.length) return l;
+    const [x] = l.splice(von, 1);
+    l.splice(Math.max(0, Math.min(nach, l.length)), 0, x);
+    return l;
+  }
+  // Freie ID mit Präfix: p1, p2 ... oder a1, a2 ... (nie eine belegte, auch keine größere Lücke füllen).
+  function neueId(prefix, belegt) {
+    let n = 0;
+    for (const id of belegt) { const m = new RegExp('^' + prefix + '(\\d+)$').exec(id); if (m) n = Math.max(n, Number(m[1])); }
+    let id = prefix + (n + 1);
+    while (belegt.has(id)) id = prefix + (++n + 1);
+    return id;
+  }
+  function phasenIds(s) { return new Set((s.phasen || []).map((p) => p && p.id).filter(Boolean)); }
+  function auftragIds(s) { return new Set((s.phasen || []).flatMap((p) => ((p && p.auftraege) || []).map((a) => a && a.id)).filter(Boolean)); }
+  function neuePhase(s) {
+    return { id: neueId('p', phasenIds(s)), titel: '', sozialform: '', minuten: 10, auftraege: [], folien: [] };
+  }
+  function neuerAuftrag(s) {
+    return { id: neueId('a', auftragIds(s)), text: '', ebene: 1, symbole: [], erwartungshorizont: '' };
+  }
+  // Verschiebt einen Auftrag, auch in eine andere Phase. Gibt eine neue Stunde zurück.
+  function verschiebeAuftrag(s, vonPhase, vonIdx, nachPhase, nachIdx) {
+    const n = kopie(s);
+    const qp = n.phasen.find((p) => p.id === vonPhase), zp = n.phasen.find((p) => p.id === nachPhase);
+    if (!qp || !zp || !qp.auftraege[vonIdx]) return n;
+    const [a] = qp.auftraege.splice(vonIdx, 1);
+    zp.auftraege = zp.auftraege || [];
+    zp.auftraege.splice(Math.max(0, Math.min(nachIdx, zp.auftraege.length)), 0, a);
+    return n;
+  }
+  // Neue Reihenfolge der Stunden aus den Listen je Unterthema. Stunden, die keinem Unterthema
+  // zugeordnet sind (Dokument fehlt, Unterthema unbekannt), behalten ihren Platz relativ zum Ende.
+  function ordneStunden(reihe, listen) {
+    const inListen = new Set(listen.flatMap((l) => l.ids));
+    const rest = (reihe.stunden || []).filter((id) => !inListen.has(id));
+    return listen.flatMap((l) => l.ids).concat(rest);
+  }
+  // Kennung einer gesicherten Fassung aus dem Zeitpunkt, sortierbar: 2026-12-12T10-15-30-123Z
+  function fassungsId(d) { return (d || new Date()).toISOString().replace(/[:.]/g, '-'); }
+  function fassung(alt, grund, d) {
+    return { schemaVersion: 2, gesichert: (d || new Date()).toISOString(), grund: grund || 'Editor der App', dokument: kopie(alt) };
+  }
+  // Bringt Eingaben aus Formularfeldern in die Form des Datenmodells. Unbekannte Felder bleiben.
+  function bereinigeStunde(s) {
+    const n = kopie(s);
+    const zahl = (v) => { const x = Number(String(v).replace(',', '.')); return Number.isFinite(x) ? x : v; };
+    if (n.minuten !== undefined) n.minuten = zahl(n.minuten);
+    ['titel', 'tagesziel'].forEach((k) => { if (typeof n[k] === 'string') n[k] = n[k].trim(); });
+    (n.phasen || []).forEach((p) => {
+      if (p.minuten !== undefined) p.minuten = zahl(p.minuten);
+      ['titel', 'sozialform'].forEach((k) => { if (typeof p[k] === 'string') p[k] = p[k].trim(); });
+      if (p.phasentyp === '') delete p.phasentyp;
+      if (p.sozialform === '') delete p.sozialform;
+      ['differenzierung', 'vertiefung', 'gedanken', 'notizPrivat'].forEach((k) => { if (typeof p[k] === 'string' && !p[k].trim()) delete p[k]; });
+      if (Array.isArray(p.material)) p.material = p.material.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
+      (p.auftraege || []).forEach((a) => {
+        if (typeof a.text === 'string') a.text = a.text.trim();
+        if (typeof a.erwartungshorizont === 'string') a.erwartungshorizont = a.erwartungshorizont.trim();
+        a.ebene = Number(a.ebene) === 2 ? 2 : 1;
+      });
+    });
+    return n;
+  }
+  // Summe der Phasenminuten.
+  const phasenMinuten = (s) => (s.phasen || []).reduce((x, p) => x + (Number(p && p.minuten) || 0), 0);
+  // Vergleich unabhängig von der Reihenfolge der Schlüssel (Datenbank und Entwurf können sie verschieden liefern).
+  function stabil(v) {
+    if (Array.isArray(v)) return '[' + v.map(stabil).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => JSON.stringify(k) + ':' + stabil(v[k])).join(',') + '}';
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  const gleich = (a, b) => stabil(a) === stabil(b);
+  // Fehler der neuen Fassung, die es in der alten nicht (oder seltener) gab. Gezählt wird je Meldungstext.
+  function neueFehler(alt, neu, ctx) {
+    const zaehl = new Map();
+    if (alt) pruefeStunde(bereinigeStunde(alt), ctx).filter((m) => m.level === 'fehler').forEach((m) => { const k = m.pfad + ' ' + m.text; zaehl.set(k, (zaehl.get(k) || 0) + 1); });
+    return pruefeStunde(neu, ctx).filter((m) => m.level === 'fehler').filter((m) => {
+      const k = m.pfad + ' ' + m.text, n = zaehl.get(k) || 0;
+      if (n > 0) { zaehl.set(k, n - 1); return false; }
+      return true;
+    });
+  }
+  // Meldungspfad aus pruefeStunde in Worte: phasen[1].auftraege[0].text -> Phase 2, Auftrag 1, Text
+  function pfadText(pfad) {
+    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material' };
+    return String(pfad).split('.').map((teil) => {
+      const m = /^(phasen|auftraege)\[(\d+)\]$/.exec(teil);
+      if (m) return (m[1] === 'phasen' ? 'Phase ' : 'Auftrag ') + (Number(m[2]) + 1);
+      return namen[teil] || (teil === 'phasen' ? 'Phasen' : teil);
+    }).join(', ');
+  }
+
   root.UO = {
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
+    verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

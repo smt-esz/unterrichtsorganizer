@@ -398,3 +398,64 @@ test('Stunde: unbekannter phasentyp ist eine Warnung, kein Fehler', () => {
   assert.ok(m.some((x) => x.level === 'warnung' && /phasentyp/.test(x.pfad)));
   assert.deepEqual(fehler(m), []);
 });
+
+// ---- Editor (Paket 6) ----
+test('verschiebe: nach vorn, nach hinten, Grenzen', () => {
+  assert.deepEqual(UO.verschiebe(['a', 'b', 'c', 'd'], 3, 0), ['d', 'a', 'b', 'c']);
+  assert.deepEqual(UO.verschiebe(['a', 'b', 'c', 'd'], 0, 2), ['b', 'c', 'a', 'd']);
+  assert.deepEqual(UO.verschiebe(['a', 'b'], 0, 99), ['b', 'a']);
+  assert.deepEqual(UO.verschiebe(['a', 'b'], 5, 0), ['a', 'b']);
+});
+test('neueId: nimmt die nächste freie Nummer nach der größten', () => {
+  assert.equal(UO.neueId('p', new Set(['p1', 'p3', 'x9'])), 'p4');
+  assert.equal(UO.neueId('a', new Set()), 'a1');
+  const s = { phasen: [{ id: 'p1', auftraege: [{ id: 'a1' }] }, { id: 'p2', auftraege: [{ id: 'a1' }, { id: 'a2' }] }] };
+  assert.equal(UO.neuePhase(s).id, 'p3'); assert.equal(UO.neuerAuftrag(s).id, 'a3');
+});
+test('verschiebeAuftrag: zwischen Phasen, ohne die Vorlage zu ändern', () => {
+  const s = { phasen: [{ id: 'p1', auftraege: [{ id: 'a1' }] }, { id: 'p2', auftraege: [{ id: 'a2' }, { id: 'a3' }] }] };
+  const n = UO.verschiebeAuftrag(s, 'p2', 1, 'p1', 0);
+  assert.deepEqual(n.phasen.map((p) => p.auftraege.map((a) => a.id)), [['a3', 'a1'], ['a2']]);
+  assert.deepEqual(s.phasen[1].auftraege.length, 2, 'Vorlage unverändert');
+  const m = UO.verschiebeAuftrag(s, 'p2', 0, 'p2', 1);
+  assert.deepEqual(m.phasen[1].auftraege.map((a) => a.id), ['a3', 'a2']);
+});
+test('ordneStunden: Listen je Unterthema, nicht zuordenbare bleiben hinten', () => {
+  const r = { stunden: ['s1', 's2', 'x', 's3'] };
+  assert.deepEqual(UO.ordneStunden(r, [{ ids: ['s2', 's1'] }, { ids: ['s3'] }]), ['s2', 's1', 's3', 'x']);
+});
+test('fassung und fassungsId', () => {
+  const d = new Date('2026-12-12T10:15:30.123Z');
+  assert.equal(UO.fassungsId(d), '2026-12-12T10-15-30-123Z');
+  const alt = { titel: 'A' }; const f = UO.fassung(alt, 'Editor der App', d);
+  assert.deepEqual(f, { schemaVersion: 2, gesichert: '2026-12-12T10:15:30.123Z', grund: 'Editor der App', dokument: { titel: 'A' } });
+  alt.titel = 'B'; assert.equal(f.dokument.titel, 'A', 'Kopie, kein Verweis');
+});
+test('bereinigeStunde: Zahlen, Leerzeichen, leere Felder, unbekannte Felder bleiben', () => {
+  const s = { titel: ' T ', minuten: '45', x: 1, phasen: [{ id: 'p1', titel: 'E', minuten: '10', phasentyp: '', sozialform: '', gedanken: '  ', material: ['a', ' ', ' b '], auftraege: [{ id: 'a1', text: ' t ', ebene: '2', symbole: ['edit'] }] }] };
+  const b = UO.bereinigeStunde(s);
+  assert.equal(b.titel, 'T'); assert.equal(b.minuten, 45); assert.equal(b.x, 1);
+  const p = b.phasen[0];
+  assert.equal(p.minuten, 10); assert.ok(!('phasentyp' in p)); assert.ok(!('sozialform' in p)); assert.ok(!('gedanken' in p));
+  assert.deepEqual(p.material, ['a', 'b']); assert.equal(p.auftraege[0].text, 't'); assert.equal(p.auftraege[0].ebene, 2); assert.deepEqual(p.auftraege[0].symbole, ['edit']);
+});
+test('gleich: Reihenfolge der Schlüssel egal, Listen nicht', () => {
+  assert.ok(UO.gleich({ a: 1, b: { c: [1, 2] } }, { b: { c: [1, 2] }, a: 1 }));
+  assert.ok(!UO.gleich([1, 2], [2, 1]));
+});
+test('pfadText macht Meldungspfade lesbar', () => {
+  assert.equal(UO.pfadText('phasen[1].auftraege[0].text'), 'Phase 2, Auftrag 1, Text');
+  assert.equal(UO.pfadText('tagesziel'), 'Tagesziel');
+});
+test('neueFehler: vorhandene Fehler sperren nicht, neue schon', () => {
+  const reihe = { unterthemen: [{ id: 'u1' }] };
+  const alt = { schemaVersion: 2, titel: 'S', unterthemaId: 'u1', tagesziel: 'Z', minuten: 20, phasen: [
+    { id: 'p1', titel: 'A', sozialform: 'Plenum', minuten: 10, auftraege: [{ id: 'a1', text: 'x', ebene: 1, erwartungshorizont: 'e' }] },
+    { id: 'p2', titel: 'B', sozialform: 'Plenum', minuten: 10, auftraege: [{ id: 'a1', text: 'y', ebene: 1, erwartungshorizont: 'e' }] }] };
+  const ctx = { fach: 'religion', reihe };
+  assert.equal(UO.pruefeStunde(alt, ctx).filter((m) => m.level === 'fehler').length, 1, 'doppelte ID wie in den echten Religionsstunden');
+  const neu = JSON.parse(JSON.stringify(alt)); neu.phasen[0].titel = 'Neu';
+  assert.deepEqual(UO.neueFehler(alt, neu, ctx), []);
+  neu.phasen[1].auftraege.push({ id: 'a2', text: '', ebene: 1 });
+  assert.deepEqual(UO.neueFehler(alt, neu, ctx).map((m) => m.pfad + ' ' + m.text), ['phasen[1].auftraege[1].text fehlt']);
+});

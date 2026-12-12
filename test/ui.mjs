@@ -237,5 +237,90 @@ const store3 = { ...store2,
   assert.match(klick.page.url(), /#prompts$/);
   assert.deepEqual([...p.fehler, ...klick.fehler], []); await p.page.close(); await klick.page.close();
 }
+// Editor (Paket 6): Felder, Ziehen mit der Maus, Pfeiltasten, Speichern mit Sicherung, Konflikt, Pflichtfelder
+{
+  const { page, fehler } = await seite(store, 'editor', 'editor', '2026-12-10');
+  await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
+  assert.match(await page.textContent('.ed-liste'), /Erstes Unterthema[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Zweites Unterthema[\s\S]*Stunde 3/);
+  assert.equal(await page.inputValue('#ed-titel'), 'Stunde 1');
+  assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
+  assert.ok(await page.isDisabled('#ed-speichern'));
+  // Tippen ändert Entwurf und Vorschau, nicht die Datenbank
+  await page.fill('#ed-p2-a2-text', 'Neuer Auftragstext'); await page.waitForTimeout(250);
+  assert.match(await page.textContent('#ed-karten'), /Neuer Auftragstext/);
+  assert.match(await page.textContent('#ed-zustand'), /Nicht gespeichert: 1 Stunde/);
+  assert.equal((await page.evaluate(() => window.__writes)).length, 0);
+  // Auftrag a3 per Maus in Phase p1 ziehen (vor a1)
+  const ziehe = async (von, nach, oben) => {
+    const a = await page.locator(von).boundingBox(); const b = await page.locator(nach).boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + (oben ? 4 : b.height - 4), { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(200);
+  };
+  await ziehe('#g-auftrag-p2-a3', '#ed-p1-a1-text', true);
+  let ids = await page.evaluate(() => [...document.querySelectorAll('.ed-phase')].map((p) => [...p.querySelectorAll('.ed-griff[id^="g-auftrag-"]')].map((g) => g.id.split('-').pop())));
+  assert.deepEqual(ids, [['a3', 'a1'], ['a2']]);
+  // Phase 2 per Pfeiltaste nach oben, Fokus bleibt auf dem Griff
+  await page.focus('#g-phase-p2'); await page.keyboard.press('ArrowUp'); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'g-phase-p2');
+  ids = await page.evaluate(() => [...document.querySelectorAll('.ed-griff[id^="g-phase-"]')].map((g) => g.id));
+  assert.deepEqual(ids, ['g-phase-p2', 'g-phase-p1']);
+  // Rückgängig nimmt die Phasenbewegung zurück
+  await page.click('#ed-zurueck'); await page.waitForTimeout(100);
+  ids = await page.evaluate(() => [...document.querySelectorAll('.ed-griff[id^="g-phase-"]')].map((g) => g.id));
+  assert.deepEqual(ids, ['g-phase-p1', 'g-phase-p2']);
+  // Neuer Auftrag ohne Text blockiert das Speichern mit klarer Meldung
+  await page.click('#ed-p2-plus'); await page.waitForTimeout(100);
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  assert.match(await page.textContent('#ed-meld'), /Stunde 1: Phase 2, Auftrag 2, Text fehlt/);
+  assert.equal((await page.evaluate(() => window.__writes)).length, 0);
+  await page.fill('#ed-p2-a4-text', 'Vierter Auftrag');
+  // Stunde 2 per Maus ins Zweite Unterthema ziehen, hinter Stunde 3
+  await ziehe('#g-stunde-s02', '#ed-s-s03', false);
+  const liste = (await page.innerText('.ed-liste')).replace(/[⠿\s]+/g, ' ');
+  assert.match(liste, /^Erstes Unterthema 1\. Stunde 1 \(geändert\) Zweites Unterthema 2\. Stunde 3 3\. Stunde 2 \(geändert\) Drittes Unterthema Viertes Unterthema 4\. Stunde 4 ?$/);
+  assert.match(await page.textContent('#ed-zustand'), /2 Stunden, Reihenfolge der Stunden/);
+  await page.screenshot({ path: out + '/ui-editor.png', fullPage: true });
+  await page.click('#ed-speichern'); await page.waitForTimeout(500);
+  const w = await page.evaluate(() => window.__writes);
+  const pfade = w.map((x) => x[0]);
+  assert.ok(pfade.some((p) => /^faecher\/test\/reihen\/r1\/stunden\/s01\/fassungen\/2\d{3}-/.test(p)), 'Sicherung s01');
+  assert.ok(pfade.some((p) => /^faecher\/test\/reihen\/r1\/fassungen\//.test(p)), 'Sicherung Reihe');
+  const s01 = w.find((x) => x[0] === 'faecher/test/reihen/r1/stunden/s01')[1];
+  assert.deepEqual(s01.phasen.map((p) => p.auftraege.map((a) => a.id)), [['a3', 'a1'], ['a2', 'a4']]);
+  assert.equal(s01.phasen[1].auftraege[0].text, 'Neuer Auftragstext');
+  assert.deepEqual(s01.phasen[0].auftraege[0].symbole, ['edit'], 'unbekannte Felder bleiben');
+  assert.ok(!('id' in s01), 'keine Dokument-ID im Inhalt');
+  const alt = w.find((x) => x[0].startsWith('faecher/test/reihen/r1/stunden/s01/fassungen/'))[1];
+  assert.equal(alt.dokument.phasen[1].auftraege[0].text, 'Auftrag 2');
+  assert.equal(w.find((x) => x[0] === 'faecher/test/reihen/r1/stunden/s02')[1].unterthemaId, 'u2');
+  const reihe = w.find((x) => x[0] === 'faecher/test/reihen/r1')[1];
+  assert.deepEqual(reihe.stunden, ['s01', 's03', 's02', 's04']);
+  assert.match(reihe.aenderungen.at(-1).text, /Reihenfolge/);
+  await page.waitForTimeout(300);
+  assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
+  assert.match(await page.textContent('#ed-fassungen summary'), /\(1\)/);
+  // Konflikt: Datenbank ändert sich nach Beginn des Entwurfs
+  await page.fill('#ed-tagesziel', 'Mein Ziel');
+  await page.evaluate(async () => { const d = await claude.use('db'); const ref = d.doc('faecher/test/reihen/r1/stunden/s01'); const s = await ref.get(); const x = JSON.parse(JSON.stringify(s.data())); x.minuten = 50; await ref.set(x); });
+  await page.waitForTimeout(300);
+  assert.equal(await page.inputValue('#ed-tagesziel'), 'Mein Ziel', 'Entwurf bleibt bei fremder Änderung');
+  const vorher = (await page.evaluate(() => window.__writes)).length;
+  await page.click('#ed-speichern'); await page.waitForTimeout(400);
+  assert.match(await page.textContent('#ed-konflikt'), /Stunde 1/);
+  assert.equal((await page.evaluate(() => window.__writes)).length, vorher, 'nichts geschrieben');
+  await page.click('#ed-trotzdem'); await page.waitForTimeout(400);
+  const w2 = (await page.evaluate(() => window.__writes)).slice(vorher);
+  assert.equal(w2.length, 2); assert.equal(w2[0][1].dokument.minuten, 50); assert.equal(w2[1][1].tagesziel, 'Mein Ziel');
+  // Schmal: Liste, Formular, Vorschau untereinander
+  await page.setViewportSize({ width: 400, height: 900 }); await page.waitForTimeout(200);
+  await page.screenshot({ path: out + '/ui-editor-400.png' });
+  assert.deepEqual(fehler, []); await page.close();
+  // Aus dem Stundendialog in den Editor
+  const d = await seite(store, 'dlg', 'heute', '2026-12-10');
+  await d.page.locator('.sp button.std').first().click(); await d.page.waitForTimeout(200);
+  await d.page.click('#sd-bearbeiten'); await d.page.waitForTimeout(300); assert.match(d.page.url(), /#editor$/);
+  assert.equal(await d.page.locator('.ed-stunden li[aria-current="true"]').count(), 1);
+  assert.deepEqual(d.fehler, []); await d.page.close();
+}
 await browser.close();
 console.log('UI-Test bestanden');

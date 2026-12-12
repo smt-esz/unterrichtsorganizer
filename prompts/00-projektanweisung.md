@@ -72,6 +72,9 @@ NAMEN UND WERTE
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 
+EDITOR DER APP
+Ich bearbeite Stunden und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts.
+
 NACHBEREITUNG (nur auf Zuruf, zum Beispiel "Bereite die Stunde von heute nach")
 Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) und die Abweichungen, schlage die nächste Stunde vor, setze offene Aufträge nach vorn. In den Plan übernimmst du erst nach meiner Bestätigung.
 
