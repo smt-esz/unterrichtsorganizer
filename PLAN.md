@@ -4,29 +4,39 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 11.12.2026.
+Stand: 12.12.2026.
 
-Logik der Reihe geklärt (Konzept, noch kein Code): Jedes Unterthema bekommt eine kurze Leitfrage, mehrere Stunden hängen darunter. Geplantes wird nie gelöscht, sondern als Variante aufbewahrt (Baukasten, die Phase ist der Baustein). Beides steht in `handoff.md`, Abschnitt "Reihenlogik und Baukasten".
+Neu: Editor (Menüpunkt "Editor", auch über "Bearbeiten" im Stundendialog und "Im Editor bearbeiten" in der Reihenansicht). Links die Stunden der Reihe nach Unterthemen, in der Mitte die Felder der Stunde, rechts die Stundenkarten als Vorschau. Phasen, Aufträge (auch in eine andere Phase) und Stunden (auch in ein anderes Unterthema) lassen sich mit Maus oder Finger ziehen oder mit den Pfeiltasten verschieben. Speichern sichert vorher die alte Fassung unter `fassungen/`, frühere Fassungen lassen sich in den Entwurf zurückholen. Leonart hat den Editor noch nicht in der echten App benutzt.
 
-Neu: Stundenkarten (Klick auf eine Stunde im Dashboard zeigt Phasenkarten mit Zeit, Sozialform, Auftrag und Erwartungshorizont nebeneinander, Material, Zeitleiste), Fachfarbe auf Knöpfen, versteckte Prompt-Seite `#prompts`. Ansicht Katalog (Karteikarten in Fachfarbe, Filter Fach und Jahrgang, Reife sichtbar, "Neue Reihe" legt eine Skizze an) und ein Logbuch je Lauf und Tag. "Zuletzt" im Dashboard zeigt, was laut Logbuch gelaufen ist, sonst den Plan mit dem Hinweis "laut Plan". Das Dashboard läuft mit echten Daten: eine Spalte je Lerngruppe, Woche und Tag, Fristen wie in Entwurf A, alle Texte mindestens 7:1 Kontrast. Die Wochenraster aller drei Lerngruppen sind eingetragen. Ab jetzt gilt das Arbeitsprotokoll aus `CLAUDE.md`.
+Weiter gilt: Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Die Logik der Reihe (Leitfragen je Unterthema, Baukasten) ist Konzept in `handoff.md`, noch kein Code.
 
 ## Als Nächstes
 
-Hinweis: Auf Leonarts Wunsch vorgezogen (12.12.2026, "Abweichend vom Plan: Paket 6"). Paket 5a (Tafelfolie, Muster) bleibt offen und steht wieder in der Paketliste.
+Hinweis: Paket 6 (Editor) ist auf Leonarts Wunsch vorgezogen und gebaut. Damit ist wieder Paket 5a dran. Paket 4a (Leitfragen) und Paket 3 (Termine und Fristen) stehen in der Paketliste.
 
-Paket: 6
-Titel: Editor mit Drag and Drop
-Modell: Opus 5.5
+Paket: 5a
+Titel: Tafelfolie, Muster zur Auswahl
+Modell: Sonnet 5.5
 Phase: vor der 1.0
-Umfang: groß
-Ziel: Leonart bearbeitet Stunden einer Reihe in der App, ordnet Phasen, Aufträge und Stunden per Ziehen um und speichert in die Datenbank, ohne dass Früheres verloren geht.
+Umfang: klein
+Ziel: Leonart wählt anhand von Bildern, wie die Tafelfolie aussieht, bevor der Renderer (Paket 5) gebaut wird.
 Punkte:
-- Entschieden (12.12.2026): eigene Ansicht "Editor". Links die Stunden der Reihe nach Unterthemen, Mitte die Felder der Stunde, rechts die Stundenkarten als Vorschau. Die Live-Folie kommt erst mit Paket 5.
-- Ziehen: Phasen in einer Stunde, Aufträge auch zwischen Phasen, Stunden in der Reihe und in ein anderes Unterthema.
-- Speichern: überschreibt das Dokument, legt aber vorher die alte Fassung als Kopie unter `.../fassungen/<zeit>` ab. Passt später zum Baukasten (4b).
+- Erledigt: drei Richtungen (A Leise, B Karten, C Spalte) je in Religion und Englisch als Screenshots, dazu Reihensymbole (Ring, Weg, Pflanze), Unterpunkt-Stile, Schriftvergleich. Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`.
+- Entschieden (11.12.2026, vorläufig, "erstmal festhalten"): Richtung A Leise, Reihensymbol Ring. Damit gehören Serif-Titel, a) b) c) und Fußzeile mit Leitfrage zu A; ob Leonart das so übernimmt, ist nicht ausdrücklich bestätigt.
+- Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A. Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
+- Danach die Entscheidung in `handoff.md` festhalten und Paket 5 darauf aufbauen. Paket 5 ersetzt dann auch die Vorschau im Editor durch die Live-Folie.
 Abnahme:
-- Leonart ändert in der echten App eine Stunde, ordnet um und speichert. Die alte Fassung ist zurückholbar.
-- Kontrast mindestens 7:1, Ziehen geht mit Maus und Finger, Umordnen geht auch ohne Ziehen.
+- Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
+- Kontrast der gewählten Richtung mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
+
+## Paket 6 (vorgezogen): Editor mit Drag and Drop
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+
+- Ansicht "Editor": Reihe wählen, Stunde links anklicken, Felder in der Mitte (Titel, Tagesziel, Minuten, Unterthema, je Phase Phasenart, Titel, Sozialform, Minuten, Aufträge mit Erwartungshorizont und Ebene, Material, Differenzierung, Vertiefung, Gedanken, private Notiz). Rechts die Stundenkarten.
+- Ziehen am Griff (sechs Punkte) mit Maus oder Finger, oder Griff anwählen und Pfeiltasten. "Rückgängig" nimmt Schritte zurück, "Verwerfen" alles Ungespeicherte.
+- Speichern prüft Pflichtfelder (zum Beispiel Auftrag ohne Text), sichert die alte Fassung und schreibt dann. Hat das Fachprojekt das Dokument inzwischen geändert, fragt der Editor nach.
+- Nicht enthalten: neue Stunden anlegen oder Stunden aus der Reihe nehmen, Unterthemen bearbeiten, Folien. Live-Folie kommt mit Paket 5.
 
 ## Paket 3a (vorgezogen): Stundenkarten, Farben, Prompt-Seite
 
@@ -46,7 +56,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | 4a | Leitfragen je Unterthema | Feld `leitfrage` je Unterthema, mehrere Stunden darunter, Reihenansicht, Roter Faden je Unterthema, Regel in `prompts/00-projektanweisung.md`. Umgliederung Wirklichkeit und Wahrheit erst nach gemeinsamer Planung. Details im Abschnitt Paket 4a von handoff.md, Konzept "Reihenlogik und Baukasten". | Sonnet 5.5 | vor der 1.0 | klein |
 | 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
 | 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B, Gestaltungsregeln von Leonart (handoff.md, Abschnitt "Tafelfolie: Gestaltungsregeln"): Kopf mit Tagesthema, Folientitel, Aufgaben (Symbol, Nummer, Aufgabe), Tagesziel sichtbar, Fußzeile mit Leitfrage als Roter Faden, Fachfarbe, freundliche Schrift, Reihensymbol das über die Stunden wächst. Zuerst zwei bis drei Muster zur Auswahl, dann der Renderer. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket). Setzt Paket 4a (Leitfragen) voraus. | Opus 5.5 | vor der 1.0 | groß |
-| 5a | Tafelfolie, Muster zur Auswahl | Erledigt: drei Richtungen als Screenshots (Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`). Vorläufig entschieden (11.12.2026): Richtung A Leise, Reihensymbol Ring. Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A, Entscheidung in handoff.md festhalten, Kontrast prüfen. | Sonnet 5.5 | vor der 1.0 | klein |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
@@ -55,6 +64,9 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
+- [ ] Religion GK 11: In s01 bis s03 sind die Auftrags-IDs nur je Phase eindeutig (a1 in jeder Phase), die Projektanweisung verlangt Eindeutigkeit je Stunde. Soll das Reli-Projekt die IDs neu vergeben (bricht keine Logbuch-Einträge, dort stehen noch keine Aufträge), oder lassen wir es so? Der Editor speichert trotzdem.
+- [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen, Stunden aus der Reihe nehmen (archivieren) und Unterthemen bearbeiten? Bisher macht das das Fachprojekt.
 - [ ] Tafelfolie, Fußzeile: nur die Leitfrage des aktuellen Unterthemas, oder zusätzlich die Kapselreihe der Unterthemen aus der bisherigen Entscheidung?
 - [ ] Tafelfolie, Schrift: Die bisherige Festlegung (Georgia fett, Kapitälchen) wirkt auf Leonart zu schwer. Muster mit leichterem Titel zur Auswahl in Paket 5, einverstanden?
 - [ ] Reihensymbol: ein einfaches Linienbild in Fachfarbe, das in Etappen entsteht, oder eine eigene Idee je Reihe? Wo sitzt es (Fußzeile, Kopf)? Wer liefert es, und woran bemisst sich der Fortschritt (erledigte Aufträge der Reihe)?
@@ -86,6 +98,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 12.12.2026 · Paket 6: Editor mit Ziehen für Stunden, Phasen und Aufträge, Vorschau als Stundenkarten, Speichern mit Sicherung der alten Fassung und Konfliktprüfung. Vorgezogen auf Leonarts Wunsch
 - 11.12.2026 · Paket 3a: Stundenkarten mit Phasenart, Zeit, Sozialform, Erwartungshorizont und Material, Fachfarbe auf Knöpfen, Prompt-Seite `#prompts` mit sechs Prompts je Lerngruppe, neues Feld `phasentyp`
 - 11.12.2026 · Paket 4: Katalog mit Filter nach Entwurf C (Karteikarten, Fach und Jahrgang, Reife, Läufe sichtbar, Reihe als Skizze anlegen) und Logbuch je Lauf und Tag, "Zuletzt" im Dashboard folgt dem Logbuch. Vorgezogen auf Leonarts Wunsch
 - 11.12.2026 · Arbeitsprotokoll für alle Chats: CLAUDE.md, PLAN.md als einzige Quelle, Arbeitsstand wird aus PLAN.md gebaut
