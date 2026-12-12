@@ -6,29 +6,29 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 Stand: 12.12.2026.
 
-Neu: Leitfragen je Unterthema. Die Leitfrage ist der Name des Unterthemas und steht in Reihenansicht, Folie "Wo sind wir?", Dashboard-Karte, Stundendialog, Katalog und Editor, ohne Leitfrage springt der Titel ein. Im Editor gibt es den Bereich "Unterthemen und Leitfragen" (bearbeiten, anlegen, umordnen, ins Archiv legen, zurückholen). Religion "Wirklichkeit und Wahrheit" ist in der echten Datenbank unter vier Leitfragen umgegliedert, die alte Fassung ist gesichert.
+Die Gestaltung der Tafelfolie ist entschieden (Paket 5a): Richtung A Leise mit Reihensymbol Ring, Source Serif 4 im Titel. Oben steht die Frage der Stunde, in der Fußzeile die Leitfrage des Unterthemas und daneben die Einordnung in der Reihe. Unterpunkte gibt es als a) b) c), 1. 2. 3. oder Bullets, je Aufgabe wählbar. Muster stehen in `entwuerfe/tafel.html`.
 
-Weiter gilt: Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen erst am Ende mit Paket 12 (Fachprojekte auf die Struktur umstellen).
+Weiter gilt: Leitfragen je Unterthema (Paket 4a), Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen erst am Ende mit Paket 12.
 
 ## Als Nächstes
 
-Hinweis: Paket 4a (Leitfragen) ist auf Leonarts Wunsch vorgezogen und gebaut. Damit ist wieder Paket 5a dran. Paket 5 (Renderer) hat jetzt die Leitfragen, die es für die Fußzeile braucht.
-
-Paket: 5a
-Titel: Tafelfolie, Muster zur Auswahl
-Modell: Sonnet 5.5
+Paket: 5
+Titel: Tafelfolien-Renderer
+Modell: Opus 5.5
 Phase: vor der 1.0
-Umfang: klein
-Ziel: Leonart wählt anhand von Bildern, wie die Tafelfolie aussieht, bevor der Renderer (Paket 5) gebaut wird.
+Umfang: groß
+Ziel: Die Tafelfolie wird aus den Stundendaten gerendert, im Stil von Muster A (`entwuerfe/tafel-vorlage.html`, Funktion `muster`), und ersetzt die Vorschau im Editor.
 Punkte:
-- Erledigt: drei Richtungen (A Leise, B Karten, C Spalte) je in Religion und Englisch als Screenshots, dazu Reihensymbole (Ring, Weg, Pflanze), Unterpunkt-Stile, Schriftvergleich. Quelle `entwuerfe/tafel-vorlage.html`, Bau `node tools/build-tafelmuster.mjs`.
-- Entschieden (11.12.2026, vorläufig, "erstmal festhalten"): Richtung A Leise, Reihensymbol Ring. Damit gehören Serif-Titel, a) b) c) und Fußzeile mit Leitfrage zu A; ob Leonart das so übernimmt, ist nicht ausdrücklich bestätigt.
-- Stand 12.12.2026: Sitzung ohne Änderung am Muster. Die Religion-Leitfrage im Muster ("Wie nehmen wir wahr?") stimmt schon mit der echten überein. Das Paket wartet auf Leonarts Antwort.
-- Offen: Schrift, Unterpunkt-Stil und Fußzeile bestätigen, Feinheiten an A. Die Muster zeigen noch Beispiel-Leitfragen, für Religion gibt es jetzt echte (Wie nehmen wir wahr? und so weiter). Danach nachbessern und als Artifact veröffentlichen, falls er die Muster am Bildschirm sehen will.
-- Danach die Entscheidung in `handoff.md` festhalten und Paket 5 darauf aufbauen. Paket 5 ersetzt dann auch die Vorschau im Editor durch die Live-Folie.
+- Entschieden von Leonart (12.12.2026): Richtung A, Ring, Source Serif 4 im Titel, Source Sans 3 im Text.
+- Kopf: die Frage der Stunde ganz oben ("Unsere Frage heute"), darunter Folientitel und Sozialform mit Minuten, dann die Aufgaben (Symbol, Nummer, Aufgabe), dann das Tagesziel.
+- Unterpunkte je Aufgabe mit Stil `abc`, `num` oder `punkt`. Alle drei müssen im Datenmodell und im Editor wählbar sein.
+- Fußzeile: links die Leitfrage des Unterthemas, daneben die Einordnung in der Reihe (Reihenname, "Stunde x von y", Kapselreihe der Unterthemen mit dem aktuellen markiert), rechts der Ring. Fortschritt des Rings: erledigte Aufträge der Reihe.
+- Neue Felder, vor dem Bau klären: `frage` je Stunde (Frage der Stunde), `stil` und `unterpunkte[]` je Auftrag. Fehlt `frage`, springt der Titel ein.
+- Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket): zuerst Aufgabenfolie und "Wo sind wir", die anderen danach.
 Abnahme:
-- Leonart hat Richtung, Schrift und Reihensymbol gewählt oder Änderungen benannt
-- Kontrast der gewählten Richtung mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
+- Aufgabenfolie einer echten Stunde in Religion und Englisch sieht aus wie Muster A
+- Kontrast mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
+- Editor zeigt die Live-Folie statt der Stundenkarten
 
 ## Paket 4a (vorgezogen): Leitfragen je Unterthema
 
@@ -64,7 +64,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
 | 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
-| 5 | Tafelfolien-Renderer | Layout zwischen Entwurf A und B, Gestaltungsregeln von Leonart (handoff.md, Abschnitt "Tafelfolie: Gestaltungsregeln"): Kopf mit Tagesthema, Folientitel, Aufgaben (Symbol, Nummer, Aufgabe), Tagesziel sichtbar, Fußzeile mit Leitfrage als Roter Faden, Fachfarbe, freundliche Schrift, Reihensymbol das über die Stunden wächst. Zuerst zwei bis drei Muster zur Auswahl, dann der Renderer. Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket). Setzt Paket 4a (Leitfragen) voraus. | Opus 5.5 | vor der 1.0 | groß |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
@@ -74,12 +73,11 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Tafelfolie: Soll das Tagesthema (bisher klein oben) ganz entfallen, weil jetzt die Frage der Stunde oben steht? Muster A zeigt es nicht mehr. Und wer formuliert die Frage der Stunde, das Fachprojekt?
+- [ ] Tafelfolie, Muster A in `entwuerfe/tafel.html` ansehen: stimmt die Fußzeile (Leitfrage links, Einordnung mit Kapseln daneben)?
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
-- [ ] Tafelfolie, Fußzeile: nur die Leitfrage des aktuellen Unterthemas, oder zusätzlich die Kapselreihe der Unterthemen aus der bisherigen Entscheidung?
-- [ ] Tafelfolie, Schrift: Die bisherige Festlegung (Georgia fett, Kapitälchen) wirkt auf Leonart zu schwer. Muster mit leichterem Titel zur Auswahl in Paket 5, einverstanden?
-- [ ] Reihensymbol: ein einfaches Linienbild in Fachfarbe, das in Etappen entsteht, oder eine eigene Idee je Reihe? Wo sitzt es (Fußzeile, Kopf)? Wer liefert es, und woran bemisst sich der Fortschritt (erledigte Aufträge der Reihe)?
 - [ ] Tagesziel: auf jeder Folie sichtbar oder nur auf der Zielfolie und der Aufgabenfolie?
 - [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
 - [ ] Baukasten: Wie sollen Aufträge innerhalb einer Phase tauschbar sein (einzeln wählbar oder nur ganze Phasenvarianten)? Bisher entschieden: Baustein ist die Phase
@@ -106,6 +104,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 12.12.2026 · Paket 5a: Tafelfolie entschieden: Richtung A Leise, Ring, Source Serif 4, Unterpunkte a) / 1. / Bullets je Aufgabe, Frage der Stunde oben, Fußzeile mit Leitfrage und Einordnung in der Reihe. Muster A entsprechend überarbeitet
 - 12.12.2026 · Paket 4a: Leitfragen je Unterthema in allen Ansichten, Unterthemen im Editor (Archiv statt Löschen), Reli-Reihe "Wirklichkeit und Wahrheit" unter vier Leitfragen umgegliedert. Vorgezogen auf Leonarts Wunsch. Dazu behoben: Klick direkt nach dem Tippen ging im Editor verloren
 - 12.12.2026 · Paket 6: Editor mit Ziehen für Stunden, Phasen und Aufträge, Vorschau als Stundenkarten, Speichern mit Sicherung der alten Fassung und Konfliktprüfung. Vorgezogen auf Leonarts Wunsch
 - 11.12.2026 · Paket 3a: Stundenkarten mit Phasenart, Zeit, Sozialform, Erwartungshorizont und Material, Fachfarbe auf Knöpfen, Prompt-Seite `#prompts` mit sechs Prompts je Lerngruppe, neues Feld `phasentyp`

@@ -482,3 +482,11 @@ Entscheidung zu Paket 5a (11.12.2026, vorläufig): Leonart hat Richtung A (Leise
 ## Paket 5a: Stand der Rückfrage (12.12.2026)
 
 Sitzung zu Paket 5a ohne Bau. Geprüft: `node --test test/core.test.mjs` (56 bestanden), `node tools/build.mjs`, `node test/ui.mjs`, `node tools/build-tafelmuster.mjs` (keine Änderung an `entwuerfe/tafel.html`). Nicht geprüft: Kontrast der Muster, `.daten/store.json` fehlt in dieser Sitzung. Befund: Die Religion-Leitfrage im Muster entspricht der echten Leitfrage des Unterthemas. Es fehlt Leonarts Bestätigung zu Schrift, Unterpunkt-Stil und Fußzeile, ohne die Paket 5 nicht sinnvoll beginnt.
+
+## Paket 5a: Entscheidung abgeschlossen (12.12.2026)
+
+Leonart hat entschieden: Richtung A (Leise) mit Reihensymbol Ring, Schrift wie im Muster (Source Serif 4 im Titel). Unterpunkte sind je Aufgabe als a) b) c), 1. 2. 3. oder Bullet Points wählbar, alle drei sollen immer verfügbar sein. Oben steht die Frage der Stunde ("Was ist unsere Frage heute?"). Die Fußzeile zeigt die Leitfrage des Unterthemas und daneben die Einordnung in der Reihe, damit klar ist, wo man heute steht.
+
+Umsetzung im Muster: `entwuerfe/tafel-vorlage.html`, Funktion `muster`, Ergebnis `entwuerfe/tafel.html` (Muster B und C blieben als Vergleich unverändert). Einordnung als Reihenname, "Stunde x von y" und Kapselreihe der Unterthemen mit dem aktuellen markiert. Ich habe das als Lesart von "Einordnung innerhalb der Unterrichtsreihe" genommen, das ist nicht ausdrücklich bestätigt. Ebenso offen: ob das Tagesthema entfällt (im Muster A ersetzt die Frage der Stunde es oben). Die Fragen der Stunde und Fortschritt im Muster sind Beispiele, keine Daten. Neue Felder fürs Datenmodell, noch nicht angelegt: `frage` je Stunde, `stil` und `unterpunkte[]` je Auftrag.
+
+Geprüft: Screenshots in Chromium, 1280 px breit, Religion und Englisch, nichts abgeschnitten. Nicht geprüft: Kontrast der Muster (`test/kontrast.cjs` kennt nur die App), Tafel-Laptop, Projektor, Reihenfolge der Kapseln bei langen Unterthemanamen.

@@ -32,29 +32,38 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
 .thema { font-size:1.6cqw; color:var(--mut); letter-spacing:.01em; }
 
 /* ---- Muster A: Leise ---- */
-.a { background:#fdfcfa; padding:3.4cqw 5cqw 0 5cqw; display:grid; grid-template-rows:auto auto auto 1fr auto auto; }
+.a { background:#fdfcfa; padding:2.2cqw 5cqw 0 5cqw; display:grid; grid-template-rows:auto auto auto 1fr auto auto; }
 .a .kopf { display:flex; justify-content:space-between; align-items:baseline; }
 .a .thema::before { content:""; display:inline-block; width:.9cqw; height:.9cqw; border-radius:50%; background:var(--f); margin-right:.9cqw; vertical-align:.1cqw; }
-.a h3 { font:400 4cqw/1.15 var(--serif); margin:1.6cqw 0 0; }
-.a h3::after { content:""; display:block; width:5cqw; height:.35cqw; border-radius:.2cqw; background:var(--f); margin-top:1cqw; }
-.a .meta { display:flex; align-items:center; gap:.8cqw; margin:1.4cqw 0 0; font-size:1.6cqw; color:var(--mut); }
+.a h3 { font:400 3.2cqw/1.1 var(--serif); margin:.7cqw 0 0; }
+.a h3::after { content:""; display:block; width:5cqw; height:.35cqw; border-radius:.2cqw; background:var(--f); margin-top:.7cqw; }
+.a .meta { display:flex; align-items:center; gap:.8cqw; margin:.9cqw 0 0; font-size:1.6cqw; color:var(--mut); }
 .a .meta svg.ic { width:2.2cqw; height:2.2cqw; color:var(--fd); }
-.a .aufgaben { margin-top:2.2cqw; display:grid; gap:2cqw; align-content:start; }
+.a .aufgaben { margin-top:1cqw; display:grid; gap:.9cqw; align-content:start; }
 .a .aufgaben > li { display:grid; grid-template-columns:8.4cqw 4cqw 1fr; align-items:start; column-gap:.6cqw; }
 .a .syms { align-self:start; margin-top:.3cqw; }
-.a .nr { font:400 3.4cqw/1.12 var(--serif); color:var(--fd); }
-.a .txt { font-size:2.5cqw; line-height:1.3; }
-.a .unter { margin-top:.7cqw; display:grid; gap:.3cqw; font-size:2.2cqw; color:var(--mut); counter-reset:u; }
+.a .nr { font:400 3cqw/1.12 var(--serif); color:var(--fd); }
+.a .txt { font-size:2.2cqw; line-height:1.25; }
+.a .unter { margin-top:.4cqw; display:grid; gap:.1cqw; font-size:1.9cqw; color:var(--mut); counter-reset:u; }
 .a .unter li { counter-increment:u; display:flex; gap:1cqw; }
 .a .unter li::before { content:counter(u,lower-alpha) ")"; color:var(--fd); font-weight:600; min-width:2.2cqw; }
-.a .ziel { margin:0 0 2cqw; padding:1.2cqw 2cqw; border-radius:1.2cqw; background:var(--hell); display:flex; gap:1.6cqw; align-items:baseline; font-size:2.1cqw; line-height:1.3; }
+.a .unter.num li::before { content:counter(u) "."; }
+.a .unter.punkt li::before { content:""; width:.7cqw; height:.7cqw; min-width:.7cqw; border-radius:50%; background:var(--f); margin:1.1cqw .75cqw 0 .7cqw; }
+.a .kopf .frage { font:italic 400 2.4cqw/1.2 var(--serif); color:var(--ink); }
+.a .kopf .frage small { display:block; font:400 1.35cqw var(--sans); font-style:normal; color:var(--mut); margin-bottom:.3cqw; }
+.a .fuss .einordnung { flex:1.2; display:flex; flex-direction:column; gap:.5cqw; border-left:1px solid var(--rand); padding-left:2cqw; }
+.a .fuss .einordnung .lab b { color:var(--ink); font-weight:600; }
+.a .fuss .kapseln { display:flex; gap:.6cqw; }
+.a .fuss .kapseln span { font-size:1.35cqw; padding:.25cqw .9cqw; border-radius:99px; border:1px solid var(--rand); color:var(--mut); }
+.a .fuss .kapseln span.hier { background:var(--hell); border-color:var(--fd); color:var(--ink); font-weight:600; }
+.a .ziel { margin:0 0 1cqw; padding:.8cqw 2cqw; border-radius:1.2cqw; background:var(--hell); display:flex; gap:1.6cqw; align-items:baseline; font-size:2.1cqw; line-height:1.3; }
 .a .ziel b { font-weight:600; color:var(--fd); white-space:nowrap; }
-.a .fuss { border-top:1px solid var(--rand); margin:0 -5cqw; padding:1.3cqw 5cqw; display:flex; align-items:center; gap:2cqw; min-height:7.6cqw; }
+.a .fuss { border-top:1px solid var(--rand); margin:0 -5cqw; padding:.9cqw 5cqw; display:flex; align-items:center; gap:2cqw; }
 .a .fuss .leit { flex:1; display:flex; flex-direction:column; }
 .a .fuss .lab { font-size:1.35cqw; color:var(--mut); }
-.a .fuss q { quotes:none; font:italic 400 2.9cqw/1.2 var(--serif); color:var(--ink); }
+.a .fuss q { quotes:none; font:italic 400 2.5cqw/1.2 var(--serif); color:var(--ink); }
 .a .fuss .reihe { text-align:right; font-size:1.4cqw; color:var(--mut); line-height:1.25; }
-.a .fuss svg.rs { width:5.2cqw; height:5.2cqw; flex:none; }
+.a .fuss svg.rs { width:4.6cqw; height:4.6cqw; flex:none; }
 
 /* ---- Muster B: Karten ---- */
 .b { background:var(--hell); padding:3cqw 4.2cqw 0 4.2cqw; display:grid; grid-template-rows:auto auto auto 1fr auto; }
@@ -168,10 +177,11 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
       reihe: 'Wirklichkeit und Wahrheit', thema: 'Konstruktivismus bei Gerhard Roth', titel: 'Konstruktivismus ordnen',
       sf: 'Gruppenarbeit', sfIcon: 'groups', min: '30 min',
       ziel: 'Du fasst die Grundannahmen des Konstruktivismus zusammen und beurteilst, was sie für den Wahrheitsbegriff bedeuten.',
-      leit: 'Wie nehmen wir wahr?', unter: ['Wahrnehmung', 'Naturwissenschaft', 'Glaube, Wissen', 'Schöpfung'], aktUt: 0, fuell: 0.5, p: 2 / 7,
+      frage: 'Was prägt unsere Wahrnehmung?', stunde: 'Stunde 2 von 7', leit: 'Wie nehmen wir wahr?', unter: ['Wahrnehmung', 'Naturwissenschaft', 'Glaube, Wissen', 'Schöpfung'], aktUt: 0, fuell: 0.5, p: 2 / 7,
       aufgaben: [
-        { sym: ['category', 'edit'], text: 'Erstellt eine Übersicht zum Konstruktivismus:', unter: ['die Grundannahmen', 'ein Beispiel aus der Wahrnehmung', 'eine Folge für den Wahrheitsbegriff'] },
-        { sym: ['forum'], text: 'Prüft den Einwand: Wenn alles Konstruktion ist, kann man sich dann überhaupt irren?' },
+        { sym: ['category', 'edit'], text: 'Erstellt eine Übersicht zum Konstruktivismus:', stil: 'abc', unter: ['die Grundannahmen', 'ein Beispiel aus der Wahrnehmung', 'eine Folge für den Wahrheitsbegriff'] },
+        { sym: ['forum'], text: 'Prüft den Einwand: Wenn alles Konstruktion ist, kann man sich dann überhaupt irren?', stil: 'num', unter: ['Sammelt Argumente dafür', 'Sammelt Argumente dagegen'] },
+        { sym: ['edit'], text: 'Haltet fest, was ihr mitnehmt:', stil: 'punkt', unter: ['ein Satz zur Wahrnehmung', 'eine offene Frage'] },
       ],
     },
     en: {
@@ -179,11 +189,11 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
       reihe: 'Individual and Society', thema: 'Born a Crime: apartheid context and comprehension', titel: 'Reading and comprehension',
       sf: 'Individual work', sfIcon: 'menu_book', min: '30 min',
       ziel: 'I can explain how apartheid sorted people into categories and why Trevor Noah\'s birth was illegal.',
-      leit: 'Who decides who I am?', unter: ['Identity', 'Utopia', 'Imposed', 'Normalcy'], aktUt: 2, fuell: 0.4, p: 3 / 7,
+      frage: 'Why was Trevor Noah\'s birth a crime?', stunde: 'Lesson 3 of 7', leit: 'Who decides who I am?', unter: ['Identity', 'Utopia', 'Imposed', 'Normalcy'], aktUt: 2, fuell: 0.4, p: 3 / 7,
       aufgaben: [
         { sym: ['menu_book', 'search'], text: 'Read the excerpt. Mark where Noah shows how people were put into categories.' },
-        { sym: ['edit'], text: 'Answer the comprehension questions in full sentences.' },
-        { sym: ['psychology'], text: 'Explain in two sentences why the title Born a Crime fits.' },
+        { sym: ['edit'], text: 'Answer the comprehension questions in full sentences.', stil: 'num', unter: ['Who was Trevor Noah\'s mother?', 'Why was he hidden?'] },
+        { sym: ['psychology'], text: 'Explain why the title Born a Crime fits.', stil: 'abc', unter: ['in the book', 'in apartheid law'] },
       ],
     },
   };
@@ -241,19 +251,19 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
   }
 
   const datumKopf = (F) => '<span class="datum">' + esc(F.datum) + '</span>';
-  const unterListe = (a) => a.unter ? '<ol class="unter">' + a.unter.map((u) => '<li>' + esc(u) + '</li>').join('') + '</ol>' : '';
+  const unterListe = (a) => a.unter ? '<ol class="unter ' + (a.stil || '') + '">' + a.unter.map((u) => '<li>' + esc(u) + '</li>').join('') + '</ol>' : '';
   const aufgabe = (a, i) => '<li>' + syms(a.sym) + '<span class="nr">' + (i + 1) + '.</span><div class="txt">' + esc(a.text) + unterListe(a) + '</div></li>';
   const meta = (F) => '<div class="meta">' + ic(F.sfIcon) + '<span>' + esc(F.sf) + ' · ' + esc(F.min) + '</span></div>';
 
   function muster(a, F) {
-    const k = '<span class="thema">' + esc(F.thema) + '</span>';
+    const kap = F.unter.map((u, i) => '<span' + (i === F.aktUt ? ' class="hier"' : '') + '>' + esc(u) + '</span>').join('');
     return '<div class="folie a ' + F.cls + '" role="img" aria-label="Muster A, ' + F.fachname + '">' +
-      '<div class="kopf">' + k + datumKopf(F) + '</div>' +
+      '<div class="kopf"><div class="frage"><small>' + esc(F.cls === 'reli' ? 'Unsere Frage heute' : 'Our question today') + '</small>' + esc(F.frage) + '</div>' + datumKopf(F) + '</div>' +
       '<h3>' + esc(F.titel) + '</h3>' + meta(F) +
       '<ol class="aufgaben">' + F.aufgaben.map(aufgabe).join('') + '</ol>' +
       '<div class="ziel"><b>' + esc(F.zielLab) + '</b><span>' + esc(F.ziel) + '</span></div>' +
       '<div class="fuss"><div class="leit"><span class="lab">' + esc(F.leitLab) + '</span><q>' + esc(F.leit) + '</q></div>' +
-      '<div class="reihe">' + esc(F.reihe) + '</div>' + ring(F.p) + '</div></div>';
+      '<div class="einordnung"><span class="lab">' + esc(F.reihe) + ' · <b>' + esc(F.stunde) + '</b></span><div class="kapseln">' + kap + '</div></div>' + ring(F.p) + '</div></div>';
   }
   function musterB(F) {
     const kap = F.unter.map((u, i) => i < F.aktUt ? '<span class="kap vor"><span>' + esc(u) + '</span></span>' :
@@ -281,7 +291,7 @@ p.hinweis { margin:0 0 14px; color:var(--mut); max-width:70ch; }
   }
 
   const NAMEN = [
-    ['a', 'Muster A: Leise', 'Heller Grund, nur eine feine Linie und kleine Punkte in der Fachfarbe. Titel in Source Serif 4, nicht fett. Unterpunkte als a) b) c). Reihensymbol: Ring.', (F) => muster('a', F)],
+    ['a', 'Muster A: Leise', 'Heller Grund, nur eine feine Linie und kleine Punkte in der Fachfarbe. Titel in Source Serif 4, nicht fett. Unterpunkte wahlweise a) b) c), 1. 2. 3. oder Bullets, je Aufgabe. Oben die Frage der Stunde, Fußzeile mit Leitfrage des Unterthemas und Einordnung in der Reihe. Reihensymbol: Ring. Stand 12.12.2026 nach Leonarts Entscheidung.', (F) => muster('a', F)],
     ['b', 'Muster B: Karten', 'Zart getönter Grund, jede Aufgabe auf einer weißen Karte, Nummer im Kreis. Titel in Source Sans 3 halbfett. Fußzeile mit Leitfrage und der Kapselreihe der Unterthemen. Unterpunkte als Bullets. Reihensymbol: Weg.', musterB],
     ['c', 'Muster C: Spalte', 'Links eine schmale Spalte mit Tagesthema, Tagesziel und Reihensymbol, rechts Titel und Aufgaben. Fußzeile als Streifen in der Fachfarbe. Titel in Fraunces. Unterpunkte als I. II. III. Reihensymbol: Pflanze.', musterC],
   ];
