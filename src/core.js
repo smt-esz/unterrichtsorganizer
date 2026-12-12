@@ -163,6 +163,7 @@
     if (!isS(d.unterthemaId)) m.f('unterthemaId', 'fehlt');
     else if (utIds && !utIds.includes(d.unterthemaId)) m.f('unterthemaId', '"' + d.unterthemaId + '" kommt in der Reihe nicht vor');
     if (!isS(d.tagesziel)) m.w('tagesziel', 'fehlt');
+    if (d.frage !== undefined && typeof d.frage !== 'string') m.f('frage', 'muss ein Text sein');
     if (!isN(d.minuten) || d.minuten <= 0) m.f('minuten', 'muss positive Zahl sein');
 
     if (!isA(d.phasen)) { m.f('phasen', 'fehlt oder ist keine Liste'); return m.liste; }
@@ -187,6 +188,8 @@
         if (!isS(a.text)) m.f(pa + '.text', 'fehlt');
         if (a.ebene !== 1 && a.ebene !== 2) m.f(pa + '.ebene', 'muss 1 oder 2 sein');
         if (a.symbole !== undefined) strings(a.symbole, pa + '.symbole', m);
+        if (a.unterpunkte !== undefined) strings(a.unterpunkte, pa + '.unterpunkte', m);
+        if (a.stil !== undefined && !STILE.some((x) => x.id === a.stil)) m.w(pa + '.stil', '"' + a.stil + '" ist unbekannt, erlaubt: ' + STILE.map((x) => x.id).join(', '));
         if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
       });
       if (p.folien !== undefined) {
@@ -622,6 +625,8 @@
     { id: 'einstieg', text: 'Einstieg' }, { id: 'erarbeitung', text: 'Erarbeitung' }, { id: 'sicherung', text: 'Sicherung' },
     { id: 'vertiefung', text: 'Vertiefung' }, { id: 'transfer', text: 'Transfer' }, { id: 'abschluss', text: 'Abschluss' },
   ];
+  // Unterpunkte eines Auftrags: Zählweise je Auftrag. Ohne Angabe gilt abc.
+  const STILE = [{ id: 'abc', text: 'a) b) c)' }, { id: 'num', text: '1. 2. 3.' }, { id: 'punkt', text: 'Bullet Points' }];
   function phasenTyp(p) {
     const t = PHASENTYPEN.find((x) => p && x.id === p.phasentyp);
     return t ? t.text : '';
@@ -710,7 +715,8 @@
     const n = kopie(s);
     const zahl = (v) => { const x = Number(String(v).replace(',', '.')); return Number.isFinite(x) ? x : v; };
     if (n.minuten !== undefined) n.minuten = zahl(n.minuten);
-    ['titel', 'tagesziel'].forEach((k) => { if (typeof n[k] === 'string') n[k] = n[k].trim(); });
+    ['titel', 'tagesziel', 'frage'].forEach((k) => { if (typeof n[k] === 'string') n[k] = n[k].trim(); });
+    if (n.frage === '') delete n.frage;
     (n.phasen || []).forEach((p) => {
       if (p.minuten !== undefined) p.minuten = zahl(p.minuten);
       ['titel', 'sozialform'].forEach((k) => { if (typeof p[k] === 'string') p[k] = p[k].trim(); });
@@ -722,6 +728,11 @@
         if (typeof a.text === 'string') a.text = a.text.trim();
         if (typeof a.erwartungshorizont === 'string') a.erwartungshorizont = a.erwartungshorizont.trim();
         a.ebene = Number(a.ebene) === 2 ? 2 : 1;
+        if (Array.isArray(a.unterpunkte)) {
+          a.unterpunkte = a.unterpunkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
+          if (!a.unterpunkte.length) delete a.unterpunkte;
+        }
+        if (a.stil === '') delete a.stil;
       });
     });
     return n;
@@ -757,7 +768,68 @@
     }).join(', ');
   }
 
+  // ---- Tafelfolie (Paket 5) ---------------------------------------------------------
+
+  const SOZIAL_EN = { Plenum: 'Whole class', Einzelarbeit: 'Individual work', Partnerarbeit: 'Pair work', Gruppenarbeit: 'Group work' };
+  const SOZIAL_SYMBOL = { Plenum: 'forum', Einzelarbeit: 'edit', Partnerarbeit: 'groups', Gruppenarbeit: 'groups' };
+  const TAFEL_TEXTE = {
+    de: { frage: 'Unsere Frage heute', ziel: 'Tagesziel', leit: 'Wir gehen der Frage nach', wo: 'Wo sind wir?' },
+    en: { frage: 'Our question today', ziel: 'Today\'s goal', leit: 'We are asking', wo: 'Where are we?' },
+  };
+  const txt = (v) => (typeof v === 'string' ? v.trim() : '');
+  // Stand in der Reihe für die Fußzeile, wenn die Klasse bei Stunde sid steht.
+  // Ohne Lauf (Vorschau): Aufträge früherer Stunden gelten als erledigt, wie bei UO.faden.
+  // fortschritt (Ring) = erledigte Aufträge der Reihe / alle Aufträge der Reihe.
+  function tafelEinordnung(reihe, stunden, sid) {
+    const weg = lernweg(reihe, stunden);
+    const pos = weg.unterthemen.flatMap((u) => u.stunden.map((s) => s.id)).indexOf(sid);
+    return einordnung(reihe, weg, pos >= 0 ? faden(weg, pos) : null);
+  }
+  // Dasselbe aus einem fertigen Lernweg und Faden (Reihenansicht mit Positionsregler).
+  function einordnung(reihe, weg, fz) {
+    const flach = weg.unterthemen.flatMap((u) => u.stunden);
+    const alle = flach.reduce((a, s) => a + s.auftraege, 0);
+    const vorher = fz ? flach.slice(0, fz.position).reduce((a, s) => a + s.auftraege, 0) : 0;
+    const akt = fz ? weg.unterthemen[fz.aktuell] : null;
+    return {
+      reihe: txt(reihe.titel),
+      leitfrage: akt ? utName(akt) : '',
+      pillen: weg.unterthemen.map((u, i) => ({ id: u.id, name: txt(u.kurzname) || utName(u),
+        zustand: !fz ? 'nach' : i < fz.aktuell ? 'vor' : i === fz.aktuell ? 'hier' : 'nach', fuell: fz && i === fz.aktuell ? fz.fuellstand : 0 })),
+      fortschritt: alle > 0 ? vorher / alle : 0,
+      aktuell: fz ? fz.aktuell : -1,
+      unterthemen: weg.unterthemen.map((u) => utName(u)),
+    };
+  }
+  // Alles, was die Aufgabenfolie einer Phase zeigt. Nur Schülerdaten: kein Erwartungshorizont, keine Notizen.
+  // o = { stunde, sid, phaseId?, reihe, stunden, sprache: 'de'|'en', heute: 'JJJJ-MM-TT' }
+  function tafelDaten(o) {
+    const s = o.stunde || {}, en = o.sprache === 'en', T = TAFEL_TEXTE[en ? 'en' : 'de'];
+    const phasen = (s.phasen || []).filter(isO);
+    const phase = phasen.find((p) => p.id === o.phaseId) || phasen.find((p) => (p.auftraege || []).length) || phasen[0] || null;
+    const stunden = Object.assign({}, o.stunden || {}); if (o.sid) stunden[o.sid] = s;
+    const ein = tafelEinordnung(o.reihe || {}, stunden, o.sid);
+    const sf = phase ? txt(phase.sozialform) : '';
+    return {
+      sprache: en ? 'en' : 'de', texte: T,
+      datum: o.heute ? (en ? datumEn(o.heute) : datumDe(o.heute)) : '',
+      thema: txt(s.titel), frage: txt(s.frage),
+      phaseId: phase ? phase.id : null,
+      titel: phase ? (txt(phase.titel) || phasenTyp(phase)) : txt(s.titel),
+      sozialform: en ? (SOZIAL_EN[sf] || sf) : sf, sozialSymbol: SOZIAL_SYMBOL[sf] || '',
+      minuten: phase && Number(phase.minuten) > 0 ? Number(phase.minuten) : null,
+      aufgaben: (phase && Array.isArray(phase.auftraege) ? phase.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a, i) => ({
+        nr: i + 1, id: a.id, text: txt(a.text), symbole: Array.isArray(a.symbole) ? a.symbole.filter(isS) : [],
+        stil: STILE.some((x) => x.id === a.stil) ? a.stil : 'abc',
+        unterpunkte: Array.isArray(a.unterpunkte) ? a.unterpunkte.map(txt).filter(Boolean) : [],
+      })),
+      tagesziel: txt(s.tagesziel),
+      reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: ein.pillen, fortschritt: ein.fortschritt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
+    };
+  }
+
   root.UO = {
+    STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

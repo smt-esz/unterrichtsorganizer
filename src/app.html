@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unterrichtsorganizer</title>
 <meta name="claude:search" content="Planungsseite für Unterricht: startet mit einem Dashboard, das je Lerngruppe eine Spalte mit Unterrichtstagen, nächster Stunde, Stand in der Reihe und Frist zeigt, umschaltbar zwischen Woche und Tag, daneben eine Fristenliste. Dazu Reihen mit Lernweg, Rotem Faden und Stunden, ein Editor zum Bearbeiten und Umordnen von Stunden, Phasen und Aufträgen per Ziehen, den Schulkalender mit unterrichtsfreien Tagen und eine Prüfansicht für die gespeicherten Daten. Die Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root { --f:#5E3144; --fd:#5E3144; --text:#141215; --muted:#3f3b42; --line:#c4bec7; --bg:#efedf0; --ok:#14572e; --warn:#734a00; --err:#8f1a19; }
 * { box-sizing: border-box; }
@@ -39,22 +39,65 @@ main { max-width:1100px; margin:0 auto; padding:20px; }
 .vorschau { margin-top:26px; }
 .vorschau label { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:6px 0 12px; }
 input[type=range] { flex:1 1 260px; accent-color:var(--f); }
-.folie { container-type:inline-size; position:relative; aspect-ratio:16/9; background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden; max-width:880px; }
-.folie .rand { position:absolute; left:0; top:0; bottom:0; width:1.25cqw; background:var(--f); }
-.folie .datum { position:absolute; right:3cqw; top:2.2cqw; font-size:1.9cqw; color:var(--muted); }
-.folie .inhalt { position:absolute; left:5cqw; right:5cqw; top:7cqw; bottom:11cqw; }
-.folie h2 { font-size:4.2cqw; color:var(--text); }
-.folie ol { margin:0; padding-left:3cqw; font-size:2.6cqw; line-height:1.45; }
-.folie ol li[aria-current="step"] { font-weight:700; color:var(--fd); }
-.faden { position:absolute; left:3cqw; right:3cqw; bottom:2.4cqw; display:flex; align-items:center; gap:1.2cqw; font-size:1.9cqw; white-space:nowrap; }
-.faden .punkt { width:1.3cqw; height:1.3cqw; border-radius:50%; border:.3cqw solid var(--fd); flex:0 0 auto; }
-.faden .punkt.voll { background:var(--fd); }
-.faden .nachbar { color:var(--muted); overflow:hidden; text-overflow:ellipsis; max-width:16cqw; }
-.faden .nachbar.davor::before { content:"\2713\00a0"; color:var(--fd); font-weight:700; }
-.faden .kapsel { position:relative; flex:0 0 28cqw; height:4.2cqw; border:.3cqw solid var(--fd); border-radius:2.1cqw; overflow:hidden; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--text); }
-.faden .kapsel .fuell { position:absolute; inset:0 auto 0 0; background:color-mix(in srgb,var(--f) 28%,white); }
-.faden .kapsel span { position:relative; padding:0 1.5cqw; overflow:hidden; text-overflow:ellipsis; }
-.faden .platz { flex:1 1 0; }
+/* ---- Tafelfolie (Paket 5, Muster A "Leise"). Alle Maße in cqw, damit die Folie in jeder Breite gleich aussieht. ---- */
+.tf { --tf-f:var(--fach,#5E3144); --tf-fd:var(--fachdunkel,#5E3144); --tf-m:var(--fachmittel,#c7b7be); --tf-h:var(--fachgrund,#f7f0f3); --tf-ink:#1d1b1e; --tf-mut:#3f3b42;
+  container-type:inline-size; position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; background:#fdfcfa; color:var(--tf-ink); border:1px solid var(--line); border-radius:4px; font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif; letter-spacing:0; }
+.tf-in { position:absolute; inset:0; padding:2.2cqw 5cqw 0 5cqw; display:grid; grid-template-rows:auto auto auto 1fr auto auto; }
+.tf::before { content:""; position:absolute; inset:0 auto 0 0; width:1.5cqw; background:var(--tf-f); z-index:1; }
+.tf ol, .tf ul { margin:0; padding:0; list-style:none; }
+.tf h2, .tf h3 { font-variant:normal; }
+.tf svg.ic { width:3.6cqw; height:3.6cqw; fill:currentColor; flex:none; }
+.tf-kopf { display:flex; justify-content:space-between; align-items:flex-start; gap:3cqw; }
+.tf-datum { font-size:1.5cqw; color:var(--tf-mut); white-space:nowrap; }
+.tf-thema { display:block; font:normal 400 1.5cqw/1.3 "Source Sans 3","Segoe UI",sans-serif; color:var(--tf-mut); margin-bottom:.3cqw; }
+.tf-thema::before { content:""; display:inline-block; width:.9cqw; height:.9cqw; border-radius:50%; background:var(--tf-f); margin-right:.8cqw; vertical-align:.1cqw; }
+.tf-frage { font:italic 400 2.4cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); }
+.tf-frage small { display:block; font:400 1.35cqw "Source Sans 3","Segoe UI",sans-serif; font-style:normal; color:var(--tf-mut); margin-bottom:.2cqw; }
+.tf-titel { font:400 3.2cqw/1.1 "Source Serif 4",Georgia,serif; margin:.7cqw 0 0; color:var(--tf-ink); }
+.tf-titel::after { content:""; display:block; width:9cqw; height:.7cqw; border-radius:.4cqw; background:var(--tf-f); margin-top:.8cqw; }
+.tf-meta { display:flex; align-items:center; gap:.8cqw; margin:.9cqw 0 0; font-size:1.6cqw; color:var(--tf-mut); min-height:2.2cqw; }
+.tf-meta svg.ic { width:2.2cqw; height:2.2cqw; color:var(--tf-fd); }
+.tf-aufgaben { margin-top:1cqw !important; display:grid; gap:.9cqw; align-content:start; overflow:hidden; }
+.tf-aufgaben > li { display:grid; grid-template-columns:8.4cqw 4cqw 1fr; align-items:start; column-gap:.6cqw; }
+.tf-syms { display:flex; gap:.6cqw; align-items:center; color:var(--tf-fd); margin-top:.3cqw; }
+.tf-nr { font:400 3cqw/1.12 "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
+.tf-txt { font-size:2.2cqw; line-height:1.25; }
+.tf-unter { margin-top:.4cqw !important; display:grid; gap:.1cqw; font-size:1.9cqw; color:var(--tf-mut); counter-reset:u; }
+.tf-unter li { counter-increment:u; display:flex; gap:1cqw; }
+.tf-unter li::before { content:counter(u,lower-alpha) ")"; color:var(--tf-fd); font-weight:600; min-width:2.2cqw; }
+.tf-unter.num li::before { content:counter(u) "."; }
+.tf-unter.punkt li::before { content:""; width:.7cqw; height:.7cqw; min-width:.7cqw; border-radius:50%; background:var(--tf-fd); margin:1.1cqw .75cqw 0 .7cqw; }
+.tf-leer { font-size:2cqw; color:var(--tf-mut); }
+.tf-ziel { margin:0 0 1cqw; padding:.4cqw 0 .4cqw 1.8cqw; border-left:.8cqw solid var(--tf-f); border-radius:.4cqw; display:flex; flex-direction:column; gap:.2cqw; font-size:2.1cqw; line-height:1.3; }
+.tf-ziel b { font:600 1.4cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tf-fd); }
+.tf-fuss { border-top:.35cqw solid var(--tf-f); background:var(--tf-h); margin:0 -5cqw; padding:.9cqw 5cqw; display:flex; align-items:center; gap:2cqw; }
+.tf-leit { flex:1 1 0; display:flex; flex-direction:column; min-width:0; }
+.tf-lab { font-size:1.35cqw; color:var(--tf-mut); }
+.tf-leit q { quotes:none; font:italic 400 2.5cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); }
+.tf-einordnung { flex:1.6 1 0; display:flex; flex-direction:column; gap:.5cqw; border-left:.15cqw solid var(--tf-m); padding-left:2cqw; min-width:0; }
+.tf-pillen { display:flex; gap:.6cqw; flex-wrap:wrap; }
+.tf-pillen span { position:relative; overflow:hidden; font-size:1.4cqw; padding:.3cqw 1cqw .5cqw; border-radius:99px; border:.15cqw solid var(--tf-m); color:var(--tf-ink); background:#fff; white-space:nowrap; max-width:20cqw; text-overflow:ellipsis; }
+.tf-pillen span.vor { background:var(--tf-m); border-color:var(--tf-m); }
+.tf-pillen span.hier { border-color:var(--tf-fd); font-weight:600; }
+.tf-pillen span i { position:absolute; left:0; bottom:0; height:.35cqw; background:var(--tf-fd); }
+.tf svg.rs { width:4.6cqw; height:4.6cqw; flex:none; }
+.tf-wo { margin-top:1.6cqw !important; display:grid; gap:1cqw; align-content:start; counter-reset:w; }
+.tf-wo li { counter-increment:w; display:grid; grid-template-columns:4cqw 1fr; font-size:2.4cqw; line-height:1.25; color:var(--tf-mut); }
+.tf-wo li::before { content:counter(w) "."; font:400 2.6cqw/1.15 "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
+.tf-wo li.vor { color:var(--tf-ink); }
+.tf-wo li[aria-current="step"] { color:var(--tf-ink); font-weight:600; }
+.tf-wo li[aria-current="step"] span { box-shadow:inset 0 -.5cqw 0 var(--tf-m); }
+.ed-vkopf { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:0 16px 8px; }
+.ed-vkopf h3 { margin:0; }
+.ed-folien { padding:0 12px 12px; display:grid; gap:10px; justify-items:start; }
+.ed-folien .seg { flex-wrap:wrap; }
+.ed-folie { width:100%; }
+.ed-unter { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:start; }
+.tf-paar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:16px; max-width:1400px; }
+.tf-voll { border:0; padding:0; background:transparent; width:min(96vw,166vh); max-width:none; }
+.tf-voll::backdrop { background:rgb(20 18 22/.82); }
+.tf-voll .tf { border:0; }
+.tf-voll form { text-align:right; margin:0 0 8px; }
 .tabelle { width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
 .tabelle th,.tabelle td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
 .tabelle tr.vorbei td { color:var(--muted); background:#f6f5f7; }
@@ -305,6 +348,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   </nav>
   <div id="status" role="status" aria-live="polite">Verbinde mit der Datenbank ...</div>
 </header>
+<!--SYMBOLE-->
 <main id="main"></main>
 <script>
 /*CORE*/
@@ -603,42 +647,107 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const gesamt = weg.unterthemen.reduce((a, u) => a + u.stunden.length, 0);
     if (gesamt > 0) {
       vorschauPos = Math.min(vorschauPos, gesamt - 1);
-      const box = el('div');
+      const box = el('div', { class: 'tf-paar' });
       const zeichne = () => {
         const fz = UO.faden(weg, vorschauPos);
-        box.replaceChildren(folie(fz, weg, r, fachDoc));
+        const sid = weg.unterthemen.flatMap((u) => u.stunden)[fz.position].id;
+        const d = UO.tafelDaten({ stunde: stunden[sid], sid, reihe: r, stunden, sprache: fachDoc.sprache, heute: HEUTE() });
+        box.replaceChildren(folie(fz, weg, r, fachDoc, akt.fach), tafelFolie(d, akt.fach));
         txt.textContent = 'Stunde ' + (vorschauPos + 1) + ' von ' + gesamt;
       };
       const txt = el('span');
       const regler = el('input', { type: 'range', min: 0, max: gesamt - 1, value: vorschauPos, id: 'pos', 'aria-label': 'Position der Klasse in der Reihe',
         oninput: (e) => { vorschauPos = Number(e.target.value); zeichne(); } });
       wurzel.append(el('section', { class: 'vorschau' },
-        el('h3', {}, 'Roter Faden (Vorschau)'),
-        el('p', { class: 'klein' }, 'Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Echte Füllstände kommen mit dem Lauf (Abhaken je Auftrag).'),
+        el('h3', {}, 'Tafelfolien (Vorschau)'),
+        el('p', { class: 'klein' }, '"Wo sind wir?" und die erste Aufgabenfolie der Stunde. Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt, danach richten sich Balken und Ring. Echte Stände kommen mit dem Lauf (Abhaken je Auftrag).'),
         el('label', {}, 'Klasse steht bei', regler, txt), box));
       zeichne();
     }
     return wurzel;
   }
 
-  function folie(fz, weg, reihe, fachDoc) {
-    const en = fachDoc.sprache === 'en';
-    const heute = new Date().toISOString().slice(0, 10);
-    const faden = el('div', { class: 'faden', role: 'img', 'aria-label': 'Roter Faden: aktuell ' + UO.utName(weg.unterthemen[fz.aktuell]) });
-    const p = fz.punkte, a = fz.aktuell;
-    const punkt = (voll) => el('span', { class: 'punkt' + (voll ? ' voll' : ''), 'aria-hidden': 'true' });
-    for (let i = 0; i < a - 1; i++) faden.append(punkt(true));
-    if (a - 1 >= 0) faden.append(el('span', { class: 'nachbar davor' }, p[a - 1].kurzname || UO.utName(p[a - 1])));
-    faden.append(el('span', { class: 'kapsel' }, el('span', { class: 'fuell', style: 'width:' + Math.round(fz.fuellstand * 100) + '%' }), el('span', {}, p[a].kurzname || UO.utName(p[a]))));
-    if (a + 1 < p.length) faden.append(el('span', { class: 'nachbar' }, p[a + 1].kurzname || UO.utName(p[a + 1])));
-    faden.append(el('span', { class: 'platz' }));
-    for (let i = a + 2; i < p.length; i++) faden.append(punkt(false));
-    return el('div', { class: 'folie' },
-      el('div', { class: 'rand' }),
-      el('div', { class: 'datum' }, en ? UO.datumEn(heute) : UO.datumDe(heute)),
-      el('div', { class: 'inhalt' }, el('h2', {}, en ? 'Where are we?' : 'Wo sind wir?'),
-        el('ol', {}, weg.unterthemen.map((u, i) => el('li', i === a ? { 'aria-current': 'step' } : {}, UO.utName(u))))),
-      faden);
+  // ---- Tafelfolie (Paket 5, Muster A) ------------------------------------------------
+  // Rendert nur Schülerdaten. d kommt aus UO.tafelDaten (Aufgabenfolie) oder tafelWoDaten ("Wo sind wir?").
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  function symbol(name) {
+    if (!document.getElementById('sym-' + name)) return null;
+    const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'ic'); svg.setAttribute('aria-hidden', 'true');
+    const u = document.createElementNS(SVGNS, 'use'); u.setAttribute('href', '#sym-' + name); svg.append(u);
+    return svg;
+  }
+  // Reihensymbol Ring: sieben Bögen, gefüllt nach dem Fortschritt p (0 bis 1).
+  function ring(p) {
+    const n = 7, r = 38, gap = 7, teil = 360 / n;
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const pt = (w) => [50 + r * Math.cos(w * Math.PI / 180), 50 + r * Math.sin(w * Math.PI / 180)].map((x) => x.toFixed(2));
+      const [x0, y0] = pt(-90 + i * teil + gap / 2), [x1, y1] = pt(-90 + (i + 1) * teil - gap / 2);
+      const d = 'M' + x0 + ' ' + y0 + ' A' + r + ' ' + r + ' 0 0 1 ' + x1 + ' ' + y1;
+      const f = Math.max(0, Math.min(1, p * n - i));
+      h += '<path d="' + d + '" fill="none" stroke="var(--tf-m)" stroke-width="4" stroke-linecap="round"/>';
+      if (f > 0) h += '<path d="' + d + '" pathLength="1" stroke-dasharray="' + f.toFixed(3) + ' 2" fill="none" stroke="var(--tf-fd)" stroke-width="9" stroke-linecap="round"/>';
+    }
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'rs'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Fortschritt der Reihe ' + Math.round(p * 100) + ' %');
+    svg.innerHTML = h;
+    return svg;
+  }
+  function tafelFuss(d) {
+    return el('div', { class: 'tf-fuss' },
+      el('div', { class: 'tf-leit' }, el('span', { class: 'tf-lab' }, d.texte.leit), el('q', {}, d.leitfrage || '')),
+      el('div', { class: 'tf-einordnung' }, el('span', { class: 'tf-lab' }, d.reihe),
+        el('div', { class: 'tf-pillen' }, d.pillen.map((x) => el('span', { class: x.zustand, 'aria-current': x.zustand === 'hier' ? 'step' : null },
+          x.name, x.zustand === 'hier' ? el('i', { style: 'width:' + Math.round(x.fuell * 100) + '%', 'aria-hidden': 'true' }) : null)))),
+      ring(d.fortschritt));
+  }
+  function tafelKopf(d, mitFrage) {
+    const frage = mitFrage && d.frage
+      ? el('div', { class: 'tf-frage' }, d.thema ? el('span', { class: 'tf-thema' }, d.thema) : null, el('small', {}, d.texte.frage), d.frage)
+      : el('div', { class: 'tf-frage' }, d.thema);
+    return el('div', { class: 'tf-kopf' }, frage, el('span', { class: 'tf-datum' }, d.datum));
+  }
+  function tafelRahmen(fach, lang, label, inhalt) {
+    return el('div', { class: 'tf', style: fachStil(fach), lang, role: 'group', 'aria-label': label }, el('div', { class: 'tf-in' }, inhalt));
+  }
+  // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
+  function tafelFolie(d, fach) {
+    const meta = [d.sozialform, d.minuten ? d.minuten + ' min' : ''].filter(Boolean).join(' · ');
+    const auf = d.aufgaben.length ? el('ol', { class: 'tf-aufgaben' }, d.aufgaben.map((a) => el('li', {},
+      el('span', { class: 'tf-syms' }, a.symbole.map(symbol)),
+      el('span', { class: 'tf-nr' }, a.nr + '.'),
+      el('div', { class: 'tf-txt' }, a.text, a.unterpunkte.length ? el(a.stil === 'punkt' ? 'ul' : 'ol', { class: 'tf-unter ' + a.stil }, a.unterpunkte.map((u) => el('li', {}, u))) : null))))
+      : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No tasks in this phase.' : 'In dieser Phase gibt es keine Aufgaben.');
+    return tafelRahmen(fach, d.sprache, 'Tafelfolie', [
+      tafelKopf(d, true),
+      el('h3', { class: 'tf-titel' }, d.titel),
+      el('div', { class: 'tf-meta' }, d.sozialSymbol ? symbol(d.sozialSymbol) : null, meta ? el('span', {}, meta) : null),
+      auf,
+      d.tagesziel ? el('div', { class: 'tf-ziel' }, el('b', {}, d.texte.ziel), el('span', {}, d.tagesziel)) : el('span'),
+      tafelFuss(d)]);
+  }
+  // "Wo sind wir?": alle Unterthemen mit Leitfrage, das aktuelle markiert, darunter dieselbe Fußzeile.
+  function tafelWo(d, fach) {
+    return tafelRahmen(fach, d.sprache, d.texte.wo, [
+      el('div', { class: 'tf-kopf' }, el('span'), el('span', { class: 'tf-datum' }, d.datum)),
+      el('h3', { class: 'tf-titel' }, d.texte.wo),
+      el('span'),
+      el('ol', { class: 'tf-wo' }, d.unterthemen.map((u, i) => el('li', { class: i < d.aktuell ? 'vor' : '', 'aria-current': i === d.aktuell ? 'step' : null }, el('span', {}, u)))),
+      el('span'),
+      tafelFuss(d)]);
+  }
+  function tafelWoDaten(reihe, weg, fz, fachDoc) {
+    const en = fachDoc.sprache === 'en', heute = HEUTE();
+    return Object.assign({ sprache: en ? 'en' : 'de', texte: UO.TAFEL_TEXTE[en ? 'en' : 'de'], datum: en ? UO.datumEn(heute) : UO.datumDe(heute) }, UO.einordnung(reihe, weg, fz));
+  }
+  // Ältere Aufrufe (Reihenansicht, Unterthemen im Editor) zeigen "Wo sind wir?".
+  function folie(fz, weg, reihe, fachDoc, fach) { return tafelWo(tafelWoDaten(reihe, weg, fz, fachDoc), fach); }
+  // Folie groß im Dialog (Esc oder Knopf schließt).
+  function tafelGross(knoten) {
+    const dlg = el('dialog', { class: 'tf-voll', 'aria-label': 'Tafelfolie groß', onclose: () => dlg.remove() },
+      el('form', { method: 'dialog' }, el('button', { class: 'knopf hell', id: 'tf-zu' }, 'Schließen')), knoten);
+    document.body.append(dlg); dlg.showModal();
   }
 
   // ---- Editor (Paket 6) ----------------------------------------------------------
@@ -803,11 +912,11 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const li = document.querySelector('.ed-liste [aria-current="true"] .ed-geaendert');
     if (li) li.hidden = !edGeaendert(ed.sid);
   }
-  function edVorschauPlanen() {
+  function edVorschauPlanen(sofort) {
     clearTimeout(edVorschauTimer);
     edVorschauTimer = setTimeout(() => {
       const box = document.getElementById('ed-karten'); const s = ed && edStunde(ed.sid);
-      if (box && s) box.replaceChildren(...stundenKarten(UO.bereinigeStunde(s)));
+      if (box && s) { box.replaceChildren(...edVorschauInhalt(s)); requestAnimationFrame(edVollPruefen); }
       // Was sonst nur ein Neuzeichnen zeigt, wird hier nachgeführt. Neuzeichnen beim Verlassen eines Feldes
       // würde den Knopf ersetzen, auf den gerade geklickt wird, und der Klick ginge verloren.
       if (s) {
@@ -819,7 +928,42 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         });
       }
       const sum = document.getElementById('ed-summe'); if (sum && s) sum.replaceChildren(...summeText(s));
-    }, 150);
+    }, sofort ? 0 : 150);
+  }
+  // Rechte Spalte im Editor: Live-Tafelfolie der gewählten Phase, umschaltbar auf die Stundenkarten.
+  function edFolienDaten(s) {
+    const r = normReihe(edRD()), stunden = {};
+    (r.stunden || []).forEach((sid) => { const x = edStunde(sid); if (x) stunden[sid] = UO.bereinigeStunde(x); });
+    return UO.tafelDaten({ stunde: UO.bereinigeStunde(s), sid: ed.sid, phaseId: ed.folPhase, reihe: r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache, heute: HEUTE() });
+  }
+  function edVorschauInhalt(s) {
+    if (!s) return [];
+    if (ed.vorschau === 'karten') return stundenKarten(UO.bereinigeStunde(s));
+    const d = edFolienDaten(s);
+    const phasen = (s.phasen || []);
+    return [
+      phasen.length > 1 ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Phase für die Folie' }, phasen.map((p, i) =>
+        el('button', { type: 'button', id: 'ed-fol-' + p.id, 'aria-pressed': p.id === d.phaseId ? 'true' : 'false', title: p.titel || '',
+          onclick: () => { ed.folPhase = p.id; edVorschauPlanen(true); } }, 'Phase ' + (i + 1)))) : null,
+      el('div', { class: 'ed-folie' }, tafelFolie(d, ed.fach)),
+      el('p', { class: 'hinweis warn', id: 'ed-voll', hidden: true }, 'Die Folie ist voll: Der untere Teil der Aufgaben wird abgeschnitten. Kürzer fassen oder auf zwei Phasen verteilen.'),
+      el('button', { type: 'button', class: 'knopf hell', id: 'ed-gross', onclick: () => tafelGross(tafelFolie(edFolienDaten(edStunde(ed.sid)), ed.fach)) }, 'Groß zeigen'),
+    ].filter(Boolean);
+  }
+  // Läuft die Aufgabenliste über ihren Platz hinaus, zeigt der Editor einen Hinweis (die Folie selbst schneidet ab).
+  function edVollPruefen() {
+    const l = document.querySelector('#ed-karten .tf-aufgaben'), h = document.getElementById('ed-voll');
+    if (l && h) h.hidden = l.scrollHeight <= l.clientHeight + 1;
+  }
+  function edStundeVorschau(s, fachDoc) {
+    const karten = ed.vorschau === 'karten';
+    return el('aside', { class: 'ed-vorschau', 'aria-label': 'Vorschau' },
+      el('div', { class: 'ed-vkopf' }, el('h3', {}, 'Vorschau'),
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Art der Vorschau' },
+          el('button', { type: 'button', id: 'ed-v-folie', 'aria-pressed': karten ? 'false' : 'true', onclick: () => { ed.vorschau = 'folie'; render(); } }, 'Tafelfolie'),
+          el('button', { type: 'button', id: 'ed-v-karten', 'aria-pressed': karten ? 'true' : 'false', onclick: () => { ed.vorschau = 'karten'; render(); } }, 'Stundenkarten'))),
+      el('p', { class: 'klein' }, karten ? 'So erscheint die Stunde im Dashboard.' : 'So steht die Phase an der Tafel. Wer in einer Phase tippt, sieht hier ihre Folie. Balken und Ring: frühere Stunden gelten als erledigt.'),
+      el('div', { id: 'ed-karten', class: karten ? 'ed-karten' : 'ed-folien' }, ...edVorschauInhalt(s)));
   }
   function summeText(s) {
     const p = UO.phasenMinuten(s), m = Number(s.minuten) || 0;
@@ -910,7 +1054,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         [...new Set(altFehler.map((m) => (m.pfad === 'phasen' ? '' : UO.pfadText(m.pfad) + ' ') + m.text))].join('; '),
         '. Speichern geht trotzdem. Beheben sollte das das Fachprojekt.'));
       form.append(el('div', { class: 'ed-block' },
-        feld('Titel der Stunde', 'ed-titel', s.titel, setze('titel')),
+        feld('Titel der Stunde (klein oben auf der Folie)', 'ed-titel', s.titel, setze('titel')),
+        feld('Frage der Stunde (groß oben auf der Folie)', 'ed-frage', s.frage, setze('frage')),
         feld('Tagesziel', 'ed-tagesziel', s.tagesziel, setze('tagesziel'), { mehrzeilig: true }),
         el('div', { class: 'ed-reihe2' },
           feld('Minuten', 'ed-minuten', s.minuten, setze('minuten'), { typ: 'number', klasse: 'schmal' }),
@@ -935,13 +1080,18 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
               el('button', { type: 'button', class: 'ed-weg', 'aria-label': 'Auftrag ' + (j + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen[i].auftraege.splice(j, 1); }, true) }, 'Entfernen')),
             el('div', { class: 'ed-zwei' },
               feld('Auftrag', 'ed-' + p.id + '-' + a.id + '-text', a.text, setzeA('text'), { mehrzeilig: true, zeilen: 3 }),
-              feld('Erwartungshorizont', 'ed-' + p.id + '-' + a.id + '-eh', a.erwartungshorizont, setzeA('erwartungshorizont'), { mehrzeilig: true, zeilen: 3 }))));
+              feld('Erwartungshorizont', 'ed-' + p.id + '-' + a.id + '-eh', a.erwartungshorizont, setzeA('erwartungshorizont'), { mehrzeilig: true, zeilen: 3 })),
+            el('div', { class: 'ed-unter' },
+              feld('Unterpunkte (eine Zeile je Punkt)', 'ed-' + p.id + '-' + a.id + '-up', (Array.isArray(a.unterpunkte) ? a.unterpunkte : []).join('\n'),
+                (v) => setzeA('unterpunkte')(v.split('\n')), { mehrzeilig: true }),
+              feld('Zählung', 'ed-' + p.id + '-' + a.id + '-stil', UO.STILE.some((x) => x.id === a.stil) ? a.stil : 'abc', setzeA('stil'),
+                { auswahl: UO.STILE.map((x) => [x.id, x.text]), klasse: 'schmal' }))));
         });
         const matText = Array.isArray(p.material) && p.material.every((x) => typeof x === 'string');
         const extra = [['differenzierung', 'Differenzierung'], ['vertiefung', 'Vertiefung'], ['gedanken', 'Gedanken'], ['notizPrivat', 'Private Notiz (nie auf der Tafel)']];
         const extraGefuellt = extra.filter(([k]) => typeof p[k] === 'string' && p[k].trim()).length;
         const tastenP = (d) => { if (i + d >= 0 && i + d < phasen.length) zAbwerfen('phase', { i }, {}, i + d); };
-        pListe.append(el('li', { class: 'ed-phase ' + szKlasse(p.sozialform), 'data-zieh': 'phase' },
+        pListe.append(el('li', { class: 'ed-phase ' + szKlasse(p.sozialform), 'data-zieh': 'phase', 'data-phase-id': p.id },
           el('div', { class: 'ed-phase-kopf' }, griff('phase', p.id, { i }, 'Phase ' + (i + 1), tastenP), el('span', { class: 'pk-nr' }, String(i + 1)),
             el('strong', { class: 'ed-phase-name', id: 'ed-pname-' + p.id }, UO.phasenTyp(p) || p.titel || 'Neue Phase'),
             el('button', { type: 'button', class: 'ed-weg', 'aria-label': 'Phase ' + (i + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen.splice(i, 1); }, true) }, 'Phase entfernen')),
@@ -966,11 +1116,14 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     }
 
     // Rechts: Vorschau als Stundenkarten
-    const vorschau = ed.modus === 'unterthemen' ? edUtVorschau(listen, fachDoc) : el('aside', { class: 'ed-vorschau', 'aria-label': 'Vorschau' },
-      el('h3', {}, 'Vorschau'), el('p', { class: 'klein' }, 'So erscheint die Stunde im Dashboard. Die Tafelfolie kommt mit Paket 5.'),
-      el('div', { id: 'ed-karten', class: 'ed-karten' }, ...(s ? stundenKarten(UO.bereinigeStunde(s)) : [])));
+    const vorschau = ed.modus === 'unterthemen' ? edUtVorschau(listen, fachDoc) : edStundeVorschau(s, fachDoc);
+    // Wer in einer Phase tippt, sieht rechts deren Folie.
+    form.addEventListener('focusin', (e) => {
+      const li = e.target.closest && e.target.closest('[data-phase-id]');
+      if (li && ed.folPhase !== li.dataset.phaseId) { ed.folPhase = li.dataset.phaseId; edVorschauPlanen(); }
+    });
     wurzel.append(el('div', { class: 'ed-raster' }, nav, form, vorschau));
-    setTimeout(edZustandZeigen, 0);
+    setTimeout(() => { edZustandZeigen(); edVollPruefen(); }, 0);
     return wurzel;
   }
 
@@ -1002,7 +1155,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const weg = UO.lernweg(r, stunden);
     const fz = UO.faden(weg, 0);
     if (!fz) return el('p', { class: 'klein' }, 'Die Folie erscheint, sobald mindestens einer Leitfrage eine Stunde zugeordnet ist.');
-    return folie(fz, weg, r, fachDoc);
+    return folie(fz, weg, r, fachDoc, ed.fach);
   }
   function edUtVorschau(listen, fachDoc) {
     return el('aside', { class: 'ed-vorschau', 'aria-label': 'Vorschau' },
@@ -1123,7 +1276,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const c = /^#[0-9A-Fa-f]{6}$/.test(roh || '') ? roh : '#5E3144';
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     const hell = 0.299 * r + 0.587 * g + 0.114 * b > 150;
-    return '--fach:' + c + ';--fachtext:' + (hell ? '#1d1b1e' : '#fff') + ';--fachdunkel:' + (hell ? 'color-mix(in srgb,' + c + ' 40%,black)' : c);
+    return '--fach:' + c + ';--fachtext:' + (hell ? '#1d1b1e' : '#fff') + ';--fachdunkel:' + (hell ? 'color-mix(in srgb,' + c + ' 40%,black)' : c) +
+      ';--fachmittel:color-mix(in srgb,' + c + (hell ? ' 90%,black)' : ' 35%,white)') + ';--fachgrund:color-mix(in srgb,' + c + (hell ? ' 20%,white)' : ' 10%,white)');
   }
   function feiertagsMap() {
     const fe = new Map();

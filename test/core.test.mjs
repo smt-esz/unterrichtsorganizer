@@ -496,3 +496,47 @@ test('faden trägt die Leitfrage mit', () => {
   const weg = UO.lernweg(fx.reihe, fx.stunden);
   assert.equal(UO.faden(weg, 0).punkte[0].leitfrage, 'Frage eins?');
 });
+
+// ---- Paket 5: Tafelfolie ----
+test('pruefeStunde: frage, unterpunkte und stil', () => {
+  const s = klon(fx.stunden.s01);
+  s.frage = 'Was prüfen wir?'; s.phasen[1].auftraege[0].unterpunkte = ['a', 'b']; s.phasen[1].auftraege[0].stil = 'num';
+  assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }), []);
+  s.phasen[1].auftraege[0].stil = 'rom';
+  const w = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.ok(w.some((m) => m.level === 'warnung' && /stil$/.test(m.pfad)));
+  s.phasen[1].auftraege[0].unterpunkte = 'a, b'; s.frage = 3;
+  const f = fehler(UO.pruefeStunde(s, { reihe: fx.reihe })).map((m) => m.pfad);
+  assert.ok(f.includes('frage')); assert.ok(f.some((p) => /unterpunkte$/.test(p)));
+});
+test('bereinigeStunde: leere Frage und leere Unterpunkte fallen weg', () => {
+  const s = klon(fx.stunden.s01);
+  s.frage = '  '; s.phasen[0].auftraege[0].unterpunkte = ['', ' x ', '']; s.phasen[0].auftraege[0].stil = '';
+  s.phasen[1].auftraege[0].unterpunkte = ['', '  '];
+  const n = UO.bereinigeStunde(s);
+  assert.equal(n.frage, undefined);
+  assert.deepEqual(n.phasen[0].auftraege[0].unterpunkte, ['x']); assert.equal(n.phasen[0].auftraege[0].stil, undefined);
+  assert.equal(n.phasen[1].auftraege[0].unterpunkte, undefined);
+});
+test('tafelDaten: Aufgabenfolie nur mit Schülerdaten, Phase wählbar, Rückfall auf erste Phase mit Aufträgen', () => {
+  const s = klon(fx.stunden.s01); s.frage = 'Frage heute?';
+  s.phasen[1].auftraege[0].unterpunkte = ['eins', 'zwei']; s.phasen[1].auftraege[0].stil = 'punkt';
+  const d = UO.tafelDaten({ stunde: s, sid: 's01', phaseId: 'p2', reihe: fx.reihe, stunden: fx.stunden, sprache: 'de', heute: '2026-12-14' });
+  assert.equal(d.frage, 'Frage heute?'); assert.equal(d.thema, s.titel); assert.equal(d.titel, 'Arbeit');
+  assert.equal(d.datum, '14.12.2026'); assert.equal(d.sozialform, 'Partnerarbeit'); assert.equal(d.sozialSymbol, 'groups'); assert.equal(d.minuten, 30);
+  assert.deepEqual(d.aufgaben.map((a) => a.nr), [1, 2]);
+  assert.deepEqual(d.aufgaben[0].unterpunkte, ['eins', 'zwei']); assert.equal(d.aufgaben[0].stil, 'punkt'); assert.equal(d.aufgaben[1].stil, 'abc');
+  assert.doesNotMatch(JSON.stringify(d), /EH \d|erwartungshorizont|notizPrivat/);
+  assert.equal(d.leitfrage, 'Frage eins?'); assert.equal(d.pillen[0].zustand, 'hier'); assert.equal(d.fortschritt, 0);
+  const x = UO.tafelDaten({ stunde: s, sid: 's01', phaseId: 'gibtsnicht', reihe: fx.reihe, stunden: fx.stunden, sprache: 'de' });
+  assert.equal(x.phaseId, 'p1');
+});
+test('tafelDaten: Englisch, Fortschritt der Reihe aus früheren Stunden', () => {
+  const ids = fx.reihe.stunden, sid = ids[ids.length - 1];
+  const d = UO.tafelDaten({ stunde: fx.stunden[sid], sid, reihe: fx.reihe, stunden: fx.stunden, sprache: 'en', heute: '2026-12-14' });
+  assert.equal(d.texte.frage, 'Our question today'); assert.equal(d.datum, 'December 14th, 2026');
+  const weg = UO.lernweg(fx.reihe, fx.stunden), alle = weg.unterthemen.reduce((a, u) => a + u.auftraege, 0);
+  const vorher = weg.unterthemen.flatMap((u) => u.stunden).slice(0, -1).reduce((a, s) => a + s.auftraege, 0);
+  assert.ok(Math.abs(d.fortschritt - vorher / alle) < 1e-9 && d.fortschritt > 0 && d.fortschritt < 1);
+  assert.ok(d.pillen.some((p) => p.zustand === 'vor'));
+});

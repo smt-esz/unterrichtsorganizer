@@ -4,31 +4,39 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 12.12.2026.
+Stand: 12.12.2026, nach Paket 5.
 
-Die Gestaltung der Tafelfolie ist entschieden (Paket 5a): Richtung A Leise mit Reihensymbol Ring, Source Serif 4 im Titel. Oben steht die Frage der Stunde, in der Fußzeile die Leitfrage des Unterthemas und daneben die Unterthemen als Pillen, die laufende mit Fortschrittsbalken (kein "Stunde x von y"). Die Fachfarbe ist kräftiger (Randstreifen, Unterstrich, Fußzeile). Unterpunkte gibt es als a) b) c), 1. 2. 3. oder Bullets, je Aufgabe wählbar. Muster stehen in `entwuerfe/tafel.html`.
+Die Tafelfolie wird jetzt aus den Stundendaten gerendert, im Stil von Muster A: Tagesthema klein oben, darunter die Frage der Stunde, Folientitel, Sozialform, Aufgaben mit Unterpunkten, Tagesziel, Fußzeile mit Leitfrage, Pillen und Ring. Der Editor zeigt rechts die Live-Folie der Phase, in der man gerade tippt, mit "Groß zeigen". Neue Felder: `frage` je Stunde, `unterpunkte` und `stil` je Auftrag. Die Reihenansicht zeigt "Wo sind wir?" und die Aufgabenfolie im neuen Stil.
 
-Weiter gilt: Leitfragen je Unterthema (Paket 4a), Editor für Stunden (Paket 6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1 Kontrast. Leonart hat Editor und Leitfragen noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen erst am Ende mit Paket 12.
+Weiter gilt: Leitfragen (4a), Editor (6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1. Leonart hat Editor, Leitfragen und Tafelfolie noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
-Paket: 5
-Titel: Tafelfolien-Renderer
-Modell: Opus 5.5
+Paket: 3
+Titel: Termine und Fristen erweitern
+Modell: Sonnet 5.5
 Phase: vor der 1.0
-Umfang: groß
-Ziel: Die Tafelfolie wird aus den Stundendaten gerendert, im Stil von Muster A (`entwuerfe/tafel-vorlage.html`, Funktion `muster`), und ersetzt die Vorschau im Editor.
+Umfang: klein
+Ziel: Das Dashboard zeigt neben Klausuren auch "Korrektur zurück" und "Noten eintragen" als Fristen mit Resttagen.
 Punkte:
-- Entschieden von Leonart (12.12.2026): Richtung A, Ring, Source Serif 4 im Titel, Source Sans 3 im Text.
-- Kopf: die Frage der Stunde ganz oben ("Unsere Frage heute"), darunter Folientitel und Sozialform mit Minuten, dann die Aufgaben (Symbol, Nummer, Aufgabe), dann das Tagesziel.
-- Unterpunkte je Aufgabe mit Stil `abc`, `num` oder `punkt`. Alle drei müssen im Datenmodell und im Editor wählbar sein.
-- Fußzeile: links die Leitfrage des Unterthemas, daneben die Einordnung in der Reihe (Reihenname und Pillen der Unterthemen, die laufende mit Fortschrittsbalken), rechts der Ring. Fortschritt des Rings: erledigte Aufträge der Reihe.
-- Neue Felder, vor dem Bau klären: `frage` je Stunde (Frage der Stunde), `stil` und `unterpunkte[]` je Auftrag. Fehlt `frage`, springt der Titel ein.
-- Folientypen aus der Vorlage (Titel, Wo sind wir, Aufgaben mit Tagesziel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen, Exit Ticket): zuerst Aufgabenfolie und "Wo sind wir", die anderen danach.
+- Vor dem Bau mit Leonart klären: Nach wie vielen Tagen muss eine Klausur zurück (bisher "in 2 Wochen" im Funktionskatalog, Schultage oder Kalendertage, Ferien mitgezählt?), und wann sind Noten fällig (fester Termin je Halbjahr oder je Klausur)?
+- Termintypen in `core.js` (`TERMINTYPEN`) und `prompts/00-projektanweisung.md` ergänzen. Bisher: klausur, abgabe, rueckgabe, sonstiges. Prüfen, ob `rueckgabe` schon "Korrektur zurück" ist oder ein eigener Typ gebraucht wird.
+- Korrekturfrist aus dem Klausurtermin ableiten (nach der Regel von Leonart), nicht als eigenes Dokument speichern, solange Leonart nichts anderes will.
+- Klausurtermine Englisch: Nachtrag 2 (`prompts/04-nachtrag2-englisch.md`) liegt bereit. In der echten Datenbank gibt es am 12.12.2026 keine Termine (`faecher/englisch/termine` und `faecher/religion/termine` sind leer).
+- Fristenliste (`UO.fristen`, `fristenSpalte`) auf die neuen Typen prüfen, Kontrast prüfen.
 Abnahme:
-- Aufgabenfolie einer echten Stunde in Religion und Englisch sieht aus wie Muster A
-- Kontrast mit `test/kontrast.cjs` geprüft (7:1, Fachfarbe als Schrift nur dunkel)
-- Editor zeigt die Live-Folie statt der Stundenkarten
+- Klausur, Korrektur zurück und Noten eintragen erscheinen im Dashboard mit Resttagen
+- Tests in `test/core.test.mjs` für die abgeleitete Frist, Oberflächentest mit Attrappe
+- Kontrast mit `test/kontrast.cjs` (7:1)
+
+## Paket 5: Tafelfolien-Renderer
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+
+- Aufgabenfolie und "Wo sind wir?" im Stil von Muster A. Oben klein das Tagesthema (Titel der Stunde), darunter "Unsere Frage heute" mit der Frage der Stunde. Fehlt die Frage, steht dort der Titel.
+- Editor: Felder "Frage der Stunde", je Auftrag "Unterpunkte" (eine Zeile je Punkt) und "Zählung" (a) b) c), 1. 2. 3., Bullet Points). Rechts die Live-Folie, Phase wählbar oder per Tippen in der Phase. "Groß zeigen" öffnet die Folie bildschirmbreit. Umschalter zurück auf die Stundenkarten. Warnung, wenn die Aufgaben nicht auf die Folie passen.
+- Reihenansicht: "Wo sind wir?" und die Aufgabenfolie der gewählten Stunde nebeneinander.
+- Noch nicht gebaut: die übrigen Folientypen (siehe Paket 5b), Tafelfenster und echter Fortschritt aus dem Lauf (Paket 7).
 
 ## Paket 4a (vorgezogen): Leitfragen je Unterthema
 
@@ -64,6 +72,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
 | 4b | Baukasten: Varianten je Phase | Die Phase ist der Baustein. Eine Stunde hat Plätze, an jedem Platz liegen Varianten, eine ist aktiv. Neue Fassung statt Überschreiben, Löschen nur als Archivieren, Varianten als eigene Dokumente. Das Logbuch merkt die genutzte Variante, die App zeigt Wiederholung ("mit dem LK am 20.11. genutzt"). Erst Konzept in handoff.md von Leonart abnehmen lassen, dann bauen. Betrifft die Projektanweisung (Regel 2, bisher Überschreiben). | Opus 5.5 | vor der 1.0 | groß |
+| 5b | Weitere Folientypen | Titel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen (Beispiel, Hilfe, Referenz, Info, Experte), Exit Ticket im Stil von Muster A, aus `folien[]` der Phase. Vorher mit Leonart klären, welche zuerst und wie `inhalt` je Typ aussieht. | Opus 5.5 | vor der 1.0 | mittel |
 | 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
@@ -73,8 +82,10 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
-- [ ] Tafelfolie: Soll das Tagesthema (bisher klein oben) ganz entfallen, weil jetzt die Frage der Stunde oben steht? Muster A zeigt es nicht mehr. Und wer formuliert die Frage der Stunde, das Fachprojekt?
-- [ ] Tafelfolie, Muster A in `entwuerfe/tafel.html` ansehen: Tagesziel hat jetzt einen Farbstreifen statt der getönten Box. Passt das, oder soll es anders aussehen (zum Beispiel eigener Platz, größer, mit Symbol)?
+- [ ] Tafelfolie in der echten App ansehen (Editor, "Groß zeigen", und Reihenansicht): Tagesziel mit Farbstreifen, Tagesthema klein über der Frage, Pillen und Ring. Was soll anders?
+- [ ] Unterpunkte: Auf die Frage nach dem Standard-Stil hast du "Alle drei" geantwortet. Gebaut ist: alle drei sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
+- [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Passt das?
+- [ ] Ring und Balken zählen bisher ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Mit Paket 7 kommt der echte Stand aus dem Abhaken. Reicht das bis dahin?
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
@@ -104,6 +115,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 12.12.2026 · Paket 5: Tafelfolien-Renderer nach Muster A (Aufgabenfolie und "Wo sind wir?"), neue Felder `frage`, `unterpunkte`, `stil`, Live-Folie im Editor mit "Groß zeigen", Reihenansicht mit beiden Folien. Geprüft mit echten Stunden in Religion und Englisch
 - 12.12.2026 · Paket 5a: Tafelfolie entschieden: Richtung A Leise, Ring, Source Serif 4, Unterpunkte a) / 1. / Bullets je Aufgabe, Frage der Stunde oben, Fußzeile mit Leitfrage und Einordnung in der Reihe. Muster A entsprechend überarbeitet
 - 12.12.2026 · Paket 4a: Leitfragen je Unterthema in allen Ansichten, Unterthemen im Editor (Archiv statt Löschen), Reli-Reihe "Wirklichkeit und Wahrheit" unter vier Leitfragen umgegliedert. Vorgezogen auf Leonarts Wunsch. Dazu behoben: Klick direkt nach dem Tippen ging im Editor verloren
 - 12.12.2026 · Paket 6: Editor mit Ziehen für Stunden, Phasen und Aufträge, Vorschau als Stundenkarten, Speichern mit Sicherung der alten Fassung und Konfliktprüfung. Vorgezogen auf Leonarts Wunsch

@@ -44,9 +44,9 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                         rahmen = Unterthemen und Stundenliste, Stunden mit Rahmendaten
                                         voll   = alle Stunden ausgearbeitet
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
-                                        { schemaVersion:2, titel, unterthemaId, tagesziel, minuten,
+                                        { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
                                           phasen:[ { id, titel, phasentyp, sozialform, minuten,
-                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], erwartungshorizont } ],
+                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont } ],
                                                      folien:[], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ] }
@@ -68,11 +68,13 @@ NAMEN UND WERTE
 - Unterthemen werden nie gelöscht. Wird eines nicht mehr gebraucht, verschiebe es aus unterthemen in die Liste unterthemenArchiv der Reihe. Seine ID bleibt vergeben.
 - kurzname eines Unterthemas: höchstens zwei Wörter. Er steht im Roten Faden unten auf jeder Folie.
 - Aufträge: ebene 1 = Pflicht, ebene 2 = Vertiefung. Die Nummerierung macht die App, schreibe keine Nummern in den Text.
+- frage einer Stunde: die Frage der Stunde, kurz, eine Zeile. Sie steht auf der Tafelfolie ganz oben ("Unsere Frage heute"), der titel klein darüber. Fehlt sie, steht dort der titel.
+- unterpunkte eines Auftrags: Liste kurzer Texte, ohne Buchstaben oder Nummern. stil sagt, wie die App sie zählt: abc (a) b) c)), num (1. 2. 3.) oder punkt (Bullet Points). Ohne stil gilt abc. Lass beides weg, wenn der Auftrag keine Unterpunkte hat.
 - symbole: edit (Schreiben), forum (Austausch), groups (Partner oder Gruppe), menu_book (Lesen), search (Prüfen), category (Zuordnen), lightbulb (Merken), headphones (Hören), psychology (Nachdenken oder Think-Pair-Share), hourglass (Zeit). Nur setzen, wo es nötig ist.
 - sozialform: Plenum, Einzelarbeit, Partnerarbeit, Gruppenarbeit.
 - phasentyp: einstieg, erarbeitung, sicherung, vertiefung, transfer, abschluss. Die App zeigt ihn als Überschrift der Phasenkarte. Setze ihn nur, wenn die Phase eindeutig ist.
 - material: Liste kurzer Angaben je Phase (zum Beispiel "Arbeitsblatt 2", "Text S. 14", "Tafelbild"). Nur eintragen, was die Phase wirklich braucht.
-- Alles, was Schüler sehen (titel, kurzname, ziele, leitfrage, Auftragstext), steht in der SPRACHE DER SCHÜLERTEXTE. erwartungshorizont, differenzierung, gedanken und notizPrivat schreibst du so, wie du sie mir sonst schreibst.
+- Alles, was Schüler sehen (titel, frage, kurzname, ziele, leitfrage, Auftragstext, unterpunkte), steht in der SPRACHE DER SCHÜLERTEXTE. erwartungshorizont, differenzierung, gedanken und notizPrivat schreibst du so, wie du sie mir sonst schreibst.
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 
