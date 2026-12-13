@@ -800,3 +800,39 @@ test('Folienschritt über Phasengrenzen, neue Folie, Folge zurückschreiben, Exi
   const b = UO.bereinigeStunde({ phasen: [{ folien: [{ id: 'f1', typ: 'merk', inhalt: { titel: ' ', text: ' T ', punkte: ['', ' a '] } }] }] });
   assert.deepEqual(b.phasen[0].folien[0].inhalt, { text: 'T', punkte: ['a'] });
 });
+
+// ---- Paket 5c: Drei Stufen, Boxen, Kasten am Auftrag, leere Folie, Bild ----
+test('Paket 5c: neue Arten werden geprüft und aufbereitet', () => {
+  const st = klon(fx.stunden);
+  const p = st.s01.phasen[0];
+  p.folien = [{ id: 'f1', typ: 'stufen', inhalt: { karten: [{ text: 'leicht' }, { name: 'Mittel', text: 'mittel', punkte: ['x'] }] } },
+    { id: 'f2', typ: 'box', inhalt: { boxen: [{ art: 'hilfe', text: 'Tipp' }, { art: 'quatsch', text: 'Q' }, { art: 'info', text: '' }, { art: 'experte', text: 'E' }, { art: 'beispiel', text: 'B' }] } },
+    { id: 'f3', typ: 'leer' }, { id: 'f4', typ: 'bild', inhalt: { assetId: 'abc_123', alt: 'Ein Baum', vollbild: true } }];
+  p.auftraege[0].kasten = { art: 'hilfe', text: 'Lies zuerst den Titel.' };
+  const m = UO.pruefeStunde(st.s01, { reihe: fx.reihe });
+  assert.deepEqual(fehler(m), []);
+  assert.ok(m.some((x) => x.pfad.endsWith('boxen[1].art')), 'unbekannte Box-Art warnt');
+  assert.ok(m.some((x) => x.pfad.endsWith('.boxen') && x.level === 'warnung'), 'mehr als drei Kästen warnt');
+  const o = { stunde: st.s01, sid: 's01', phaseId: 'p1', reihe: fx.reihe, stunden: st, sprache: 'de' };
+  const s = UO.tafelDaten(Object.assign({}, o, { folieId: 'f1' })).folie;
+  assert.deepEqual(s.karten.map((k) => k.name), ['Basis', 'Mittel', 'Experte']); assert.deepEqual(s.karten[1].punkte, ['x']);
+  assert.deepEqual(UO.tafelDaten(Object.assign({}, o, { folieId: 'f1', sprache: 'en' })).folie.karten.map((k) => k.name), ['Basic', 'Mittel', 'Expert']);
+  const b = UO.tafelDaten(Object.assign({}, o, { folieId: 'f2' })).folie;
+  assert.deepEqual(b.boxen.map((x) => x.art), ['hilfe', 'info', 'experte'], 'leere fallen weg, unbekannte Art gilt als info, höchstens drei');
+  assert.equal(b.boxen[0].name, 'Hilfe');
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'f3' })).folie.titel, 'Einstieg');
+  assert.deepEqual(UO.tafelDaten(Object.assign({}, o, { folieId: 'f4' })).folie, Object.assign(UO.tafelDaten(Object.assign({}, o, { folieId: 'f4' })).folie, { assetId: 'abc_123', alt: 'Ein Baum', vollbild: true }));
+  const a = UO.tafelDaten(o).aufgaben[0];
+  assert.equal(a.kasten.art, 'hilfe'); assert.equal(a.kasten.text, 'Lies zuerst den Titel.');
+  const kaputt = klon(st.s01);
+  kaputt.phasen[0].folien[3].inhalt.assetId = '../x'; kaputt.phasen[0].folien[3].inhalt.vollbild = 'ja';
+  kaputt.phasen[0].folien[0].inhalt.karten = 'x';
+  kaputt.phasen[0].auftraege[0].kasten = { art: 'hilfe', text: 3 };
+  const f = fehler(UO.pruefeStunde(kaputt, { reihe: fx.reihe })).map((x) => x.pfad);
+  for (const e of ['phasen[0].folien[3].inhalt.assetId', 'phasen[0].folien[3].inhalt.vollbild', 'phasen[0].folien[0].inhalt.karten', 'phasen[0].auftraege[0].kasten.text']) assert.ok(f.includes(e), e);
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { stunde: kaputt, folieId: 'f4' })).folie.assetId, '', 'ungültige Asset-ID wird nicht benutzt');
+  const r = UO.bereinigeStunde({ phasen: [{ auftraege: [{ text: 'x', kasten: { art: 'hilfe', text: ' ' } }], folien: [{ id: 'f1', typ: 'box', inhalt: { boxen: [{ art: 'info', titel: ' ', text: ' T ' }] } }] }] });
+  assert.equal(r.phasen[0].auftraege[0].kasten, undefined, 'leerer Kasten fällt weg');
+  assert.deepEqual(r.phasen[0].folien[0].inhalt.boxen[0], { art: 'info', text: 'T' });
+  assert.equal(UO.neueFolie(st.s01, 'stufen').inhalt.karten.length, 3);
+});

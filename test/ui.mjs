@@ -30,7 +30,7 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) 
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
-    window.claude = { use: async (n) => n !== 'db' ? null : {
+    window.claude = { use: async (n) => n === 'assets' ? (window.__assets || null) : n !== 'db' ? null : {
       collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; } }),
       doc: (p) => ({
         get: async () => ({ exists: p in store, data: () => store[p], id: p.split('/').pop() }),
@@ -772,6 +772,56 @@ const store3 = { ...store2,
   assert.match(await ta.page.textContent('#tafel .tf-merk'), /Merksatz eins/);
   await ta.page.screenshot({ path: out + '/ui-tafel-merk.png' });
   assert.deepEqual(ta.fehler, []); await ta.page.close();
+}
+// Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bild mit Hochladen und Vollbild
+{
+  const { page, fehler } = await seite(store, 'folien5c', 'editor', '2026-12-10');
+  await page.setViewportSize({ width: 1280, height: 3600 }); await page.waitForTimeout(100);
+  const neu = async (typ) => { await page.selectOption('#ed-p1-fo-neu', typ); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200); };
+  await neu('stufen');
+  await page.fill('#ed-p1-fo-f1-k0-text', 'Nenne zwei Sinne.'); await page.fill('#ed-p1-fo-f1-k2-punkte', 'erstens\nzweitens'); await page.waitForTimeout(250);
+  assert.deepEqual(await page.$$eval('#ed-karten .tf-stufe-kopf b', (l) => l.map((x) => x.textContent)), ['Basis', 'Standard', 'Experte']);
+  assert.match(await page.textContent('#ed-karten .tf-stufen'), /Nenne zwei Sinne\..*erstens.*zweitens/s);
+  await neu('box');
+  await page.selectOption('#ed-p1-fo-f2-b0-art', 'hilfe'); await page.fill('#ed-p1-fo-f2-b0-text', 'Schau auf S. 14.'); await page.waitForTimeout(150);
+  await page.click('#ed-p1-fo-f2-bplus'); await page.waitForTimeout(200);
+  await page.selectOption('#ed-p1-fo-f2-b1-art', 'experte'); await page.fill('#ed-p1-fo-f2-b1-text', 'Vergleiche mit Kant.'); await page.waitForTimeout(250);
+  assert.deepEqual(await page.$$eval('#ed-karten .tf-kasten', (l) => l.map((x) => x.dataset.art)), ['hilfe', 'experte']);
+  assert.match(await page.textContent('#ed-karten .tf-boxen'), /Hilfe.*Schau auf S\. 14\..*Experte.*Vergleiche mit Kant\./s);
+  assert.equal(await page.getAttribute('#ed-karten .tf-kasten[data-art="hilfe"] rect', 'stroke-dasharray'), '7 6');
+  await page.click('#ed-p1-fo-f2-b0-weg'); await page.waitForTimeout(200);
+  assert.deepEqual(await page.$$eval('#ed-karten .tf-kasten', (l) => l.map((x) => x.dataset.art)), ['experte']);
+  await neu('leer');
+  assert.equal(await page.locator('#ed-karten .tf-art-leer').count(), 1);
+  await neu('bild');
+  assert.match(await page.textContent('#ed-karten .tf'), /Noch kein Bild/);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(300);
+  assert.match(await page.textContent('#ed-p1-fo-f4-status'), /geht in dieser Ansicht nicht/, 'ohne assets ein Hinweis');
+  await page.evaluate(() => { window.__hoch = []; window.__assets = { upload: async (f) => { window.__hoch.push(f.name); return { id: 'asset_t1', url: '', sizeBytes: f.size, contentType: f.type }; } }; });
+  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum2.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(400);
+  assert.deepEqual(await page.evaluate(() => window.__hoch), ['baum2.png']);
+  assert.equal(await page.getAttribute('#ed-karten .tf-bildflaeche img', 'src'), '/_blob/asset_t1');
+  assert.equal(await page.getAttribute('#ed-karten .tf-bildflaeche img', 'alt'), 'baum2');
+  await page.check('#ed-p1-fo-f4-voll'); await page.waitForTimeout(250);
+  assert.equal(await page.locator('#ed-karten .tf.tf-vollbild img').count(), 1);
+  assert.equal(await page.locator('#ed-karten .tf.tf-vollbild .tf-fuss').count(), 0, 'Vollbild ohne Fußzeile');
+  // Kasten an einem Auftrag
+  await page.selectOption('#ed-p1-a1-kart', 'hilfe'); await page.waitForTimeout(200);
+  await page.fill('#ed-p1-a1-ktext', 'Lies zuerst den Titel.'); await page.waitForTimeout(250);
+  assert.match(await page.textContent('#ed-karten .tf-kaesten'), /Hilfe · zu 1\..*Lies zuerst den Titel\./s);
+  assert.equal(await page.locator('#ed-karten .tf-mitkasten .tf-aufgaben').count(), 1);
+  await page.screenshot({ path: out + '/ui-folie-kasten.png' });
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  await page.click('#ed-vw-s01-p1-korr'); await page.click('#ed-var-ok'); await page.waitForTimeout(300);
+  const st = (await page.evaluate(() => window.__writes)).filter(([p]) => p === 'faecher/test/reihen/r1/stunden/s01').pop()[1];
+  const p1 = st.phasen[0];
+  assert.deepEqual(p1.folien.map((f) => f.typ), ['aufgaben', 'stufen', 'box', 'leer', 'bild']);
+  assert.deepEqual(p1.folien[1].inhalt.karten, [{ text: 'Nenne zwei Sinne.' }, { text: '' }, { text: '', punkte: ['erstens', 'zweitens'] }]);
+  assert.deepEqual(p1.folien[2].inhalt.boxen, [{ art: 'experte', text: 'Vergleiche mit Kant.' }]);
+  assert.deepEqual(p1.folien[4].inhalt, { assetId: 'asset_t1', alt: 'baum2', vollbild: true });
+  assert.deepEqual(p1.auftraege[0].kasten, { art: 'hilfe', text: 'Lies zuerst den Titel.' });
+  assert.deepEqual(fehler.filter((x) => !/_blob|ERR_FILE_NOT_FOUND|Failed to load resource/.test(x)), []); await page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

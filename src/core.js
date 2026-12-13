@@ -156,6 +156,12 @@
     return m.liste;
   }
 
+  function pruefeKasten(b, pfad, m) {
+    if (!isO(b)) { m.f(pfad, 'muss ein Objekt sein'); return; }
+    if (!BOXARTEN.some((x) => x.id === b.art)) m.w(pfad + '.art', '"' + b.art + '" ist unbekannt, erlaubt: ' + BOXARTEN.map((x) => x.id).join(', '));
+    ['titel', 'text'].forEach((k) => { if (b[k] !== undefined && typeof b[k] !== 'string') m.f(pfad + '.' + k, 'muss ein Text sein'); });
+    if (b.punkte !== undefined) strings(b.punkte, pfad + '.punkte', m);
+  }
   // Feste Folien einer Phase (Paket 5b). inhalt je Typ siehe FOLIENTYPEN.
   function pruefeFolien(liste, pfad, m) {
     if (!isA(liste)) { m.f(pfad, 'muss eine Liste sein'); return; }
@@ -168,7 +174,7 @@
       if (!FOLIENTYPEN.some((x) => x.id === fo.typ)) { m.w(fp + '.typ', '"' + fo.typ + '" ist unbekannt, erlaubt: ' + FOLIENTYPEN.map((x) => x.id).join(', ')); return; }
       if (fo.typ === 'aufgaben') aufg++;
       const i = fo.inhalt;
-      if (i === undefined) { if (!['aufgaben', 'ao', 'titel', 'exit'].includes(fo.typ)) m.w(fp + '.inhalt', 'fehlt'); return; }
+      if (i === undefined) { if (!['aufgaben', 'ao', 'titel', 'exit', 'leer'].includes(fo.typ)) m.w(fp + '.inhalt', 'fehlt'); return; }
       if (!isO(i)) { m.f(fp + '.inhalt', 'muss ein Objekt sein'); return; }
       const ip = fp + '.inhalt';
       ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (i[k] !== undefined && typeof i[k] !== 'string') m.f(ip + '.' + k, 'muss ein Text sein'); });
@@ -183,6 +189,19 @@
         if (!isS(i.mitte)) m.w(ip + '.mitte', 'fehlt');
         if (i.aeste !== undefined && (!isA(i.aeste) || !i.aeste.every((a) => isO(a) && typeof a.text === 'string' && (a.punkte === undefined || (isA(a.punkte) && a.punkte.every((x) => typeof x === 'string')))))) m.f(ip + '.aeste', 'muss eine Liste von { text, punkte[] } sein');
         else if (isA(i.aeste) && i.aeste.length > MINDMAP_MAX) m.w(ip + '.aeste', 'mehr als ' + MINDMAP_MAX + ' Äste passen nicht auf die Folie');
+      }
+      if (fo.typ === 'stufen' && i.karten !== undefined && (!isA(i.karten) || !i.karten.every((k) => isO(k) && (k.text === undefined || typeof k.text === 'string') && (k.name === undefined || typeof k.name === 'string') && (k.punkte === undefined || (isA(k.punkte) && k.punkte.every((x) => typeof x === 'string')))))) m.f(ip + '.karten', 'muss eine Liste von { name, text, punkte[] } sein');
+      else if (fo.typ === 'stufen' && isA(i.karten) && i.karten.length > 3) m.w(ip + '.karten', 'mehr als drei Karten, gezeigt werden drei');
+      if (fo.typ === 'box') {
+        if (i.boxen !== undefined && !isA(i.boxen)) m.f(ip + '.boxen', 'muss eine Liste sein');
+        else (i.boxen || []).forEach((b, k) => pruefeKasten(b, ip + '.boxen[' + k + ']', m));
+        if (isA(i.boxen) && i.boxen.length > BOX_MAX) m.w(ip + '.boxen', 'mehr als ' + BOX_MAX + ' Kästen passen nicht auf die Folie');
+      }
+      if (fo.typ === 'bild') {
+        if (i.assetId !== undefined && (!isS(i.assetId) || !/^[A-Za-z0-9_-]+$/.test(i.assetId))) m.f(ip + '.assetId', 'ist keine gültige Asset-ID');
+        if (i.assetId === undefined) m.w(ip + '.assetId', 'noch kein Bild');
+        if (i.vollbild !== undefined && typeof i.vollbild !== 'boolean') m.f(ip + '.vollbild', 'muss true oder false sein');
+        if (i.alt !== undefined && typeof i.alt !== 'string') m.f(ip + '.alt', 'muss ein Text sein');
       }
       if (fo.typ === 'exit' && i.zeilen !== undefined && (!isA(i.zeilen) || !i.zeilen.every((z) => isO(z) && typeof z.text === 'string' && (z.zahl === undefined || isN(z.zahl))))) m.f(ip + '.zeilen', 'muss eine Liste von { zahl, text } sein');
     });
@@ -227,6 +246,7 @@
         if (a.unterpunkte !== undefined) strings(a.unterpunkte, pa + '.unterpunkte', m);
         if (a.stil !== undefined && !STILE.some((x) => x.id === a.stil)) m.w(pa + '.stil', '"' + a.stil + '" ist unbekannt, erlaubt: ' + STILE.map((x) => x.id).join(', '));
         if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
+        if (a.kasten !== undefined) pruefeKasten(a.kasten, pa + '.kasten', m);
       });
       if (p.folien !== undefined) pruefeFolien(p.folien, pp + '.folien', m);
     });
@@ -809,6 +829,9 @@
         if (i.titel === '') delete i.titel;
         if (Array.isArray(i.punkte)) { i.punkte = i.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!i.punkte.length) delete i.punkte; }
         if (Array.isArray(i.aeste)) i.aeste.forEach((a) => { if (a && typeof a.text === 'string') a.text = a.text.trim(); if (a && Array.isArray(a.punkte)) { a.punkte = a.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!a.punkte.length) delete a.punkte; } });
+        ['karten', 'boxen'].forEach((k) => { if (Array.isArray(i[k])) i[k].forEach((b) => { if (!b || typeof b !== 'object') return;
+          ['name', 'titel', 'text'].forEach((x) => { if (typeof b[x] === 'string') b[x] = b[x].trim(); if (b[x] === '' && x !== 'text') delete b[x]; });
+          if (Array.isArray(b.punkte)) { b.punkte = b.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!b.punkte.length) delete b.punkte; } }); });
         if (Array.isArray(i.zeilen) && f.typ === 'exit') i.zeilen.forEach((z) => { if (z && typeof z.text === 'string') z.text = z.text.trim(); });
         if (Array.isArray(i.kopf)) i.kopf = i.kopf.map((x) => typeof x === 'string' ? x.trim() : x);
         if (Array.isArray(i.zeilen) && f.typ === 'tabelle') i.zeilen = i.zeilen.map((z) => Array.isArray(z) ? z.map((x) => typeof x === 'string' ? x.trim() : x) : z);
@@ -822,6 +845,12 @@
           if (!a.unterpunkte.length) delete a.unterpunkte;
         }
         if (a.stil === '') delete a.stil;
+        if (a.kasten && typeof a.kasten === 'object') {
+          ['titel', 'text'].forEach((k) => { if (typeof a.kasten[k] === 'string') a.kasten[k] = a.kasten[k].trim(); });
+          if (a.kasten.titel === '') delete a.kasten.titel;
+          if (Array.isArray(a.kasten.punkte)) { a.kasten.punkte = a.kasten.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!a.kasten.punkte.length) delete a.kasten.punkte; }
+          if (!a.kasten.text && !a.kasten.punkte) delete a.kasten;
+        }
       });
     });
     return n;
@@ -1062,6 +1091,7 @@
         nr: i + 1, id: a.id, text: txt(a.text), symbole: Array.isArray(a.symbole) ? a.symbole.filter(isS) : [],
         stil: STILE.some((x) => x.id === a.stil) ? a.stil : 'abc',
         unterpunkte: Array.isArray(a.unterpunkte) ? a.unterpunkte.map(txt).filter(Boolean) : [],
+        kasten: isO(a.kasten) && (txt(a.kasten.text) || textListe(a.kasten.punkte).length) ? kastenDaten(a.kasten, en) : null,
       })),
       tagesziel: txt(s.tagesziel),
       reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
@@ -1080,16 +1110,27 @@
   //   mindmap  { titel?, mitte, aeste: [ { text, punkte?[] } ] }   höchstens MINDMAP_MAX Äste
   //   exit     { titel?, zeilen?: [ { zahl?, text } ] }            ohne zeilen: 3-2-1
   //   ao       { }                                 Inhalt aus reihe.advanceOrganizer
+  //   stufen   { titel?, karten: [ { name?, text, punkte?[] } ] }  drei Karten, ohne name Basis/Standard/Experte
+  //   box      { titel?, boxen: [ { art, titel?, text, punkte?[] } ] }  ein bis drei Kästen, art aus BOXARTEN
+  //   leer     { titel? }                          freie Fläche, Kopf und Fußzeile bleiben
+  //   bild     { titel?, assetId, alt?, vollbild? } Bild aus dem Asset-Speicher der Seite (/_blob/<assetId>)
+  // Kasten an einem Auftrag (Paket 5c): auftrag.kasten = { art, titel?, text, punkte?[] }, steht auf der
+  // Aufgabenfolie rechts neben den Aufgaben.
   const FOLIENTYPEN = [
     { id: 'aufgaben', text: 'Aufgaben' }, { id: 'titel', text: 'Titel' }, { id: 'merk', text: 'Merkkasten' },
     { id: 'tabelle', text: 'Tabelle' }, { id: 'mindmap', text: 'Mindmap' }, { id: 'exit', text: 'Exit Ticket' },
-    { id: 'ao', text: 'Advance Organizer' },
+    { id: 'ao', text: 'Advance Organizer' }, { id: 'stufen', text: 'Drei Stufen' }, { id: 'box', text: 'Boxen' },
+    { id: 'leer', text: 'Leere Folie' }, { id: 'bild', text: 'Bild' },
   ];
+  const BOXARTEN = [{ id: 'beispiel', text: 'Beispiel' }, { id: 'hilfe', text: 'Hilfe' }, { id: 'referenz', text: 'Referenz' }, { id: 'info', text: 'Info' }, { id: 'experte', text: 'Experte' }];
+  const BOX_MAX = 3;
   const MINDMAP_MAX = 8;
   const AUFGABEN_ID = 'aufgaben';
   const FOLIEN_TEXTE = {
-    de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele' },
-    en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals' },
+    de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele', stufen: ['Basis', 'Standard', 'Experte'],
+      box: { beispiel: 'Beispiel', hilfe: 'Hilfe', referenz: 'Referenz', info: 'Info', experte: 'Experte' }, ohneBild: 'Noch kein Bild' },
+    en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals', stufen: ['Basic', 'Standard', 'Expert'],
+      box: { beispiel: 'Example', hilfe: 'Help', referenz: 'Reference', info: 'Info', experte: 'Expert' }, ohneBild: 'No picture yet' },
   };
   const EXIT_STANDARD = {
     de: [{ zahl: 3, text: 'Dinge, die ich heute gelernt habe' }, { zahl: 2, text: 'Dinge, die ich interessant fand' }, { zahl: 1, text: 'Frage, die ich noch habe' }],
@@ -1141,7 +1182,20 @@
       const ao = isO(r.advanceOrganizer) ? r.advanceOrganizer : {};
       return { titel: txt(i.titel) || txt(r.titel), leitfrage: txt(ao.leitfrage) || txt(r.leitfrage), stationen: textListe(ao.stationen), ziele: textListe(ao.ziele) };
     }
+    if (f.typ === 'stufen') {
+      const k = isA(i.karten) ? i.karten : [];
+      const namen = FOLIEN_TEXTE[en ? 'en' : 'de'].stufen;
+      return { titel: txt(i.titel) || phTitel, karten: [0, 1, 2].map((n) => { const x = isO(k[n]) ? k[n] : {}; return { name: txt(x.name) || namen[n], text: txt(x.text), punkte: textListe(x.punkte) }; }) };
+    }
+    if (f.typ === 'box') return { titel: txt(i.titel) || phTitel, boxen: (isA(i.boxen) ? i.boxen : []).filter((b) => isO(b) && (txt(b.text) || textListe(b.punkte).length)).slice(0, BOX_MAX).map((b) => kastenDaten(b, en)) };
+    if (f.typ === 'leer') return { titel: txt(i.titel) || phTitel };
+    if (f.typ === 'bild') return { titel: txt(i.titel) || phTitel, assetId: isS(i.assetId) && /^[A-Za-z0-9_-]+$/.test(i.assetId) ? i.assetId : '', alt: txt(i.alt), vollbild: i.vollbild === true };
     return {};
+  }
+  // Kasten (Box) mit Art, Beschriftung und Inhalt. Unbekannte Art gilt als info.
+  function kastenDaten(b, en) {
+    const art = BOXARTEN.some((x) => x.id === b.art) ? b.art : 'info';
+    return { art, name: FOLIEN_TEXTE[en ? 'en' : 'de'].box[art], titel: txt(b.titel), text: txt(b.text), punkte: textListe(b.punkte) };
   }
   // Nächste oder vorige Folie über Phasengrenzen hinweg. Liefert { phaseId, folieId } oder null.
   function folienSchritt(stunde, phaseId, folieId, richtung) {
@@ -1165,6 +1219,9 @@
       tabelle: { kopf: ['', ''], zeilen: [['', ''], ['', '']] },
       mindmap: { mitte: '', aeste: [] },
       exit: { zeilen: EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) },
+      stufen: { karten: [{ text: '' }, { text: '' }, { text: '' }] },
+      box: { boxen: [{ art: 'beispiel', text: '' }] },
+      leer: {}, bild: {},
     }[typ];
     const f = { id, typ };
     if (start !== undefined) f.inhalt = start;
@@ -1328,7 +1385,7 @@
 
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
-    FOLIENTYPEN, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
+    FOLIENTYPEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

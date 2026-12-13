@@ -46,7 +46,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
                                           phasen:[ { id, variante, titel, phasentyp, sozialform, minuten,
-                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont } ],
+                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, kasten } ],
                                                      folien:[ { id, typ, inhalt } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ],
@@ -76,6 +76,7 @@ NAMEN UND WERTE
 - unterpunkte eines Auftrags: Liste kurzer Texte, ohne Buchstaben oder Nummern. stil sagt, wie die App sie zählt: abc (a) b) c)), num (1. 2. 3.) oder punkt (Bullet Points). Ohne stil gilt abc. Lass beides weg, wenn der Auftrag keine Unterpunkte hat.
 - symbole: edit (Schreiben), forum (Austausch), groups (Partner oder Gruppe), menu_book (Lesen), search (Prüfen), category (Zuordnen), lightbulb (Merken), headphones (Hören), psychology (Nachdenken oder Think-Pair-Share), hourglass (Zeit). Nur setzen, wo es nötig ist.
 - sozialform: Plenum, Einzelarbeit, Partnerarbeit, Gruppenarbeit.
+- kasten eines Auftrags: { art, titel, text, punkte:[] } mit art beispiel, hilfe, referenz, info oder experte. Er steht an der Tafel rechts neben den Aufgaben, zum Beispiel ein Hilfe-Kasten zu Aufgabe 2. Nur setzen, wenn er den Schülern wirklich hilft.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
   merk     { titel, text, punkte:[] }          Merkkasten, text ist der Merksatz
@@ -83,6 +84,10 @@ NAMEN UND WERTE
   mindmap  { titel, mitte, aeste:[ { text, punkte:[] } ] }   höchstens 8 Äste
   exit     { titel, zeilen:[ { zahl, text } ] } ohne zeilen zeigt die App 3-2-1
   ao       {}                                  zeigt den advanceOrganizer der Reihe
+  stufen   { titel, karten:[ { name, text, punkte:[] } ] }  drei Karten von leicht nach schwer, ohne name Basis/Standard/Experte (Englisch Basic/Standard/Expert)
+  box      { titel, boxen:[ { art, titel, text, punkte:[] } ] }  ein bis drei Kästen, art: beispiel, hilfe, referenz, info, experte
+  leer     { titel }                           freie Fläche zum Anschreiben
+  bild     { titel, assetId, alt, vollbild }   das Bild lädt Leonart in der App hoch, lege diese Folie nicht selbst an
   Fehlt titel, nimmt die App den Titel der Phase. Jede Stunde soll am Ende ein Exit Ticket haben. Folientexte stehen in der SPRACHE DER SCHÜLERTEXTE.
 - phasentyp: einstieg, erarbeitung, sicherung, vertiefung, transfer, abschluss. Die App zeigt ihn als Überschrift der Phasenkarte. Setze ihn nur, wenn die Phase eindeutig ist.
 - material: Liste kurzer Angaben je Phase (zum Beispiel "Arbeitsblatt 2", "Text S. 14", "Tafelbild"). Nur eintragen, was die Phase wirklich braucht.

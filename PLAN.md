@@ -4,9 +4,9 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 13.12.2026, nach Paket 5b.
+Stand: 13.12.2026, nach Paket 5b und 5c.
 
-Neben der Aufgabenfolie gibt es jetzt feste Folien je Phase: Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket und Advance Organizer. Im Editor legst du sie unter "Folien" in jeder Phase an, füllst sie und sortierst sie mit den Pfeilen, auch die Aufgabenfolie. In der Lehreransicht geht "Weiter" erst durch die Folien der Phase, dann in die nächste Phase, und die Tafel zeigt die gewählte Folie. Fehlt ein Exit Ticket, erinnert der Editor. Geprüft mit Attrappe in Chromium, nicht an der Tafel und nicht mit echten Folien in der Datenbank (dort gibt es noch keine).
+Neben der Aufgabenfolie gibt es jetzt feste Folien je Phase: Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer, Drei Stufen, Boxen, leere Folie und Bild (hochladen im Editor, je Folie wählbar als Vollbild). Boxen gibt es auch als Kasten an einem Auftrag, rechts neben den Aufgaben. Im Editor legst du die Folien unter "Folien" in jeder Phase an und sortierst sie mit den Pfeilen, auch die Aufgabenfolie. In der Lehreransicht geht "Weiter" erst durch die Folien der Phase, die Tafel zeigt die gewählte Folie. Geprüft mit Attrappe in Chromium, nicht an der Tafel, nicht mit echten Folien in der Datenbank, und das Hochladen eines Bildes ist in der echten Seite noch nicht ausprobiert.
 
 Davor (Paket 7, 4b, 5, 4a, 6): Unterrichten mit Tafel, Baukasten mit Varianten je Phase, Tafelfolie nach Muster A, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
@@ -29,11 +29,21 @@ Abnahme:
 - Tests in `test/core.test.mjs` für die abgeleitete Frist, Oberflächentest mit Attrappe
 - Kontrast mit `test/kontrast.cjs` (7:1)
 
+## Paket 5c: Drei Stufen, Boxen, leere Folie, Bild
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Bild hochladen in der echten Seite ungeprüft.
+
+- Deine Entscheidungen vom 13.12.2026: Drei Stufen mit eigenem Text je Karte. Boxen auf beide Arten, als eigene Folie und als Kasten an einem Auftrag. Leere Folie und Bildfolie, das Bild lädst du im Editor hoch, je Folie wählbar als Vollbild.
+- Drei Stufen: drei Karten Basis, Standard, Experte (Englisch Basic, Standard, Expert), Namen änderbar, je Karte Auftrag und Unterpunkte. Die Namen auf Deutsch habe ich gewählt, sag Bescheid, wenn du andere willst.
+- Boxen: bis zu drei Kästen je Folie, Art Beispiel, Hilfe, Referenz, Info oder Experte, mit Rand nach dem Form-Glossar (durchgezogen, gestrichelt, lang gestrichelt, dünn, strichpunktiert). Wellige Ränder gibt es nicht.
+- Kasten am Auftrag: im Editor unter jedem Auftrag "Kasten" wählen und Text eintragen. Auf der Aufgabenfolie stehen die Kästen rechts, mit "zu 2." usw.
+- Bild: "Bild hochladen" in der Folie, Bildbeschreibung, Haken "Vollbild". Die Seite hat dafür die Fähigkeit zum Hochladen bekommen.
+
 ## Paket 5b: Weitere Folientypen
 
 Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
 
-- Deine Wahl vom 13.12.2026: Abschluss (Exit Ticket, Merkkasten), Struktur (Tabelle, Mindmap), Einstieg (Titel, Advance Organizer). Drei Stufen und Boxen kommen mit Paket 5c.
+- Deine Wahl vom 13.12.2026: Abschluss (Exit Ticket, Merkkasten), Struktur (Tabelle, Mindmap), Einstieg (Titel, Advance Organizer). Drei Stufen und Boxen kamen mit Paket 5c.
 - Editor: in jeder Phase ein Block "Folien" mit allen Folien in der Reihenfolge an der Tafel. "Neue Folie" plus Art wählen, Felder je Art, Pfeile nach vorn und hinten (auch für die Aufgabenfolie), "Vorschau", "Entfernen". Rechts über der Folie Knöpfe je Folie der Phase.
 - Eingabe: Tabelle mit `|` zwischen den Zellen, eine Zeile je Tabellenzeile. Mindmap: eine Zeile je Ast, Stichpunkte darunter mit "- ". Exit Ticket: Zahl vorn ("3 Dinge, die ich heute gelernt habe"), leer bleibt 3-2-1.
 - Exit Ticket fehlt: Hinweis unter den Phasen mit dem Knopf "Exit Ticket in die letzte Phase".
@@ -68,7 +78,7 @@ Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
 - Aufgabenfolie und "Wo sind wir?" im Stil von Muster A. Oben klein das Tagesthema (Titel der Stunde), darunter "Unsere Frage heute" mit der Frage der Stunde. Fehlt die Frage, steht dort der Titel.
 - Editor: Felder "Frage der Stunde", je Auftrag "Unterpunkte" (eine Zeile je Punkt) und "Zählung" (a) b) c), 1. 2. 3., Bullet Points). Rechts die Live-Folie, Phase wählbar oder per Tippen in der Phase. "Groß zeigen" öffnet die Folie bildschirmbreit. Umschalter zurück auf die Stundenkarten. Warnung, wenn die Aufgaben nicht auf die Folie passen.
 - Reihenansicht: "Wo sind wir?" und die Aufgabenfolie der gewählten Stunde nebeneinander.
-- Noch nicht gebaut: Drei Stufen und Boxen (Paket 5c). Die übrigen Folientypen kamen mit Paket 5b, Tafelfenster und Fortschritt aus dem Lauf mit Paket 7.
+- Die übrigen Folientypen kamen mit Paket 5b und 5c, Tafelfenster und Fortschritt aus dem Lauf mit Paket 7.
 
 ## Paket 4a (vorgezogen): Leitfragen je Unterthema
 
@@ -103,7 +113,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
-| 5c | Drei Stufen und Boxen | Folie "Drei Stufen" (Basic, Standard, Expert) mit eigenem Text je Karte. Boxen (Beispiel, Hilfe, Referenz, Info, Experte) als Kasten an einem Auftrag, rechts neben den Aufgaben auf der Aufgabenfolie (Entscheidung Leonart, 13.12.2026). Rahmenformen aus Abschnitt 5 in `handoff.md`. Abnahme: beide im Editor, in der Lehreransicht und an der Tafel, Kontrast 7:1. | Opus 5.5 | vor der 1.0 | mittel |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
@@ -112,6 +121,9 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Bild hochladen in der echten App ausprobieren (Editor, Folie "Bild"): Klappt das Hochladen, erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
+- [ ] Drei Stufen: Passen die Namen Basis, Standard, Experte auf Deutsch?
+- [ ] Boxen: Reichen die Ränder als Unterscheidung, oder brauchst du zusätzlich Symbole je Art?
 - [ ] Folien aus Paket 5b in der echten App ansehen (Editor, "Groß zeigen", Lehreransicht): Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer. Was soll anders aussehen?
 - [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
 - [ ] Advance Organizer: Soll die aktuelle Station hervorgehoben werden? Dafür bräuchte jede Station eine Zuordnung zu den Unterthemen (Paket 8). Und Einblenden Station für Station per Klick?
@@ -153,6 +165,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 13.12.2026 · Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bildfolie mit Hochladen und Vollbild. Auf Leonarts Wunsch im selben Chat wie 5b
 - 13.12.2026 · Paket 5b: Weitere Folientypen. Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer aus `folien[]` der Phase, frei sortierbar mit der Aufgabenfolie, Editor mit Feldern je Art und Exit-Erinnerung, Lehreransicht und Tafel schalten Folie für Folie. Vorgezogen auf Leonarts Wunsch, Drei Stufen und Boxen nach 5c verschoben
 - 13.12.2026 · Paket 7: Diese Einheit unterrichten. Lehreransicht mit Abhaken, Abweichungen, Timer, früheren Folien, Tafel im zweiten Fenster oder Gerät mit Abgleich über Datenbank und Browserkanal, Abschluss ins Logbuch, Position fortgeschrieben, offene Aufträge in der nächsten Stunde vorn. Vorgezogen auf Leonarts Wunsch
 - 12.12.2026 · Paket 4b: Baukasten mit Varianten je Phase, Rückfrage beim Speichern (neue Variante oder korrigieren), Wechsel und Archiv, Auftrag holen, Phasenarchiv, Variante im Logbuch und Nutzung im Editor und Stundendialog. Konzept vorher von Leonart abgenommen. Vorgezogen auf Leonarts Wunsch
