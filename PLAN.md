@@ -4,7 +4,9 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 13.12.2026, nach Paket 5b und 5c.
+Stand: 13.12.2026, nach Paket 5b und 5c und einer Korrektur für dunkles Design.
+
+Korrektur danach: Ist das Gerät auf dunkles Design gestellt, war der Stunden-Dialog in der echten App schwarz und Teile wie das Schließen-Kreuz unsichtbar. Die App ist jetzt immer hell. Nachgestellt und geprüft in Chromium mit erzwungenem Dunkelmodus, in der echten App auf Leonarts Gerät noch nicht.
 
 Neben der Aufgabenfolie gibt es jetzt feste Folien je Phase: Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer, Drei Stufen, Boxen, leere Folie und Bild (hochladen im Editor, je Folie wählbar als Vollbild). Boxen gibt es auch als Kasten an einem Auftrag, rechts neben den Aufgaben. Im Editor legst du die Folien unter "Folien" in jeder Phase an und sortierst sie mit den Pfeilen, auch die Aufgabenfolie. In der Lehreransicht geht "Weiter" erst durch die Folien der Phase, die Tafel zeigt die gewählte Folie. Geprüft mit Attrappe in Chromium, nicht an der Tafel, nicht mit echten Folien in der Datenbank, und das Hochladen eines Bildes ist in der echten Seite noch nicht ausprobiert.
 
@@ -165,6 +167,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 13.12.2026 · Korrektur: App immer hell. Bei dunklem Design des Geräts war der Stunden-Dialog schwarz, Schließen-Kreuz und einige Knöpfe unsichtbar. Gemeldet von Leonart mit Bildschirmfoto
 - 13.12.2026 · Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bildfolie mit Hochladen und Vollbild. Auf Leonarts Wunsch im selben Chat wie 5b
 - 13.12.2026 · Paket 5b: Weitere Folientypen. Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer aus `folien[]` der Phase, frei sortierbar mit der Aufgabenfolie, Editor mit Feldern je Art und Exit-Erinnerung, Lehreransicht und Tafel schalten Folie für Folie. Vorgezogen auf Leonarts Wunsch, Drei Stufen und Boxen nach 5c verschoben
 - 13.12.2026 · Paket 7: Diese Einheit unterrichten. Lehreransicht mit Abhaken, Abweichungen, Timer, früheren Folien, Tafel im zweiten Fenster oder Gerät mit Abgleich über Datenbank und Browserkanal, Abschluss ins Logbuch, Position fortgeschrieben, offene Aufträge in der nächsten Stunde vorn. Vorgezogen auf Leonarts Wunsch

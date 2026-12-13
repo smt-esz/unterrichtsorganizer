@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>Unterrichtsorganizer</title>
 <meta name="claude:search" content="Planungsseite für Unterricht: startet mit einem Dashboard, das je Lerngruppe eine Spalte mit Unterrichtstagen, nächster Stunde, Stand in der Reihe und Frist zeigt, umschaltbar zwischen Woche und Tag, daneben eine Fristenliste. Dazu Reihen mit Lernweg, Rotem Faden und Stunden, ein Editor zum Bearbeiten und Umordnen von Stunden, Phasen und Aufträgen per Ziehen, den Schulkalender mit unterrichtsfreien Tagen und eine Prüfansicht für die gespeicherten Daten. Die Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root { --f:#5E3144; --fd:#5E3144; --text:#141215; --muted:#3f3b42; --line:#c4bec7; --bg:#efedf0; --ok:#14572e; --warn:#734a00; --err:#8f1a19; }
+/* Immer hell: Ist das Gerät auf dunkles Design gestellt, würden Dialoge und Knöpfe sonst dunkle Systemfarben bekommen. */
+html:root { color-scheme: light only !important; }
+dialog { background:#fff; color:var(--text); }
+button, input, select, textarea { color:var(--text); }
 * { box-sizing: border-box; }
 body { margin:0; font-family:"Source Sans 3","Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); letter-spacing:-0.005em; font-size:17px; line-height:1.4; }
 h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-variant:small-caps; margin:0 0 .4em; }
