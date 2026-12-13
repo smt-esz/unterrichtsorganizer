@@ -644,3 +644,75 @@ test('Auftrag holen: Kopie mit freier ID, einfügen oder ersetzen, Quellen der R
   assert.equal(q[0].titel, 'Variante v2'); assert.equal(q[0].auftraege[0].text, 'Aus v2');
   assert.ok(q.slice(1).every((g) => /^Stunde [2-9]/.test(g.titel)));
 });
+
+// ---- Paket 7: Unterrichten -----------------------------------------------------
+test('Offene Aufträge: aus früheren Tagen, nachgeholt schließt, spätere Tage zählen nicht', () => {
+  const e = [
+    { datum: '2026-12-02', stundeId: 's01', auftraege: { a1: 'erledigt', a2: 'offen', a3: 'offen' } },
+    { datum: '2026-12-09', stundeId: 's02', auftraege: { a1: 'offen' }, nachgeholt: { s01: { a2: 'erledigt', a3: 'offen' } } },
+    { datum: '2026-12-10', ausgefallen: true },
+    { datum: '2026-12-16', stundeId: 's03', nachgeholt: { s02: { a1: 'ausgelassen' } } },
+  ];
+  assert.deepEqual(UO.offeneAuftraege(e, '2026-12-10').map((x) => x.stundeId + '/' + x.auftragId + '@' + x.seit), ['s01/a3@2026-12-02', 's02/a1@2026-12-09']);
+  assert.deepEqual(UO.offeneAuftraege(e, '2026-12-20').map((x) => x.stundeId + '/' + x.auftragId), ['s01/a3']);
+  assert.deepEqual(UO.offeneAuftraege(e, '2026-12-02'), []);
+  assert.deepEqual(UO.offeneAuftraege([], '2026-12-02'), []);
+});
+test('Abschluss: unerreichte Phase hält die Stunde, sonst nächste Stunde, unmarkierte werden offen', () => {
+  const st = fx.stunden;
+  let v = UO.abschlussVorschlag({ stunde: st.s01, sid: 's01', phaseId: 'p1', status: { a1: 'erledigt' }, liste: fx.reihe.stunden, stunden: st });
+  assert.equal(v.weiter, 'gleich'); assert.deepEqual(v.position, { stundeId: 's01', phaseId: 'p2' }); assert.deepEqual(v.offen, []);
+  assert.deepEqual(v.naechste, { stundeId: 's02', phaseId: 'p1' });
+  v = UO.abschlussVorschlag({ stunde: st.s01, sid: 's01', phaseId: 'p2', status: { a1: 'erledigt', a2: 'erledigt' }, liste: fx.reihe.stunden, stunden: st });
+  assert.equal(v.weiter, 'naechste'); assert.deepEqual(v.position, { stundeId: 's02', phaseId: 'p1' });
+  assert.deepEqual(v.offenNeu, ['a3']); assert.equal(v.status.a3, 'offen');
+  // Auftrag einer späteren Phase markiert: Phase gilt als erreicht
+  v = UO.abschlussVorschlag({ stunde: st.s01, sid: 's01', phaseId: 'p1', status: { a3: 'ausgelassen' }, liste: fx.reihe.stunden, stunden: st });
+  assert.equal(v.weiter, 'naechste'); assert.deepEqual(v.offenNeu.sort(), ['a1', 'a2']);
+  v = UO.abschlussVorschlag({ stunde: st.s04, sid: 's04', phaseId: 'p1', status: {}, liste: fx.reihe.stunden, stunden: st });
+  assert.equal(v.weiter, 'ende'); assert.equal(v.position, null);
+});
+test('Fortschritt im Lauf: Logbuch vor Position, Stunden ohne Angabe nach Position', () => {
+  const st = fx.stunden;
+  const e = [{ datum: '2026-12-02', stundeId: 's01', auftraege: { a1: 'erledigt', a2: 'ausgelassen', a3: 'offen' } }];
+  const f = UO.fertigImLauf({ reihe: fx.reihe, stunden: st, sid: 's02', eintraege: e });
+  assert.equal(f('s01', 'a1'), true); assert.equal(f('s01', 'a2'), true); assert.equal(f('s01', 'a3'), false);
+  assert.equal(f('s02', 'a1'), false);
+  const f2 = UO.fertigImLauf({ reihe: fx.reihe, stunden: st, sid: 's03', eintraege: [] });
+  assert.equal(f2('s01', 'a3'), true, 'ohne Logbuch: frühere Stunden gelten als erledigt'); assert.equal(f2('s03', 'a1'), false);
+  const lf = UO.fortschrittImLauf(fx.reihe, st, 's02', f);
+  assert.equal(lf.fortschritt, 2 / 8); assert.equal(lf.fuell, 2 / 5); assert.equal(lf.aktuell, 0);
+  const d = UO.tafelDaten({ stunde: st.s02, sid: 's02', reihe: fx.reihe, stunden: st, sprache: 'de', fertig: f });
+  assert.equal(d.fortschritt, 2 / 8); assert.equal(d.pillen[0].fuell, 2 / 5);
+});
+test('Abweichungen gelten nur in der Kopie, eine je Ziel', () => {
+  let l = UO.setzeAbweichung([], { typ: 'auftrag', id: 'a2' }, 'Neu');
+  l = UO.setzeAbweichung(l, { typ: 'auftrag', id: 'a2' }, 'Neuer');
+  l = UO.setzeAbweichung(l, { typ: 'tagesziel', id: 's01' }, 'Anders');
+  assert.equal(l.length, 2);
+  const s = UO.mitAbweichungen(fx.stunden.s01, l);
+  assert.equal(s.phasen[1].auftraege[0].text, 'Neuer'); assert.equal(s.tagesziel, 'Anders');
+  assert.notEqual(fx.stunden.s01.phasen[1].auftraege[0].text, 'Neuer');
+  assert.equal(UO.setzeAbweichung(l, { typ: 'auftrag', id: 'a2' }, null).length, 1);
+});
+test('Logbuch mit Abhaken wird geprüft, Lauf-ID, Timer', () => {
+  const ok = { schemaVersion: 2, datum: '2026-12-10', stundeId: 's01', auftraege: { a1: 'erledigt' }, nachgeholt: { s00: { a2: 'offen' } }, abweichungen: [{ ziel: { typ: 'auftrag', id: 'a1' }, neu: 'x' }] };
+  assert.deepEqual(fehler(UO.pruefeLogbuch(ok, {})), []);
+  const schlecht = Object.assign(klon(ok), { auftraege: { a1: 'fertig' }, nachgeholt: { s00: 'x' }, abweichungen: [{ neu: 1 }] });
+  assert.deepEqual(fehler(UO.pruefeLogbuch(schlecht, {})).map((m) => m.pfad).sort(), ['abweichungen[0]', 'auftraege.a1', 'nachgeholt.s00']);
+  assert.equal(UO.laufId('gk11-2026-27', 'wirklichkeit und wahrheit', []), 'gk11-2026-27-wirklichkeit-und-wahrheit');
+  assert.equal(UO.laufId('g1', 'r1', ['g1-r1']), 'g1-r1-2');
+  assert.ok(UO.laufId('g'.repeat(40), 'r'.repeat(40), []).length <= 60);
+  assert.equal(UO.timerRest({ ende: 10500 }, 1000), 10); assert.equal(UO.timerRest({ rest: 61000 }, 0), 61);
+  assert.equal(UO.timerRest({ ende: 0 }, 5000), 0); assert.equal(UO.timerRest(null, 0), null);
+  assert.equal(UO.timerText(61), '1:01'); assert.equal(UO.timerText(null), '');
+});
+test('Auftrags-IDs nur je Phase eindeutig: Schlüssel mit Phase, Abschluss und Abweichung treffen nur den einen', () => {
+  const s = { titel: 'x', phasen: [{ id: 'p1', auftraege: [{ id: 'a1', text: 'eins' }] }, { id: 'p2', auftraege: [{ id: 'a1', text: 'zwei' }, { id: 'a2', text: 'drei' }] }] };
+  assert.equal(UO.auftragKey(s, 'p2', 'a1'), 'p2:a1'); assert.equal(UO.auftragKey(s, 'p2', 'a2'), 'a2');
+  assert.equal(UO.auftragZuKey(s, 'p2:a1').a.text, 'zwei'); assert.equal(UO.auftragZuKey(s, 'a2').p.id, 'p2');
+  const m = UO.mitAbweichungen(s, [{ ziel: { typ: 'auftrag', id: 'p2:a1' }, neu: 'neu' }]);
+  assert.deepEqual(m.phasen.flatMap((p) => p.auftraege.map((a) => a.text)), ['eins', 'neu', 'drei']);
+  const v = UO.abschlussVorschlag({ stunde: s, sid: 's', phaseId: 'p1', status: { 'p1:a1': 'erledigt' }, liste: ['s'], stunden: { s } });
+  assert.equal(v.weiter, 'gleich'); assert.deepEqual(v.position, { stundeId: 's', phaseId: 'p2' });
+});

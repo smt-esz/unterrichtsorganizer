@@ -98,6 +98,75 @@ input[type=range] { flex:1 1 260px; accent-color:var(--f); }
 .tf-voll::backdrop { background:rgb(20 18 22/.82); }
 .tf-voll .tf { border:0; }
 .tf-voll form { text-align:right; margin:0 0 8px; }
+/* ---- Unterrichten (Paket 7): Lehreransicht, Tafel, Timer ---- */
+.un-banner { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; background:#fff; border:2px solid var(--fachdunkel); border-left:12px solid var(--fach); border-radius:10px; padding:10px 14px; margin:0 0 16px; }
+.un-banner > span { flex:1 1 260px; }
+.un-gruppen { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+.un-gruppe { background:#fff; border:1px solid var(--line); border-top:8px solid var(--fach); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+.un-gruppe h3 { margin:0; } .un-gruppe p { margin:0; } .un-gruppe small { color:var(--muted); }
+.un-kopf { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 20px; border-left:12px solid var(--fach); padding:4px 0 4px 16px; margin-bottom:12px; }
+.un-kopf small { color:var(--muted); } .un-kopf h2 { margin:2px 0; font-size:1.6rem; } .un-ziel { margin:0; }
+.un-kopf-knoepfe { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.un-tafelleiste { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:0 0 12px; }
+.un-phasen { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:0 0 14px; }
+.un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:8px solid var(--sz); border-radius:10px; background:#fff; color:#141215; cursor:pointer; text-align:left; }
+.un-ph small { color:var(--muted); }
+.un-ph[aria-current="step"] { background:var(--sz-hell); border-color:var(--sz); outline:2px solid #141215; outline-offset:1px; }
+.pfeil:disabled { cursor:not-allowed; color:#3f3b42; background:#e6e3e8; }
+.un-raster { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start; }
+@media (max-width:900px) { .un-raster { grid-template-columns:1fr; } }
+.un-links h3, .un-rechts h3 { margin:0 0 8px; }
+.un-klein-h { margin-top:16px !important; font-size:1rem; }
+.un-werkzeug { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 0; }
+.un-werkzeug .knopf { min-height:40px; padding:4px 12px; }
+.un-naechste { max-width:360px; }
+.un-offen { background:#fff8e6; border:2px solid #b07a00; border-radius:10px; padding:10px 12px; margin:0 0 16px; }
+.un-offen-kopf { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
+.un-phasekopf { background:var(--sz-hell); border-left:10px solid var(--sz); border-radius:10px; padding:8px 12px; margin:0 0 10px; color:#141215; }
+.un-phasekopf h3 { margin:0; } .un-phasekopf small { display:block; font-family:"Source Sans 3","Segoe UI",sans-serif; font-variant:normal; font-size:.95rem; color:#3f3b42; }
+.un-auftrag { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:0 0 10px; display:grid; gap:8px; }
+.un-auftrag.erledigt { border-left:8px solid #14572e; } .un-auftrag.offen { border-left:8px solid #b07a00; } .un-auftrag.ausgelassen { border-left:8px solid #6b6570; }
+.un-a-text { font-size:1.08rem; } .un-a-text .nr { font-weight:700; margin-right:6px; } .un-a-text small { display:block; color:var(--muted); font-size:.9rem; }
+.un-geaendert { display:block; color:#734a00 !important; }
+.un-eh { background:#f6f5f7; border-left:4px solid var(--line); padding:6px 10px; border-radius:6px; }
+.un-eh .tag { display:block; font-size:.88rem; font-weight:600; color:var(--muted); }
+.un-a-fuss { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.un-status { display:inline-flex; flex-wrap:wrap; gap:6px; }
+.un-status button { font:inherit; min-height:44px; padding:4px 12px; border:2px solid #6b6570; border-radius:10px; background:#fff; color:#141215; cursor:pointer; }
+.un-status button[aria-pressed="true"].st-erledigt { background:#14572e; border-color:#14572e; color:#fff; font-weight:600; }
+.un-status button[aria-pressed="true"].st-offen { background:#5a3d00; border-color:#5a3d00; color:#fff; font-weight:600; }
+.un-status button[aria-pressed="true"].st-ausgelassen { background:#3f3b42; border-color:#3f3b42; color:#fff; font-weight:600; }
+.un-abw textarea, .un-notiz textarea, .ab-inhalt textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+.un-abw .zeile { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.un-notiz { display:grid; gap:4px; margin-top:12px; font-size:.95rem; }
+.ab-inhalt { padding:10px 20px; display:grid; gap:10px; }
+.ab-inhalt label { display:grid; gap:4px; }
+.ab-wahl { border:1px solid var(--line); border-radius:8px; display:grid; gap:8px; }
+.ab-wahl label { display:flex; gap:8px; align-items:center; min-height:40px; }
+/* Timer: auf der Folie in cqw, damit er mit der Folie wächst. Ecke wählt platziereTimer. */
+.tf .timer { position:absolute; z-index:3; display:flex; align-items:center; gap:1cqw; background:#fff; border:.3cqw solid var(--tf-fd); border-radius:1cqw; padding:.4cqw 1.2cqw; font:600 3.4cqw/1 "Source Sans 3","Segoe UI",sans-serif; color:var(--tf-ink); font-variant-numeric:tabular-nums; }
+.tf .timer[data-ecke="or"] { top:5cqw; right:2.5cqw; } .tf .timer[data-ecke="ur"] { bottom:9.5cqw; right:2.5cqw; }
+.tf .timer[data-ecke="ul"] { bottom:9.5cqw; left:4cqw; } .tf .timer[data-ecke="rm"] { top:22cqw; right:2.5cqw; }
+.tf .timer.um { background:#7a1210; border-color:#7a1210; color:#fff; }
+.tf .timer.pausiert { border-style:dashed; }
+.tf.tf-platz .tf-in { padding-right:20cqw; }
+.timer-knoepfe { display:flex; gap:.5cqw; }
+.timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.6cqw; min-height:3.6cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
+.tf .timer.um .timer-knoepfe button { border-color:#fff; }
+.klein-timer { font-weight:700; font-variant-numeric:tabular-nums; border:2px solid var(--fachdunkel); border-radius:8px; padding:2px 8px; }
+body.tafelmodus { background:#141215; }
+body.tafelmodus > header { display:none; }
+body.tafelmodus main { max-width:none; padding:0; }
+.tafel { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+.tf-buehne { width:min(100vw,177.7vh); }
+.tf-buehne .tf { border:0; border-radius:0; }
+.tf-warte { background:#fff; border-radius:12px; padding:28px 36px; margin:20px; }
+.tf-menue { position:fixed; top:8px; left:8px; z-index:5; }
+.tf-menue summary { list-style:none; display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:10px; background:#fff; color:#141215; border:2px solid #141215; cursor:pointer; font-size:1.4rem; }
+.tf-menue summary::-webkit-details-marker { display:none; }
+.tf-menue > div { margin-top:6px; background:#fff; border-radius:12px; padding:12px; display:grid; gap:8px; min-width:240px; box-shadow:0 6px 24px rgb(0 0 0/.35); }
+.tf-menue-zeile { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.tf-menue .knopf { min-height:44px; }
 .tabelle { width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
 .tabelle th,.tabelle td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
 .tabelle tr.vorbei td { color:var(--muted); background:#f6f5f7; }
@@ -251,7 +320,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .kk.neu:disabled { cursor:not-allowed; }
 dialog.neu-dlg { width:min(520px,calc(100vw - 24px)); border:0; border-top:10px solid #1d1b1e; border-radius:12px; padding:0; color:var(--text); }
 dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
-.neu-dlg form { padding:16px 20px 20px; display:grid; gap:12px; }
+.neu-dlg form, .neu-dlg .neu-inhalt { padding:16px 20px 20px; display:grid; gap:12px; }
 .neu-dlg h2 { font-size:1.5rem; margin:0; }
 .neu-dlg label { display:grid; gap:4px; font-weight:600; }
 .neu-dlg input, .neu-dlg select, .sd-log select, .sd-log textarea { font:inherit; min-height:44px; padding:6px 10px; border:2px solid var(--line); border-radius:8px; background:#fff; color:var(--text); width:100%; }
@@ -359,6 +428,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     <a href="#katalog" data-v="katalog">Katalog</a>
     <a href="#reihen" data-v="reihen">Reihen</a>
     <a href="#editor" data-v="editor">Editor</a>
+    <a href="#unterricht" data-v="unterricht">Unterricht</a>
     <a href="#kalender" data-v="kalender">Kalender</a>
     <a href="#pruefung" data-v="pruefung">Prüfung</a>
   </nav>
@@ -404,6 +474,14 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       status('Verbunden'); planRender();
     });
     sub('kalender', db.collection('kalender'), (snap) => { S.kalender = {}; snap.docs.forEach((d) => { S.kalender[d.id] = daten(d); }); planRender(); });
+    sub('live', db.collection('live'), (snap) => {
+      snap.docs.forEach((d) => {
+        const x = d.data() || {};
+        if (d.id === 'tafel') liveEmpfangen(x, 'datenbank');
+        else if (d.id === 'tafel-da') quittung(x);
+        else if (d.id === 'timer') timerEmpfangen(x);
+      });
+    });
     sub('feiertage', db.collection('feiertage'), (snap) => { S.feiertage = {}; snap.docs.forEach((d) => { S.feiertage[d.id] = daten(d); }); planRender(); });
   }
   function fachAbonnieren(f) {
@@ -508,14 +586,17 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 
   function render() {
     const hash = location.hash.replace('#', '');
-    ansicht = ['heute', 'katalog', 'reihen', 'editor', 'kalender', 'pruefung', 'prompts'].includes(hash) ? hash : 'heute';
+    ansicht = ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'pruefung', 'prompts'].includes(hash) ? hash : 'heute';
+    document.body.classList.toggle('tafelmodus', ansicht === 'tafel');
     document.querySelectorAll('nav a').forEach((a) => { if (a.dataset.v === ansicht) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     const main = document.getElementById('main');
     const aktiv = document.activeElement;
     const fokusId = aktiv && aktiv.id;
     let auswahl = null; try { if (aktiv && typeof aktiv.selectionStart === 'number') auswahl = [aktiv.selectionStart, aktiv.selectionEnd]; } catch (x) { auswahl = null; }
-    main.classList.toggle('breit', ansicht === 'heute' || ansicht === 'editor');
-    main.replaceChildren(ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansichtPruefung());
+    main.classList.toggle('breit', ansicht === 'heute' || ansicht === 'editor' || ansicht === 'unterricht');
+    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansichtPruefung();
+    const banner = ansicht === 'tafel' ? null : laufendeStundeHinweis();
+    main.replaceChildren(...[banner, inhalt].filter(Boolean));
     if (fokusId) { const n = document.getElementById(fokusId); if (n) { n.focus({ preventScroll: true }); if (auswahl && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(auswahl[0], auswahl[1]); } catch (x) { /* Feldtyp ohne Auswahl */ } } } }
   }
 
@@ -628,7 +709,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const auswahl = el('select', { id: 'reihenwahl', 'aria-label': 'Reihe wählen', onchange: (e) => {
       const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
       liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x === akt }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id))));
-    wurzel.append(el('div', { class: 'werkzeug' }, auswahl, el('button', { type: 'button', class: 'knopf', id: 'reihe-bearbeiten', onclick: () => edOeffnen(akt.fach, akt.id) }, 'Im Editor bearbeiten')));
+    wurzel.append(el('div', { class: 'werkzeug' }, auswahl, el('button', { type: 'button', class: 'knopf', id: 'reihe-bearbeiten', onclick: () => edOeffnen(akt.fach, akt.id) }, 'Im Editor bearbeiten'),
+      el('button', { type: 'button', class: 'knopf', id: 'reihe-unterrichten', onclick: () => unterrichtenDialog(akt.fach, akt.id) }, 'Diese Einheit unterrichten')));
 
     const r = akt.d;
     const stunden = S.stunden[akt.fach + '/' + akt.id] || {};
@@ -1434,6 +1516,561 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   }
   window.addEventListener('beforeunload', (e) => { if (edSchmutzig()) { e.preventDefault(); e.returnValue = ''; } });
 
+  // ---- Diese Einheit unterrichten (Paket 7) ------------------------------------------
+  // Lehreransicht (#unterricht) und Tafel (#tafel). Abgleich über das Dokument live/tafel (geht auch
+  // zwischen zwei Geräten) und, wenn möglich, über einen BroadcastChannel im selben Browser.
+  // live/tafel trägt nur Schülerdaten: Kennungen, Stand der Aufträge, geänderte Auftragstexte. Nie
+  // Erwartungshorizont, Gedanken, Differenzierung oder Notizen.
+  const APP_URL = 'https://claude.ai/artifact/CDeZyvUSsiMzWYZbm7v7v1';
+  const FENSTER = Math.random().toString(36).slice(2, 10);
+  const LIVE_ALTER = 8 * 3600 * 1000;
+  let un = null, live = null, liveTimer = null, tafelDa = null, unLogTimer = null, unPosTimer = null, liveSchreiber = null, daSchreiber = 0, liveZaehler = 0;
+  let kanal = null;
+  try { kanal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('uo-tafel') : null; } catch (e) { kanal = null; }
+
+  const unReihe = (u) => (S.reihen[u.f] || {})[u.reiheId] || {};
+  const unStunden = (u) => S.stunden[u.f + '/' + u.reiheId] || {};
+  const unLauf = (u) => (S.laeufe[u.f] || {})[u.laufId] || null;
+  const unLogs = (f, laufId) => Object.values(((S.logbuch[f] || {})[laufId]) || {});
+  const reiheListe = (u) => { const w = UO.lernweg(unReihe(u), unStunden(u)); return w.unterthemen.flatMap((x) => x.stunden.map((s) => s.id)); };
+  const auftragFinden = (stunde, key) => UO.auftragZuKey(stunde, key);
+
+  // Lauf öffnen: heutiger Logbuch-Eintrag geht vor (Wiedereinstieg), sonst die Position des Laufs.
+  function unOeffnen(f, laufId) {
+    const lauf = (S.laeufe[f] || {})[laufId];
+    if (!lauf) return;
+    const heute = HEUTE();
+    const log = ((S.logbuch[f] || {})[laufId] || {})[heute];
+    const st = S.stunden[f + '/' + lauf.reiheId] || {};
+    const liste = UO.lernweg((S.reihen[f] || {})[lauf.reiheId] || {}, st).unterthemen.flatMap((x) => x.stunden.map((s) => s.id));
+    const sid = (log && !log.ausgefallen && log.stundeId) || (lauf.position && lauf.position.stundeId) || liste[0] || null;
+    const phasen = ((st[sid] || {}).phasen || []).filter((p) => p && p.id);
+    const pid = lauf.position && lauf.position.stundeId === sid && phasen.some((p) => p.id === lauf.position.phaseId) ? lauf.position.phaseId : (phasen[0] || {}).id || null;
+    un = { f, laufId, reiheId: lauf.reiheId, datum: heute, sid, phaseId: pid, gestartet: !!(log && log.stundeId),
+      status: Object.assign({}, (log && log.stundeId === sid && log.auftraege) || {}),
+      nachgeholt: JSON.parse(JSON.stringify((log && log.nachgeholt) || {})),
+      abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
+      notiz: (log && log.notiz) || '', tafel: { ansicht: 'aufgaben', frueher: null }, bearbeite: null };
+    if (location.hash !== '#unterricht') location.hash = 'unterricht'; else render();
+  }
+
+  // Start: Logbuch des Tages anlegen, Lauf auf "laufend", Tafel benachrichtigen.
+  function unStarten() {
+    un.gestartet = true;
+    unLogSchreiben(true); unPositionSchreiben(); sendeTafel(); render();
+  }
+  function unLogSchreiben(sofort) {
+    clearTimeout(unLogTimer);
+    const u = un; if (!u || !u.gestartet) return Promise.resolve();
+    const los = () => {
+      const stand = { stundeId: u.sid, auftraege: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)), abw: u.abw.slice(), notiz: u.notiz, abgeschlossen: u.abgeschlossen };
+      schreibKette = schreibKette.then(async () => {
+        try {
+          const ref = db.doc(logPfad(u.f, u.laufId, u.datum));
+          const snap = await ref.get();
+          const alt = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : {};
+          const neu = Object.assign(alt, { schemaVersion: 2, datum: u.datum, stundeId: stand.stundeId, auftraege: stand.auftraege });
+          delete neu.ausgefallen;
+          Object.keys(stand.nachgeholt).forEach((k) => { if (!Object.keys(stand.nachgeholt[k] || {}).length) delete stand.nachgeholt[k]; });
+          if (Object.keys(stand.nachgeholt).length) neu.nachgeholt = stand.nachgeholt; else delete neu.nachgeholt;
+          if (stand.abw.length) neu.abweichungen = stand.abw; else delete neu.abweichungen;
+          if (stand.notiz) neu.notiz = stand.notiz; else delete neu.notiz;
+          if (stand.abgeschlossen) neu.abgeschlossen = true;
+          const s = unStunden(u)[stand.stundeId];
+          if (!(alt.varianten && snap.exists && snap.data().stundeId === stand.stundeId) && s && Array.isArray(s.phasen) && s.phasen.length) neu.varianten = UO.variantenDerStunde(s);
+          if (neu.nachbereitet === undefined) neu.nachbereitet = false;
+          await ref.set(neu);
+          status('Logbuch gespeichert');
+        } catch (e) { status('Logbuch nicht gespeichert (' + (e && e.code || 'Fehler') + ')'); }
+      });
+      return schreibKette;
+    };
+    if (sofort) return los();
+    unLogTimer = setTimeout(los, 700);
+    return Promise.resolve();
+  }
+  // Position im Lauf fortschreiben (Leonart, 13.12.2026: die App schreibt sie selbst).
+  function unPositionSchreiben(pos, extra) {
+    clearTimeout(unPosTimer);
+    const u = un; if (!u || !u.gestartet) return Promise.resolve();
+    const ziel = pos === undefined ? { stundeId: u.sid, phaseId: u.phaseId } : pos;
+    const los = () => {
+      schreibKette = schreibKette.then(async () => {
+        try {
+          const ref = db.doc('faecher/' + u.f + '/laeufe/' + u.laufId);
+          const snap = await ref.get();
+          if (!snap.exists) return;
+          const l = JSON.parse(JSON.stringify(snap.data()));
+          if (ziel && ziel.stundeId) l.position = ziel.phaseId ? { stundeId: ziel.stundeId, phaseId: ziel.phaseId } : { stundeId: ziel.stundeId };
+          if (l.status === 'geplant') { l.status = 'laufend'; if (!l.start || l.start > u.datum) l.start = u.datum; }
+          Object.assign(l, extra || {});
+          await ref.set(l);
+        } catch (e) { status('Position nicht gespeichert (' + (e && e.code || 'Fehler') + ')'); }
+      });
+      return schreibKette;
+    };
+    if (extra || pos !== undefined) return los();
+    unPosTimer = setTimeout(los, 900);
+    return Promise.resolve();
+  }
+
+  // ---- Abgleich mit der Tafel -------------------------------------------------------
+  function liveDaten() {
+    const u = un;
+    if (!u || !u.gestartet) return null;
+    const offen = UO.offeneAuftraege(unLogs(u.f, u.laufId), u.datum);
+    return { schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId,
+      ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)),
+      offen: offen.map((x) => ({ stundeId: x.stundeId, auftragId: x.auftragId })),
+      abweichungen: u.abw.slice(), t: Date.now(), nr: ++liveZaehler, von: FENSTER };
+  }
+  function sendeTafel(daten) {
+    const L = daten || liveDaten();
+    if (!L) return;
+    live = L;
+    if (kanal) { try { kanal.postMessage({ typ: 'live', L }); } catch (e) { /* Kanal zu */ } }
+    clearTimeout(liveSchreiber);
+    liveSchreiber = setTimeout(() => { if (db) db.doc('live/tafel').set(L).catch((e) => status('Tafel nicht erreicht (' + (e && e.code || 'Fehler') + ')')); }, 120);
+  }
+  function tafelAus() {
+    const L = Object.assign({}, live || {}, { schemaVersion: 2, aktiv: false, t: Date.now(), von: FENSTER });
+    live = L;
+    if (kanal) { try { kanal.postMessage({ typ: 'live', L }); } catch (e) { /* Kanal zu */ } }
+    clearTimeout(liveSchreiber);
+    if (db) return db.doc('live/tafel').set(L).catch(() => {});
+    return Promise.resolve();
+  }
+  // Ein Stand kommt an (Kanal oder Datenbank). Der neuere gewinnt.
+  function liveEmpfangen(L, weg) {
+    if (!L || typeof L !== 'object') return;
+    if (live && live.von === L.von && Number(live.t) > Number(L.t)) return;
+    const neu = !live || live.t !== L.t || live.von !== L.von;
+    live = L;
+    if (ansicht === 'tafel' && L.von !== FENSTER && neu && L.aktiv) {
+      if (weg === 'browser' && kanal) { try { kanal.postMessage({ typ: 'da', t: L.t, von: FENSTER, weg }); } catch (e) { /* */ } }
+      else if (weg === 'datenbank' && db && Date.now() - daSchreiber > 1500) { daSchreiber = Date.now(); db.doc('live/tafel-da').set({ schemaVersion: 2, t: L.t, um: Date.now(), von: FENSTER, weg }).catch(() => {}); }
+    }
+    if (L.von !== FENSTER && neu) planRender();
+  }
+  function quittung(q) {
+    if (!q || !un || q.von === FENSTER) return;
+    const ms = Math.max(0, (q.weg === 'browser' ? Date.now() : Number(q.um)) - Number(q.t));
+    if (tafelDa && tafelDa.t === q.t && tafelDa.weg === 'browser') return;
+    tafelDa = { weg: q.weg, ms, t: q.t, um: Date.now() };
+    const n = document.getElementById('un-tafelstatus'); if (n) n.textContent = tafelStatusText();
+  }
+  function tafelStatusText() {
+    if (!tafelDa) return 'Noch keine Tafel gemeldet. Zweites Fenster öffnen und dort "Als Tafel zeigen" wählen.';
+    const vor = Math.round((Date.now() - tafelDa.um) / 1000);
+    return 'Tafel antwortet über ' + (tafelDa.weg === 'browser' ? 'den Browser' : 'die Datenbank') + ', Verzögerung ' + tafelDa.ms + ' ms (vor ' + vor + ' s)';
+  }
+  if (kanal) kanal.onmessage = (ev) => {
+    const m = ev.data || {};
+    if (m.typ === 'live') liveEmpfangen(m.L, 'browser');
+    else if (m.typ === 'da') quittung(m);
+    else if (m.typ === 'timer') timerEmpfangen(m.T);
+  };
+
+  // ---- Timer (von Lehrer- und Tafelseite) -----------------------------------------------
+  function timerSetzen(T) {
+    liveTimer = Object.assign({ schemaVersion: 2, t: Date.now(), von: FENSTER }, T);
+    if (kanal) { try { kanal.postMessage({ typ: 'timer', T: liveTimer }); } catch (e) { /* */ } }
+    if (db) db.doc('live/timer').set(liveTimer).catch(() => {});
+    timerZeichnen();
+    if (ansicht === 'tafel') render();
+  }
+  function timerEmpfangen(T) {
+    if (!T) return;
+    if (liveTimer && Number(liveTimer.t) > Number(T.t)) return;
+    const war = !!(liveTimer && (liveTimer.ende || liveTimer.rest));
+    liveTimer = T;
+    if (ansicht === 'tafel' && war !== !!(T.ende || T.rest)) render(); else timerZeichnen();
+  }
+  const timerStart = (min) => timerSetzen({ ende: Date.now() + min * 60000, rest: null, dauer: min * 60000 });
+  const timerPause = () => { const r = UO.timerRest(liveTimer, Date.now()); if (r !== null && liveTimer.ende) timerSetzen({ ende: null, rest: r * 1000, dauer: liveTimer.dauer }); };
+  const timerWeiter = () => { if (liveTimer && liveTimer.rest) timerSetzen({ ende: Date.now() + liveTimer.rest, rest: null, dauer: liveTimer.dauer }); };
+  const timerPlus = (min) => { const r = UO.timerRest(liveTimer, Date.now()) || 0; if (liveTimer && liveTimer.rest) timerSetzen({ ende: null, rest: (r + min * 60) * 1000, dauer: liveTimer.dauer }); else timerSetzen({ ende: Date.now() + (r + min * 60) * 1000, rest: null, dauer: (liveTimer && liveTimer.dauer) || min * 60000 }); };
+  const timerStopp = () => timerSetzen({ ende: null, rest: null, dauer: null });
+  const timerAktiv = () => !!(liveTimer && (liveTimer.ende || liveTimer.rest));
+  function timerZeichnen() {
+    const r = UO.timerRest(liveTimer, Date.now());
+    document.querySelectorAll('[data-timer]').forEach((n) => {
+      const aus = r === null || !timerAktiv();
+      n.textContent = aus ? '' : r === 0 ? (n.dataset.timer === 'en' ? 'Time is up' : 'Zeit um') : UO.timerText(r);
+      n.closest('.timer') && n.closest('.timer').classList.toggle('um', !aus && r === 0);
+      n.closest('.timer') && n.closest('.timer').classList.toggle('pausiert', !!(liveTimer && liveTimer.rest));
+    });
+  }
+  setInterval(() => { if (timerAktiv()) timerZeichnen(); const n = document.getElementById('un-tafelstatus'); if (n && tafelDa) n.textContent = tafelStatusText(); }, 1000);
+
+  // ---- Folie, wie die Tafel sie zeigt -------------------------------------------------------
+  // Aus einem live-Stand und den Daten der Datenbank. Liefert null, wenn etwas fehlt.
+  function tafelKnoten(L) {
+    if (!L || !L.aktiv) return null;
+    const reihe = (S.reihen[L.fach] || {})[L.reiheId], stunden = S.stunden[L.fach + '/' + L.reiheId] || {};
+    const fachDoc = S.faecher[L.fach] || {};
+    if (!reihe || !stunden[L.sid]) return null;
+    const eintraege = unLogs(L.fach, L.laufId).filter((e) => e.datum !== L.datum).concat([{ datum: L.datum, stundeId: L.sid, auftraege: L.status || {}, nachgeholt: L.nachgeholt || {} }]);
+    const fertig = UO.fertigImLauf({ reihe, stunden, sid: L.sid, eintraege });
+    const fr = L.ansicht === 'frueher' && L.frueher && stunden[L.frueher.sid] ? L.frueher : null;
+    const sid = fr ? fr.sid : L.sid;
+    const stunde = fr ? stunden[sid] : UO.mitAbweichungen(stunden[sid], L.abweichungen);
+    const d = UO.tafelDaten({ stunde, sid, phaseId: fr ? fr.phaseId : L.phaseId, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig });
+    if (L.ansicht === 'wo' || (fr && fr.phaseId === '__wo__')) return tafelWo(d, L.fach);
+    if (L.ansicht === 'offen') {
+      const en = d.sprache === 'en';
+      d.titel = en ? 'Still open from last time' : 'Noch offen von letzter Stunde';
+      d.sozialform = ''; d.sozialSymbol = ''; d.minuten = null;
+      d.aufgaben = (L.offen || []).map((x, i) => { const f = auftragFinden(stunden[x.stundeId], x.auftragId); return f ? { nr: i + 1, id: x.auftragId, text: String(f.a.text || ''), symbole: Array.isArray(f.a.symbole) ? f.a.symbole : [], stil: f.a.stil || 'abc', unterpunkte: Array.isArray(f.a.unterpunkte) ? f.a.unterpunkte.filter((t) => typeof t === 'string' && t.trim()) : [] } : null; }).filter(Boolean);
+    }
+    return tafelFolie(d, L.fach);
+  }
+  // Timer auf der Folie: erste Ecke, in der kein Text liegt. Sonst rückt der Inhalt nach links.
+  function platziereTimer(tf) {
+    const t = tf && tf.querySelector('.timer');
+    if (!t) return;
+    const ecken = ['or', 'ur', 'ul', 'rm'];
+    const texte = [...tf.querySelectorAll('.tf-frage, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer')];
+    const zeilen = texte.flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; });
+    const frei = (ecke) => {
+      t.dataset.ecke = ecke;
+      const a = t.getBoundingClientRect();
+      return !zeilen.some((z) => z.right > a.left && z.left < a.right && z.bottom > a.top && z.top < a.bottom);
+    };
+    tf.classList.remove('tf-platz');
+    if (ecken.some(frei)) return;
+    tf.classList.add('tf-platz'); t.dataset.ecke = 'rm';
+  }
+  function timerKnoten(en, tafel) {
+    if (!timerAktiv()) return null;
+    const box = el('div', { class: 'timer', role: 'timer', 'aria-label': 'Timer' }, el('span', { 'data-timer': en ? 'en' : 'de' }));
+    if (tafel) {
+      box.append(el('span', { class: 'timer-knoepfe' },
+        el('button', { type: 'button', id: 'tf-timer-pause', onclick: () => (liveTimer && liveTimer.rest ? timerWeiter() : timerPause()) }, liveTimer && liveTimer.rest ? '▶' : '❚❚'),
+        el('button', { type: 'button', id: 'tf-timer-plus', 'aria-label': 'Eine Minute mehr', onclick: () => timerPlus(1) }, '+1'),
+        el('button', { type: 'button', id: 'tf-timer-weg', 'aria-label': 'Timer beenden', onclick: timerStopp }, '✕')));
+    }
+    return box;
+  }
+  function folieMitTimer(knoten, L, tafel) {
+    if (!knoten) return knoten;
+    const en = (S.faecher[(L || {}).fach] || {}).sprache === 'en';
+    const t = timerKnoten(en, tafel);
+    if (t) { knoten.append(t); requestAnimationFrame(() => { platziereTimer(knoten); timerZeichnen(); }); }
+    return knoten;
+  }
+
+  // ---- Tafel (#tafel) --------------------------------------------------------------------
+  function ansichtTafel() {
+    const L = live && live.aktiv && Date.now() - Number(live.t || 0) < LIVE_ALTER ? live : null;
+    const k = tafelKnoten(L);
+    const menue = el('details', { class: 'tf-menue' }, el('summary', { 'aria-label': 'Tafel-Menü' }, '☰'),
+      el('div', {},
+        el('button', { type: 'button', class: 'knopf hell', id: 'tf-vollbild', onclick: async () => {
+          try { await document.documentElement.requestFullscreen(); } catch (e) { const m = document.getElementById('tf-meld'); if (m) m.textContent = 'Vollbild ist hier gesperrt. Im Browser mit F11 (Mac: Ctrl+Cmd+F).'; }
+        } }, 'Vollbild'),
+        el('span', { class: 'tf-menue-zeile' }, 'Timer', [1, 3, 5, 10].map((m) => el('button', { type: 'button', class: 'knopf hell', id: 'tf-timer-' + m, onclick: () => timerStart(m) }, m + ' min'))),
+        el('button', { type: 'button', class: 'knopf hell', id: 'tf-ende', onclick: () => { location.hash = 'heute'; } }, 'Tafel beenden'),
+        el('span', { id: 'tf-meld', class: 'klein', role: 'status' })));
+    const buehne = el('div', { class: 'tf-buehne' });
+    if (k) buehne.append(folieMitTimer(k, L, true));
+    else buehne.append(el('div', { class: 'tf-warte' }, el('h2', {}, 'Tafel'), el('p', {}, L ? 'Die Daten der Stunde laden noch ...' : 'Wartet auf eine Stunde. Starte sie am Laptop unter "Unterricht".')));
+    return el('div', { class: 'tafel', id: 'tafel' }, menue, buehne);
+  }
+
+  // ---- Lehreransicht (#unterricht) --------------------------------------------------------
+  function gruppenMitLauf() {
+    const jahr = UO.schuljahrVon(HEUTE()), l = [];
+    Object.keys(S.lerngruppen).sort().forEach((f) => Object.entries(S.lerngruppen[f]).sort().forEach(([id, d]) => { if (d.schuljahr === jahr) l.push({ f, id, d }); }));
+    return l.map((g) => ({ g, lauf: laufDerGruppe(g) }));
+  }
+  function ansichtUnterrichtWahl() {
+    const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterricht'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der der Lauf steht. Eine neue Reihe beginnst du in der Ansicht Reihen mit "Diese Einheit unterrichten".'));
+    const liste = gruppenMitLauf();
+    if (!liste.length) { wurzel.append(el('div', { class: 'leer' }, 'Für dieses Schuljahr gibt es noch keine Lerngruppe.')); return wurzel; }
+    wurzel.append(el('div', { class: 'un-gruppen' }, liste.map(({ g, lauf }) => {
+      const reihe = lauf && (S.reihen[g.f] || {})[lauf.d.reiheId];
+      const st = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
+      return el('article', { class: 'un-gruppe', style: fachStil(g.f) },
+        el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id),
+        reihe ? el('p', {}, (lauf.d.status === 'geplant' ? 'Geplant: ' : '') + (reihe.titel || lauf.d.reiheId)) : el('p', { class: 'klein' }, 'Keine Reihe geplant'),
+        st && st.stunde ? el('p', { class: 'klein' }, 'Stunde ' + st.nr + ' von ' + st.gesamt + ': ' + (st.stunde.titel || st.stunde.id)) : null,
+        lauf && reihe && st && st.liste.length ? el('button', { type: 'button', class: 'knopf', id: 'un-start-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, lauf.id) }, 'Unterrichten')
+          : lauf && reihe ? el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden. Das Fachprojekt plant sie (Prompt "Einheit planen").') : null);
+    })));
+    return wurzel;
+  }
+  function statusKnoepfe(aktuell, setze, idBasis) {
+    return el('div', { class: 'un-status', role: 'group', 'aria-label': 'Stand' }, UO.AUFTRAG_STATI.map((st) =>
+      el('button', { type: 'button', class: 'st-' + st, id: idBasis + '-' + st, 'aria-pressed': String(aktuell === st), onclick: () => setze(aktuell === st ? null : st) },
+        st === 'erledigt' ? '✓ erledigt' : st === 'offen' ? '○ offen' : '– ausgelassen')));
+  }
+  function unSetzeStatus(aid, st) {
+    if (st) un.status[aid] = st; else delete un.status[aid];
+    unLogSchreiben(); sendeTafel(); render();
+  }
+  function unSetzeNachgeholt(sid, aid, st) {
+    const m = un.nachgeholt[sid] = un.nachgeholt[sid] || {};
+    if (st) m[aid] = st; else delete m[aid];
+    unLogSchreiben(); sendeTafel(); render();
+  }
+  function unPhase(pid) {
+    un.phaseId = pid; un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
+    unPositionSchreiben(); sendeTafel(); render();
+  }
+  function unTafel(ansichtName, frueher) { un.tafel = { ansicht: ansichtName, frueher: frueher || null }; sendeTafel(); render(); }
+  function tafelOeffnen() {
+    let w = null;
+    try { w = window.open(APP_URL + '#tafel', 'uo-tafel'); } catch (e) { w = null; }
+    const m = document.getElementById('un-tafelhinweis');
+    if (m) m.textContent = w ? 'Neues Fenster geöffnet. Dort "Als Tafel zeigen" tippen, falls es nicht von selbst zur Tafel wird, und das Fenster auf die Tafel ziehen.'
+      : 'Der Browser hat kein Fenster geöffnet. Öffne die App ein zweites Mal (neuer Tab oder zweites Gerät), dort erscheint oben "Als Tafel zeigen".';
+  }
+
+  function ansichtUnterricht() {
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    if (!un) return ansichtUnterrichtWahl();
+    const u = un, reihe = unReihe(u), stunden = unStunden(u), lauf = unLauf(u);
+    const g = lauf && (S.lerngruppen[u.f] || {})[lauf.lerngruppeId];
+    const fachDoc = S.faecher[u.f] || {};
+    const liste = reiheListe(u);
+    const roh = stunden[u.sid];
+    const wurzel = el('div', { class: 'un', style: fachStil(u.f) });
+    if (!lauf || !roh) { wurzel.append(el('div', { class: 'leer' }, 'Lauf oder Stunde fehlt in der Datenbank.'), el('button', { type: 'button', class: 'knopf hell', onclick: () => { un = null; render(); } }, 'Zurück')); return wurzel; }
+    const s = UO.mitAbweichungen(roh, u.abw);
+    const phasen = (s.phasen || []).filter((p) => p && p.id);
+    if (!phasen.some((p) => p.id === u.phaseId)) u.phaseId = (phasen[0] || {}).id || null;
+    const pi = phasen.findIndex((p) => p.id === u.phaseId);
+    const phase = phasen[pi] || null;
+    const nr = liste.indexOf(u.sid) + 1;
+
+    // Kopf
+    const stundenWahl = el('select', { id: 'un-stunde', 'aria-label': 'Stunde wählen', disabled: u.gestartet ? true : null, onchange: (e) => {
+      u.sid = e.target.value; u.status = {}; u.abw = []; const p = ((stunden[u.sid] || {}).phasen || []).find((x) => x && x.id); u.phaseId = p ? p.id : null; render(); } },
+      liste.map((id, i) => el('option', { value: id, selected: id === u.sid }, (i + 1) + '. ' + ((stunden[id] || {}).titel || id))));
+    wurzel.append(el('div', { class: 'un-kopf' },
+      el('div', {}, el('small', {}, (fachDoc.name || u.f) + ' · ' + (g ? UO.kursName(g) : lauf.lerngruppeId) + ' · ' + (reihe.titel || u.reiheId) + (nr ? ' · Stunde ' + nr + ' von ' + liste.length : '')),
+        el('h2', {}, s.titel || u.sid), s.tagesziel ? el('p', { class: 'un-ziel' }, el('b', {}, 'Tagesziel: '), s.tagesziel) : null),
+      el('div', { class: 'un-kopf-knoepfe' },
+        u.gestartet ? el('button', { type: 'button', class: 'knopf', id: 'un-abschluss', onclick: abschlussDialog }, 'Stunde abschließen')
+          : el('button', { type: 'button', class: 'knopf', id: 'un-los', onclick: unStarten }, 'Stunde starten'),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-zurueck', onclick: () => { un = null; location.hash = 'heute'; } }, u.gestartet ? 'Pause (Stand bleibt)' : 'Zurück'))));
+    if (!u.gestartet) {
+      wurzel.append(el('div', { class: 'hinweis ok' }, el('label', {}, 'Heute dran laut Lauf: ', stundenWahl),
+        el('span', { class: 'klein' }, ' Mit "Stunde starten" legt die App den Eintrag im Logbuch an, setzt den Lauf auf laufend und schickt die Folie an die Tafel.')));
+    }
+
+    // Tafel-Leiste
+    wurzel.append(el('div', { class: 'un-tafelleiste' },
+      el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-oeffnen', onclick: tafelOeffnen }, 'Tafel öffnen'),
+      el('span', { class: 'klein', id: 'un-tafelstatus', role: 'status' }, u.gestartet ? tafelStatusText() : 'Die Tafel folgt, sobald die Stunde gestartet ist.'),
+      el('span', { class: 'klein', id: 'un-tafelhinweis', role: 'status' })));
+
+    // Phasen
+    wurzel.append(el('nav', { class: 'un-phasen', 'aria-label': 'Phasen' },
+      el('button', { type: 'button', class: 'pfeil', id: 'un-zurueckphase', 'aria-label': 'Vorige Phase', disabled: pi <= 0 ? true : null, onclick: () => unPhase(phasen[pi - 1].id) }, '‹'),
+      phasen.map((p, i) => {
+        const auf = (p.auftraege || []).filter(Boolean);
+        const fertig = auf.length && auf.every((a) => ['erledigt', 'ausgelassen'].includes(u.status[UO.auftragKey(s, p.id, a.id)]));
+        return el('button', { type: 'button', class: 'un-ph ' + szKlasse(p.sozialform), id: 'un-ph-' + p.id, 'aria-current': i === pi ? 'step' : null, onclick: () => unPhase(p.id) },
+          el('b', {}, (i + 1) + '. ' + (UO.phasenTyp(p) || p.titel || p.id)), el('small', {}, (p.minuten || 0) + ' min' + (fertig ? ' · ✓' : '')));
+      }),
+      el('button', { type: 'button', class: 'pfeil', id: 'un-weiter', 'aria-label': 'Nächste Phase', disabled: pi >= phasen.length - 1 ? true : null, onclick: () => unPhase(phasen[pi + 1].id) }, '›')));
+
+    // Links: Folie, wie die Tafel sie sieht, und die nächste
+    const L = liveDaten() || Object.assign({ aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: u.status, nachgeholt: u.nachgeholt, abweichungen: u.abw, offen: [] });
+    const jetzt = folieMitTimer(tafelKnoten(L), L, false);
+    const naechste = phasen[pi + 1] ? tafelKnoten(Object.assign({}, L, { phaseId: phasen[pi + 1].id, ansicht: 'aufgaben', frueher: null })) : null;
+    const zeigt = u.tafel.ansicht === 'wo' ? '"Wo sind wir?"' : u.tafel.ansicht === 'offen' ? 'die offenen Aufträge' : u.tafel.ansicht === 'frueher' ? 'eine frühere Folie' : 'die Aufgaben dieser Phase';
+    const frueherWahl = el('select', { id: 'un-frueher', 'aria-label': 'Frühere Folie wählen' },
+      el('option', { value: '' }, 'Frühere Folie wählen ...'),
+      liste.slice(0, Math.max(0, liste.indexOf(u.sid) + 1)).map((sid, i) => el('optgroup', { label: 'Stunde ' + (i + 1) + ': ' + ((stunden[sid] || {}).titel || sid) },
+        (((stunden[sid] || {}).phasen) || []).filter((p) => p && p.id && (sid !== u.sid || true)).map((p, j) => el('option', { value: sid + '|' + p.id }, 'Phase ' + (j + 1) + ': ' + (p.titel || UO.phasenTyp(p) || p.id))))));
+    const links = el('section', { class: 'un-links', 'aria-label': 'Tafel' },
+      el('h3', {}, 'Tafel zeigt ' + zeigt),
+      u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, 'Die Tafel zeigt nicht die laufende Phase. ', el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, 'Zurück zur Phase')) : null,
+      jetzt || el('div', { class: 'leer' }, 'Keine Folie'),
+      el('div', { class: 'un-werkzeug' },
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-wo', onclick: () => unTafel('wo') }, 'Wo sind wir?'),
+        frueherWahl,
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-frueher-zeigen', onclick: () => { if (!frueherWahl.value) { frueherWahl.focus(); return; } const [sid, pid] = frueherWahl.value.split('|'); unTafel('frueher', { sid, phaseId: pid }); } }, 'Auf die Tafel')),
+      el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': 'Timer' },
+        el('b', {}, 'Timer'), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null,
+        [1, 3, 5, 10].concat(phase && Number(phase.minuten) > 0 && ![1, 3, 5, 10].includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
+          el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + m, onclick: () => { timerStart(m); render(); } }, m + ' min')),
+        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: () => { liveTimer.rest ? timerWeiter() : timerPause(); render(); } }, liveTimer.rest ? 'Weiter' : 'Anhalten') : null,
+        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, 'Beenden') : null),
+      el('h3', { class: 'un-klein-h' }, 'Danach'),
+      naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, 'Letzte Phase der Stunde.'));
+
+    // Rechts: offene Aufträge von früher, Aufträge der Phase mit Erwartungshorizont
+    const rechts = el('section', { class: 'un-rechts', 'aria-label': 'Aufträge' });
+    const offen = UO.offeneAuftraege(unLogs(u.f, u.laufId), u.datum);
+    if (offen.length) {
+      rechts.append(el('div', { class: 'un-offen' },
+        el('div', { class: 'un-offen-kopf' }, el('h3', {}, 'Noch offen von früher (' + offen.length + ')'),
+          el('button', { type: 'button', class: 'knopf hell', id: 'un-offen-tafel', onclick: () => unTafel('offen') }, 'Auf die Tafel')),
+        offen.map((x) => {
+          const f = auftragFinden(stunden[x.stundeId], x.auftragId);
+          const st = (u.nachgeholt[x.stundeId] || {})[x.auftragId] || null;
+          return el('div', { class: 'un-auftrag' },
+            el('div', { class: 'un-a-text' }, el('small', {}, 'Stunde ' + (liste.indexOf(x.stundeId) + 1) + ', offen seit ' + UO.datumDe(x.seit)), f ? String(f.a.text || '') : 'Auftrag ' + x.auftragId + ' nicht gefunden'),
+            el('div', { class: 'un-eh' }, el('span', { class: 'tag' }, 'Erwartungshorizont'), f && f.a.erwartungshorizont ? String(f.a.erwartungshorizont) : el('span', { class: 'klein' }, 'noch nicht eingetragen')),
+            u.gestartet ? statusKnoepfe(st, (neu) => unSetzeNachgeholt(x.stundeId, x.auftragId, neu), 'un-n-' + x.stundeId + '-' + x.auftragId.replace(':', '-')) : null);
+        })));
+    }
+    if (phase) {
+      rechts.append(el('div', { class: 'un-phasekopf ' + szKlasse(phase.sozialform) },
+        el('h3', {}, (pi + 1) + '. ' + (UO.phasenTyp(phase) || phase.titel || phase.id), UO.phasenTyp(phase) && phase.titel ? el('small', {}, phase.titel) : null),
+        el('span', { class: 'klein' }, [phase.sozialform, phase.minuten ? phase.minuten + ' min' : ''].filter(Boolean).join(' · '))));
+      const auf = (phase.auftraege || []).filter(Boolean);
+      if (!auf.length) rechts.append(el('p', { class: 'klein' }, 'Keine Aufträge in dieser Phase.'));
+      auf.forEach((a, j) => {
+        const key = UO.auftragKey(s, phase.id, a.id), hid = key.replace(':', '-');
+        const geaendert = u.abw.some((x) => x.ziel && x.ziel.typ === 'auftrag' && x.ziel.id === key);
+        const bearbeiten = u.bearbeite === key;
+        const plan = (auftragFinden(roh, key) || { a: {} }).a;
+        let feld = null;
+        const textTeil = bearbeiten
+          ? el('div', { class: 'un-abw' },
+            feld = el('textarea', { id: 'un-abw-' + hid, rows: 3, 'aria-label': 'Auftrag für heute ändern', oninput: (e) => { u.entwurf = e.target.value; } }),
+            el('div', { class: 'zeile' },
+              el('button', { type: 'button', class: 'knopf', id: 'un-abw-ok-' + hid, onclick: () => {
+                const t = feld.value.trim();
+                u.abw = UO.setzeAbweichung(u.abw, { typ: 'auftrag', id: key }, t && t !== String(plan.text || '') ? t : null);
+                u.bearbeite = null; unLogSchreiben(); sendeTafel(); render(); } }, 'Für heute übernehmen'),
+              el('button', { type: 'button', class: 'knopf hell', id: 'un-abw-weg-' + hid, onclick: () => { u.bearbeite = null; render(); } }, 'Abbrechen')))
+          : el('div', { class: 'un-a-text' }, el('span', { class: 'nr' }, (j + 1) + '.'), String(a.text || ''),
+            geaendert ? el('small', { class: 'un-geaendert' }, 'nur heute geändert, im Plan: ' + String(plan.text || '')) : null);
+        if (feld) { feld.value = typeof u.entwurf === 'string' ? u.entwurf : String(a.text || ''); requestAnimationFrame(() => { const n = document.getElementById('un-abw-' + hid); if (n && document.activeElement !== n) n.focus(); }); }
+        rechts.append(el('div', { class: 'un-auftrag' + (u.status[key] ? ' ' + u.status[key] : '') },
+          textTeil,
+          el('div', { class: 'un-eh' }, el('span', { class: 'tag' }, 'Erwartungshorizont'), a.erwartungshorizont ? String(a.erwartungshorizont) : el('span', { class: 'klein' }, 'noch nicht eingetragen')),
+          el('div', { class: 'un-a-fuss' },
+            u.gestartet ? statusKnoepfe(u.status[key] || null, (st) => unSetzeStatus(key, st), 'un-a-' + hid) : null,
+            u.gestartet && !bearbeiten ? el('button', { type: 'button', class: 'link', id: 'un-abw-' + hid + '-start', onclick: () => { u.bearbeite = key; u.entwurf = null; render(); } }, 'Für heute ändern') : null,
+            u.gestartet && geaendert && !bearbeiten ? el('button', { type: 'button', class: 'link', id: 'un-abw-' + hid + '-plan', onclick: () => { u.abw = UO.setzeAbweichung(u.abw, { typ: 'auftrag', id: key }, null); unLogSchreiben(); sendeTafel(); render(); } }, 'Zurück zum Plan') : null)));
+      });
+      const extra = [['Differenzierung', phase.differenzierung], ['Vertiefung', phase.vertiefung], ['Gedanken', phase.gedanken], ['Notiz', phase.notizPrivat]].filter((x) => typeof x[1] === 'string' && x[1].trim());
+      if (Array.isArray(phase.material) && phase.material.length) rechts.append(el('p', { class: 'klein' }, el('b', {}, 'Material: '), phase.material.join(' · ')));
+      if (extra.length) rechts.append(el('details', { class: 'pk-extra' }, el('summary', {}, extra.map((x) => x[0]).join(', ')), extra.map((x) => el('p', { style: 'margin:4px 0' }, el('b', {}, x[0] + ': '), x[1]))));
+    } else rechts.append(el('p', { class: 'klein' }, 'Diese Stunde hat noch keine Phasen.'));
+    if (u.gestartet) {
+      const notiz = el('textarea', { id: 'un-notiz', rows: 2, oninput: (e) => { u.notiz = e.target.value; unLogSchreiben(); } }); notiz.value = u.notiz || '';
+      rechts.append(el('label', { class: 'un-notiz' }, 'Notiz zur Stunde (nur Logbuch, nie auf der Tafel)', notiz));
+    }
+    wurzel.append(el('div', { class: 'un-raster' }, links, rechts));
+    return wurzel;
+  }
+
+  // Stundenende: Vorschlag für die Position, unmarkierte Aufträge erreichter Phasen werden offen.
+  function abschlussDialog() {
+    const u = un, stunden = unStunden(u), liste = reiheListe(u);
+    const v = UO.abschlussVorschlag({ stunde: stunden[u.sid], sid: u.sid, phaseId: u.phaseId, status: u.status, liste, stunden });
+    const alt = document.getElementById('abschluss-dialog'); if (alt) alt.remove();
+    const nameVon = (pos) => {
+      if (!pos) return '';
+      const s = stunden[pos.stundeId] || {}, pi = (s.phasen || []).findIndex((p) => p && p.id === pos.phaseId);
+      return 'Stunde ' + (liste.indexOf(pos.stundeId) + 1) + ' "' + (s.titel || pos.stundeId) + '"' + (pi > 0 ? ', ab Phase ' + (pi + 1) : '');
+    };
+    const wahl = [];
+    if (v.gleich) wahl.push({ id: 'gleich', text: 'Nächstes Mal in dieser Stunde weiter: ' + nameVon(v.gleich), pos: v.gleich });
+    if (v.naechste) wahl.push({ id: 'naechste', text: 'Nächstes Mal mit ' + nameVon(v.naechste), pos: v.naechste });
+    if (!v.naechste) wahl.push({ id: 'ende', text: 'Das war die letzte Stunde der Reihe: Lauf abschließen', pos: null });
+    const zahl = (st) => Object.values(v.status).filter((x) => x === st).length;
+    const notiz = el('textarea', { id: 'ab-notiz', rows: 2 }); notiz.value = u.notiz || '';
+    const d = el('dialog', { id: 'abschluss-dialog', class: 'sd', style: fachStil(u.f), 'aria-labelledby': 'ab-titel', onclose: () => d.remove() },
+      el('div', { class: 'sd-kopf' }, el('div', {}, el('h2', { id: 'ab-titel' }, 'Stunde abschließen')),
+        el('button', { type: 'button', class: 'pfeil', id: 'ab-zu', 'aria-label': 'Schließen', onclick: () => d.close() }, '✕')),
+      el('div', { class: 'ab-inhalt' },
+        el('ul', { class: 'zahlen' }, el('li', {}, el('b', {}, String(zahl('erledigt'))), 'erledigt'), el('li', { class: 'offen' }, el('b', {}, String(zahl('offen'))), 'offen'), el('li', {}, el('b', {}, String(zahl('ausgelassen'))), 'ausgelassen')),
+        v.offenNeu.length ? el('p', { class: 'klein' }, v.offenNeu.length + ' nicht markierte Aufträge aus erreichten Phasen werden als offen eingetragen und erscheinen nächstes Mal vorn.') : null,
+        el('fieldset', { class: 'ab-wahl' }, el('legend', {}, 'Wie geht es weiter?'), wahl.map((w, i) => el('label', {}, el('input', { type: 'radio', name: 'ab-weiter', value: w.id, id: 'ab-' + w.id, checked: i === 0 ? true : null }), ' ' + w.text))),
+        el('label', {}, 'Notiz zur Stunde (Logbuch)', notiz)),
+      el('div', { class: 'sd-fuss' },
+        el('button', { type: 'button', class: 'knopf hell', id: 'ab-abbrechen', onclick: () => d.close() }, 'Weiter unterrichten'),
+        el('button', { type: 'button', class: 'knopf', id: 'ab-ok', onclick: async () => {
+          const w = wahl.find((x) => x.id === (d.querySelector('input[name=ab-weiter]:checked') || {}).value) || wahl[0];
+          u.status = v.status; u.notiz = notiz.value.trim(); u.abgeschlossen = true;
+          await unLogSchreiben(true);
+          if (w.id === 'ende') await unPositionSchreiben(null, { status: 'abgeschlossen', ende: u.datum });
+          else await unPositionSchreiben(w.pos);
+          await tafelAus();
+          d.close(); un = null; status('Stunde abgeschlossen'); location.hash = 'heute';
+        } }, 'Abschließen')));
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  // Aus der Reihenansicht: Lerngruppe wählen, Lauf finden oder anlegen, dann öffnen.
+  function unterrichtenDialog(f, reiheId) {
+    const jahr = UO.schuljahrVon(HEUTE());
+    const gruppen = Object.entries(S.lerngruppen[f] || {}).filter(([, d]) => d.schuljahr === jahr);
+    const alt = document.getElementById('unterrichten-dialog'); if (alt) alt.remove();
+    const meld = el('p', { class: 'klein', role: 'status', id: 'ud-meld' });
+    const wahl = el('select', { id: 'ud-gruppe' }, gruppen.map(([id, d]) => el('option', { value: id }, UO.kursName(d) || id)));
+    const andere = el('p', { class: 'klein', id: 'ud-andere' });
+    const beenden = el('input', { type: 'checkbox', id: 'ud-beenden', checked: true });
+    const beendenZeile = el('label', { style: 'display:none' }, beenden, ' Bisherige Reihe dieser Gruppe als abgeschlossen markieren');
+    const pruefe = () => {
+      const l = Object.entries(S.laeufe[f] || {}).filter(([, x]) => x.lerngruppeId === wahl.value);
+      const eigen = l.find(([, x]) => x.reiheId === reiheId && ['laufend', 'geplant'].includes(x.status));
+      const fremd = l.find(([, x]) => x.reiheId !== reiheId && x.status === 'laufend');
+      andere.textContent = eigen ? 'Es gibt schon einen Lauf dieser Reihe mit der Gruppe (' + eigen[1].status + '). Die App öffnet ihn.' : fremd ? 'Die Gruppe hat gerade eine andere laufende Reihe: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : 'Die App legt einen neuen Lauf an.';
+      beendenZeile.style.display = !eigen && fremd ? '' : 'none';
+      return { eigen, fremd };
+    };
+    wahl.addEventListener('change', pruefe);
+    const d = el('dialog', { id: 'unterrichten-dialog', class: 'neu-dlg', 'aria-labelledby': 'ud-titel', onclose: () => d.remove() },
+      el('div', { class: 'neu-inhalt' }, el('h2', { id: 'ud-titel' }, 'Diese Einheit unterrichten'),
+        gruppen.length ? el('label', {}, 'Lerngruppe', wahl) : el('p', {}, 'Im Fach gibt es für dieses Schuljahr keine Lerngruppe.'), andere, beendenZeile, meld,
+        el('div', { class: 'zeile' },
+          el('button', { type: 'button', class: 'knopf hell', id: 'ud-abbrechen', onclick: () => d.close() }, 'Abbrechen'),
+          gruppen.length ? el('button', { type: 'button', class: 'knopf', id: 'ud-ok', onclick: async () => {
+            const { eigen, fremd } = pruefe();
+            if (!UO.lernweg((S.reihen[f] || {})[reiheId] || {}, S.stunden[f + '/' + reiheId] || {}).unterthemen.some((x) => x.stunden.length)) { meld.textContent = 'Die Reihe hat noch keine Stunden, die einem Unterthema zugeordnet sind. Erst planen, dann unterrichten.'; return; }
+            if (eigen) { d.close(); unOeffnen(f, eigen[0]); return; }
+            const lg = (S.lerngruppen[f] || {})[wahl.value];
+            const id = UO.laufId(wahl.value, reiheId, Object.keys(S.laeufe[f] || {}));
+            const st = S.stunden[f + '/' + reiheId] || {};
+            const erste = UO.lernweg((S.reihen[f] || {})[reiheId] || {}, st).unterthemen.flatMap((x) => x.stunden.map((s) => s.id))[0];
+            const p = erste && ((st[erste] || {}).phasen || []).find((x) => x && x.id);
+            const doc = { schemaVersion: 2, lerngruppeId: wahl.value, reiheId, schuljahr: lg.schuljahr, status: 'laufend', start: HEUTE(), unsicher: [] };
+            if (erste) doc.position = p ? { stundeId: erste, phaseId: p.id } : { stundeId: erste };
+            try {
+              const ref = db.doc('faecher/' + f + '/laeufe/' + id);
+              if ((await ref.get()).exists) { meld.textContent = 'Die Kennung ' + id + ' ist schon vergeben.'; return; }
+              if (fremd && beenden.checked) { const fr = db.doc('faecher/' + f + '/laeufe/' + fremd[0]); const x = JSON.parse(JSON.stringify((await fr.get()).data())); x.status = 'abgeschlossen'; x.ende = HEUTE(); delete x.position; await fr.set(x); }
+              await ref.set(doc);
+              (S.laeufe[f] = S.laeufe[f] || {})[id] = Object.assign({ id }, doc);
+              d.close(); unOeffnen(f, id);
+            } catch (e) { meld.textContent = 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'; }
+          } }, 'Weiter') : null)));
+    document.body.append(d); pruefe();
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  // Hinweis in jedem anderen Fenster: Eine Stunde läuft. Ein Tipp macht das Fenster zur Tafel.
+  function laufendeStundeHinweis() {
+    const L = live;
+    if (!L || !L.aktiv || L.von === FENSTER || Date.now() - Number(L.t || 0) > LIVE_ALTER) return null;
+    if (un && un.laufId === L.laufId && un.gestartet) return null;
+    const lauf = (S.laeufe[L.fach] || {})[L.laufId], g = lauf && (S.lerngruppen[L.fach] || {})[lauf.lerngruppeId];
+    const s = (S.stunden[L.fach + '/' + L.reiheId] || {})[L.sid];
+    return el('div', { class: 'un-banner', style: fachStil(L.fach), role: 'region', 'aria-label': 'Laufende Stunde' },
+      el('span', {}, el('b', {}, 'Eine Stunde läuft: '), (g ? UO.kursName(g) : L.laufId) + (s ? ', ' + (s.titel || L.sid) : '')),
+      el('button', { type: 'button', class: 'knopf', id: 'als-tafel', onclick: () => { location.hash = 'tafel'; } }, 'Als Tafel zeigen'),
+      el('button', { type: 'button', class: 'knopf hell', id: 'hier-weiter', onclick: () => unOeffnen(L.fach, L.laufId) }, 'Hier weiterführen'));
+  }
+  // Präsentationsfernbedienung und Pfeiltasten schalten in der Lehreransicht die Phase.
+  document.addEventListener('keydown', (e) => {
+    if (ansicht !== 'unterricht' || !un || !un.gestartet) return;
+    const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    const ph = ((unStunden(un)[un.sid] || {}).phasen || []).filter((p) => p && p.id), i = ph.findIndex((p) => p.id === un.phaseId);
+    if (['ArrowRight', 'PageDown'].includes(e.key) && ph[i + 1]) { e.preventDefault(); unPhase(ph[i + 1].id); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key) && i > 0) { e.preventDefault(); unPhase(ph[i - 1].id); }
+  });
+
   // ---- Dashboard ----------------------------------------------------------------
   // window.__UO_HEUTE erlaubt dem Oberflächentest ein festes Datum.
   const HEUTE = () => window.__UO_HEUTE || UO.heuteIso();
@@ -1514,6 +2151,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     } else {
       const haupt = el('section', {}, k.am ? null : el('span', { class: 'lab' }, 'Als Nächstes'));
       haupt.append(k.naechst ? stundeKnopf(k, k.naechst, true, heute) : el('span', {}, 'Kein Unterricht mehr bis zu den nächsten Ferien geplant'));
+      if (jetzt && k.lauf && k.stand && k.stand.liste.length && k.am.log !== 'ausgefallen') haupt.append(el('button', { type: 'button', class: 'knopf', id: 'unt-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, k.lauf.id) }, 'Unterrichten'));
       if (k.danach.length) haupt.append(el('div', { class: 'liste' }, el('span', { class: 'lab' }, 'Danach diese Woche'), k.danach.map((t) => stundeKnopf(k, t, false, heute))));
       sp.append(haupt);
       const mitThema = k.zuletzt.filter((t) => t.stunde || t.log);
@@ -1639,6 +2277,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     }
     if (t.datum <= HEUTE() && k.stand) d.append(logbuchBereich(k, t, zu));
     d.append(el('div', { class: 'sd-fuss' },
+      s && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, 'Jetzt unterrichten') : null,
       s ? el('button', { type: 'button', class: 'knopf hell', id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, 'Bearbeiten') : null,
       el('button', { type: 'button', class: 'knopf', id: 'sd-reihe', onclick: () => {
       zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, 'In der Reihe ansehen')));

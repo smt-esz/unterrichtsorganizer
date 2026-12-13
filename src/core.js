@@ -261,6 +261,19 @@
     } else if (!isS(d.stundeId) || !ID_RE.test(d.stundeId)) m.f('stundeId', 'fehlt (oder ausgefallen: true setzen)');
     else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe des Laufs nicht vor');
     if (d.notiz !== undefined && typeof d.notiz !== 'string') m.f('notiz', 'muss Text sein');
+    const stati = (o, pfad) => {
+      if (!isO(o)) { m.f(pfad, 'muss ein Objekt { auftragId: status } sein'); return; }
+      Object.entries(o).forEach(([k, v]) => { if (!AUFTRAG_STATI.includes(v)) m.f(pfad + '.' + k, 'muss erledigt, offen oder ausgelassen sein'); });
+    };
+    if (d.auftraege !== undefined) stati(d.auftraege, 'auftraege');
+    if (d.nachgeholt !== undefined) {
+      if (!isO(d.nachgeholt)) m.f('nachgeholt', 'muss ein Objekt { stundeId: { auftragId: status } } sein');
+      else Object.entries(d.nachgeholt).forEach(([k, v]) => stati(v, 'nachgeholt.' + k));
+    }
+    if (d.abweichungen !== undefined) {
+      if (!isA(d.abweichungen)) m.f('abweichungen', 'muss eine Liste sein');
+      else d.abweichungen.forEach((x, i) => { if (!isO(x) || !isO(x.ziel) || !isS(x.ziel.typ) || typeof x.neu !== 'string') m.f('abweichungen[' + i + ']', 'braucht ziel { typ, id } und neu (Text)'); });
+    }
     if (d.varianten !== undefined) {
       if (!isO(d.varianten)) m.f('varianten', 'muss ein Objekt { phaseId: variante } sein');
       else Object.entries(d.varianten).forEach(([k, v]) => { if (!VARIANTE_RE.test(String(v))) m.f('varianten.' + k, 'muss die Form v1, v2 ... haben'); });
@@ -989,6 +1002,8 @@
     const phase = phasen.find((p) => p.id === o.phaseId) || phasen.find((p) => (p.auftraege || []).length) || phasen[0] || null;
     const stunden = Object.assign({}, o.stunden || {}); if (o.sid) stunden[o.sid] = s;
     const ein = tafelEinordnung(o.reihe || {}, stunden, o.sid);
+    // Im Lauf (Paket 7): Ring und Pille aus dem Abhaken statt aus der Position.
+    const lf = typeof o.fertig === 'function' ? fortschrittImLauf(o.reihe || {}, stunden, o.sid, o.fertig) : null;
     const sf = phase ? txt(phase.sozialform) : '';
     return {
       sprache: en ? 'en' : 'de', texte: T,
@@ -1004,9 +1019,160 @@
         unterpunkte: Array.isArray(a.unterpunkte) ? a.unterpunkte.map(txt).filter(Boolean) : [],
       })),
       tagesziel: txt(s.tagesziel),
-      reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: ein.pillen, fortschritt: ein.fortschritt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
+      reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
+      fortschritt: lf ? lf.fortschritt : ein.fortschritt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
     };
   }
+
+  // ---- Unterrichten (Paket 7) ----------------------------------------------------
+  // Stand eines Auftrags im Lauf. Ohne Eintrag ist ein Auftrag "nicht markiert".
+  const AUFTRAG_STATI = ['erledigt', 'offen', 'ausgelassen'];
+  const STATUS_TEXT = { erledigt: 'erledigt', offen: 'offen', ausgelassen: 'ausgelassen' };
+  const schluessel = (sid, aid) => sid + '/' + aid;
+  // Schlüssel eines Auftrags im Logbuch: seine ID, solange sie in der Stunde eindeutig ist.
+  // Sonst "<phaseId>:<auftragId>" (Befund Religion s01 bis s03: a1 in jeder Phase, bis Paket 12).
+  function auftragKey(stunde, phaseId, aid) {
+    let n = 0;
+    ((stunde || {}).phasen || []).forEach((p) => ((p && p.auftraege) || []).forEach((a) => { if (a && a.id === aid) n++; }));
+    return n > 1 ? phaseId + ':' + aid : aid;
+  }
+  // Umkehrung: Auftrag und Phase zu einem Schlüssel.
+  function auftragZuKey(stunde, key) {
+    const k = String(key || ''), i = k.indexOf(':');
+    const pid = i >= 0 ? k.slice(0, i) : null, aid = i >= 0 ? k.slice(i + 1) : k;
+    for (const p of ((stunde || {}).phasen || [])) {
+      if (!p || (pid && p.id !== pid)) continue;
+      for (const a of (p.auftraege || [])) if (a && a.id === aid) return { a, p };
+    }
+    return null;
+  }
+  const nachDatum = (eintraege) => (eintraege || []).filter((e) => isO(e) && isDatum(e.datum)).slice().sort((a, b) => a.datum.localeCompare(b.datum));
+
+  // Offene Aufträge aus früheren Tagen eines Laufs, noch nicht nachgeholt.
+  // eintraege: Logbuch-Dokumente { datum, stundeId, auftraege: { aid: status }, nachgeholt: { sid: { aid: status } } }.
+  // Berücksichtigt werden Tage vor bisDatum. Ein späterer Eintrag mit erledigt oder ausgelassen schließt einen Auftrag.
+  function offeneAuftraege(eintraege, bisDatum) {
+    const offen = new Map();
+    const setze = (sid, aid, st, datum) => {
+      const k = schluessel(sid, aid);
+      if (st === 'offen') { if (!offen.has(k)) offen.set(k, { stundeId: sid, auftragId: aid, seit: datum }); }
+      else if (AUFTRAG_STATI.includes(st)) offen.delete(k);
+    };
+    nachDatum(eintraege).filter((e) => !bisDatum || e.datum < bisDatum).forEach((e) => {
+      if (isO(e.nachgeholt)) Object.entries(e.nachgeholt).forEach(([sid, m]) => { if (isO(m)) Object.entries(m).forEach(([aid, st]) => setze(sid, aid, st, e.datum)); });
+      if (isS(e.stundeId) && isO(e.auftraege)) Object.entries(e.auftraege).forEach(([aid, st]) => setze(e.stundeId, aid, st, e.datum));
+    });
+    return [...offen.values()];
+  }
+
+  // Stand aller Aufträge der Reihe aus dem Logbuch, der spätere Eintrag gewinnt. Ergebnis: Map 'sid/aid' -> status.
+  function auftragsStand(eintraege) {
+    const m = new Map();
+    nachDatum(eintraege).forEach((e) => {
+      if (isS(e.stundeId) && isO(e.auftraege)) Object.entries(e.auftraege).forEach(([aid, st]) => { if (AUFTRAG_STATI.includes(st)) m.set(schluessel(e.stundeId, aid), st); });
+      if (isO(e.nachgeholt)) Object.entries(e.nachgeholt).forEach(([sid, x]) => { if (isO(x)) Object.entries(x).forEach(([aid, st]) => { if (AUFTRAG_STATI.includes(st)) m.set(schluessel(sid, aid), st); }); });
+    });
+    return m;
+  }
+
+  // Wann gilt ein Auftrag für Ring und Pille als fertig? Erledigt oder ausgelassen laut Logbuch.
+  // Stunden ohne jede Angabe im Logbuch: fertig, wenn sie vor der aktuellen Stunde liegen (wie bisher ohne Lauf).
+  // o = { reihe, stunden, sid, eintraege }. Liefert fertig(stundeId, auftragId) -> bool.
+  function fertigImLauf(o) {
+    const stand = auftragsStand(o.eintraege);
+    const mitAngabe = new Set([...stand.keys()].map((k) => k.split('/')[0]));
+    const weg = lernweg(o.reihe || {}, o.stunden || {});
+    const ids = weg.unterthemen.flatMap((u) => u.stunden.map((s) => s.id));
+    const pos = ids.indexOf(o.sid);
+    return (sid, aid) => {
+      const st = stand.get(schluessel(sid, aid));
+      if (st) return st === 'erledigt' || st === 'ausgelassen';
+      if (mitAngabe.has(sid)) return false;
+      const i = ids.indexOf(sid);
+      return pos >= 0 && i >= 0 && i < pos;
+    };
+  }
+
+  // Ring und Füllstand der Pille aus einem fertig-Prädikat (Lauf statt Vorschau).
+  function fortschrittImLauf(reihe, stunden, sid, fertig) {
+    const weg = lernweg(reihe || {}, stunden || {});
+    let alle = 0, fertigAlle = 0;
+    const je = weg.unterthemen.map((u) => {
+      let n = 0, f = 0;
+      u.stunden.forEach((s) => {
+        const doc = (stunden || {})[s.id] || {};
+        (doc.phasen || []).forEach((p) => ((p && p.auftraege) || []).forEach((a) => { if (!a) return; n++; if (fertig(s.id, auftragKey(doc, p.id, a.id))) f++; }));
+      });
+      alle += n; fertigAlle += f;
+      return n > 0 ? f / n : 0;
+    });
+    const aktuell = weg.unterthemen.findIndex((u) => u.stunden.some((s) => s.id === sid));
+    return { fortschritt: alle > 0 ? fertigAlle / alle : 0, fuell: aktuell >= 0 ? je[aktuell] : 0, aktuell };
+  }
+
+  // Abweichungen gelten nur heute: [{ ziel: { typ: 'auftrag', id }, neu: 'Text' }] oder { typ: 'tagesziel' }.
+  // Liefert eine Kopie der Stunde mit den geänderten Texten. Der Plan bleibt unberührt.
+  function mitAbweichungen(stunde, abweichungen) {
+    const s = JSON.parse(JSON.stringify(stunde || {}));
+    (abweichungen || []).forEach((x) => {
+      if (!isO(x) || !isO(x.ziel) || typeof x.neu !== 'string') return;
+      if (x.ziel.typ === 'tagesziel') s.tagesziel = x.neu;
+      if (x.ziel.typ === 'auftrag') { const f = auftragZuKey(s, x.ziel.id); if (f) f.a.text = x.neu; }
+    });
+    return s;
+  }
+  // Setzt oder entfernt (neu === null) eine Abweichung, eine je Ziel.
+  function setzeAbweichung(liste, ziel, neu) {
+    const l = (liste || []).filter((x) => !(isO(x) && isO(x.ziel) && x.ziel.typ === ziel.typ && x.ziel.id === ziel.id));
+    if (typeof neu === 'string') l.push({ ziel: { typ: ziel.typ, id: ziel.id }, neu });
+    return l;
+  }
+
+  // Vorschlag zum Stundenende. o = { stunde, sid, phaseId (zuletzt gezeigt), status: { aid: st }, liste: [stundeId ...], stunden }
+  // Eine Phase gilt als erreicht, wenn einer ihrer Aufträge markiert ist oder sie nicht nach der zuletzt gezeigten liegt.
+  // Gibt es danach noch unerreichte Phasen mit Aufträgen, geht es nächstes Mal in dieser Stunde dort weiter.
+  // Sonst in der nächsten Stunde der Reihe. Unmarkierte Aufträge erreichter Phasen werden "offen".
+  function abschlussVorschlag(o) {
+    const phasen = ((o.stunde || {}).phasen || []).filter(isO);
+    const status = Object.assign({}, o.status || {});
+    const akt = Math.max(0, phasen.findIndex((p) => p.id === o.phaseId));
+    const key = (p, a) => auftragKey(o.stunde, p.id, a.id);
+    const erreicht = phasen.map((p, i) => i <= akt || (p.auftraege || []).some((a) => a && status[key(p, a)]));
+    const offenNeu = [];
+    phasen.forEach((p, i) => { if (erreicht[i]) (p.auftraege || []).forEach((a) => { if (a && !status[key(p, a)]) { status[key(p, a)] = 'offen'; offenNeu.push(key(p, a)); } }); });
+    const unerreicht = phasen.findIndex((p, i) => !erreicht[i] && (p.auftraege || []).length);
+    const offen = Object.keys(status).filter((k) => status[k] === 'offen');
+    const naechsteStunde = () => {
+      const i = (o.liste || []).indexOf(o.sid);
+      const nid = i >= 0 ? (o.liste || [])[i + 1] : null;
+      if (!nid) return null;
+      const ns = (o.stunden || {})[nid] || {};
+      const np = (ns.phasen || []).find(isO);
+      return { stundeId: nid, phaseId: np ? np.id : null };
+    };
+    const gleich = unerreicht >= 0 ? { stundeId: o.sid, phaseId: phasen[unerreicht].id } : null;
+    const naechste = naechsteStunde();
+    return { status, offenNeu, offen, gleich, naechste, weiter: gleich ? 'gleich' : naechste ? 'naechste' : 'ende', position: gleich || naechste || null };
+  }
+
+  // Kennung eines neuen Laufs: <lerngruppeId>-<reiheId>, gekürzt auf 60 Zeichen, bei Kollision -2, -3 ...
+  function laufId(lgId, reiheId, belegt) {
+    const b = belegt instanceof Set ? belegt : new Set(belegt || []);
+    const basis = (lgId + '-' + reiheId).replace(/[^A-Za-z0-9_-]/g, '-').slice(0, 56);
+    let id = basis, n = 2;
+    while (b.has(id)) id = basis + '-' + n++;
+    return id;
+  }
+
+  // Restzeit eines Timers in Sekunden. t = { ende (ms), rest (ms, wenn angehalten) } oder null.
+  function timerRest(t, jetzt) {
+    if (!isO(t)) return null;
+    if (isN(t.rest)) return Math.max(0, Math.ceil(t.rest / 1000));
+    if (isN(t.ende)) return Math.max(0, Math.ceil((t.ende - jetzt) / 1000));
+    return null;
+  }
+  const timerText = (sek) => (sek === null || sek === undefined) ? '' : Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
+
 
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
@@ -1019,6 +1185,7 @@
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
     pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
+    AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

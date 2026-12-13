@@ -545,5 +545,124 @@ const store3 = { ...store2,
   } else console.log('Hinweis: Stunde 1 im Dashboard nicht sichtbar, Dialogprüfung übersprungen');
   assert.deepEqual(d.fehler, []); await d.page.close();
 }
+
+// Paket 7: Diese Einheit unterrichten. Lehreransicht, Abhaken, Phase, Abweichung, Timer, frühere Folie, Abschluss,
+// Tafel aus live/tafel (nur Schülerdaten), Hinweis im zweiten Fenster, offene Aufträge in der nächsten Stunde.
+{
+  const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+  const anwenden = (basis, writes) => { const s = { ...basis }; for (const [pp, v] of writes) { if (v === null) delete s[pp]; else s[pp] = v; } return s; };
+  const u = await seite(store2, 'unterricht', 'heute', '2026-12-10');
+  const pg = u.page;
+  await pg.click('#unt-test-g1'); await pg.waitForTimeout(300);
+  assert.match(pg.url(), /#unterricht$/);
+  assert.match(await pg.textContent('.un-kopf h2'), /Stunde 2/);
+  assert.equal(await pg.locator('#un-a-a1-erledigt').count(), 0, 'vor dem Start nichts abhakbar');
+  await pg.click('#un-los'); await pg.waitForTimeout(1200);
+  let w = await pg.evaluate(() => window.__writes);
+  const letzte = (pp) => w.filter((x) => x[0] === pp).pop();
+  const LOG = 'faecher/test/laeufe/l1/stunden/2026-12-10';
+  assert.equal(letzte(LOG)[1].stundeId, 's02'); assert.deepEqual(letzte(LOG)[1].varianten, { p1: 'v1', p2: 'v1' });
+  assert.equal(letzte('live/tafel')[1].aktiv, true); assert.equal(letzte('live/tafel')[1].phaseId, 'p1');
+  // Abhaken und Phase weiter
+  await pg.click('#un-a-a1-erledigt'); await pg.waitForTimeout(200);
+  assert.equal(await pg.getAttribute('#un-a-a1-erledigt', 'aria-pressed'), 'true');
+  await pg.click('#un-weiter'); await pg.waitForTimeout(1300);
+  w = await pg.evaluate(() => window.__writes);
+  assert.deepEqual(letzte(LOG)[1].auftraege, { a1: 'erledigt' });
+  assert.deepEqual(letzte('faecher/test/laeufe/l1')[1].position, { stundeId: 's02', phaseId: 'p2' });
+  assert.equal(letzte('live/tafel')[1].phaseId, 'p2');
+  assert.match(await pg.textContent('.un-rechts'), /EH 2/, 'Erwartungshorizont in der Lehreransicht');
+  // Abweichung nur für heute
+  await pg.click('#un-abw-a2-start'); await pg.waitForTimeout(150);
+  await pg.fill('#un-abw-a2', 'Auftrag 2, heute kürzer'); await pg.click('#un-abw-ok-a2'); await pg.waitForTimeout(1000);
+  w = await pg.evaluate(() => window.__writes);
+  const L = letzte('live/tafel')[1];
+  assert.deepEqual(L.abweichungen, [{ ziel: { typ: 'auftrag', id: 'a2' }, neu: 'Auftrag 2, heute kürzer' }]);
+  assert.doesNotMatch(JSON.stringify(L), /EH \d|erwartungshorizont|notiz|gedanken/i, 'live/tafel ohne Lehrerdaten');
+  assert.equal(letzte(LOG)[1].abweichungen.length, 1);
+  assert.equal(w.filter((x) => x[0].startsWith('faecher/test/reihen/')).length, 0, 'Plan bleibt unberührt');
+  assert.match(await pg.textContent('.un-links .tf'), /heute kürzer/);
+  assert.match(await pg.textContent('.un-rechts'), /nur heute geändert, im Plan: Auftrag 2/);
+  // Timer und frühere Folie
+  await pg.click('#un-timer-3'); await pg.waitForTimeout(300);
+  w = await pg.evaluate(() => window.__writes);
+  assert.ok(letzte('live/timer')[1].ende > 0);
+  assert.equal(await pg.locator('.un-links .tf .timer').count(), 1);
+  await pg.screenshot({ path: out + '/ui-unterricht.png', fullPage: true });
+  const storeTafel = anwenden(store2, w);
+  await pg.selectOption('#un-frueher', 's01|p2'); await pg.click('#un-frueher-zeigen'); await pg.waitForTimeout(400);
+  w = await pg.evaluate(() => window.__writes);
+  assert.deepEqual([letzte('live/tafel')[1].ansicht, letzte('live/tafel')[1].frueher], ['frueher', { sid: 's01', phaseId: 'p2' }]);
+  assert.match(await pg.textContent('.un-links .tf'), /Auftrag 3/);
+  await pg.click('#un-tafel-zurueck'); await pg.waitForTimeout(300);
+  await pg.click('#un-timer-stopp'); await pg.waitForTimeout(200);
+  // Abschluss: a2 nicht markiert -> offen, Position auf die nächste Stunde, Tafel aus
+  await pg.click('#un-abschluss'); await pg.waitForTimeout(200);
+  assert.match(await pg.textContent('#abschluss-dialog'), /1\s*erledigt/);
+  assert.equal(await pg.isChecked('#ab-naechste'), true);
+  await pg.fill('#ab-notiz', 'lief gut'); await pg.click('#ab-ok'); await pg.waitForTimeout(800);
+  w = await pg.evaluate(() => window.__writes);
+  assert.deepEqual(letzte(LOG)[1].auftraege, { a1: 'erledigt', a2: 'offen' });
+  assert.equal(letzte(LOG)[1].abgeschlossen, true); assert.equal(letzte(LOG)[1].notiz, 'lief gut');
+  assert.deepEqual(letzte('faecher/test/laeufe/l1')[1].position, { stundeId: 's03', phaseId: 'p1' });
+  assert.equal(letzte('live/tafel')[1].aktiv, false);
+  assert.match(pg.url(), /#heute$/);
+  const nachher = anwenden(store2, w);
+  assert.deepEqual(u.fehler, []); await pg.close();
+
+  // Tafel im zweiten Fenster: zeigt live/tafel, ohne Erwartungshorizont, folgt einer Änderung
+  storeTafel['live/tafel'] = { ...storeTafel['live/tafel'], von: 'anderes-fenster', t: Date.now() };
+  const ta = await seite(storeTafel, 'tafel', 'tafel', '2026-12-10');
+  assert.equal(await ta.page.locator('header').isVisible(), false, 'Kopf der App ist auf der Tafel weg');
+  const tt = await ta.page.textContent('#tafel');
+  assert.match(tt, /heute kürzer/); assert.doesNotMatch(tt, /EH \d/);
+  assert.equal(await ta.page.locator('#tafel .timer').count(), 1, 'Timer auf der Tafel');
+  await ta.page.screenshot({ path: out + '/ui-tafel.png' });
+  await ta.page.evaluate(async () => { const db = await window.claude.use('db'); const r = await db.doc('live/tafel').get(); await db.doc('live/tafel').set({ ...r.data(), phaseId: 'p1', t: Date.now() + 5 }); });
+  await ta.page.waitForTimeout(400);
+  assert.match(await ta.page.textContent('#tafel .tf-aufgaben'), /Auftrag 1/);
+  const wt = await ta.page.evaluate(() => window.__writes);
+  assert.ok(wt.some((x) => x[0] === 'live/tafel-da'), 'Tafel quittiert über die Datenbank');
+  await ta.page.click('#tf-timer-pause'); await ta.page.waitForTimeout(200);
+  assert.ok((await ta.page.evaluate(() => window.__writes)).some((x) => x[0] === 'live/timer' && x[1].rest > 0), 'Timer von der Tafel anhalten');
+  assert.deepEqual(ta.fehler, []); await ta.page.close();
+
+  // Zweites Fenster auf dem Dashboard: Hinweis mit "Als Tafel zeigen"
+  const zw = await seite(storeTafel, 'zweit', 'heute', '2026-12-10');
+  assert.equal(await zw.page.locator('#als-tafel').count(), 1);
+  await zw.page.click('#als-tafel'); await zw.page.waitForTimeout(300);
+  assert.match(zw.page.url(), /#tafel$/); assert.equal(await zw.page.locator('#tafel .tf').count(), 1);
+  assert.deepEqual(zw.fehler, []); await zw.page.close();
+
+  // Nächste Stunde (Mi 16.12.): offener Auftrag steht vorn, nachholen schreibt nachgeholt
+  const n = await seite(nachher, 'naechste', 'heute', '2026-12-16');
+  assert.equal(await n.page.locator('#als-tafel').count(), 0, 'kein Hinweis nach dem Abschluss');
+  await n.page.click('#unt-test-g1'); await n.page.waitForTimeout(300);
+  assert.match(await n.page.textContent('.un-kopf h2'), /Stunde 3/);
+  assert.match(await n.page.textContent('.un-offen'), /Noch offen von früher \(1\).*offen seit 10\.12\.2026.*Auftrag 2/s);
+  await n.page.click('#un-los'); await n.page.waitForTimeout(300);
+  await n.page.click('#un-n-s02-a2-erledigt'); await n.page.waitForTimeout(1100);
+  const wn = await n.page.evaluate(() => window.__writes);
+  const ln = wn.filter((x) => x[0] === 'faecher/test/laeufe/l1/stunden/2026-12-16').pop()[1];
+  assert.deepEqual(ln.nachgeholt, { s02: { a2: 'erledigt' } }); assert.equal(ln.stundeId, 's03');
+  await n.page.click('#un-offen-tafel'); await n.page.waitForTimeout(300);
+  assert.match(await n.page.textContent('.un-links .tf'), /Noch offen von letzter Stunde.*Auftrag 2/s);
+  await n.page.setViewportSize({ width: 400, height: 900 }); await n.page.waitForTimeout(200);
+  assert.ok(await n.page.evaluate(() => document.documentElement.scrollWidth <= 410), 'Lehreransicht passt auf 400 px');
+  await n.page.screenshot({ path: out + '/ui-unterricht-400.png', fullPage: true });
+  assert.deepEqual(n.fehler, []); await n.page.close();
+
+  // Aus der Reihenansicht: neuer Lauf für eine Gruppe ohne Lauf dieser Reihe
+  const r = await seite(store2, 'reihe-unt', 'reihen', '2026-12-10');
+  await r.page.click('#reihe-unterrichten'); await r.page.waitForTimeout(200);
+  await r.page.selectOption('#ud-gruppe', 'g0'); await r.page.waitForTimeout(100);
+  assert.match(await r.page.textContent('#ud-andere'), /neuen Lauf/);
+  await r.page.click('#ud-ok'); await r.page.waitForTimeout(500);
+  const wr = await r.page.evaluate(() => window.__writes);
+  const neu = wr.find((x) => x[0] === 'faecher/test/laeufe/g0-r1');
+  assert.ok(neu, 'Lauf angelegt'); assert.equal(neu[1].status, 'laufend'); assert.deepEqual(neu[1].position, { stundeId: 's01', phaseId: 'p1' });
+  assert.match(r.page.url(), /#unterricht$/); assert.match(await r.page.textContent('.un-kopf h2'), /Stunde 1/);
+  assert.deepEqual(r.fehler, []); await r.page.close();
+}
 await browser.close();
 console.log('UI-Test bestanden');

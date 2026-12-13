@@ -4,13 +4,11 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 12.12.2026, nach Paket 4b.
+Stand: 13.12.2026, nach Paket 7.
 
-Der Baukasten läuft: Jede Phase einer Stunde kann mehrere Varianten haben, eine ist aktiv. Wer im Editor eine Phase ändert, wählt beim Speichern "neue Variante" oder "korrigieren", nichts wird mehr einfach überschrieben. Varianten lassen sich ansehen, aktiv setzen und archivieren, Aufträge lassen sich aus anderen Varianten oder Stunden holen, Phasen wandern ins Archiv statt gelöscht zu werden. Das Logbuch merkt sich die Variante je Tag, Editor und Stundendialog zeigen, wann sie schon lief.
+Die App kann jetzt eine Stunde halten. "Unterrichten" im Dashboard (oder in der Ansicht Unterricht, oder "Diese Einheit unterrichten" in der Reihe) öffnet die Lehreransicht: links die Folie, wie die Tafel sie zeigt, und die nächste, rechts die Aufträge der Phase mit Erwartungshorizont zum Abhaken (erledigt, offen, ausgelassen). Dazu Abweichungen nur für heute, Timer, "Wo sind wir?" und frühere Folien. "Stunde abschließen" schreibt das Logbuch und setzt die Position im Lauf, offene Aufträge stehen in der nächsten Stunde vorn. Die Tafel ist ein zweites Fenster oder ein zweites Gerät: Es zeigt "Eine Stunde läuft" mit "Als Tafel zeigen". Alles nur mit Attrappe in Chromium geprüft, noch nicht an der echten Tafel und nicht gegen die echte Datenbank.
 
-Davor (Paket 5): Die Tafelfolie wird jetzt aus den Stundendaten gerendert, im Stil von Muster A: Tagesthema klein oben, darunter die Frage der Stunde, Folientitel, Sozialform, Aufgaben mit Unterpunkten, Tagesziel, Fußzeile mit Leitfrage, Pillen und Ring. Der Editor zeigt rechts die Live-Folie der Phase, in der man gerade tippt, mit "Groß zeigen". Neue Felder: `frage` je Stunde, `unterpunkte` und `stil` je Auftrag. Die Reihenansicht zeigt "Wo sind wir?" und die Aufgabenfolie im neuen Stil.
-
-Weiter gilt: Leitfragen (4a), Editor (6), Stundenkarten, Katalog, Logbuch und Dashboard laufen mit echten Daten, alle Texte mindestens 7:1. Leonart hat Editor, Leitfragen und Tafelfolie noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Davor (Paket 4b, 5, 4a, 6): Baukasten mit Varianten je Phase, Tafelfolie nach Muster A, Leitfragen, Editor. Leonart hat Editor, Leitfragen, Tafelfolie und Baukasten noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
@@ -24,12 +22,22 @@ Punkte:
 - Vor dem Bau mit Leonart klären: Nach wie vielen Tagen muss eine Klausur zurück (bisher "in 2 Wochen" im Funktionskatalog, Schultage oder Kalendertage, Ferien mitgezählt?), und wann sind Noten fällig (fester Termin je Halbjahr oder je Klausur)?
 - Termintypen in `core.js` (`TERMINTYPEN`) und `prompts/00-projektanweisung.md` ergänzen. Bisher: klausur, abgabe, rueckgabe, sonstiges. Prüfen, ob `rueckgabe` schon "Korrektur zurück" ist oder ein eigener Typ gebraucht wird.
 - Korrekturfrist aus dem Klausurtermin ableiten (nach der Regel von Leonart), nicht als eigenes Dokument speichern, solange Leonart nichts anderes will.
-- Klausurtermine Englisch: Nachtrag 2 (`prompts/04-nachtrag2-englisch.md`) liegt bereit. In der echten Datenbank gibt es am 12.12.2026 keine Termine (`faecher/englisch/termine` und `faecher/religion/termine` sind leer).
+- Klausurtermine Englisch: Nachtrag 2 (`prompts/04-nachtrag2-englisch.md`) liegt bereit. In der echten Datenbank gibt es am 13.12.2026 keine Termine.
 - Fristenliste (`UO.fristen`, `fristenSpalte`) auf die neuen Typen prüfen, Kontrast prüfen.
 Abnahme:
 - Klausur, Korrektur zurück und Noten eintragen erscheinen im Dashboard mit Resttagen
 - Tests in `test/core.test.mjs` für die abgeleitete Frist, Oberflächentest mit Attrappe
 - Kontrast mit `test/kontrast.cjs` (7:1)
+
+## Paket 7: Diese Einheit unterrichten
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen, Tafeltest offen (Paket 11).
+
+- Einstieg: Knopf "Unterrichten" auf der Dashboard-Karte, wenn heute Unterricht ist; Menüpunkt "Unterricht" mit allen Lerngruppen; "Jetzt unterrichten" im Stundendialog; "Diese Einheit unterrichten" in der Reihenansicht (legt bei Bedarf einen Lauf an, eine andere laufende Reihe der Gruppe wird auf Wunsch abgeschlossen).
+- Lehreransicht: Folie wie auf der Tafel, nächste Folie, Phasenleiste (auch Pfeiltasten und Bild auf/ab einer Präsentationsfernbedienung), Aufträge mit Erwartungshorizont und drei Knöpfen, "Für heute ändern" (Abweichung, der Plan bleibt), Notiz zur Stunde.
+- Tafel: "Tafel öffnen" versucht ein neues Fenster. Sonst die App ein zweites Mal öffnen (Tab, Fenster oder anderes Gerät), dort "Als Tafel zeigen". Menü auf der Tafel: Vollbild, Timer, Tafel beenden. Die Lehreransicht zeigt, ob die Tafel antwortet und mit welcher Verzögerung.
+- Timer von beiden Seiten, auf der Folie in der ersten freien Ecke. "Wo sind wir?", frühere Folien und "Noch offen" lassen sich auf die Tafel schicken.
+- Abschluss: unmarkierte Aufträge erreichter Phasen werden offen. Gibt es noch unerreichte Phasen, geht es nächstes Mal in derselben Stunde dort weiter, sonst in der nächsten. Wahl im Dialog.
 
 ## Paket 4b: Baukasten, Varianten je Phase
 
@@ -85,7 +93,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
 | 5b | Weitere Folientypen | Titel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen (Beispiel, Hilfe, Referenz, Info, Experte), Exit Ticket im Stil von Muster A, aus `folien[]` der Phase. Vorher mit Leonart klären, welche zuerst und wie `inhalt` je Typ aussieht. | Opus 5.5 | vor der 1.0 | mittel |
-| 7 | Diese Einheit unterrichten | Lauf starten, Position, Tafelfenster mit Sync, Abhaken, Abweichungen. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
@@ -94,10 +101,14 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Paket 7 an der Tafel ausprobieren: Öffnet "Tafel öffnen" ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht? Geht Vollbild im claude.ai-Rahmen?
+- [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
+- [ ] Ring und Pillen zählen "erledigt" und "ausgelassen" als fertig. Soll "ausgelassen" den Ring auch füllen?
+- [ ] Abweichungen gibt es bisher nur für Auftragstexte. Brauchst du auch Tagesziel, neue Aufträge oder Folientexte für heute? Und die Nachbereitung in der App ("in den Plan übernehmen" oder "verwerfen")?
+- [ ] Phasenwechsel von der Tafel aus per Touch fehlt noch (nur Timer und Menü). Brauchst du ihn?
 - [ ] Tafelfolie in der echten App ansehen (Editor, "Groß zeigen", und Reihenansicht): Tagesziel mit Farbstreifen, Tagesthema klein über der Frage, Pillen und Ring. Was soll anders?
 - [ ] Unterpunkte: Auf die Frage nach dem Standard-Stil hast du "Alle drei" geantwortet. Gebaut ist: alle drei sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
 - [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Passt das?
-- [ ] Ring und Balken zählen bisher ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt. Mit Paket 7 kommt der echte Stand aus dem Abhaken. Reicht das bis dahin?
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
@@ -107,7 +118,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 - [ ] Baukasten: Sollen ganze Phasen auch über Stunden hinweg einsetzbar sein (Phase aus s02 in s05)? Bisher nur einzelne Aufträge.
 - [ ] Baukasten: Varianten wählt man bisher nur im Editor. Soll das auch im Stundendialog gehen, kurz vor der Stunde?
 - [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet
-- [ ] Logbuch: Soll der Lauf seine Position nach einem Eintrag selbst weiterschieben? Bisher liest nur "Zuletzt" das Logbuch, `position` im Lauf schreibt weiter nur das Projekt (kommt mit "Diese Einheit unterrichten")
 - [ ] Stundenkarten und Prompt-Seite in der echten App ansehen. Welche Farben der Knöpfe und der Verlaufsskizze meintest du genau, wenn etwas noch nicht stimmt?
 - [ ] Verlauf abgleichen: Englisch LK, eine Einheit als erster Versuch (Prompt "Verlauf abgleichen" und "Phasen ergänzen" in der Prompt-Seite)
 - [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
@@ -129,6 +139,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 13.12.2026 · Paket 7: Diese Einheit unterrichten. Lehreransicht mit Abhaken, Abweichungen, Timer, früheren Folien, Tafel im zweiten Fenster oder Gerät mit Abgleich über Datenbank und Browserkanal, Abschluss ins Logbuch, Position fortgeschrieben, offene Aufträge in der nächsten Stunde vorn. Vorgezogen auf Leonarts Wunsch
 - 12.12.2026 · Paket 4b: Baukasten mit Varianten je Phase, Rückfrage beim Speichern (neue Variante oder korrigieren), Wechsel und Archiv, Auftrag holen, Phasenarchiv, Variante im Logbuch und Nutzung im Editor und Stundendialog. Konzept vorher von Leonart abgenommen. Vorgezogen auf Leonarts Wunsch
 - 12.12.2026 · Paket 5: Tafelfolien-Renderer nach Muster A (Aufgabenfolie und "Wo sind wir?"), neue Felder `frage`, `unterpunkte`, `stil`, Live-Folie im Editor mit "Groß zeigen", Reihenansicht mit beiden Folien. Geprüft mit echten Stunden in Religion und Englisch
 - 12.12.2026 · Paket 5a: Tafelfolie entschieden: Richtung A Leise, Ring, Source Serif 4, Unterpunkte a) / 1. / Bullets je Aufgabe, Frage der Stunde oben, Fußzeile mit Leitfrage und Einordnung in der Reihe. Muster A entsprechend überarbeitet
