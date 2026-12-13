@@ -58,11 +58,11 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) 
   assert.match(text, /TESTREIHE/); assert.match(text, /Lernweg \(4 Unterthemen\)/);
   assert.match(text, /Noch keine Stunde zugeordnet/);
   assert.match(text, /Testgruppe 2026-27 \(laufend, 24\.08\.2026 bis 18\.12\.2026\)/);                       // u3 hat keine Stunde
-  const kapsel = await page.textContent('.tf-pillen .hier');
-  assert.match(kapsel, /Eins/);
+  assert.match(await page.textContent('.tf-wo [aria-current="step"]'), /Frage eins\?/);           // Paket 13: keine Pillen mehr
+  assert.equal(await page.locator('.tf-pillen').count(), 0);
   await page.fill('#pos', '2'); await page.dispatchEvent('#pos', 'input');
-  assert.match(await page.textContent('.tf-pillen .hier'), /Zwei/);
-  assert.match(await page.textContent('.tf-pillen .vor'), /Eins/);
+  assert.match(await page.textContent('.tf-fuss .tf-ut'), /Frage zwei\?/);
+  assert.match(await page.textContent('.tf-fuss .tf-lab'), /TESTREIHE/);
   assert.match(await page.textContent('.tf-wo [aria-current="step"]'), /Frage zwei\?/);
   assert.equal(await page.locator('.tf-paar .tf').count(), 2);                                          // Wo sind wir + Aufgabenfolie
   await page.screenshot({ path: out + '/ui-reihe.png' });
@@ -104,7 +104,7 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   await page.screenshot({ path: out + '/ui-dashboard-woche.png', fullPage: true });
   await page.click('#std-test-g1-2026-12-10'); await page.waitForTimeout(200);
   const dlg = await page.textContent('#stunden-dialog');
-  assert.match(dlg, /Tagesziel/); assert.match(dlg, /Erwartungshorizont/); assert.match(dlg, /Plenum 20 min/); assert.match(dlg, /Material:\s*Bild an der Tafel/); assert.match(dlg, /Arbeitsblatt 1/); assert.match(dlg, /1Einstieg/); assert.match(dlg, /Stunde 2 von 4/);
+  assert.match(dlg, /Tagesziel/); assert.match(dlg, /Erwartung/); assert.match(dlg, /Plenum 20 min/); assert.match(dlg, /Material:\s*Bild an der Tafel/); assert.match(dlg, /Arbeitsblatt 1/); assert.match(dlg, /1Einstieg/); assert.match(dlg, /Stunde 2 von 4/);
   await page.screenshot({ path: out + '/ui-stunde.png' });
   await page.click('#sd-zu'); await page.waitForTimeout(100);
   assert.equal(await page.locator('#stunden-dialog').count(), 0);
@@ -242,7 +242,7 @@ const store3 = { ...store2,
 // Editor (Paket 6): Felder, Ziehen mit der Maus, Pfeiltasten, Speichern mit Sicherung, Konflikt, Pflichtfelder
 {
   const { page, fehler } = await seite(store, 'editor', 'editor', '2026-12-10');
-  await page.setViewportSize({ width: 1280, height: 2600 }); await page.waitForTimeout(100);
+  await page.setViewportSize({ width: 1280, height: 3400 }); await page.waitForTimeout(100);
   assert.match(await page.textContent('.ed-liste'), /Frage eins\?[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Frage zwei\?[\s\S]*Stunde 3/);
   assert.equal(await page.inputValue('#ed-titel'), 'Stunde 1');
   assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
@@ -400,23 +400,25 @@ const store3 = { ...store2,
   const { page, fehler } = await seite(store, 'tafel', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
   assert.equal(await page.locator('#ed-karten .tf').count(), 1);
-  assert.match(await page.textContent('#ed-karten .tf-frage'), /Stunde 1/);                            // ohne Frage steht der Titel oben
+  assert.equal(await page.locator('#ed-karten .tf-start').count(), 1);                                // Paket 13: Startfolie vorn
+  assert.match(await page.textContent('#ed-karten .tf-st-thema'), /Stunde 1/);
   await page.fill('#ed-frage', 'Was prüfen wir heute?'); await page.waitForTimeout(250);
-  assert.match(await page.textContent('#ed-karten .tf-frage small'), /Unsere Frage heute/);
-  assert.match(await page.textContent('#ed-karten .tf-thema'), /Stunde 1/);
-  assert.match(await page.textContent('#ed-karten .tf-frage'), /Was prüfen wir heute\?/);
+  assert.match(await page.textContent('#ed-karten .tf-st-frage small'), /Unsere Frage heute/);
+  assert.match(await page.textContent('#ed-karten .tf-st-frage q'), /Was prüfen wir heute\?/);
   assert.match(await page.textContent('#ed-karten .tf-datum'), /10\.12\.2026/);
   await page.click('#ed-p2-a2-up'); await page.fill('#ed-p2-a2-up', 'erstens\n\nzweitens'); await page.selectOption('#ed-p2-a2-stil', 'num'); await page.waitForTimeout(250);
   assert.match(await page.textContent('#ed-karten .tf-titel'), /Arbeit/);                              // Fokus in Phase 2 zeigt Phase 2
+  assert.match(await page.textContent('#ed-karten q.tf-fusstext'), /Was prüfen wir heute\?/);          // Paket 13: Frage rechts in der Fußzeile
   assert.equal(await page.locator('#ed-karten .tf-aufgaben > li').count(), 2);
   assert.equal(await page.locator('#ed-karten .tf-unter.num li').count(), 2);
   assert.match(await page.textContent('#ed-karten .tf-meta'), /Partnerarbeit · 30 min/);
   const folText = await page.textContent('#ed-karten .tf');
   assert.doesNotMatch(folText, /EH \d/);                                                                 // kein Erwartungshorizont auf der Tafel
-  assert.match(await page.textContent('#ed-karten .tf-pillen .hier'), /Eins/);
+  assert.match(await page.textContent('#ed-karten .tf-fuss .tf-ut'), /Frage eins\?/);
+  assert.equal(await page.locator('#ed-karten .tf-frage, #ed-karten .tf-ziel').count(), 0);           // Inhaltsfolie ohne Frage und Ziel
   assert.equal(await page.locator('#ed-karten svg.rs').count(), 1);
   assert.equal(await page.locator('#ed-karten .tf-syms svg').count(), 2);                              // Symbol edit je Auftrag
-  await page.click('#ed-fol-p1'); await page.waitForTimeout(100);
+  await page.click('#ed-fol-p1'); await page.waitForTimeout(100); await page.click('#ed-folf-aufgaben'); await page.waitForTimeout(100);   // Phase 1 beginnt mit der Startfolie
   assert.match(await page.textContent('#ed-karten .tf-titel'), /Einstieg/);
   await page.focus('#ed-p2-a2-stil'); await page.selectOption('#ed-p2-a2-stil', 'punkt'); await page.waitForTimeout(250);   // Fokus in Phase 2 holt ihre Folie zurück
   assert.equal(await page.locator('#ed-karten ul.tf-unter.punkt li').count(), 2);
@@ -449,8 +451,10 @@ const store3 = { ...store2,
   await e.page.click('#ed-fol-p2'); await e.page.waitForTimeout(100);
   assert.match(await e.page.textContent('#ed-karten .tf-meta'), /Pair work · 30 min/);
   assert.match(await e.page.textContent('#ed-karten .tf-datum'), /December 10th, 2026/);
+  assert.doesNotMatch(await e.page.textContent('#ed-karten .tf-fuss'), /We are asking/);
+  await e.page.click('#ed-fol-p1'); await e.page.waitForTimeout(100);
   assert.match(await e.page.textContent('#ed-karten .tf-ziel b'), /Today's goal/);
-  assert.match(await e.page.textContent('#ed-karten .tf-fuss'), /We are asking/);
+  assert.match(await e.page.textContent('#ed-karten .tf-st-einheit small'), /Unit/);
   await e.page.screenshot({ path: out + '/ui-tafel-en.png' });
   assert.deepEqual(e.fehler, []); await e.page.close();
 }
@@ -566,6 +570,9 @@ const store3 = { ...store2,
   // Abhaken und Phase weiter
   await pg.click('#un-a-a1-erledigt'); await pg.waitForTimeout(200);
   assert.equal(await pg.getAttribute('#un-a-a1-erledigt', 'aria-pressed'), 'true');
+  assert.equal(await pg.locator('.un-links .tf-start').count(), 1, 'Paket 13: die Stunde beginnt mit der Startfolie');
+  await pg.click('#un-weiter'); await pg.waitForTimeout(300);                                            // Startfolie -> Aufgaben der Phase 1
+  assert.equal(await pg.locator('.un-links .tf-start').count(), 0);
   await pg.click('#un-weiter'); await pg.waitForTimeout(1300);
   w = await pg.evaluate(() => window.__writes);
   assert.deepEqual(letzte(LOG)[1].auftraege, { a1: 'erledigt' });
@@ -669,7 +676,9 @@ const store3 = { ...store2,
 {
   const { page, fehler } = await seite(store, 'folien', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 3200 }); await page.waitForTimeout(100);
-  const folgeVon = (pid) => page.evaluate((pid) => [...document.querySelectorAll('[data-phase-id="' + pid + '"] .ed-fol-item')].map((x) => x.dataset.folieId), pid);
+  const folgeVon = (pid) => page.evaluate((pid) => [...document.querySelectorAll('[data-phase-id="' + pid + '"] .ed-fol-item')].map((x) => x.dataset.folieId).filter((x) => x !== 'start'), pid);
+  assert.equal(await page.locator('[data-phase-id="p1"] .ed-fol-item').first().getAttribute('data-folie-id'), 'start', 'Paket 13: Startfolie fest vorn in Phase 1');
+  assert.equal(await page.locator('[data-phase-id="p2"] .ed-fol-start').count(), 0);
   assert.deepEqual(await folgeVon('p1'), ['aufgaben']);
   assert.ok(await page.isVisible('#ed-exit-fehlt'), 'Erinnerung: kein Exit Ticket');
   // Merkkasten in Phase 1
@@ -741,12 +750,14 @@ const store3 = { ...store2,
   await pg.click('#unt-test-g1'); await pg.waitForTimeout(300);
   await pg.click('#un-los'); await pg.waitForTimeout(1200);
   const live = async () => (await pg.evaluate(() => window.__writes)).filter((x) => x[0] === 'live/tafel').pop()[1];
+  assert.equal(await pg.getAttribute('#un-fo-start', 'aria-current'), 'step', 'Paket 13: erst die Startfolie');
+  await pg.click('#un-fo-aufgaben'); await pg.waitForTimeout(300);
   assert.equal(await pg.getAttribute('#un-fo-aufgaben', 'aria-current'), 'step');
   assert.match(await pg.textContent('.un-naechste'), /Merksatz eins/, 'Danach zeigt die nächste Folie der Phase');
   await pg.click('#un-weiter'); await pg.waitForTimeout(1300);
   assert.deepEqual([(await live()).phaseId, (await live()).folieId], ['p1', 'f1']);
   assert.match(await pg.textContent('.un-links .tf'), /Merksatz eins/);
-  assert.match(await pg.textContent('.un-links h3'), /Merkkasten" \(Folie 2 von 2\)/);
+  assert.match(await pg.textContent('.un-links h3'), /Merkkasten" \(Folie 3 von 3\)/);
   assert.match(await pg.textContent('.un-rechts'), /Auftrag 1/, 'rechts bleiben die Aufträge der Phase');
   await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(1300);
   assert.deepEqual([(await live()).phaseId, (await live()).folieId], ['p2', 'aufgaben']);

@@ -46,7 +46,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
                                           phasen:[ { id, variante, titel, phasentyp, sozialform, minuten,
-                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, kasten } ],
+                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, erwartungshorizontKurz, kasten } ],
                                                      folien:[ { id, typ, inhalt } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ],
@@ -91,7 +91,9 @@ NAMEN UND WERTE
   Fehlt titel, nimmt die App den Titel der Phase. Jede Stunde soll am Ende ein Exit Ticket haben. Folientexte stehen in der SPRACHE DER SCHÜLERTEXTE.
 - phasentyp: einstieg, erarbeitung, sicherung, vertiefung, transfer, abschluss. Die App zeigt ihn als Überschrift der Phasenkarte. Setze ihn nur, wenn die Phase eindeutig ist.
 - material: Liste kurzer Angaben je Phase (zum Beispiel "Arbeitsblatt 2", "Text S. 14", "Tafelbild"). Nur eintragen, was die Phase wirklich braucht.
-- Alles, was Schüler sehen (titel, frage, kurzname, ziele, leitfrage, Auftragstext, unterpunkte), steht in der SPRACHE DER SCHÜLERTEXTE. erwartungshorizont, differenzierung, gedanken und notizPrivat schreibst du so, wie du sie mir sonst schreibst.
+- Alles, was Schüler sehen (titel, frage, kurzname, ziele, leitfrage, Auftragstext, unterpunkte), steht in der SPRACHE DER SCHÜLERTEXTE. Die Felder für mich (erwartungshorizont, erwartungshorizontKurz, differenzierung, vertiefung, gedanken, notizPrivat, unsicher, aenderungen) stehen ebenfalls in der SPRACHE DER SCHÜLERTEXTE, im Fach Englisch also englisch (Entscheidung vom 13.12.2026). Die App zeigt die ganze Unterrichtsansicht in dieser Sprache.
+- erwartungshorizontKurz (optional): eine Zeile, höchstens etwa 80 Zeichen, das Wesentliche zum Abhaken im Unterricht. Die App zeigt sie auf der Phasenkarte und in der Unterrichtsansicht, der ausführliche erwartungshorizont ist dort ausklappbar. Fehlt sie, zeigt die App den Anfang des Langtexts.
+- Startfolie: Die App zeigt vor der ersten Folie jeder Stunde eine Startfolie mit Reihentitel, titel, frage, tagesziel und der Stelle in der Reihe. Du legst sie nicht an. Ziel und Frage stehen nur dort, nicht auf den übrigen Folien.
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 

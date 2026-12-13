@@ -4,32 +4,42 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 13.12.2026, nach Paket 5b und 5c und einer Korrektur für dunkles Design.
+Stand: 13.12.2026, nach Paket 13 (Unterricht auf einen Blick).
 
-Korrektur danach: Ist das Gerät auf dunkles Design gestellt, war der Stunden-Dialog in der echten App schwarz und Teile wie das Schließen-Kreuz unsichtbar. Die App ist jetzt immer hell. Nachgestellt und geprüft in Chromium mit erzwungenem Dunkelmodus, in der echten App auf Leonarts Gerät noch nicht.
+Die Unterrichtsansicht, der Stundendialog mit den Phasenkarten, die Tafel und ihre Hinweise folgen jetzt der Sprache des Fachs: Englisch ist dort ganz englisch. Jede Stunde beginnt mit einer Startfolie (Einheit, Thema, Frage der Stunde, Tagesziel, Stelle in der Reihe). Die übrigen Folien zeigen Ziel und Frage nicht mehr. Die Fußzeile hat links Einheit und Unterthema, rechts Thema oder Frage der Stunde (in der Unterrichtsansicht umschaltbar) und den Ring, der jetzt nach Stunden zählt. Der Erwartungshorizont steht in einer Zeile, ausklappbar, mit optionaler Kurzfassung. Der Hinweis "Eine Stunde läuft" hat oben einen Knopf "Stunde schließen". Geprüft in Chromium mit den echten Englischdaten (s08, s07) gegen eine Attrappe, nicht an der Tafel, nicht in der echten App.
 
-Neben der Aufgabenfolie gibt es jetzt feste Folien je Phase: Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer, Drei Stufen, Boxen, leere Folie und Bild (hochladen im Editor, je Folie wählbar als Vollbild). Boxen gibt es auch als Kasten an einem Auftrag, rechts neben den Aufgaben. Im Editor legst du die Folien unter "Folien" in jeder Phase an und sortierst sie mit den Pfeilen, auch die Aufgabenfolie. In der Lehreransicht geht "Weiter" erst durch die Folien der Phase, die Tafel zeigt die gewählte Folie. Geprüft mit Attrappe in Chromium, nicht an der Tafel, nicht mit echten Folien in der Datenbank, und das Hochladen eines Bildes ist in der echten Seite noch nicht ausprobiert.
-
-Davor (Paket 7, 4b, 5, 4a, 6): Unterrichten mit Tafel, Baukasten mit Varianten je Phase, Tafelfolie nach Muster A, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Davor (Paket 5c, 5b, 7, 4b, 5, 4a, 6): Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
-Paket: 3
-Titel: Termine und Fristen erweitern
-Modell: Sonnet 5.5
+Paket: 14
+Titel: Folien und Aufträge (Think-Pair-Share, Zeit und Sozialform je Auftrag, Material strukturiert)
+Modell: Opus 5.5
 Phase: vor der 1.0
-Umfang: klein
-Ziel: Das Dashboard zeigt neben Klausuren auch "Korrektur zurück" und "Noten eintragen" als Fristen mit Resttagen.
+Umfang: mittel
+Ziel: Punkte 5 bis 7 aus Leonarts Auftrag vom 13.12.2026. Think-Pair-Share als Folientyp, Minuten und Sozialform je Auftrag, Material mit Bild, Lizenz und Dateiname statt Freitext.
 Punkte:
-- Vor dem Bau mit Leonart klären: Nach wie vielen Tagen muss eine Klausur zurück (bisher "in 2 Wochen" im Funktionskatalog, Schultage oder Kalendertage, Ferien mitgezählt?), und wann sind Noten fällig (fester Termin je Halbjahr oder je Klausur)?
-- Termintypen in `core.js` (`TERMINTYPEN`) und `prompts/00-projektanweisung.md` ergänzen. Bisher: klausur, abgabe, rueckgabe, sonstiges. Prüfen, ob `rueckgabe` schon "Korrektur zurück" ist oder ein eigener Typ gebraucht wird.
-- Korrekturfrist aus dem Klausurtermin ableiten (nach der Regel von Leonart), nicht als eigenes Dokument speichern, solange Leonart nichts anderes will.
-- Klausurtermine Englisch: Nachtrag 2 (`prompts/04-nachtrag2-englisch.md`) liegt bereit. In der echten Datenbank gibt es am 13.12.2026 keine Termine.
-- Fristenliste (`UO.fristen`, `fristenSpalte`) auf die neuen Typen prüfen, Kontrast prüfen.
+- Vor dem Bau Leonart die Folgen fürs Datenformat nennen (wie unten), dann bauen. Alles optional, schemaVersion bleibt 2, keine Migration.
+- Folientyp `tps { titel?, schritte:[ { name, text, minuten?, sozialform? } ], sprachhilfen:[] }`, Vorgabe Think (allein), Pair (einigen auf Top 2 oder 3, begründen, Kompromiss), Share (Plenum). Dieselbe Folie für "Agree on your top 2 questions" (Text je Schritt änderbar). Kasten Sprachhilfen rechts. Folgen: nur neue Folien, vorhandene Stunden und Varianten unverändert. Echte Vorlage: Englisch s08, Phase p1 (heute drei Aufträge THINK, PAIR, SHARE) und p4.
+- Auftrag bekommt `minuten?` und `sozialform?`. Phase behält ihre Werte, die Summe der Auftragsminuten darf sie nicht übersteigen (Warnung). Tafel zeigt je Auftrag Minuten und Sozialform, wenn gesetzt. Folgen: alte Aufträge ohne die Felder zeigen weiter die Werte der Phase.
+- Material: Einträge dürfen Text (wie bisher) oder Objekt `{ titel, bild?, lizenz?, datei? }` sein. Folgen: vorhandene Texte bleiben gültig. Achtung: `handoff.md` beschreibt `material` als `{ materialId, seite?, folieId? }`, die echten Daten haben Texte. Vor dem Bau mit Leonart klären, welche Form gilt.
+- Editor: Felder für alle drei, Prüfung und Bereinigung in `core.js`, `prompts/00` ergänzen.
 Abnahme:
-- Klausur, Korrektur zurück und Noten eintragen erscheinen im Dashboard mit Resttagen
-- Tests in `test/core.test.mjs` für die abgeleitete Frist, Oberflächentest mit Attrappe
-- Kontrast mit `test/kontrast.cjs` (7:1)
+- Englisch s08 lässt sich mit einer TPS-Folie statt drei Aufträgen zeigen, Minuten je Schritt an der Tafel
+- Alte Stunden zeigen dasselbe wie vorher (Test mit echten Daten)
+- Tests in `test/core.test.mjs`, Oberflächentest, `node test/echt-englisch.mjs .daten/store.json`, Kontrast 7:1
+
+## Paket 13: Unterricht auf einen Blick
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+
+- Sprache: Unterrichtsansicht, Stundendialog, Phasenkarten, Logbuch im Dialog, Tafel, Tafelmenü, Hinweis "Eine Stunde läuft" folgen `faecher/<id>.sprache`. Phasenarten, Sozialformen und Folienarten haben englische Namen (Lead-in, Work phase, Pair work ...). Englisch bleiben nicht: Navigation oben, Dashboard, Katalog, Kalender und Editor, weil sie beide Fächer zeigen oder Arbeitswerkzeug sind. Frage dazu unten.
+- Lehrerfelder auf Englisch: Die Daten der Englisch-Reihe sind laut `aenderungen` schon übersetzt. In `prompts/00` steht jetzt die Regel für die Fachprojekte.
+- Erwartungshorizont: eine Zeile auf der Phasenkarte und in der Unterrichtsansicht, Pfeil zum Ausklappen. Neues optionales Feld `erwartungshorizontKurz`, im Editor neben dem Langtext.
+- Startfolie: vor der ersten Folie jeder Stunde, automatisch, nicht gespeichert. Einheit, Stundenthema, Frage der Stunde, Tagesziel, Unterthemen der Reihe mit dem aktuellen, Ring und "Lesson 6 of 7".
+- Fußzeile: links Einheit klein, darunter Unterthema (Leitfrage, wenn eingetragen). Rechts Frage der Stunde oder Thema, Knöpfe "Question" und "Topic" in der Unterrichtsansicht, die Tafel folgt sofort. Ohne Frage steht das Thema. Pillen und "We are asking" sind weg.
+- Ring: Stunden vor der aktuellen durch Länge von `reihe.stunden` (s08 in Individual and Society: 5 von 7). Da `stunden[]` dort unvollständig ist, steht der Ring zu weit vorn, wie angekündigt.
+- Dein Wunsch aus dem Chat: Der Hinweis "Eine Stunde läuft" hat einen Knopf "Stunde schließen". Er beendet die Stunde an der Tafel und in allen Fenstern. Haken, Notiz und Logbuch bleiben, abgeschlossen (mit Position für nächstes Mal) wird die Stunde dabei nicht.
 
 ## Paket 5c: Drei Stufen, Boxen, leere Folie, Bild
 
@@ -114,7 +124,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
-| 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
+| 15 | Planung: Termine, Aufgaben vor der Stunde, Abhängigkeiten, Bewertung, Historie | Punkte 8 bis 12 aus Leonarts Auftrag vom 13.12.2026, schließt das frühere Paket 3 ein. Termine mit Zeitraum (von, bis), Leistungsart (Klausur, kleine Note, Projekt) und Halbjahr, Anzeige "kleine Noten 2 von 3 im Halbjahr"; Korrektur zurück und Noten eintragen als Fristen (Regel vorher klären). Aufgaben der Lehrkraft vor der Stunde mit Erledigt-Haken, Aufbauskizze (Sitzordnung). Abhängigkeiten zwischen Stunden (Bogen Mittwoch wird Rückmeldung Donnerstag), Übertrag nicht fertiger Aufträge. Bewertungskriterien mit Skala ++ bis / an der Stunde, verknüpft mit dem Termin der kleinen Note. Änderungshistorie an der Stunde, Position im Lauf in der Oberfläche korrigierbar. Keine Schülerdaten. Vor jeder Formatänderung Folgen nennen. Abnahme je Punkt mit echten Englischdaten. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
@@ -123,16 +133,23 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Paket 13 in der echten App ansehen (Englisch, Unterricht, Stunde s08): Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile. Was soll anders?
+- [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
+- [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
+- [ ] Fußzeile: Steht "Verortung in der Reihe" für Einheit und Unterthema links plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
+- [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
+- [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
+- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Für Paket 14 und 15 bitte ins Repo legen oder hier in den Chat kopieren.
+- [ ] Material: In den echten Daten ist `material` eine Liste von Texten, `handoff.md` beschreibt Objekte mit `materialId`. Welche Form soll gelten (Paket 14)?
+
 - [ ] Bild hochladen in der echten App ausprobieren (Editor, Folie "Bild"): Klappt das Hochladen, erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
 - [ ] Drei Stufen: Passen die Namen Basis, Standard, Experte auf Deutsch?
 - [ ] Boxen: Reichen die Ränder als Unterscheidung, oder brauchst du zusätzlich Symbole je Art?
 - [ ] Folien aus Paket 5b in der echten App ansehen (Editor, "Groß zeigen", Lehreransicht): Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer. Was soll anders aussehen?
 - [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
 - [ ] Advance Organizer: Soll die aktuelle Station hervorgehoben werden? Dafür bräuchte jede Station eine Zuordnung zu den Unterthemen (Paket 8). Und Einblenden Station für Station per Klick?
-- [ ] Titelfolie: Fußzeile mit Leitfrage und Pillen auch auf der Titelfolie, wie jetzt, oder ohne?
 - [ ] Paket 7 an der Tafel ausprobieren: Öffnet "Tafel öffnen" ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht? Geht Vollbild im claude.ai-Rahmen?
 - [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
-- [ ] Ring und Pillen zählen "erledigt" und "ausgelassen" als fertig. Soll "ausgelassen" den Ring auch füllen?
 - [ ] Abweichungen gibt es bisher nur für Auftragstexte. Brauchst du auch Tagesziel, neue Aufträge oder Folientexte für heute? Und die Nachbereitung in der App ("in den Plan übernehmen" oder "verwerfen")?
 - [ ] Phasenwechsel von der Tafel aus per Touch fehlt noch (nur Timer und Menü). Brauchst du ihn?
 - [ ] Tafelfolie in der echten App ansehen (Editor, "Groß zeigen", und Reihenansicht): Tagesziel mit Farbstreifen, Tagesthema klein über der Frage, Pillen und Ring. Was soll anders?
@@ -141,7 +158,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 - [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
 - [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
 - [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
-- [ ] Tagesziel: auf jeder Folie sichtbar oder nur auf der Zielfolie und der Aufgabenfolie?
 - [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
 - [ ] Baukasten in der echten App ausprobieren: eine Phase ändern und als neue Variante speichern, zurückwechseln, Auftrag holen, Phase ins Archiv. Passt die Rückfrage beim Speichern, oder nervt sie bei jeder Änderung?
 - [ ] Baukasten: Sollen ganze Phasen auch über Stunden hinweg einsetzbar sein (Phase aus s02 in s05)? Bisher nur einzelne Aufträge.
@@ -167,6 +183,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 13.12.2026 · Paket 13: Unterricht auf einen Blick. Sprache folgt dem Fach in Unterrichtsansicht, Dialog und Tafel, Erwartungshorizont einzeilig mit Kurzfassung, Startfolie je Stunde, Fußzeile neu (Einheit und Unterthema links, Thema oder Frage rechts umschaltbar, Ring nach Stunden, keine Pillen), "Stunde schließen" im Hinweis. Auftrag von Leonart im Chat, ersetzt Paket 3 als nächstes Paket
 - 13.12.2026 · Korrektur: App immer hell. Bei dunklem Design des Geräts war der Stunden-Dialog schwarz, Schließen-Kreuz und einige Knöpfe unsichtbar. Gemeldet von Leonart mit Bildschirmfoto
 - 13.12.2026 · Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bildfolie mit Hochladen und Vollbild. Auf Leonarts Wunsch im selben Chat wie 5b
 - 13.12.2026 · Paket 5b: Weitere Folientypen. Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer aus `folien[]` der Phase, frei sortierbar mit der Aufgabenfolie, Editor mit Feldern je Art und Exit-Erinnerung, Lehreransicht und Tafel schalten Folie für Folie. Vorgezogen auf Leonarts Wunsch, Drei Stufen und Boxen nach 5c verschoben

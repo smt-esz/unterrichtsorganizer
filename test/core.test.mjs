@@ -535,9 +535,8 @@ test('tafelDaten: Englisch, Fortschritt der Reihe aus früheren Stunden', () => 
   const ids = fx.reihe.stunden, sid = ids[ids.length - 1];
   const d = UO.tafelDaten({ stunde: fx.stunden[sid], sid, reihe: fx.reihe, stunden: fx.stunden, sprache: 'en', heute: '2026-12-14' });
   assert.equal(d.texte.frage, 'Our question today'); assert.equal(d.datum, 'December 14th, 2026');
-  const weg = UO.lernweg(fx.reihe, fx.stunden), alle = weg.unterthemen.reduce((a, u) => a + u.auftraege, 0);
-  const vorher = weg.unterthemen.flatMap((u) => u.stunden).slice(0, -1).reduce((a, s) => a + s.auftraege, 0);
-  assert.ok(Math.abs(d.fortschritt - vorher / alle) < 1e-9 && d.fortschritt > 0 && d.fortschritt < 1);
+  // Ring nach Stunden (Paket 13): Stunden vor der aktuellen / Länge von reihe.stunden.
+  assert.equal(d.fortschritt, (ids.length - 1) / ids.length); assert.equal(d.stundeNr, ids.length); assert.equal(d.stundenGesamt, ids.length);
   assert.ok(d.pillen.some((p) => p.zustand === 'vor'));
 });
 
@@ -683,7 +682,7 @@ test('Fortschritt im Lauf: Logbuch vor Position, Stunden ohne Angabe nach Positi
   const lf = UO.fortschrittImLauf(fx.reihe, st, 's02', f);
   assert.equal(lf.fortschritt, 2 / 8); assert.equal(lf.fuell, 2 / 5); assert.equal(lf.aktuell, 0);
   const d = UO.tafelDaten({ stunde: st.s02, sid: 's02', reihe: fx.reihe, stunden: st, sprache: 'de', fertig: f });
-  assert.equal(d.fortschritt, 2 / 8); assert.equal(d.pillen[0].fuell, 2 / 5);
+  assert.equal(d.fortschritt, fx.reihe.stunden.indexOf('s02') / fx.reihe.stunden.length); assert.equal(d.pillen[0].fuell, 2 / 5);
 });
 test('Abweichungen gelten nur in der Kopie, eine je Ziel', () => {
   let l = UO.setzeAbweichung([], { typ: 'auftrag', id: 'a2' }, 'Neu');
@@ -760,9 +759,10 @@ test('Tafeldaten je Folie: Vorgaben, Sprache, nur gewählte Folie', () => {
     { id: 'f3', typ: 'titel' }, { id: 'f4', typ: 'ao' }, { id: 'f5', typ: 'mindmap', inhalt: { mitte: 'M', aeste: Array.from({ length: 10 }, (_, i) => ({ text: 'A' + i })) } }];
   const o = { stunde: st.s01, sid: 's01', phaseId: p.id, reihe: fx.reihe, stunden: st, sprache: 'en' };
   const d0 = UO.tafelDaten(o);
-  assert.equal(d0.folie.typ, 'aufgaben'); assert.equal(d0.folien.length, 6); assert.equal(d0.folieNr, 1);
+  assert.equal(d0.folie.typ, 'start'); assert.equal(d0.folien.length, 7); assert.equal(d0.folieNr, 1, 'erste Phase: Startfolie vorn');
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'aufgaben' })).folieNr, 2);
   const ex = UO.tafelDaten(Object.assign({}, o, { folieId: 'f1' }));
-  assert.equal(ex.folie.typ, 'exit'); assert.equal(ex.folie.zeilen.length, 3); assert.equal(ex.folie.zeilen[0].text, 'things I learned today'); assert.equal(ex.folieNr, 2);
+  assert.equal(ex.folie.typ, 'exit'); assert.equal(ex.folie.zeilen.length, 3); assert.equal(ex.folie.zeilen[0].text, 'things I learned today'); assert.equal(ex.folieNr, 3);
   const de = UO.tafelDaten(Object.assign({}, o, { folieId: 'f1', sprache: 'de' }));
   assert.equal(de.folie.zeilen[2].text, 'Frage, die ich noch habe'); assert.equal(de.folie.titel, 'Exit Ticket');
   const tb = UO.tafelDaten(Object.assign({}, o, { folieId: 'f2' })).folie;
@@ -772,9 +772,9 @@ test('Tafeldaten je Folie: Vorgaben, Sprache, nur gewählte Folie', () => {
   const ao = UO.tafelDaten(Object.assign({}, o, { folieId: 'f4' })).folie;
   assert.ok(Array.isArray(ao.stationen) && Array.isArray(ao.ziele));
   assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'f5' })).folie.aeste.length, UO.MINDMAP_MAX);
-  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'gibtsnicht' })).folie.typ, 'aufgaben');
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'gibtsnicht' })).folie.typ, 'start');
   // Nur Schülerdaten: Erwartungshorizont taucht nirgends auf.
-  for (const id of ['aufgaben', 'f1', 'f2', 'f3', 'f4', 'f5']) {
+  for (const id of ['start', 'aufgaben', 'f1', 'f2', 'f3', 'f4', 'f5']) {
     const j = JSON.stringify(UO.tafelDaten(Object.assign({}, o, { folieId: id })));
     for (const ph of st.s01.phasen) for (const a of ph.auftraege || []) if (a.erwartungshorizont) assert.ok(!j.includes(a.erwartungshorizont), id);
   }
@@ -786,8 +786,9 @@ test('Folienschritt über Phasengrenzen, neue Folie, Folge zurückschreiben, Exi
   assert.deepEqual(UO.folienSchritt(s, p1.id, 'aufgaben', 1), { phaseId: p1.id, folieId: 'f1' });
   assert.deepEqual(UO.folienSchritt(s, p1.id, 'f1', 1), { phaseId: p2.id, folieId: 'aufgaben' });
   assert.deepEqual(UO.folienSchritt(s, p2.id, 'aufgaben', -1), { phaseId: p1.id, folieId: 'f1' });
-  assert.equal(UO.folienSchritt(s, p1.id, 'aufgaben', -1), null);
-  assert.deepEqual(UO.folienSchritt(s, p1.id, null, 1), { phaseId: p1.id, folieId: 'f1' }, 'ohne Folie: ab der ersten Folie der Phase');
+  assert.deepEqual(UO.folienSchritt(s, p1.id, 'aufgaben', -1), { phaseId: p1.id, folieId: 'start' });
+  assert.equal(UO.folienSchritt(s, p1.id, 'start', -1), null);
+  assert.deepEqual(UO.folienSchritt(s, p1.id, null, 1), { phaseId: p1.id, folieId: 'aufgaben' }, 'ohne Folie: ab der ersten Folie der Phase (Startfolie)');
   assert.equal(UO.hatExitTicket(s), false);
   const n = UO.neueFolie(s, 'exit', 'de');
   assert.equal(n.id, 'f2'); assert.equal(n.inhalt.zeilen.length, 3);
@@ -835,4 +836,52 @@ test('Paket 5c: neue Arten werden geprüft und aufbereitet', () => {
   assert.equal(r.phasen[0].auftraege[0].kasten, undefined, 'leerer Kasten fällt weg');
   assert.deepEqual(r.phasen[0].folien[0].inhalt.boxen[0], { art: 'info', text: 'T' });
   assert.equal(UO.neueFolie(st.s01, 'stufen').inhalt.karten.length, 3);
+});
+
+// ---- Paket 13: Unterricht auf einen Blick ----
+test('Startfolie: nur in der ersten Phase, nie gespeichert, Inhalt und Verortung', () => {
+  const s = klon(fx.stunden.s02); s.frage = 'Warum?';
+  const [p1, p2] = s.phasen;
+  assert.equal(UO.folienDerPhase(s, p1.id)[0].typ, 'start');
+  assert.ok(!UO.folienDerPhase(s, p2.id).some((f) => f.typ === 'start'));
+  assert.ok(!UO.folienFolge(p1).some((f) => f.typ === 'start'), 'folienFolge bleibt ohne Startfolie');
+  UO.setzeFolienFolge(p1, UO.folienDerPhase(s, p1.id));
+  assert.ok(!p1.folien.some((f) => f.id === 'start'), 'Startfolie wird nicht gespeichert');
+  p1.folien.push({ id: 'start', typ: 'merk', inhalt: { text: 'x' } });
+  assert.equal(UO.folienDerPhase(s, p1.id).filter((f) => f.id === 'start').length, 1, 'gespeicherte ID start wird ignoriert');
+  const d = UO.tafelDaten({ stunde: s, sid: 's02', phaseId: p1.id, folieId: 'start', reihe: fx.reihe, stunden: fx.stunden, sprache: 'en' });
+  assert.equal(d.folie.typ, 'start'); assert.equal(d.folie.einheit, fx.reihe.titel); assert.equal(d.folie.thema, s.titel);
+  assert.equal(d.folie.frage, 'Warum?'); assert.equal(d.folie.tagesziel, s.tagesziel);
+  assert.equal(d.folie.stunde, 'Lesson ' + (fx.reihe.stunden.indexOf('s02') + 1) + ' of ' + fx.reihe.stunden.length);
+  assert.ok(d.folie.unterthemen.length > 0 && d.folie.aktuell >= 0);
+  assert.equal(UO.folieName({ typ: 'start' }, 'en'), 'Start slide'); assert.equal(UO.folieName({ typ: 'start' }, 'de'), 'Startfolie');
+});
+test('Fußzeile: Einheit und Unterthema links, Thema oder Frage rechts umschaltbar', () => {
+  const s = klon(fx.stunden.s01);
+  const o = { stunde: s, sid: 's01', reihe: fx.reihe, stunden: fx.stunden, sprache: 'de' };
+  let d = UO.tafelDaten(o);
+  assert.equal(d.einheit, fx.reihe.titel); assert.equal(d.unterthema, 'Frage eins?');
+  assert.equal(d.fuss, 'thema', 'ohne Frage: Thema'); assert.equal(d.fussText, s.titel);
+  s.frage = 'Was nun?';
+  d = UO.tafelDaten(o); assert.equal(d.fuss, 'frage'); assert.equal(d.fussText, 'Was nun?');
+  d = UO.tafelDaten(Object.assign({}, o, { fuss: 'thema' })); assert.equal(d.fuss, 'thema'); assert.equal(d.fussText, s.titel);
+});
+test('Ring nach Stunden: Stelle in reihe.stunden, nicht nach Aufträgen', () => {
+  const r = klon(fx.reihe); r.stunden = r.stunden.concat(['fehlt1', 'fehlt2']);
+  const sid = r.stunden[1];
+  const d = UO.tafelDaten({ stunde: fx.stunden[sid], sid, reihe: r, stunden: fx.stunden, sprache: 'de' });
+  assert.equal(d.fortschritt, 1 / r.stunden.length); assert.equal(d.stundeNr, 2);
+});
+test('Erwartungshorizont in einer Zeile: kurz vor lang, Prüfung und Bereinigung', () => {
+  assert.deepEqual(UO.erwartung({ erwartungshorizont: 'Langer Text' }), { zeile: 'Langer Text', lang: '', gekuerzt: true });
+  assert.deepEqual(UO.erwartung({ erwartungshorizont: 'Langer Text', erwartungshorizontKurz: 'Kurz' }), { zeile: 'Kurz', lang: 'Langer Text', gekuerzt: false });
+  assert.deepEqual(UO.erwartung({}), { zeile: '', lang: '', gekuerzt: false });
+  const s = klon(fx.stunden.s01); s.phasen[0].auftraege[0].erwartungshorizontKurz = 3;
+  assert.ok(UO.pruefeStunde(s, { reihe: fx.reihe }).some((m) => m.level === 'fehler' && /erwartungshorizontKurz/.test(m.pfad)));
+  s.phasen[0].auftraege[0].erwartungshorizontKurz = '  ';
+  assert.equal('erwartungshorizontKurz' in UO.bereinigeStunde(s).phasen[0].auftraege[0], false);
+});
+test('Phasenarten und Folientypen auf Englisch', () => {
+  assert.equal(UO.phasenTyp({ phasentyp: 'einstieg' }, 'en'), 'Lead-in'); assert.equal(UO.phasenTyp({ phasentyp: 'einstieg' }), 'Einstieg');
+  assert.equal(UO.folienTypText('exit', 'en'), 'Exit ticket'); assert.equal(UO.folienTypText('merk'), 'Merkkasten');
 });

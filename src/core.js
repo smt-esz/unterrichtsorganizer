@@ -246,6 +246,7 @@
         if (a.unterpunkte !== undefined) strings(a.unterpunkte, pa + '.unterpunkte', m);
         if (a.stil !== undefined && !STILE.some((x) => x.id === a.stil)) m.w(pa + '.stil', '"' + a.stil + '" ist unbekannt, erlaubt: ' + STILE.map((x) => x.id).join(', '));
         if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
+        if (a.erwartungshorizontKurz !== undefined && typeof a.erwartungshorizontKurz !== 'string') m.f(pa + '.erwartungshorizontKurz', 'muss ein Text sein');
         if (a.kasten !== undefined) pruefeKasten(a.kasten, pa + '.kasten', m);
       });
       if (p.folien !== undefined) pruefeFolien(p.folien, pp + '.folien', m);
@@ -715,14 +716,20 @@
 
   // Phasenarten für die Stundenkarten. Das Feld phasentyp setzt das Fachprojekt, die App rät nicht.
   const PHASENTYPEN = [
-    { id: 'einstieg', text: 'Einstieg' }, { id: 'erarbeitung', text: 'Erarbeitung' }, { id: 'sicherung', text: 'Sicherung' },
-    { id: 'vertiefung', text: 'Vertiefung' }, { id: 'transfer', text: 'Transfer' }, { id: 'abschluss', text: 'Abschluss' },
+    { id: 'einstieg', text: 'Einstieg', en: 'Lead-in' }, { id: 'erarbeitung', text: 'Erarbeitung', en: 'Work phase' }, { id: 'sicherung', text: 'Sicherung', en: 'Consolidation' },
+    { id: 'vertiefung', text: 'Vertiefung', en: 'Extension' }, { id: 'transfer', text: 'Transfer', en: 'Transfer' }, { id: 'abschluss', text: 'Abschluss', en: 'Closing' },
   ];
   // Unterpunkte eines Auftrags: Zählweise je Auftrag. Ohne Angabe gilt abc.
   const STILE = [{ id: 'abc', text: 'a) b) c)' }, { id: 'num', text: '1. 2. 3.' }, { id: 'punkt', text: 'Bullet Points' }];
-  function phasenTyp(p) {
+  function phasenTyp(p, sprache) {
     const t = PHASENTYPEN.find((x) => p && x.id === p.phasentyp);
-    return t ? t.text : '';
+    return t ? (sprache === 'en' ? t.en : t.text) : '';
+  }
+  // Erwartungshorizont in einer Zeile (Paket 13): Kurzfassung, sonst der Langtext. lang nur, wenn er mehr sagt.
+  function erwartung(a) {
+    const lang = isO(a) && typeof a.erwartungshorizont === 'string' ? a.erwartungshorizont.trim() : '';
+    const kurz = isO(a) && typeof a.erwartungshorizontKurz === 'string' ? a.erwartungshorizontKurz.trim() : '';
+    return { zeile: kurz || lang, lang: kurz && lang && lang !== kurz ? lang : '', gekuerzt: !kurz && lang.length > 0 };
   }
   // Minuten je Sozialform in der Reihenfolge des ersten Auftretens.
   function sozialSumme(phasen) {
@@ -839,6 +846,7 @@
       (p.auftraege || []).forEach((a) => {
         if (typeof a.text === 'string') a.text = a.text.trim();
         if (typeof a.erwartungshorizont === 'string') a.erwartungshorizont = a.erwartungshorizont.trim();
+        if (typeof a.erwartungshorizontKurz === 'string') { a.erwartungshorizontKurz = a.erwartungshorizontKurz.trim(); if (!a.erwartungshorizontKurz) delete a.erwartungshorizontKurz; }
         a.ebene = Number(a.ebene) === 2 ? 2 : 1;
         if (Array.isArray(a.unterpunkte)) {
           a.unterpunkte = a.unterpunkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
@@ -1034,15 +1042,16 @@
   // ---- Tafelfolie (Paket 5) ---------------------------------------------------------
 
   const SOZIAL_EN = { Plenum: 'Whole class', Einzelarbeit: 'Individual work', Partnerarbeit: 'Pair work', Gruppenarbeit: 'Group work' };
+  const sozialformText = (sf, sprache) => { const x = txt(sf); return sprache === 'en' ? (SOZIAL_EN[x] || x) : x; };
   const SOZIAL_SYMBOL = { Plenum: 'forum', Einzelarbeit: 'edit', Partnerarbeit: 'groups', Gruppenarbeit: 'groups' };
   const TAFEL_TEXTE = {
-    de: { frage: 'Unsere Frage heute', ziel: 'Tagesziel', leit: 'Wir gehen der Frage nach', wo: 'Wo sind wir?' },
-    en: { frage: 'Our question today', ziel: 'Today\'s goal', leit: 'We are asking', wo: 'Where are we?' },
+    de: { frage: 'Unsere Frage heute', ziel: 'Tagesziel', leit: 'Wir gehen der Frage nach', wo: 'Wo sind wir?', einheit: 'Einheit', thema: 'Thema heute', stunde: (n, g) => 'Stunde ' + n + ' von ' + g, start: 'Startfolie' },
+    en: { frage: 'Our question today', ziel: 'Today\'s goal', leit: 'We are asking', wo: 'Where are we?', einheit: 'Unit', thema: 'Today\'s topic', stunde: (n, g) => 'Lesson ' + n + ' of ' + g, start: 'Start slide' },
   };
   const txt = (v) => (typeof v === 'string' ? v.trim() : '');
   // Stand in der Reihe für die Fußzeile, wenn die Klasse bei Stunde sid steht.
   // Ohne Lauf (Vorschau): Aufträge früherer Stunden gelten als erledigt, wie bei UO.faden.
-  // fortschritt (Ring) = erledigte Aufträge der Reihe / alle Aufträge der Reihe.
+  // fortschritt (Ring, seit Paket 13) = Stunden vor der aktuellen / Länge von reihe.stunden[].
   function tafelEinordnung(reihe, stunden, sid) {
     const weg = lernweg(reihe, stunden);
     const pos = weg.unterthemen.flatMap((u) => u.stunden.map((s) => s.id)).indexOf(sid);
@@ -1054,12 +1063,18 @@
     const alle = flach.reduce((a, s) => a + s.auftraege, 0);
     const vorher = fz ? flach.slice(0, fz.position).reduce((a, s) => a + s.auftraege, 0) : 0;
     const akt = fz ? weg.unterthemen[fz.aktuell] : null;
+    // Ring nach Stunden (Leonart, 13.12.2026): Stelle der aktuellen Stunde in reihe.stunden[].
+    const liste = isA(reihe.stunden) ? reihe.stunden : [];
+    const sidHier = fz && flach[fz.position] ? flach[fz.position].id : null;
+    const idx = sidHier ? liste.indexOf(sidHier) : -1;
     return {
       reihe: txt(reihe.titel),
       leitfrage: akt ? utName(akt) : '',
+      stundeNr: idx >= 0 ? idx + 1 : null, stundenGesamt: liste.length,
+      aufgabenAnteil: alle > 0 ? vorher / alle : 0,
       pillen: weg.unterthemen.map((u, i) => ({ id: u.id, name: txt(u.kurzname) || utName(u),
         zustand: !fz ? 'nach' : i < fz.aktuell ? 'vor' : i === fz.aktuell ? 'hier' : 'nach', fuell: fz && i === fz.aktuell ? fz.fuellstand : 0 })),
-      fortschritt: alle > 0 ? vorher / alle : 0,
+      fortschritt: idx >= 0 && liste.length ? idx / liste.length : 0,
       aktuell: fz ? fz.aktuell : -1,
       unterthemen: weg.unterthemen.map((u) => utName(u)),
     };
@@ -1075,16 +1090,23 @@
     // Im Lauf (Paket 7): Ring und Pille aus dem Abhaken statt aus der Position.
     const lf = typeof o.fertig === 'function' ? fortschrittImLauf(o.reihe || {}, stunden, o.sid, o.fertig) : null;
     const sf = phase ? txt(phase.sozialform) : '';
-    const folge = phase ? folienFolge(phase) : [];
+    const folge = phase ? folienDerPhase(s, phase.id) : [];
     const fol = folge.find((f) => f.id === o.folieId) || folge[0] || { id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {} };
     const folie = Object.assign({ id: fol.id, typ: fol.typ, texte: FOLIEN_TEXTE[en ? 'en' : 'de'] }, folieInhalt(fol, { sprache: o.sprache, stunde: s, reihe: o.reihe, phase: phase || {} }));
+    // Startfolie (Paket 13): Einheit, Thema, Zielvorstellung, Frage der Stunde und Verortung in der Reihe.
+    if (fol.typ === START_ID) Object.assign(folie, { einheit: ein.reihe, thema: txt(s.titel), frage: txt(s.frage), tagesziel: txt(s.tagesziel),
+      unterthemen: ein.unterthemen, aktuell: ein.aktuell, stunde: ein.stundeNr ? T.stunde(ein.stundeNr, ein.stundenGesamt) : '' });
+    const frage = txt(s.frage);
     return {
-      folien: folge.map((f) => ({ id: f.id, typ: f.typ, name: folieName(f) })), folie, folieNr: folge.indexOf(fol) + 1,
+      folien: folge.map((f) => ({ id: f.id, typ: f.typ, name: folieName(f, o.sprache) })), folie, folieNr: folge.indexOf(fol) + 1,
       sprache: en ? 'en' : 'de', texte: T,
+      // Fußzeile (Paket 13): links Einheit und Unterthema, rechts Stundenthema oder Stundenfrage (umschaltbar) und Ring.
+      einheit: ein.reihe, unterthema: ein.leitfrage,
+      fuss: frage && o.fuss !== 'thema' ? 'frage' : 'thema', fussText: frage && o.fuss !== 'thema' ? frage : txt(s.titel),
       datum: o.heute ? (en ? datumEn(o.heute) : datumDe(o.heute)) : '',
       thema: txt(s.titel), frage: txt(s.frage),
       phaseId: phase ? phase.id : null,
-      titel: phase ? (txt(phase.titel) || phasenTyp(phase)) : txt(s.titel),
+      titel: phase ? (txt(phase.titel) || phasenTyp(phase, o.sprache)) : txt(s.titel),
       sozialform: en ? (SOZIAL_EN[sf] || sf) : sf, sozialSymbol: SOZIAL_SYMBOL[sf] || '',
       minuten: phase && Number(phase.minuten) > 0 ? Number(phase.minuten) : null,
       aufgaben: (phase && Array.isArray(phase.auftraege) ? phase.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a, i) => ({
@@ -1095,7 +1117,7 @@
       })),
       tagesziel: txt(s.tagesziel),
       reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
-      fortschritt: lf ? lf.fortschritt : ein.fortschritt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
+      fortschritt: ein.fortschritt, stundeNr: ein.stundeNr, stundenGesamt: ein.stundenGesamt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
     };
   }
 
@@ -1117,11 +1139,13 @@
   // Kasten an einem Auftrag (Paket 5c): auftrag.kasten = { art, titel?, text, punkte?[] }, steht auf der
   // Aufgabenfolie rechts neben den Aufgaben.
   const FOLIENTYPEN = [
-    { id: 'aufgaben', text: 'Aufgaben' }, { id: 'titel', text: 'Titel' }, { id: 'merk', text: 'Merkkasten' },
-    { id: 'tabelle', text: 'Tabelle' }, { id: 'mindmap', text: 'Mindmap' }, { id: 'exit', text: 'Exit Ticket' },
-    { id: 'ao', text: 'Advance Organizer' }, { id: 'stufen', text: 'Drei Stufen' }, { id: 'box', text: 'Boxen' },
-    { id: 'leer', text: 'Leere Folie' }, { id: 'bild', text: 'Bild' },
+    { id: 'aufgaben', text: 'Aufgaben', en: 'Tasks' }, { id: 'titel', text: 'Titel', en: 'Title' }, { id: 'merk', text: 'Merkkasten', en: 'Key point' },
+    { id: 'tabelle', text: 'Tabelle', en: 'Table' }, { id: 'mindmap', text: 'Mindmap', en: 'Mind map' }, { id: 'exit', text: 'Exit Ticket', en: 'Exit ticket' },
+    { id: 'ao', text: 'Advance Organizer', en: 'Advance organiser' }, { id: 'stufen', text: 'Drei Stufen', en: 'Three levels' }, { id: 'box', text: 'Boxen', en: 'Boxes' },
+    { id: 'leer', text: 'Leere Folie', en: 'Blank slide' }, { id: 'bild', text: 'Bild', en: 'Picture' },
   ];
+  // Startfolie: nie gespeichert, steht immer vorn in der ersten Phase der Stunde (Paket 13).
+  const START_ID = 'start';
   const BOXARTEN = [{ id: 'beispiel', text: 'Beispiel' }, { id: 'hilfe', text: 'Hilfe' }, { id: 'referenz', text: 'Referenz' }, { id: 'info', text: 'Info' }, { id: 'experte', text: 'Experte' }];
   const BOX_MAX = 3;
   const MINDMAP_MAX = 8;
@@ -1136,13 +1160,14 @@
     de: [{ zahl: 3, text: 'Dinge, die ich heute gelernt habe' }, { zahl: 2, text: 'Dinge, die ich interessant fand' }, { zahl: 1, text: 'Frage, die ich noch habe' }],
     en: [{ zahl: 3, text: 'things I learned today' }, { zahl: 2, text: 'things I found interesting' }, { zahl: 1, text: 'question I still have' }],
   };
-  const folienTypText = (typ) => (FOLIENTYPEN.find((x) => x.id === typ) || {}).text || typ;
+  const folienTypText = (typ, sprache) => typ === START_ID ? TAFEL_TEXTE[sprache === 'en' ? 'en' : 'de'].start
+    : ((FOLIENTYPEN.find((x) => x.id === typ) || {})[sprache === 'en' ? 'en' : 'text']) || typ;
   // Folien einer Phase in der Reihenfolge, in der sie gezeigt werden.
   function folienFolge(phase) {
     const p = isO(phase) ? phase : {};
     const liste = []; let aufg = false;
     (isA(p.folien) ? p.folien : []).forEach((f) => {
-      if (!isO(f) || !isS(f.id) || !FOLIENTYPEN.some((x) => x.id === f.typ)) return;
+      if (!isO(f) || !isS(f.id) || f.id === START_ID || !FOLIENTYPEN.some((x) => x.id === f.typ)) return;
       if (f.typ === 'aufgaben') { if (aufg) return; aufg = true; }
       liste.push({ id: f.id, typ: f.typ, inhalt: isO(f.inhalt) ? f.inhalt : {}, gespeichert: true });
     });
@@ -1150,16 +1175,25 @@
     if (!aufg && (hatAuf || !liste.length)) liste.unshift({ id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {}, gespeichert: false });
     return liste;
   }
+  // Folien einer Phase, wie die Tafel sie zeigt: in der ersten Phase vorn die Startfolie.
+  function folienDerPhase(stunde, phaseId) {
+    const phasen = ((stunde || {}).phasen || []).filter((p) => isO(p) && isS(p.id));
+    const p = phasen.find((x) => x.id === phaseId);
+    if (!p) return [];
+    const l = folienFolge(p);
+    if (p === phasen[0]) l.unshift({ id: START_ID, typ: START_ID, inhalt: {}, gespeichert: false });
+    return l;
+  }
   // Kurzer Name einer Folie für Listen und Knöpfe.
-  function folieName(f) {
+  function folieName(f, sprache) {
     const t = f && isO(f.inhalt) ? txt(f.inhalt.titel) || (f.typ === 'mindmap' ? txt(f.inhalt.mitte) : '') : '';
-    return folienTypText(f && f.typ) + (t ? ': ' + t : '');
+    return folienTypText(f && f.typ, sprache) + (t ? ': ' + t : '');
   }
   const textListe = (v) => (isA(v) ? v.filter((x) => typeof x === 'string').map((x) => x.trim()).filter(Boolean) : []);
   // Inhalt einer Folie mit allen Vorgaben, so wie der Renderer ihn braucht. Nur Schülerdaten.
   function folieInhalt(f, o) {
     const en = o.sprache === 'en', i = isO(f.inhalt) ? f.inhalt : {}, s = o.stunde || {}, r = o.reihe || {}, ph = o.phase || {};
-    const phTitel = txt(ph.titel) || phasenTyp(ph) || txt(s.titel);
+    const phTitel = txt(ph.titel) || phasenTyp(ph, o.sprache) || txt(s.titel);
     if (f.typ === 'titel') return { titel: txt(i.titel) || txt(s.titel), untertitel: i.untertitel !== undefined ? txt(i.untertitel) : txt(r.titel) };
     if (f.typ === 'merk') return { titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) };
     if (f.typ === 'tabelle') {
@@ -1200,7 +1234,7 @@
   // Nächste oder vorige Folie über Phasengrenzen hinweg. Liefert { phaseId, folieId } oder null.
   function folienSchritt(stunde, phaseId, folieId, richtung) {
     const phasen = ((stunde || {}).phasen || []).filter((p) => isO(p) && isS(p.id));
-    const flach = phasen.flatMap((p) => folienFolge(p).map((f) => ({ phaseId: p.id, folieId: f.id })));
+    const flach = phasen.flatMap((p) => folienDerPhase(stunde, p.id).map((f) => ({ phaseId: p.id, folieId: f.id })));
     let i = flach.findIndex((x) => x.phaseId === phaseId && x.folieId === folieId);
     if (i < 0) i = flach.findIndex((x) => x.phaseId === phaseId);
     const z = flach[i + (richtung < 0 ? -1 : 1)];
@@ -1229,7 +1263,7 @@
   }
   // Schreibt die gezeigte Folge in phase.folien zurück (die Aufgabenfolie wird dabei ein fester Eintrag).
   function setzeFolienFolge(phase, folge) {
-    phase.folien = folge.map((f) => { const n = { id: f.id, typ: f.typ }; if (f.typ !== 'aufgaben') n.inhalt = kopie(f.inhalt || {}); return n; });
+    phase.folien = folge.filter((f) => f.id !== START_ID).map((f) => { const n = { id: f.id, typ: f.typ }; if (f.typ !== 'aufgaben') n.inhalt = kopie(f.inhalt || {}); return n; });
     return phase;
   }
 
@@ -1385,6 +1419,7 @@
 
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
+    START_ID, folienDerPhase, erwartung, sozialformText,
     FOLIENTYPEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
