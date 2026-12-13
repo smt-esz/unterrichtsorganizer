@@ -4,11 +4,11 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 13.12.2026, nach Paket 7.
+Stand: 13.12.2026, nach Paket 5b.
 
-Die App kann jetzt eine Stunde halten. "Unterrichten" im Dashboard (oder in der Ansicht Unterricht, oder "Diese Einheit unterrichten" in der Reihe) öffnet die Lehreransicht: links die Folie, wie die Tafel sie zeigt, und die nächste, rechts die Aufträge der Phase mit Erwartungshorizont zum Abhaken (erledigt, offen, ausgelassen). Dazu Abweichungen nur für heute, Timer, "Wo sind wir?" und frühere Folien. "Stunde abschließen" schreibt das Logbuch und setzt die Position im Lauf, offene Aufträge stehen in der nächsten Stunde vorn. Die Tafel ist ein zweites Fenster oder ein zweites Gerät: Es zeigt "Eine Stunde läuft" mit "Als Tafel zeigen". Alles nur mit Attrappe in Chromium geprüft, noch nicht an der echten Tafel und nicht gegen die echte Datenbank.
+Neben der Aufgabenfolie gibt es jetzt feste Folien je Phase: Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket und Advance Organizer. Im Editor legst du sie unter "Folien" in jeder Phase an, füllst sie und sortierst sie mit den Pfeilen, auch die Aufgabenfolie. In der Lehreransicht geht "Weiter" erst durch die Folien der Phase, dann in die nächste Phase, und die Tafel zeigt die gewählte Folie. Fehlt ein Exit Ticket, erinnert der Editor. Geprüft mit Attrappe in Chromium, nicht an der Tafel und nicht mit echten Folien in der Datenbank (dort gibt es noch keine).
 
-Davor (Paket 4b, 5, 4a, 6): Baukasten mit Varianten je Phase, Tafelfolie nach Muster A, Leitfragen, Editor. Leonart hat Editor, Leitfragen, Tafelfolie und Baukasten noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Davor (Paket 7, 4b, 5, 4a, 6): Unterrichten mit Tafel, Baukasten mit Varianten je Phase, Tafelfolie nach Muster A, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
@@ -28,6 +28,17 @@ Abnahme:
 - Klausur, Korrektur zurück und Noten eintragen erscheinen im Dashboard mit Resttagen
 - Tests in `test/core.test.mjs` für die abgeleitete Frist, Oberflächentest mit Attrappe
 - Kontrast mit `test/kontrast.cjs` (7:1)
+
+## Paket 5b: Weitere Folientypen
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+
+- Deine Wahl vom 13.12.2026: Abschluss (Exit Ticket, Merkkasten), Struktur (Tabelle, Mindmap), Einstieg (Titel, Advance Organizer). Drei Stufen und Boxen kommen mit Paket 5c.
+- Editor: in jeder Phase ein Block "Folien" mit allen Folien in der Reihenfolge an der Tafel. "Neue Folie" plus Art wählen, Felder je Art, Pfeile nach vorn und hinten (auch für die Aufgabenfolie), "Vorschau", "Entfernen". Rechts über der Folie Knöpfe je Folie der Phase.
+- Eingabe: Tabelle mit `|` zwischen den Zellen, eine Zeile je Tabellenzeile. Mindmap: eine Zeile je Ast, Stichpunkte darunter mit "- ". Exit Ticket: Zahl vorn ("3 Dinge, die ich heute gelernt habe"), leer bleibt 3-2-1.
+- Exit Ticket fehlt: Hinweis unter den Phasen mit dem Knopf "Exit Ticket in die letzte Phase".
+- Lehreransicht: "Weiter", Pfeiltasten und Fernbedienung gehen durch die Folien der Phase, dann in die nächste Phase. Unter den Phasen die Folien als Knöpfe. "Danach" zeigt die nächste Folie, "Frühere Folie" bietet die einzelnen Folien an. Rechts bleiben die Aufträge der Phase.
+- Advance Organizer zeigt, was in der Reihe steht (Leitfrage, Stationen, Ziele). Einblenden per Klick fehlt noch, bearbeiten kommt mit Paket 8.
 
 ## Paket 7: Diese Einheit unterrichten
 
@@ -57,7 +68,7 @@ Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
 - Aufgabenfolie und "Wo sind wir?" im Stil von Muster A. Oben klein das Tagesthema (Titel der Stunde), darunter "Unsere Frage heute" mit der Frage der Stunde. Fehlt die Frage, steht dort der Titel.
 - Editor: Felder "Frage der Stunde", je Auftrag "Unterpunkte" (eine Zeile je Punkt) und "Zählung" (a) b) c), 1. 2. 3., Bullet Points). Rechts die Live-Folie, Phase wählbar oder per Tippen in der Phase. "Groß zeigen" öffnet die Folie bildschirmbreit. Umschalter zurück auf die Stundenkarten. Warnung, wenn die Aufgaben nicht auf die Folie passen.
 - Reihenansicht: "Wo sind wir?" und die Aufgabenfolie der gewählten Stunde nebeneinander.
-- Noch nicht gebaut: die übrigen Folientypen (siehe Paket 5b), Tafelfenster und echter Fortschritt aus dem Lauf (Paket 7).
+- Noch nicht gebaut: Drei Stufen und Boxen (Paket 5c). Die übrigen Folientypen kamen mit Paket 5b, Tafelfenster und Fortschritt aus dem Lauf mit Paket 7.
 
 ## Paket 4a (vorgezogen): Leitfragen je Unterthema
 
@@ -92,7 +103,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
 | 3 | Termine und Fristen erweitern | Termintypen Korrektur zurück und Noten eintragen ergänzen, Korrekturfrist aus dem Klausurtermin ableiten (Regel vorher mit Leonart klären), Klausurtermine Englisch aus dem Projekt (Nachtrag 2 in prompts/), Fristenliste auf die neuen Typen prüfen. Abnahme: Klausur, Korrektur zurück und Noten eintragen erscheinen mit Resttagen. | Sonnet 5.5 | vor der 1.0 | klein |
-| 5b | Weitere Folientypen | Titel, Drei Stufen, Merkkasten, Mindmap, Tabelle, Advance Organizer, Boxen (Beispiel, Hilfe, Referenz, Info, Experte), Exit Ticket im Stil von Muster A, aus `folien[]` der Phase. Vorher mit Leonart klären, welche zuerst und wie `inhalt` je Typ aussieht. | Opus 5.5 | vor der 1.0 | mittel |
+| 5c | Drei Stufen und Boxen | Folie "Drei Stufen" (Basic, Standard, Expert) mit eigenem Text je Karte. Boxen (Beispiel, Hilfe, Referenz, Info, Experte) als Kasten an einem Auftrag, rechts neben den Aufgaben auf der Aufgabenfolie (Entscheidung Leonart, 13.12.2026). Rahmenformen aus Abschnitt 5 in `handoff.md`. Abnahme: beide im Editor, in der Lehreransicht und an der Tafel, Kontrast 7:1. | Opus 5.5 | vor der 1.0 | mittel |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
@@ -101,6 +112,10 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Folien aus Paket 5b in der echten App ansehen (Editor, "Groß zeigen", Lehreransicht): Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer. Was soll anders aussehen?
+- [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
+- [ ] Advance Organizer: Soll die aktuelle Station hervorgehoben werden? Dafür bräuchte jede Station eine Zuordnung zu den Unterthemen (Paket 8). Und Einblenden Station für Station per Klick?
+- [ ] Titelfolie: Fußzeile mit Leitfrage und Pillen auch auf der Titelfolie, wie jetzt, oder ohne?
 - [ ] Paket 7 an der Tafel ausprobieren: Öffnet "Tafel öffnen" ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht? Geht Vollbild im claude.ai-Rahmen?
 - [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
 - [ ] Ring und Pillen zählen "erledigt" und "ausgelassen" als fertig. Soll "ausgelassen" den Ring auch füllen?
@@ -129,7 +144,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 - [ ] Soll es zusätzlich einen PPTX-Export geben, oder zeigst du nur im Artifact?
 - [ ] Tafeltest: zwei Fenster, Kanal und Verzögerung, Touch, Vollbild, Browser am Tafel-Laptop
 - [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Aktuell 4 aus den Chats
-- [ ] Differenzierung als Hilfe- oder Experten-Kasten auch auf der Tafel, oder nur in der Lehreransicht?
 - [ ] Jahresplan: Gilt die Schulvorlage, Leonarts eigener Plan, oder sollen beide erzeugt werden?
 - [ ] Gesetzliche Feiertage Sachsen 2026/27 gegen eine offizielle Quelle prüfen (berechnet, ungeprüft)
 - [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
@@ -139,6 +153,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 13.12.2026 · Paket 5b: Weitere Folientypen. Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer aus `folien[]` der Phase, frei sortierbar mit der Aufgabenfolie, Editor mit Feldern je Art und Exit-Erinnerung, Lehreransicht und Tafel schalten Folie für Folie. Vorgezogen auf Leonarts Wunsch, Drei Stufen und Boxen nach 5c verschoben
 - 13.12.2026 · Paket 7: Diese Einheit unterrichten. Lehreransicht mit Abhaken, Abweichungen, Timer, früheren Folien, Tafel im zweiten Fenster oder Gerät mit Abgleich über Datenbank und Browserkanal, Abschluss ins Logbuch, Position fortgeschrieben, offene Aufträge in der nächsten Stunde vorn. Vorgezogen auf Leonarts Wunsch
 - 12.12.2026 · Paket 4b: Baukasten mit Varianten je Phase, Rückfrage beim Speichern (neue Variante oder korrigieren), Wechsel und Archiv, Auftrag holen, Phasenarchiv, Variante im Logbuch und Nutzung im Editor und Stundendialog. Konzept vorher von Leonart abgenommen. Vorgezogen auf Leonarts Wunsch
 - 12.12.2026 · Paket 5: Tafelfolien-Renderer nach Muster A (Aufgabenfolie und "Wo sind wir?"), neue Felder `frage`, `unterpunkte`, `stil`, Live-Folie im Editor mit "Groß zeigen", Reihenansicht mit beiden Folien. Geprüft mit echten Stunden in Religion und Englisch

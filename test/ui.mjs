@@ -242,7 +242,7 @@ const store3 = { ...store2,
 // Editor (Paket 6): Felder, Ziehen mit der Maus, Pfeiltasten, Speichern mit Sicherung, Konflikt, Pflichtfelder
 {
   const { page, fehler } = await seite(store, 'editor', 'editor', '2026-12-10');
-  await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
+  await page.setViewportSize({ width: 1280, height: 2600 }); await page.waitForTimeout(100);
   assert.match(await page.textContent('.ed-liste'), /Frage eins\?[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Frage zwei\?[\s\S]*Stunde 3/);
   assert.equal(await page.inputValue('#ed-titel'), 'Stunde 1');
   assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
@@ -663,6 +663,115 @@ const store3 = { ...store2,
   assert.ok(neu, 'Lauf angelegt'); assert.equal(neu[1].status, 'laufend'); assert.deepEqual(neu[1].position, { stundeId: 's01', phaseId: 'p1' });
   assert.match(r.page.url(), /#unterricht$/); assert.match(await r.page.textContent('.un-kopf h2'), /Stunde 1/);
   assert.deepEqual(r.fehler, []); await r.page.close();
+}
+// Paket 5b: feste Folien je Phase. Editor (anlegen, füllen, sortieren, entfernen, Exit-Erinnerung, speichern),
+// Lehreransicht (Weiter durch die Folien der Phase, live/tafel mit folieId), Tafel zeigt die Folie.
+{
+  const { page, fehler } = await seite(store, 'folien', 'editor', '2026-12-10');
+  await page.setViewportSize({ width: 1280, height: 3200 }); await page.waitForTimeout(100);
+  const folgeVon = (pid) => page.evaluate((pid) => [...document.querySelectorAll('[data-phase-id="' + pid + '"] .ed-fol-item')].map((x) => x.dataset.folieId), pid);
+  assert.deepEqual(await folgeVon('p1'), ['aufgaben']);
+  assert.ok(await page.isVisible('#ed-exit-fehlt'), 'Erinnerung: kein Exit Ticket');
+  // Merkkasten in Phase 1
+  await page.selectOption('#ed-p1-fo-neu', 'merk'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  assert.deepEqual(await folgeVon('p1'), ['aufgaben', 'f1']);
+  await page.fill('#ed-p1-fo-f1-text', 'Wahrnehmung ist Konstruktion.'); await page.fill('#ed-p1-fo-f1-punkte', 'Sinne filtern\n\nGehirn ergänzt'); await page.waitForTimeout(250);
+  assert.match(await page.textContent('#ed-karten .tf-merk'), /Merken.*Wahrnehmung ist Konstruktion\..*Sinne filtern.*Gehirn ergänzt/s);
+  assert.equal(await page.locator('#ed-karten .tf-merk li').count(), 2);
+  assert.equal(await page.getAttribute('#ed-folf-f1', 'aria-pressed'), 'true');
+  await page.click('#ed-p1-fo-f1-hoch'); await page.waitForTimeout(150);
+  assert.deepEqual(await folgeVon('p1'), ['f1', 'aufgaben'], 'Aufgabenfolie ist sortierbar');
+  // Tabelle und Mindmap in Phase 2
+  await page.selectOption('#ed-p2-fo-neu', 'tabelle'); await page.click('#ed-p2-fo-plus'); await page.waitForTimeout(200);
+  await page.fill('#ed-p2-fo-f2-titel', 'Sinne im Vergleich'); await page.fill('#ed-p2-fo-f2-kopf', 'Sinn | Beispiel'); await page.fill('#ed-p2-fo-f2-zeilen', 'Sehen | Farbe\n | \n'); await page.waitForTimeout(250);
+  assert.equal(await page.locator('#ed-karten .tf-tab th').count(), 2);
+  assert.equal(await page.locator('#ed-karten .tf-tab tbody tr').count(), 2);
+  assert.match(await page.textContent('#ed-karten .tf-titel'), /Sinne im Vergleich/);
+  await page.selectOption('#ed-p2-fo-neu', 'mindmap'); await page.click('#ed-p2-fo-plus'); await page.waitForTimeout(200);
+  await page.fill('#ed-p2-fo-f3-mitte', 'Ich'); await page.fill('#ed-p2-fo-f3-aeste', 'Familie\n- Eltern\n- Geschwister\nSchule\nFreunde\nVerein'); await page.waitForTimeout(250);
+  assert.equal(await page.locator('#ed-karten .tf-mm-ast').count(), 4);
+  assert.equal(await page.locator('#ed-karten .tf-mm-ast li').count(), 2);
+  assert.equal(await page.locator('#ed-karten .tf-mm line').count(), 4);
+  await page.screenshot({ path: out + '/ui-folie-mindmap.png' });
+  // Exit Ticket über die Erinnerung, landet in der letzten Phase
+  await page.click('#ed-exit-plus'); await page.waitForTimeout(200);
+  assert.equal(await page.locator('#ed-exit-fehlt').count(), 0);
+  assert.deepEqual(await folgeVon('p2'), ['aufgaben', 'f2', 'f3', 'f4']);
+  assert.equal(await page.locator('#ed-karten .tf-exit li').count(), 3);
+  assert.match(await page.textContent('#ed-karten .tf-exit'), /3\s*Dinge, die ich heute gelernt habe/);
+  await page.fill('#ed-p2-fo-f4-zeilen', '2 Dinge, die ich mitnehme\n1 Frage'); await page.waitForTimeout(250);
+  assert.equal(await page.locator('#ed-karten .tf-exit li').count(), 2);
+  // Titel und Advance Organizer in Phase 1, Titel wieder entfernen
+  await page.selectOption('#ed-p1-fo-neu', 'titel'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#ed-karten .tf-tgross'), /Stunde 1.*TESTREIHE|Stunde 1/si);
+  await page.selectOption('#ed-p1-fo-neu', 'ao'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  assert.equal(await page.locator('#ed-karten .tf-ao-weg li').count(), 4);
+  assert.match(await page.textContent('#ed-karten .tf-ao'), /Testfrage\?.*I can test\./s);
+  await page.click('#ed-p1-fo-f5-weg'); await page.waitForTimeout(150);
+  assert.deepEqual(await folgeVon('p1'), ['f1', 'aufgaben', 'f6']);
+  assert.match(await page.textContent('#ed-karten .tf-titel'), /Einstieg/, 'nach dem Entfernen zeigt die Vorschau die Folie davor');
+  await page.click('#ed-p1-fo-f6-zeigen'); await page.waitForTimeout(100);
+  assert.doesNotMatch(await page.textContent('#ed-karten'), /EH \d/);
+  await page.click('#ed-gross'); await page.waitForTimeout(150);
+  assert.ok(await page.isVisible('dialog.tf-voll .tf-ao'));
+  await page.screenshot({ path: out + '/ui-folie-ao.png' });
+  await page.click('#tf-zu'); await page.waitForTimeout(100);
+  // Speichern
+  await page.click('#ed-speichern'); await page.waitForTimeout(300);
+  await page.click('#ed-vw-s01-p1-korr'); await page.click('#ed-vw-s01-p2-korr'); await page.click('#ed-var-ok'); await page.waitForTimeout(300);
+  const w = await page.evaluate(() => window.__writes);
+  const st = w.filter(([p]) => p === 'faecher/test/reihen/r1/stunden/s01').pop()[1];
+  const [p1, p2] = st.phasen;
+  assert.deepEqual(p1.folien.map((f) => f.typ), ['merk', 'aufgaben', 'ao']);
+  assert.deepEqual(p1.folien[0].inhalt, { text: 'Wahrnehmung ist Konstruktion.', punkte: ['Sinne filtern', 'Gehirn ergänzt'] });
+  assert.equal('inhalt' in p1.folien[1], false);
+  assert.deepEqual(p2.folien.map((f) => f.id), ['aufgaben', 'f2', 'f3', 'f4']);
+  assert.deepEqual(p2.folien[1].inhalt, { titel: 'Sinne im Vergleich', kopf: ['Sinn', 'Beispiel'], zeilen: [['Sehen', 'Farbe'], ['', '']] });
+  assert.deepEqual(p2.folien[2].inhalt.aeste[0], { text: 'Familie', punkte: ['Eltern', 'Geschwister'] });
+  assert.deepEqual(p2.folien[3].inhalt.zeilen, [{ zahl: 2, text: 'Dinge, die ich mitnehme' }, { zahl: 1, text: 'Frage' }]);
+  assert.deepEqual(fehler, []); await page.close();
+}
+{
+  const s02 = JSON.parse(JSON.stringify(store['faecher/test/reihen/r1/stunden/s02']));
+  s02.phasen[0].folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'merk', inhalt: { text: 'Merksatz eins' } }];
+  s02.phasen[1].folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f2', typ: 'exit' }];
+  const sf = { ...store2, 'faecher/test/reihen/r1/stunden/s02': s02 };
+  const u = await seite(sf, 'unterricht-folien', 'heute', '2026-12-10');
+  const pg = u.page;
+  await pg.click('#unt-test-g1'); await pg.waitForTimeout(300);
+  await pg.click('#un-los'); await pg.waitForTimeout(1200);
+  const live = async () => (await pg.evaluate(() => window.__writes)).filter((x) => x[0] === 'live/tafel').pop()[1];
+  assert.equal(await pg.getAttribute('#un-fo-aufgaben', 'aria-current'), 'step');
+  assert.match(await pg.textContent('.un-naechste'), /Merksatz eins/, 'Danach zeigt die nächste Folie der Phase');
+  await pg.click('#un-weiter'); await pg.waitForTimeout(1300);
+  assert.deepEqual([(await live()).phaseId, (await live()).folieId], ['p1', 'f1']);
+  assert.match(await pg.textContent('.un-links .tf'), /Merksatz eins/);
+  assert.match(await pg.textContent('.un-links h3'), /Merkkasten" \(Folie 2 von 2\)/);
+  assert.match(await pg.textContent('.un-rechts'), /Auftrag 1/, 'rechts bleiben die Aufträge der Phase');
+  await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(1300);
+  assert.deepEqual([(await live()).phaseId, (await live()).folieId], ['p2', 'aufgaben']);
+  const w = await pg.evaluate(() => window.__writes);
+  assert.deepEqual(w.filter((x) => x[0] === 'faecher/test/laeufe/l1').pop()[1].position, { stundeId: 's02', phaseId: 'p2' });
+  await pg.click('#un-fo-f2'); await pg.waitForTimeout(400);
+  assert.equal(await pg.locator('.un-links .tf-exit li').count(), 3);
+  assert.ok(await pg.isDisabled('#un-weiter'), 'letzte Folie der Stunde');
+  assert.match(await pg.textContent('.un-links'), /Letzte Folie der Stunde/);
+  assert.ok(await pg.locator('#un-frueher option[value="s02|p1|f1"]').count() === 1);
+  await pg.screenshot({ path: out + '/ui-unterricht-folien.png', fullPage: true });
+  await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(400);
+  assert.equal(await pg.getAttribute('#un-fo-aufgaben', 'aria-current'), 'step');
+  await pg.click('#un-fo-f2'); await pg.waitForTimeout(1300);
+  // Tafel im zweiten Fenster zeigt das Exit Ticket
+  const st = { ...sf }; for (const [pp, v] of await pg.evaluate(() => window.__writes)) { if (v === null) delete st[pp]; else st[pp] = v; }
+  st['live/tafel'] = { ...st['live/tafel'], von: 'anderes-fenster', t: Date.now() };
+  assert.deepEqual(u.fehler, []); await pg.close();
+  const ta = await seite(st, 'tafel-folien', 'tafel', '2026-12-10');
+  assert.equal(await ta.page.locator('#tafel .tf-exit li').count(), 3);
+  await ta.page.evaluate(async () => { const db = await window.claude.use('db'); const r = await db.doc('live/tafel').get(); await db.doc('live/tafel').set({ ...r.data(), phaseId: 'p1', folieId: 'f1', t: Date.now() + 5 }); });
+  await ta.page.waitForTimeout(400);
+  assert.match(await ta.page.textContent('#tafel .tf-merk'), /Merksatz eins/);
+  await ta.page.screenshot({ path: out + '/ui-tafel-merk.png' });
+  assert.deepEqual(ta.fehler, []); await ta.page.close();
 }
 await browser.close();
 console.log('UI-Test bestanden');

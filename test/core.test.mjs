@@ -716,3 +716,87 @@ test('Auftrags-IDs nur je Phase eindeutig: Schlüssel mit Phase, Abschluss und A
   const v = UO.abschlussVorschlag({ stunde: s, sid: 's', phaseId: 'p1', status: { 'p1:a1': 'erledigt' }, liste: ['s'], stunden: { s } });
   assert.equal(v.weiter, 'gleich'); assert.deepEqual(v.position, { stundeId: 's', phaseId: 'p2' });
 });
+
+// ---- Paket 5b: feste Folien je Phase ----
+test('Folienfolge: ohne folien vorn die Aufgabenfolie, sonst Reihenfolge der Liste', () => {
+  const p = { id: 'p1', auftraege: [{ id: 'a1', text: 'Lies.' }] };
+  assert.deepEqual(UO.folienFolge(p).map((f) => f.typ), ['aufgaben']);
+  p.folien = [{ id: 'f1', typ: 'merk', inhalt: { text: 'M' } }];
+  assert.deepEqual(UO.folienFolge(p).map((f) => f.id), ['aufgaben', 'f1']);
+  p.folien.unshift({ id: 'f2', typ: 'aufgaben' }); p.folien.reverse();
+  assert.deepEqual(UO.folienFolge(p).map((f) => f.id), ['f1', 'f2'], 'gespeicherte Aufgabenfolie steht, wo sie steht');
+  assert.deepEqual(UO.folienFolge({ id: 'p', auftraege: [], folien: [{ id: 'f1', typ: 'exit' }] }).map((f) => f.typ), ['exit'], 'ohne Aufträge keine Aufgabenfolie');
+  assert.deepEqual(UO.folienFolge({ id: 'p', auftraege: [] }).map((f) => f.typ), ['aufgaben'], 'leere Phase zeigt die leere Aufgabenfolie');
+  assert.deepEqual(UO.folienFolge({ id: 'p', folien: [{ id: 'x', typ: 'quatsch' }, { id: 'f9', typ: 'titel' }] }).map((f) => f.id), ['f9'], 'unbekannte Typen fallen weg');
+});
+test('Folien werden geprüft', () => {
+  const s = klon(fx.stunden.s01);
+  s.phasen[0].folien = [
+    { id: 'f1', typ: 'merk', inhalt: { text: 'Merksatz', punkte: ['a'] } },
+    { id: 'f2', typ: 'tabelle', inhalt: { kopf: ['A', 'B'], zeilen: [['1', ''], ['', '']] } },
+    { id: 'f3', typ: 'mindmap', inhalt: { mitte: 'Ich', aeste: [{ text: 'Familie', punkte: ['Eltern'] }] } },
+    { id: 'f4', typ: 'exit' }, { id: 'f5', typ: 'ao' }, { id: 'f6', typ: 'titel' }, { id: 'f7', typ: 'aufgaben' },
+  ];
+  assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }), []);
+  const b = klon(s);
+  b.phasen[0].folien.push({ id: 'f1', typ: 'aufgaben' });
+  b.phasen[0].folien[1].inhalt.zeilen = ['x'];
+  b.phasen[0].folien[2].inhalt.aeste = [{ text: 1 }];
+  b.phasen[0].folien[3].inhalt = 'x';
+  const f = fehler(UO.pruefeStunde(b, { reihe: fx.reihe })).map((m) => m.pfad + ' ' + m.text);
+  assert.ok(f.some((x) => x.includes('mehr als eine Aufgabenfolie')));
+  assert.ok(f.some((x) => x.includes('Folien-ID "f1"')));
+  assert.ok(f.some((x) => x.startsWith('phasen[0].folien[1].inhalt.zeilen')));
+  assert.ok(f.some((x) => x.startsWith('phasen[0].folien[2].inhalt.aeste')));
+  assert.ok(f.some((x) => x.startsWith('phasen[0].folien[3].inhalt')));
+  assert.equal(UO.pfadText('phasen[0].folien[1].inhalt.zeilen'), 'Phase 1, Folie 2, Inhalt, Zeilen');
+  const w = UO.pruefeStunde(Object.assign(klon(fx.stunden.s01), { phasen: [Object.assign(klon(fx.stunden.s01.phasen[0]), { folien: [{ id: 'f1', typ: 'dia' }] })] }), {});
+  assert.ok(w.some((m) => m.level === 'warnung' && m.pfad.endsWith('.typ')));
+});
+test('Tafeldaten je Folie: Vorgaben, Sprache, nur gewählte Folie', () => {
+  const st = klon(fx.stunden);
+  const p = st.s01.phasen[0];
+  p.folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'exit' }, { id: 'f2', typ: 'tabelle', inhalt: { kopf: ['A', 'B', 'C'], zeilen: [['1'], []] } },
+    { id: 'f3', typ: 'titel' }, { id: 'f4', typ: 'ao' }, { id: 'f5', typ: 'mindmap', inhalt: { mitte: 'M', aeste: Array.from({ length: 10 }, (_, i) => ({ text: 'A' + i })) } }];
+  const o = { stunde: st.s01, sid: 's01', phaseId: p.id, reihe: fx.reihe, stunden: st, sprache: 'en' };
+  const d0 = UO.tafelDaten(o);
+  assert.equal(d0.folie.typ, 'aufgaben'); assert.equal(d0.folien.length, 6); assert.equal(d0.folieNr, 1);
+  const ex = UO.tafelDaten(Object.assign({}, o, { folieId: 'f1' }));
+  assert.equal(ex.folie.typ, 'exit'); assert.equal(ex.folie.zeilen.length, 3); assert.equal(ex.folie.zeilen[0].text, 'things I learned today'); assert.equal(ex.folieNr, 2);
+  const de = UO.tafelDaten(Object.assign({}, o, { folieId: 'f1', sprache: 'de' }));
+  assert.equal(de.folie.zeilen[2].text, 'Frage, die ich noch habe'); assert.equal(de.folie.titel, 'Exit Ticket');
+  const tb = UO.tafelDaten(Object.assign({}, o, { folieId: 'f2' })).folie;
+  assert.deepEqual(tb.zeilen, [['1', '', ''], ['', '', '']]); assert.equal(tb.spalten, 3);
+  const ti = UO.tafelDaten(Object.assign({}, o, { folieId: 'f3' })).folie;
+  assert.equal(ti.titel, st.s01.titel); assert.equal(ti.untertitel, fx.reihe.titel);
+  const ao = UO.tafelDaten(Object.assign({}, o, { folieId: 'f4' })).folie;
+  assert.ok(Array.isArray(ao.stationen) && Array.isArray(ao.ziele));
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'f5' })).folie.aeste.length, UO.MINDMAP_MAX);
+  assert.equal(UO.tafelDaten(Object.assign({}, o, { folieId: 'gibtsnicht' })).folie.typ, 'aufgaben');
+  // Nur Schülerdaten: Erwartungshorizont taucht nirgends auf.
+  for (const id of ['aufgaben', 'f1', 'f2', 'f3', 'f4', 'f5']) {
+    const j = JSON.stringify(UO.tafelDaten(Object.assign({}, o, { folieId: id })));
+    for (const ph of st.s01.phasen) for (const a of ph.auftraege || []) if (a.erwartungshorizont) assert.ok(!j.includes(a.erwartungshorizont), id);
+  }
+});
+test('Folienschritt über Phasengrenzen, neue Folie, Folge zurückschreiben, Exit-Erinnerung', () => {
+  const s = klon(fx.stunden.s01);
+  const [p1, p2] = s.phasen;
+  p1.folien = [{ id: 'f1', typ: 'merk', inhalt: { text: 'x' } }];
+  assert.deepEqual(UO.folienSchritt(s, p1.id, 'aufgaben', 1), { phaseId: p1.id, folieId: 'f1' });
+  assert.deepEqual(UO.folienSchritt(s, p1.id, 'f1', 1), { phaseId: p2.id, folieId: 'aufgaben' });
+  assert.deepEqual(UO.folienSchritt(s, p2.id, 'aufgaben', -1), { phaseId: p1.id, folieId: 'f1' });
+  assert.equal(UO.folienSchritt(s, p1.id, 'aufgaben', -1), null);
+  assert.deepEqual(UO.folienSchritt(s, p1.id, null, 1), { phaseId: p1.id, folieId: 'f1' }, 'ohne Folie: ab der ersten Folie der Phase');
+  assert.equal(UO.hatExitTicket(s), false);
+  const n = UO.neueFolie(s, 'exit', 'de');
+  assert.equal(n.id, 'f2'); assert.equal(n.inhalt.zeilen.length, 3);
+  assert.equal(UO.neueFolie(s, 'aufgaben').inhalt, undefined);
+  UO.setzeFolienFolge(p2, UO.folienFolge(p2).concat([n]));
+  assert.deepEqual(p2.folien.map((f) => f.typ), ['aufgaben', 'exit']);
+  assert.equal('inhalt' in p2.folien[0], false);
+  assert.equal(UO.hatExitTicket(s), true);
+  assert.deepEqual(UO.pruefeStunde(s, { reihe: fx.reihe }).filter((m) => m.level === 'fehler'), []);
+  const b = UO.bereinigeStunde({ phasen: [{ folien: [{ id: 'f1', typ: 'merk', inhalt: { titel: ' ', text: ' T ', punkte: ['', ' a '] } }] }] });
+  assert.deepEqual(b.phasen[0].folien[0].inhalt, { text: 'T', punkte: ['a'] });
+});

@@ -156,6 +156,40 @@
     return m.liste;
   }
 
+  // Feste Folien einer Phase (Paket 5b). inhalt je Typ siehe FOLIENTYPEN.
+  function pruefeFolien(liste, pfad, m) {
+    if (!isA(liste)) { m.f(pfad, 'muss eine Liste sein'); return; }
+    const ids = []; let aufg = 0;
+    liste.forEach((fo, j) => {
+      const fp = pfad + '[' + j + ']';
+      if (!isO(fo) || !isS(fo.id) || !isS(fo.typ)) { m.f(fp, 'braucht id und typ'); return; }
+      if (!ID_RE.test(fo.id)) m.f(fp + '.id', 'enthält ungültige Zeichen');
+      ids.push(fo.id);
+      if (!FOLIENTYPEN.some((x) => x.id === fo.typ)) { m.w(fp + '.typ', '"' + fo.typ + '" ist unbekannt, erlaubt: ' + FOLIENTYPEN.map((x) => x.id).join(', ')); return; }
+      if (fo.typ === 'aufgaben') aufg++;
+      const i = fo.inhalt;
+      if (i === undefined) { if (!['aufgaben', 'ao', 'titel', 'exit'].includes(fo.typ)) m.w(fp + '.inhalt', 'fehlt'); return; }
+      if (!isO(i)) { m.f(fp + '.inhalt', 'muss ein Objekt sein'); return; }
+      const ip = fp + '.inhalt';
+      ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (i[k] !== undefined && typeof i[k] !== 'string') m.f(ip + '.' + k, 'muss ein Text sein'); });
+      if (i.punkte !== undefined) strings(i.punkte, ip + '.punkte', m);
+      if (fo.typ === 'merk' && !isS(i.text) && !(isA(i.punkte) && i.punkte.length)) m.w(ip + '.text', 'Merkkasten ist leer');
+      if (fo.typ === 'tabelle') {
+        if (i.kopf !== undefined) strings(i.kopf, ip + '.kopf', m);
+        if (i.zeilen !== undefined && (!isA(i.zeilen) || !i.zeilen.every((z) => isA(z) && z.every((c) => typeof c === 'string')))) m.f(ip + '.zeilen', 'muss eine Liste von Textlisten sein');
+        if (!(isA(i.kopf) && i.kopf.length) && !(isA(i.zeilen) && i.zeilen.length)) m.w(ip, 'Tabelle ist leer');
+      }
+      if (fo.typ === 'mindmap') {
+        if (!isS(i.mitte)) m.w(ip + '.mitte', 'fehlt');
+        if (i.aeste !== undefined && (!isA(i.aeste) || !i.aeste.every((a) => isO(a) && typeof a.text === 'string' && (a.punkte === undefined || (isA(a.punkte) && a.punkte.every((x) => typeof x === 'string')))))) m.f(ip + '.aeste', 'muss eine Liste von { text, punkte[] } sein');
+        else if (isA(i.aeste) && i.aeste.length > MINDMAP_MAX) m.w(ip + '.aeste', 'mehr als ' + MINDMAP_MAX + ' Äste passen nicht auf die Folie');
+      }
+      if (fo.typ === 'exit' && i.zeilen !== undefined && (!isA(i.zeilen) || !i.zeilen.every((z) => isO(z) && typeof z.text === 'string' && (z.zahl === undefined || isN(z.zahl))))) m.f(ip + '.zeilen', 'muss eine Liste von { zahl, text } sein');
+    });
+    if (aufg > 1) m.f(pfad, 'hat mehr als eine Aufgabenfolie');
+    eindeutig(ids, pfad, m, 'Folien-ID');
+  }
+
   function pruefeStunde(d, ctx) {
     const m = Meldungen();
     if (!grund(d, m, ctx)) return m.liste;
@@ -194,10 +228,7 @@
         if (a.stil !== undefined && !STILE.some((x) => x.id === a.stil)) m.w(pa + '.stil', '"' + a.stil + '" ist unbekannt, erlaubt: ' + STILE.map((x) => x.id).join(', '));
         if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
       });
-      if (p.folien !== undefined) {
-        if (!isA(p.folien)) m.f(pp + '.folien', 'muss eine Liste sein');
-        else p.folien.forEach((fo, j) => { if (!isO(fo) || !isS(fo.id) || !isS(fo.typ)) m.f(pp + '.folien[' + j + ']', 'braucht id und typ'); });
-      }
+      if (p.folien !== undefined) pruefeFolien(p.folien, pp + '.folien', m);
     });
     eindeutig(phasenIds, 'phasen', m, 'Phasen-ID');
     eindeutig(auftragIds, 'phasen', m, 'Auftrags-ID');
@@ -772,6 +803,16 @@
       if (p.sozialform === '') delete p.sozialform;
       ['differenzierung', 'vertiefung', 'gedanken', 'notizPrivat'].forEach((k) => { if (typeof p[k] === 'string' && !p[k].trim()) delete p[k]; });
       if (Array.isArray(p.material)) p.material = p.material.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
+      if (Array.isArray(p.folien)) p.folien.forEach((f) => {
+        const i = f && f.inhalt; if (!i || typeof i !== 'object') return;
+        ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (typeof i[k] === 'string') i[k] = i[k].trim(); });
+        if (i.titel === '') delete i.titel;
+        if (Array.isArray(i.punkte)) { i.punkte = i.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!i.punkte.length) delete i.punkte; }
+        if (Array.isArray(i.aeste)) i.aeste.forEach((a) => { if (a && typeof a.text === 'string') a.text = a.text.trim(); if (a && Array.isArray(a.punkte)) { a.punkte = a.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!a.punkte.length) delete a.punkte; } });
+        if (Array.isArray(i.zeilen) && f.typ === 'exit') i.zeilen.forEach((z) => { if (z && typeof z.text === 'string') z.text = z.text.trim(); });
+        if (Array.isArray(i.kopf)) i.kopf = i.kopf.map((x) => typeof x === 'string' ? x.trim() : x);
+        if (Array.isArray(i.zeilen) && f.typ === 'tabelle') i.zeilen = i.zeilen.map((z) => Array.isArray(z) ? z.map((x) => typeof x === 'string' ? x.trim() : x) : z);
+      });
       (p.auftraege || []).forEach((a) => {
         if (typeof a.text === 'string') a.text = a.text.trim();
         if (typeof a.erwartungshorizont === 'string') a.erwartungshorizont = a.erwartungshorizont.trim();
@@ -808,10 +849,10 @@
   }
   // Meldungspfad aus pruefeStunde in Worte: phasen[1].auftraege[0].text -> Phase 2, Auftrag 1, Text
   function pfadText(pfad) {
-    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', kurzname: 'Kurzname', leitfrage: 'Leitfrage', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material' };
+    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', kurzname: 'Kurzname', leitfrage: 'Leitfrage', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material', inhalt: 'Inhalt', kopf: 'Kopfzeile', zeilen: 'Zeilen', aeste: 'Äste', mitte: 'Mitte', punkte: 'Punkte' };
     return String(pfad).split('.').map((teil) => {
-      const m = /^(phasen|auftraege|unterthemen)\[(\d+)\]$/.exec(teil);
-      if (m) return ({ phasen: 'Phase ', auftraege: 'Auftrag ', unterthemen: 'Unterthema ' })[m[1]] + (Number(m[2]) + 1);
+      const m = /^(phasen|auftraege|unterthemen|folien)\[(\d+)\]$/.exec(teil);
+      if (m) return ({ phasen: 'Phase ', auftraege: 'Auftrag ', unterthemen: 'Unterthema ', folien: 'Folie ' })[m[1]] + (Number(m[2]) + 1);
       return namen[teil] || (teil === 'phasen' ? 'Phasen' : teil);
     }).join(', ');
   }
@@ -1005,7 +1046,11 @@
     // Im Lauf (Paket 7): Ring und Pille aus dem Abhaken statt aus der Position.
     const lf = typeof o.fertig === 'function' ? fortschrittImLauf(o.reihe || {}, stunden, o.sid, o.fertig) : null;
     const sf = phase ? txt(phase.sozialform) : '';
+    const folge = phase ? folienFolge(phase) : [];
+    const fol = folge.find((f) => f.id === o.folieId) || folge[0] || { id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {} };
+    const folie = Object.assign({ id: fol.id, typ: fol.typ, texte: FOLIEN_TEXTE[en ? 'en' : 'de'] }, folieInhalt(fol, { sprache: o.sprache, stunde: s, reihe: o.reihe, phase: phase || {} }));
     return {
+      folien: folge.map((f) => ({ id: f.id, typ: f.typ, name: folieName(f) })), folie, folieNr: folge.indexOf(fol) + 1,
       sprache: en ? 'en' : 'de', texte: T,
       datum: o.heute ? (en ? datumEn(o.heute) : datumDe(o.heute)) : '',
       thema: txt(s.titel), frage: txt(s.frage),
@@ -1022,6 +1067,113 @@
       reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
       fortschritt: lf ? lf.fortschritt : ein.fortschritt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
     };
+  }
+
+  // ---- Feste Folien je Phase (Paket 5b) ---------------------------------------------
+  // phase.folien = [ { id, typ, inhalt } ]. Reihenfolge = Listenreihenfolge. Die Aufgabenfolie ist eine
+  // Folie unter anderen (typ "aufgaben", ohne inhalt). Fehlt sie in der Liste, steht sie vorn, sofern
+  // die Phase Aufträge hat oder sonst keine Folie (so verhalten sich alle Stunden von vor Paket 5b).
+  // inhalt je typ:
+  //   titel    { titel?, untertitel? }            ohne Angabe: Titel der Stunde, darunter Titel der Reihe
+  //   merk     { titel?, text, punkte?[] }
+  //   tabelle  { titel?, kopf[], zeilen[[]] }      leere Zellen sind erlaubt (zum Ausfüllen)
+  //   mindmap  { titel?, mitte, aeste: [ { text, punkte?[] } ] }   höchstens MINDMAP_MAX Äste
+  //   exit     { titel?, zeilen?: [ { zahl?, text } ] }            ohne zeilen: 3-2-1
+  //   ao       { }                                 Inhalt aus reihe.advanceOrganizer
+  const FOLIENTYPEN = [
+    { id: 'aufgaben', text: 'Aufgaben' }, { id: 'titel', text: 'Titel' }, { id: 'merk', text: 'Merkkasten' },
+    { id: 'tabelle', text: 'Tabelle' }, { id: 'mindmap', text: 'Mindmap' }, { id: 'exit', text: 'Exit Ticket' },
+    { id: 'ao', text: 'Advance Organizer' },
+  ];
+  const MINDMAP_MAX = 8;
+  const AUFGABEN_ID = 'aufgaben';
+  const FOLIEN_TEXTE = {
+    de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele' },
+    en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals' },
+  };
+  const EXIT_STANDARD = {
+    de: [{ zahl: 3, text: 'Dinge, die ich heute gelernt habe' }, { zahl: 2, text: 'Dinge, die ich interessant fand' }, { zahl: 1, text: 'Frage, die ich noch habe' }],
+    en: [{ zahl: 3, text: 'things I learned today' }, { zahl: 2, text: 'things I found interesting' }, { zahl: 1, text: 'question I still have' }],
+  };
+  const folienTypText = (typ) => (FOLIENTYPEN.find((x) => x.id === typ) || {}).text || typ;
+  // Folien einer Phase in der Reihenfolge, in der sie gezeigt werden.
+  function folienFolge(phase) {
+    const p = isO(phase) ? phase : {};
+    const liste = []; let aufg = false;
+    (isA(p.folien) ? p.folien : []).forEach((f) => {
+      if (!isO(f) || !isS(f.id) || !FOLIENTYPEN.some((x) => x.id === f.typ)) return;
+      if (f.typ === 'aufgaben') { if (aufg) return; aufg = true; }
+      liste.push({ id: f.id, typ: f.typ, inhalt: isO(f.inhalt) ? f.inhalt : {}, gespeichert: true });
+    });
+    const hatAuf = (isA(p.auftraege) ? p.auftraege : []).some((a) => isO(a) && txt(a.text));
+    if (!aufg && (hatAuf || !liste.length)) liste.unshift({ id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {}, gespeichert: false });
+    return liste;
+  }
+  // Kurzer Name einer Folie für Listen und Knöpfe.
+  function folieName(f) {
+    const t = f && isO(f.inhalt) ? txt(f.inhalt.titel) || (f.typ === 'mindmap' ? txt(f.inhalt.mitte) : '') : '';
+    return folienTypText(f && f.typ) + (t ? ': ' + t : '');
+  }
+  const textListe = (v) => (isA(v) ? v.filter((x) => typeof x === 'string').map((x) => x.trim()).filter(Boolean) : []);
+  // Inhalt einer Folie mit allen Vorgaben, so wie der Renderer ihn braucht. Nur Schülerdaten.
+  function folieInhalt(f, o) {
+    const en = o.sprache === 'en', i = isO(f.inhalt) ? f.inhalt : {}, s = o.stunde || {}, r = o.reihe || {}, ph = o.phase || {};
+    const phTitel = txt(ph.titel) || phasenTyp(ph) || txt(s.titel);
+    if (f.typ === 'titel') return { titel: txt(i.titel) || txt(s.titel), untertitel: i.untertitel !== undefined ? txt(i.untertitel) : txt(r.titel) };
+    if (f.typ === 'merk') return { titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) };
+    if (f.typ === 'tabelle') {
+      const zelle = (c) => (typeof c === 'string' ? c.trim() : '');
+      const kopf = isA(i.kopf) ? i.kopf.map(zelle) : [];
+      const zeilen = isA(i.zeilen) ? i.zeilen.filter(isA).map((z) => z.map(zelle)) : [];
+      const n = Math.max(kopf.length, ...zeilen.map((z) => z.length), 0);
+      const auf = (z) => z.concat(Array(Math.max(0, n - z.length)).fill(''));
+      return { titel: txt(i.titel) || phTitel, kopf: kopf.length ? auf(kopf) : [], zeilen: zeilen.map(auf), spalten: n };
+    }
+    if (f.typ === 'mindmap') {
+      const aeste = (isA(i.aeste) ? i.aeste : []).filter((a) => isO(a) && txt(a.text)).slice(0, MINDMAP_MAX).map((a) => ({ text: txt(a.text), punkte: textListe(a.punkte) }));
+      return { titel: txt(i.titel) || phTitel, mitte: txt(i.mitte), aeste };
+    }
+    if (f.typ === 'exit') {
+      const eig = (isA(i.zeilen) ? i.zeilen : []).filter((z) => isO(z) && txt(z.text)).map((z) => ({ zahl: isN(z.zahl) ? z.zahl : null, text: txt(z.text) }));
+      return { titel: txt(i.titel) || FOLIEN_TEXTE[en ? 'en' : 'de'].exit, zeilen: eig.length ? eig : EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) };
+    }
+    if (f.typ === 'ao') {
+      const ao = isO(r.advanceOrganizer) ? r.advanceOrganizer : {};
+      return { titel: txt(i.titel) || txt(r.titel), leitfrage: txt(ao.leitfrage) || txt(r.leitfrage), stationen: textListe(ao.stationen), ziele: textListe(ao.ziele) };
+    }
+    return {};
+  }
+  // Nächste oder vorige Folie über Phasengrenzen hinweg. Liefert { phaseId, folieId } oder null.
+  function folienSchritt(stunde, phaseId, folieId, richtung) {
+    const phasen = ((stunde || {}).phasen || []).filter((p) => isO(p) && isS(p.id));
+    const flach = phasen.flatMap((p) => folienFolge(p).map((f) => ({ phaseId: p.id, folieId: f.id })));
+    let i = flach.findIndex((x) => x.phaseId === phaseId && x.folieId === folieId);
+    if (i < 0) i = flach.findIndex((x) => x.phaseId === phaseId);
+    const z = flach[i + (richtung < 0 ? -1 : 1)];
+    return i >= 0 && z ? z : null;
+  }
+  // Exit Ticket irgendwo in der Stunde? (Die App erinnert, wenn es fehlt.)
+  const hatExitTicket = (s) => ((s || {}).phasen || []).some((p) => isO(p) && isA(p.folien) && p.folien.some((f) => isO(f) && f.typ === 'exit'));
+  // Neue Folie mit sinnvollem Anfangsinhalt. Die ID ist in der ganzen Stunde frei.
+  function neueFolie(stunde, typ, sprache) {
+    const belegt = new Set(((stunde || {}).phasen || []).flatMap((p) => (isO(p) && isA(p.folien) ? p.folien : []).map((f) => f && f.id)));
+    const id = neueId('f', belegt);
+    const en = sprache === 'en';
+    const start = {
+      titel: {}, ao: {}, aufgaben: undefined,
+      merk: { text: '' },
+      tabelle: { kopf: ['', ''], zeilen: [['', ''], ['', '']] },
+      mindmap: { mitte: '', aeste: [] },
+      exit: { zeilen: EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) },
+    }[typ];
+    const f = { id, typ };
+    if (start !== undefined) f.inhalt = start;
+    return f;
+  }
+  // Schreibt die gezeigte Folge in phase.folien zurück (die Aufgabenfolie wird dabei ein fester Eintrag).
+  function setzeFolienFolge(phase, folge) {
+    phase.folien = folge.map((f) => { const n = { id: f.id, typ: f.typ }; if (f.typ !== 'aufgaben') n.inhalt = kopie(f.inhalt || {}); return n; });
+    return phase;
   }
 
   // ---- Unterrichten (Paket 7) ----------------------------------------------------
@@ -1176,6 +1328,7 @@
 
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
+    FOLIENTYPEN, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

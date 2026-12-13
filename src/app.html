@@ -92,7 +92,53 @@ input[type=range] { flex:1 1 260px; accent-color:var(--f); }
 .ed-folien { padding:0 12px 12px; display:grid; gap:10px; justify-items:start; }
 .ed-folien .seg { flex-wrap:wrap; }
 .ed-folie { width:100%; }
+.ed-fol { border-top:1px solid var(--line); padding:8px 12px 0; margin-top:4px; display:grid; gap:8px; }
+.ed-fol > ol { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.ed-fol-item { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; display:grid; gap:6px; }
+.ed-fol-kopf { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; }
+.ed-fol-kopf strong { flex:1 1 auto; }
+.ed-fol-kopf .ed-pfeil { min-width:40px; min-height:40px; border:1px solid var(--line); border-radius:8px; background:#fff; color:#141215; cursor:pointer; font:inherit; }
+.ed-fol-kopf .ed-pfeil:disabled { color:#3f3b42; background:#e6e3e8; cursor:not-allowed; }
+.ed-fol-neu { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
 .ed-unter { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:start; }
+/* Paket 5b: feste Folien (Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer) */
+.tf-body { min-height:0; overflow:hidden; margin-top:1.2cqw; }
+.tf-tgross { display:flex; flex-direction:column; justify-content:center; gap:1.6cqw; height:100%; padding-bottom:2cqw; }
+.tf-tgross h2 { font:400 5.4cqw/1.1 "Source Serif 4",Georgia,serif; margin:0; color:var(--tf-ink); }
+.tf-tgross h2::after { content:""; display:block; width:14cqw; height:.8cqw; border-radius:.4cqw; background:var(--tf-f); margin-top:1.6cqw; }
+.tf-tgross p { font-size:2.6cqw; color:var(--tf-mut); margin:0; }
+.tf-merk-wrap { display:grid; place-items:center; height:100%; }
+.tf-merk { width:min(100%,72cqw); border:.35cqw solid var(--tf-fd); border-radius:1.4cqw; background:#fff; padding:2cqw 3cqw; display:grid; gap:1cqw; text-align:center; }
+.tf-merk-lab { display:flex; align-items:center; justify-content:center; gap:.8cqw; font:600 1.5cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tf-fd); }
+.tf-merk-lab svg.ic { width:2.4cqw; height:2.4cqw; }
+.tf-merk p { margin:0; font:400 2.8cqw/1.3 "Source Serif 4",Georgia,serif; color:var(--tf-ink); }
+.tf-merk ul { margin:0; padding:0; list-style:none; display:grid; gap:.4cqw; font-size:2.2cqw; line-height:1.3; }
+.tf-merk ul li::before { content:""; display:inline-block; width:.7cqw; height:.7cqw; border-radius:50%; background:var(--tf-fd); margin-right:1cqw; vertical-align:.35cqw; }
+.tf-tab-wrap { height:100%; padding-bottom:1.4cqw; }
+.tf-tab { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; font-size:2cqw; line-height:1.25; }
+.tf-tab th, .tf-tab td { border:.15cqw solid var(--tf-m); padding:.6cqw 1cqw; text-align:center; vertical-align:middle; color:var(--tf-ink); }
+.tf-tab th { background:var(--tf-h); font-weight:600; border-bottom:.35cqw solid var(--tf-fd); }
+.tf-tab td { background:#fff; }
+.tf-mm { position:relative; height:100%; }
+.tf-mm svg.tf-mm-linien { position:absolute; inset:0; width:100%; height:100%; }
+.tf-mm-mitte, .tf-mm-ast { position:absolute; transform:translate(-50%,-50%); text-align:center; border-radius:1.2cqw; background:#fff; }
+.tf-mm-mitte { left:50%; top:50%; max-width:24cqw; padding:1cqw 2cqw; border:.35cqw solid var(--tf-fd); font:400 2.6cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); z-index:1; }
+.tf-mm-ast { max-width:22cqw; padding:.6cqw 1.2cqw; border:.15cqw solid var(--tf-m); font-size:2cqw; line-height:1.2; color:var(--tf-ink); }
+.tf-mm-ast b { font-weight:600; }
+.tf-mm-ast ul { margin:.3cqw 0 0; padding:0; list-style:none; font-size:1.8cqw; color:var(--tf-mut); }
+.tf-exit { margin:0; padding:0; list-style:none; display:grid; gap:1.6cqw; align-content:center; height:100%; padding-bottom:1.4cqw; }
+.tf-exit li { display:grid; grid-template-columns:6cqw 1fr; align-items:center; gap:1.6cqw; font-size:2.6cqw; line-height:1.25; padding-bottom:1.2cqw; border-bottom:.15cqw solid var(--tf-m); }
+.tf-exit li:last-child { border-bottom:0; }
+.tf-exit-zahl { display:grid; place-items:center; width:5.6cqw; height:5.6cqw; border-radius:50%; border:.35cqw solid var(--tf-fd); font:400 3.2cqw/1 "Source Serif 4",Georgia,serif; color:var(--tf-fd); background:#fff; }
+.tf-ao { display:grid; gap:1.4cqw; align-content:start; height:100%; }
+.tf-ao-frage { font-size:1.4cqw; color:var(--tf-mut); }
+.tf-ao-frage q { quotes:none; display:block; font:italic 400 2.6cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); margin-top:.2cqw; }
+.tf-ao-weg { position:relative; margin:0; padding:0; list-style:none; display:flex; justify-content:space-between; gap:1cqw; counter-reset:st; }
+.tf-ao-weg::before { content:""; position:absolute; left:calc(50% / var(--n,4)); right:calc(50% / var(--n,4)); top:2.1cqw; height:.35cqw; background:var(--tf-m); }
+.tf-ao-weg li { position:relative; flex:1 1 0; min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; align-items:center; gap:.6cqw; text-align:center; font-size:1.8cqw; line-height:1.2; counter-increment:st; }
+.tf-ao-weg li::before { content:counter(st); display:grid; place-items:center; width:4.2cqw; height:4.2cqw; border-radius:50%; background:#fff; border:.35cqw solid var(--tf-fd); font:400 2.2cqw/1 "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
+.tf-ao-ziele b { display:block; font:600 1.4cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tf-fd); margin-bottom:.4cqw; }
+.tf-ao-ziele ul { margin:0; padding:0 0 0 2.4cqw; list-style:disc; display:grid; gap:.3cqw; font-size:2cqw; line-height:1.3; }
 .tf-paar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:16px; max-width:1400px; }
 .tf-voll { border:0; padding:0; background:transparent; width:min(96vw,166vh); max-width:none; }
 .tf-voll::backdrop { background:rgb(20 18 22/.82); }
@@ -112,6 +158,9 @@ input[type=range] { flex:1 1 260px; accent-color:var(--f); }
 .un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:8px solid var(--sz); border-radius:10px; background:#fff; color:#141215; cursor:pointer; text-align:left; }
 .un-ph small { color:var(--muted); }
 .un-ph[aria-current="step"] { background:var(--sz-hell); border-color:var(--sz); outline:2px solid #141215; outline-offset:1px; }
+.un-folien { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:-4px 0 14px; }
+.un-folien .knopf { min-height:40px; padding:4px 12px; }
+.un-folien .knopf[aria-current="step"] { outline:3px solid #141215; outline-offset:1px; font-weight:700; }
 .pfeil:disabled { cursor:not-allowed; color:#3f3b42; background:#e6e3e8; }
 .un-raster { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start; }
 @media (max-width:900px) { .un-raster { grid-template-columns:1fr; } }
@@ -816,8 +865,58 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   function tafelRahmen(fach, lang, label, inhalt) {
     return el('div', { class: 'tf', style: fachStil(fach), lang, role: 'group', 'aria-label': label }, el('div', { class: 'tf-in' }, inhalt));
   }
-  // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
+  // Folie nach Typ (Paket 5b). d.folie kommt aus UO.tafelDaten.
   function tafelFolie(d, fach) {
+    const f = d.folie || { typ: 'aufgaben' };
+    const r = { titel: tfTitel, merk: tfMerk, tabelle: tfTabelle, mindmap: tfMindmap, exit: tfExit, ao: tfAo }[f.typ];
+    return r ? r(d, f, fach) : tafelAufgaben(d, fach);
+  }
+  const tfNurDatum = (d) => el('div', { class: 'tf-kopf' }, el('span'), el('span', { class: 'tf-datum' }, d.datum));
+  function tfFeste(d, f, fach, kopf, titel, body) {
+    return tafelRahmen(fach, d.sprache, UO.folienTypText(f.typ), [kopf, titel ? el('h3', { class: 'tf-titel' }, titel) : el('span'), el('span'),
+      el('div', { class: 'tf-body tf-art-' + f.typ }, body), el('span'), tafelFuss(d)]);
+  }
+  function tfTitel(d, f, fach) {
+    return tfFeste(d, f, fach, tfNurDatum(d), null, el('div', { class: 'tf-tgross' }, el('h2', {}, f.titel), f.untertitel ? el('p', {}, f.untertitel) : null));
+  }
+  function tfMerk(d, f, fach) {
+    return tfFeste(d, f, fach, tafelKopf(d, true), f.titel, el('div', { class: 'tf-merk-wrap' }, el('div', { class: 'tf-merk' },
+      el('span', { class: 'tf-merk-lab' }, symbol('lightbulb'), f.texte.merk),
+      f.text ? el('p', {}, f.text) : null,
+      f.punkte.length ? el('ul', {}, f.punkte.map((x) => el('li', {}, x))) : null)));
+  }
+  function tfTabelle(d, f, fach) {
+    const tab = el('table', { class: 'tf-tab' },
+      f.kopf.length ? el('thead', {}, el('tr', {}, f.kopf.map((c) => el('th', { scope: 'col' }, c)))) : null,
+      el('tbody', {}, f.zeilen.map((z) => el('tr', {}, z.map((c) => el('td', {}, c))))));
+    return tfFeste(d, f, fach, tafelKopf(d, true), f.titel, el('div', { class: 'tf-tab-wrap' }, tab));
+  }
+  // Mindmap: Mitte, Äste rundum auf einer Ellipse. Gerade Zahl: Äste in den Zwischenrichtungen (4 = Ecken).
+  function tfMindmap(d, f, fach) {
+    const n = f.aeste.length, pos = f.aeste.map((_, i) => {
+      const w = (-90 + 360 / n * i + (n % 2 === 0 ? 180 / n : 0)) * Math.PI / 180;
+      return [50 + 35 * Math.cos(w), 50 + 38 * Math.sin(w)];
+    });
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'tf-mm-linien'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = pos.map(([x, y]) => '<line x1="50" y1="50" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="var(--tf-m)" stroke-width="3" vector-effect="non-scaling-stroke"/>').join('');
+    return tfFeste(d, f, fach, tafelKopf(d, true), f.titel, el('div', { class: 'tf-mm' }, svg,
+      f.mitte ? el('div', { class: 'tf-mm-mitte' }, f.mitte) : null,
+      f.aeste.map((a, i) => el('div', { class: 'tf-mm-ast', style: 'left:' + pos[i][0].toFixed(2) + '%;top:' + pos[i][1].toFixed(2) + '%' },
+        el('b', {}, a.text), a.punkte.length ? el('ul', {}, a.punkte.map((x) => el('li', {}, x))) : null))));
+  }
+  function tfExit(d, f, fach) {
+    return tfFeste(d, f, fach, tafelKopf(d, true), f.titel, el('ol', { class: 'tf-exit' }, f.zeilen.map((z) =>
+      el('li', {}, z.zahl !== null ? el('span', { class: 'tf-exit-zahl' }, String(z.zahl)) : el('span'), el('span', {}, z.text)))));
+  }
+  function tfAo(d, f, fach) {
+    return tfFeste(d, f, fach, tfNurDatum(d), f.titel, el('div', { class: 'tf-ao' },
+      f.leitfrage ? el('div', { class: 'tf-ao-frage' }, f.texte.aoFrage, el('q', {}, f.leitfrage)) : null,
+      f.stationen.length ? el('ol', { class: 'tf-ao-weg', 'aria-label': f.texte.ao, style: '--n:' + f.stationen.length }, f.stationen.map((x) => el('li', {}, x))) : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No advance organiser yet.' : 'Für diese Reihe gibt es noch keinen Advance Organizer.'),
+      f.ziele.length ? el('div', { class: 'tf-ao-ziele' }, el('b', {}, f.texte.aoZiele), el('ul', {}, f.ziele.map((x) => el('li', {}, x)))) : null));
+  }
+  // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
+  function tafelAufgaben(d, fach) {
     const meta = [d.sozialform, d.minuten ? d.minuten + ' min' : ''].filter(Boolean).join(' · ');
     const auf = d.aufgaben.length ? el('ol', { class: 'tf-aufgaben' }, d.aufgaben.map((a) => el('li', {},
       el('span', { class: 'tf-syms' }, a.symbole.map(symbol)),
@@ -1155,7 +1254,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   function edFolienDaten(s, phaseId) {
     const r = normReihe(edRD()), stunden = {};
     (r.stunden || []).forEach((sid) => { const x = edStunde(sid); if (x) stunden[sid] = UO.bereinigeStunde(x); });
-    return UO.tafelDaten({ stunde: UO.bereinigeStunde(s), sid: ed.sid, phaseId: phaseId || ed.folPhase, reihe: r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache, heute: HEUTE() });
+    return UO.tafelDaten({ stunde: UO.bereinigeStunde(s), sid: ed.sid, phaseId: phaseId || ed.folPhase, folieId: phaseId ? null : ed.folFolie, reihe: r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache, heute: HEUTE() });
   }
   function edVorschauInhalt(s) {
     if (!s) return [];
@@ -1165,16 +1264,19 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     return [
       phasen.length > 1 ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Phase für die Folie' }, phasen.map((p, i) =>
         el('button', { type: 'button', id: 'ed-fol-' + p.id, 'aria-pressed': p.id === d.phaseId ? 'true' : 'false', title: p.titel || '',
-          onclick: () => { ed.folPhase = p.id; edVorschauPlanen(true); } }, 'Phase ' + (i + 1)))) : null,
+          onclick: () => { ed.folPhase = p.id; ed.folFolie = null; edVorschauPlanen(true); } }, 'Phase ' + (i + 1)))) : null,
+      d.folien.length > 1 ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Folie der Phase' }, d.folien.map((f, i) =>
+        el('button', { type: 'button', id: 'ed-folf-' + f.id, 'aria-pressed': f.id === d.folie.id ? 'true' : 'false', title: f.name,
+          onclick: () => { ed.folPhase = d.phaseId; ed.folFolie = f.id; edVorschauPlanen(true); } }, (i + 1) + '. ' + UO.folienTypText(f.typ)))) : null,
       el('div', { class: 'ed-folie' }, tafelFolie(d, ed.fach)),
-      el('p', { class: 'hinweis warn', id: 'ed-voll', hidden: true }, 'Die Folie ist voll: Der untere Teil der Aufgaben wird abgeschnitten. Kürzer fassen oder auf zwei Phasen verteilen.'),
+      el('p', { class: 'hinweis warn', id: 'ed-voll', hidden: true }, 'Die Folie ist voll: Der untere Teil wird abgeschnitten. Kürzer fassen oder auf zwei Folien verteilen.'),
       el('button', { type: 'button', class: 'knopf hell', id: 'ed-gross', onclick: () => tafelGross(tafelFolie(edFolienDaten(edStunde(ed.sid)), ed.fach)) }, 'Groß zeigen'),
     ].filter(Boolean);
   }
   // Läuft die Aufgabenliste über ihren Platz hinaus, zeigt der Editor einen Hinweis (die Folie selbst schneidet ab).
   function edVollPruefen() {
-    const l = document.querySelector('#ed-karten .tf-aufgaben'), h = document.getElementById('ed-voll');
-    if (l && h) h.hidden = l.scrollHeight <= l.clientHeight + 1;
+    const l = document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
+    if (h) h.hidden = !l || l.scrollHeight <= l.clientHeight + 1;
   }
   function edStundeVorschau(s, fachDoc) {
     const karten = ed.vorschau === 'karten';
@@ -1202,6 +1304,77 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     else if (o.auswahl) input = el('select', { id, onchange: (e) => { onin(e.target.value); if (o.onchange) o.onchange(e); } }, o.auswahl.map(([v, t]) => el('option', { value: v, selected: v === (wert || '') }, t)));
     else input = el('input', Object.assign(attrs, { type: o.typ || 'text', inputmode: o.typ === 'number' ? 'numeric' : null, min: o.typ === 'number' ? 1 : null, list: o.liste || null }));
     return el('label', { class: 'ed-feld' + (o.klasse ? ' ' + o.klasse : '') }, el('span', {}, label), input);
+  }
+
+  // ---- Folien je Phase (Paket 5b) ----------------------------------------------------
+  const zeilenVon = (v) => String(v).split('\n').filter((z) => z.trim() !== '');
+  const zellen = (z) => z.split('|').map((c) => c.trim());
+  function mindmapText(aeste) { return (aeste || []).map((a) => [a.text || ''].concat((a.punkte || []).map((x) => '- ' + x)).join('\n')).join('\n'); }
+  function mindmapLesen(v) {
+    const aeste = [];
+    zeilenVon(v).forEach((z) => {
+      const m = /^\s*[-•*]\s*(.*)$/.exec(z);
+      if (m && aeste.length) (aeste[aeste.length - 1].punkte = aeste[aeste.length - 1].punkte || []).push(m[1].trim());
+      else aeste.push({ text: (m ? m[1] : z).trim() });
+    });
+    return aeste;
+  }
+  const exitText = (zeilen) => (zeilen || []).map((z) => (Number.isFinite(z.zahl) ? z.zahl + ' ' : '') + (z.text || '')).join('\n');
+  const exitLesen = (v) => zeilenVon(v).map((z) => { const m = /^\s*(\d+)\s*[.):]?\s+(.*)$/.exec(z); return m ? { zahl: Number(m[1]), text: m[2].trim() } : { text: z.trim() }; });
+  // Aufgabenfolie der Phase (gespeichert oder vorn ergänzt), für die Vorschau beim Tippen in einem Auftrag.
+  const aufgabenFolieId = (p) => (UO.folienFolge(p).find((f) => f.typ === 'aufgaben') || {}).id || null;
+  function edFolienBlock(p, i) {
+    const folge = UO.folienFolge(p);
+    const pre = 'ed-' + p.id + '-fo-';
+    const hatAuf = (p.auftraege || []).some((a) => a && String(a.text || '').trim());
+    // Ändert die Reihenfolge; die Aufgabenfolie wird dabei ein fester Eintrag. Eine vorn ergänzte, leere fällt weg.
+    const folgeAendern = (fn) => edAendern((x) => {
+      const ph = x.phasen[i];
+      let f = UO.folienFolge(ph);
+      if (!(ph.auftraege || []).some((a) => a && String(a.text || '').trim())) f = f.filter((z) => z.gespeichert || z.typ !== 'aufgaben');
+      fn(f, x); UO.setzeFolienFolge(ph, f);
+    }, true);
+    const setzeI = (fid, fn) => edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fid); if (f) { f.inhalt = f.inhalt && typeof f.inhalt === 'object' ? f.inhalt : {}; fn(f.inhalt); } });
+    const feldI = (fid, k, label, opt) => (v) => setzeI(fid, (inh) => { if (v === '' && opt && opt.leerWeg) delete inh[k]; else inh[k] = v; });
+    const felder = (f) => {
+      const inh = f.inhalt || {}, id = pre + f.id;
+      if (f.typ === 'aufgaben') return [el('p', { class: 'klein' }, hatAuf ? 'Zeigt die Aufträge dieser Phase (oben).' : 'Diese Phase hat noch keine Aufträge. Die Folie zeigt dann einen Hinweis.')];
+      if (f.typ === 'ao') return [el('p', { class: 'klein' }, 'Zeigt den Advance Organizer der Reihe: Leitfrage, Stationen, Ziele. Bearbeiten kommt mit Paket 8.')];
+      const titel = feld('Überschrift', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true }));
+      if (f.typ === 'titel') return [feld('Titel (leer: Titel der Stunde)', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true })),
+        feld('Untertitel (leer: Titel der Reihe)', id + '-unter', inh.untertitel, feldI(f.id, 'untertitel', '', { leerWeg: true }))];
+      if (f.typ === 'merk') return [titel, feld('Merksatz', id + '-text', inh.text, feldI(f.id, 'text'), { mehrzeilig: true, zeilen: 3 }),
+        feld('Punkte (eine Zeile je Punkt)', id + '-punkte', (inh.punkte || []).join('\n'), (v) => setzeI(f.id, (x) => { x.punkte = zeilenVon(v).map((z) => z.trim()); }), { mehrzeilig: true })];
+      if (f.typ === 'tabelle') return [titel,
+        feld('Kopfzeile (Spalten mit | trennen)', id + '-kopf', (inh.kopf || []).join(' | '), (v) => setzeI(f.id, (x) => { x.kopf = v.trim() ? zellen(v) : []; })),
+        feld('Zeilen (eine Zeile je Tabellenzeile, Zellen mit | trennen, leere Zelle zum Ausfüllen: nichts zwischen den Strichen)', id + '-zeilen',
+          (inh.zeilen || []).map((z) => (z || []).join(' | ')).join('\n'), (v) => setzeI(f.id, (x) => { x.zeilen = zeilenVon(v).map(zellen); }), { mehrzeilig: true, zeilen: 4 })];
+      if (f.typ === 'mindmap') return [titel, feld('Mitte', id + '-mitte', inh.mitte, feldI(f.id, 'mitte')),
+        feld('Äste (eine Zeile je Ast, Stichpunkte darunter mit "- " am Anfang, höchstens ' + UO.MINDMAP_MAX + ' Äste)', id + '-aeste', mindmapText(inh.aeste),
+          (v) => setzeI(f.id, (x) => { x.aeste = mindmapLesen(v); }), { mehrzeilig: true, zeilen: 5 })];
+      if (f.typ === 'exit') return [feld('Überschrift (leer: Exit Ticket)', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true })),
+        feld('Zeilen (Zahl vorn, zum Beispiel "3 Dinge, die ich heute gelernt habe"; leer: 3-2-1)', id + '-zeilen', exitText(inh.zeilen),
+          (v) => setzeI(f.id, (x) => { const z = exitLesen(v); if (z.length) x.zeilen = z; else delete x.zeilen; }), { mehrzeilig: true, zeilen: 3 })];
+      return [];
+    };
+    const typen = UO.FOLIENTYPEN.filter((x) => x.id !== 'aufgaben' || !folge.some((f) => f.typ === 'aufgaben'));
+    const wahl = el('select', { id: pre + 'neu', 'aria-label': 'Art der neuen Folie' }, typen.map((x) => el('option', { value: x.id }, x.text)));
+    return el('div', { class: 'ed-fol', 'aria-label': 'Folien der Phase ' + (i + 1), role: 'group' },
+      el('strong', {}, 'Folien (Reihenfolge an der Tafel)'),
+      el('ol', {}, folge.map((f, k) => el('li', { class: 'ed-fol-item', 'data-folie-id': f.id },
+        el('div', { class: 'ed-fol-kopf' },
+          el('button', { type: 'button', class: 'ed-pfeil', id: pre + f.id + '-hoch', 'aria-label': 'Folie ' + (k + 1) + ' nach vorn', disabled: k === 0 ? true : null, onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j > 0) l.splice(j - 1, 0, l.splice(j, 1)[0]); }) }, '▲'),
+          el('button', { type: 'button', class: 'ed-pfeil', id: pre + f.id + '-runter', 'aria-label': 'Folie ' + (k + 1) + ' nach hinten', disabled: k === folge.length - 1 ? true : null, onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j >= 0 && j < l.length - 1) l.splice(j + 1, 0, l.splice(j, 1)[0]); }) }, '▼'),
+          el('strong', {}, (k + 1) + '. ' + UO.folienTypText(f.typ)),
+          el('button', { type: 'button', class: 'knopf hell', id: pre + f.id + '-zeigen', onclick: () => { ed.folPhase = p.id; ed.folFolie = f.id; edVorschauPlanen(true); } }, 'Vorschau'),
+          f.typ === 'aufgaben' ? null : el('button', { type: 'button', class: 'ed-weg', id: pre + f.id + '-weg', 'aria-label': 'Folie ' + (k + 1) + ' entfernen', onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j >= 0) l.splice(j, 1); ed.folPhase = p.id; ed.folFolie = (l[Math.max(0, j - 1)] || {}).id || null; }) }, 'Entfernen')),
+        ...felder(f)))),
+      el('div', { class: 'ed-fol-neu' },
+        el('label', { class: 'ed-feld inline' }, el('span', {}, 'Neue Folie'), wahl),
+        el('button', { type: 'button', class: 'knopf hell ed-plus', id: pre + 'plus', onclick: () => {
+          const typ = wahl.value;
+          folgeAendern((l, x) => { const n = UO.neueFolie(x, typ, (S.faecher[ed.fach] || {}).sprache); l.push(Object.assign({ inhalt: {} }, n)); ed.folPhase = p.id; ed.folFolie = n.id; });
+        } }, '+ Folie')));
   }
 
   function ansichtEditor() {
@@ -1331,6 +1504,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
             el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-plus', onclick: () => edAendern((x) => { x.phasen[i].auftraege = x.phasen[i].auftraege || []; x.phasen[i].auftraege.push(UO.neuerAuftrag(x, edVarAuftragIds())); }, true) }, '+ Auftrag'),
             el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-holen', 'aria-expanded': ed.holen === p.id ? 'true' : 'false', onclick: () => { ed.holen = ed.holen === p.id ? null : p.id; render(); } }, 'Auftrag holen')),
           ed.holen === p.id ? edHolenBlock(p, s) : null,
+          edFolienBlock(p, i),
           matText || p.material === undefined
             ? feld('Material (eine Zeile je Material)', 'ed-' + p.id + '-mat', (p.material || []).join('\n'), (v) => edAendern((x) => { x.phasen[i].material = v.split('\n'); }), { mehrzeilig: true })
             : el('p', { class: 'klein' }, 'Material enthält Verweise, die der Editor noch nicht bearbeiten kann. Sie bleiben unverändert.'),
@@ -1340,6 +1514,13 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
           edVariantenBlock(p, s)));
       });
       form.append(pListe);
+      if (phasen.length && !UO.hatExitTicket(s)) form.append(el('p', { class: 'hinweis warn', id: 'ed-exit-fehlt' }, 'Diese Stunde hat noch kein Exit Ticket. ',
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-exit-plus', onclick: () => {
+          const li = phasen.length - 1, pid = phasen[li].id;
+          edAendern((x) => { const ph = x.phasen[li]; let f = UO.folienFolge(ph);
+            if (!(ph.auftraege || []).some((a) => a && String(a.text || '').trim())) f = f.filter((z) => z.gespeichert || z.typ !== 'aufgaben');
+            const n = UO.neueFolie(x, 'exit', (S.faecher[ed.fach] || {}).sprache); f.push(n); UO.setzeFolienFolge(ph, f); ed.folPhase = pid; ed.folFolie = n.id; }, true);
+        } }, 'Exit Ticket in die letzte Phase')));
       form.append(el('button', { type: 'button', class: 'knopf hell', id: 'ed-phase-plus', onclick: () => edAendern((x) => { x.phasen = x.phasen || []; x.phasen.push(UO.neuePhase(x)); }, true) }, '+ Phase'));
       const pArchiv = Array.isArray(s.phasenArchiv) ? s.phasenArchiv : [];
       if (pArchiv.length) form.append(el('details', { class: 'ed-fassungen', id: 'ed-parchiv' },
@@ -1355,7 +1536,12 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     // Wer in einer Phase tippt, sieht rechts deren Folie.
     form.addEventListener('focusin', (e) => {
       const li = e.target.closest && e.target.closest('[data-phase-id]');
-      if (li && ed.folPhase !== li.dataset.phaseId) { ed.folPhase = li.dataset.phaseId; edVorschauPlanen(); }
+      if (!li) return;
+      const fo = e.target.closest('[data-folie-id]');
+      if (!fo && e.target.closest('.ed-fol')) return;                       // "+ Folie": die neue Folie bleibt in der Vorschau
+      const ph = fo ? null : ((edStunde(ed.sid) || {}).phasen || []).find((x) => x && x.id === li.dataset.phaseId);
+      const fid = fo ? fo.dataset.folieId : aufgabenFolieId(ph) || ed.folFolie;
+      if (ed.folPhase !== li.dataset.phaseId || ed.folFolie !== fid) { ed.folPhase = li.dataset.phaseId; ed.folFolie = fid; edVorschauPlanen(); }
     });
     wurzel.append(el('div', { class: 'ed-raster' }, nav, form, vorschau));
     setTimeout(() => { edZustandZeigen(); edVollPruefen(); }, 0);
@@ -1546,7 +1732,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const sid = (log && !log.ausgefallen && log.stundeId) || (lauf.position && lauf.position.stundeId) || liste[0] || null;
     const phasen = ((st[sid] || {}).phasen || []).filter((p) => p && p.id);
     const pid = lauf.position && lauf.position.stundeId === sid && phasen.some((p) => p.id === lauf.position.phaseId) ? lauf.position.phaseId : (phasen[0] || {}).id || null;
-    un = { f, laufId, reiheId: lauf.reiheId, datum: heute, sid, phaseId: pid, gestartet: !!(log && log.stundeId),
+    un = { f, laufId, reiheId: lauf.reiheId, datum: heute, sid, phaseId: pid, folieId: null, gestartet: !!(log && log.stundeId),
       status: Object.assign({}, (log && log.stundeId === sid && log.auftraege) || {}),
       nachgeholt: JSON.parse(JSON.stringify((log && log.nachgeholt) || {})),
       abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
@@ -1619,7 +1805,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const u = un;
     if (!u || !u.gestartet) return null;
     const offen = UO.offeneAuftraege(unLogs(u.f, u.laufId), u.datum);
-    return { schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId,
+    return { schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, folieId: u.folieId || null,
       ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)),
       offen: offen.map((x) => ({ stundeId: x.stundeId, auftragId: x.auftragId })),
       abweichungen: u.abw.slice(), t: Date.now(), nr: ++liveZaehler, von: FENSTER };
@@ -1715,12 +1901,12 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const fr = L.ansicht === 'frueher' && L.frueher && stunden[L.frueher.sid] ? L.frueher : null;
     const sid = fr ? fr.sid : L.sid;
     const stunde = fr ? stunden[sid] : UO.mitAbweichungen(stunden[sid], L.abweichungen);
-    const d = UO.tafelDaten({ stunde, sid, phaseId: fr ? fr.phaseId : L.phaseId, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig });
+    const d = UO.tafelDaten({ stunde, sid, phaseId: fr ? fr.phaseId : L.phaseId, folieId: fr ? fr.folieId : L.folieId, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig });
     if (L.ansicht === 'wo' || (fr && fr.phaseId === '__wo__')) return tafelWo(d, L.fach);
     if (L.ansicht === 'offen') {
       const en = d.sprache === 'en';
       d.titel = en ? 'Still open from last time' : 'Noch offen von letzter Stunde';
-      d.sozialform = ''; d.sozialSymbol = ''; d.minuten = null;
+      d.sozialform = ''; d.sozialSymbol = ''; d.minuten = null; d.folie = { typ: 'aufgaben' };
       d.aufgaben = (L.offen || []).map((x, i) => { const f = auftragFinden(stunden[x.stundeId], x.auftragId); return f ? { nr: i + 1, id: x.auftragId, text: String(f.a.text || ''), symbole: Array.isArray(f.a.symbole) ? f.a.symbole : [], stil: f.a.stil || 'abc', unterpunkte: Array.isArray(f.a.unterpunkte) ? f.a.unterpunkte.filter((t) => typeof t === 'string' && t.trim()) : [] } : null; }).filter(Boolean);
     }
     return tafelFolie(d, L.fach);
@@ -1730,7 +1916,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const t = tf && tf.querySelector('.timer');
     if (!t) return;
     const ecken = ['or', 'ur', 'ul', 'rm'];
-    const texte = [...tf.querySelectorAll('.tf-frage, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer')];
+    const texte = [...tf.querySelectorAll('.tf-frage, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer, .tf-tgross > *, .tf-merk, .tf-tab, .tf-mm-mitte, .tf-mm-ast, .tf-exit li > span, .tf-ao-frage, .tf-ao-weg li, .tf-ao-ziele')];
     const zeilen = texte.flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; });
     const frei = (ecke) => {
       t.dataset.ecke = ecke;
@@ -1814,9 +2000,16 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     if (st) m[aid] = st; else delete m[aid];
     unLogSchreiben(); sendeTafel(); render();
   }
-  function unPhase(pid) {
-    un.phaseId = pid; un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
+  function unPhase(pid, fid) {
+    un.phaseId = pid; un.folieId = fid || null; un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
     unPositionSchreiben(); sendeTafel(); render();
+  }
+  // Weiter und zurück: erst durch die Folien der Phase, dann in die nächste Phase (Paket 5b).
+  function unSchritt(richtung) {
+    const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw);
+    const akt = un.folieId || (UO.folienFolge(((s && s.phasen) || []).find((p) => p && p.id === un.phaseId))[0] || {}).id;
+    const z = UO.folienSchritt(s, un.phaseId, akt, richtung);
+    if (z) unPhase(z.phaseId, z.folieId);
   }
   function unTafel(ansichtName, frueher) { un.tafel = { ansicht: ansichtName, frueher: frueher || null }; sendeTafel(); render(); }
   function tafelOeffnen() {
@@ -1842,11 +2035,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     if (!phasen.some((p) => p.id === u.phaseId)) u.phaseId = (phasen[0] || {}).id || null;
     const pi = phasen.findIndex((p) => p.id === u.phaseId);
     const phase = phasen[pi] || null;
+    const folge = phase ? UO.folienFolge(phase) : [];
+    if (u.folieId && !folge.some((f) => f.id === u.folieId)) u.folieId = null;
+    const fAkt = folge.find((f) => f.id === u.folieId) || folge[0] || null;
+    const vor = phase && fAkt ? UO.folienSchritt(s, phase.id, fAkt.id, -1) : null, nach = phase && fAkt ? UO.folienSchritt(s, phase.id, fAkt.id, 1) : null;
     const nr = liste.indexOf(u.sid) + 1;
 
     // Kopf
     const stundenWahl = el('select', { id: 'un-stunde', 'aria-label': 'Stunde wählen', disabled: u.gestartet ? true : null, onchange: (e) => {
-      u.sid = e.target.value; u.status = {}; u.abw = []; const p = ((stunden[u.sid] || {}).phasen || []).find((x) => x && x.id); u.phaseId = p ? p.id : null; render(); } },
+      u.sid = e.target.value; u.status = {}; u.abw = []; u.folieId = null; const p = ((stunden[u.sid] || {}).phasen || []).find((x) => x && x.id); u.phaseId = p ? p.id : null; render(); } },
       liste.map((id, i) => el('option', { value: id, selected: id === u.sid }, (i + 1) + '. ' + ((stunden[id] || {}).titel || id))));
     wurzel.append(el('div', { class: 'un-kopf' },
       el('div', {}, el('small', {}, (fachDoc.name || u.f) + ' · ' + (g ? UO.kursName(g) : lauf.lerngruppeId) + ' · ' + (reihe.titel || u.reiheId) + (nr ? ' · Stunde ' + nr + ' von ' + liste.length : '')),
@@ -1868,24 +2065,31 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 
     // Phasen
     wurzel.append(el('nav', { class: 'un-phasen', 'aria-label': 'Phasen' },
-      el('button', { type: 'button', class: 'pfeil', id: 'un-zurueckphase', 'aria-label': 'Vorige Phase', disabled: pi <= 0 ? true : null, onclick: () => unPhase(phasen[pi - 1].id) }, '‹'),
+      el('button', { type: 'button', class: 'pfeil', id: 'un-zurueckphase', 'aria-label': 'Zurück (vorige Folie oder Phase)', disabled: vor ? null : true, onclick: () => unSchritt(-1) }, '‹'),
       phasen.map((p, i) => {
         const auf = (p.auftraege || []).filter(Boolean);
         const fertig = auf.length && auf.every((a) => ['erledigt', 'ausgelassen'].includes(u.status[UO.auftragKey(s, p.id, a.id)]));
         return el('button', { type: 'button', class: 'un-ph ' + szKlasse(p.sozialform), id: 'un-ph-' + p.id, 'aria-current': i === pi ? 'step' : null, onclick: () => unPhase(p.id) },
           el('b', {}, (i + 1) + '. ' + (UO.phasenTyp(p) || p.titel || p.id)), el('small', {}, (p.minuten || 0) + ' min' + (fertig ? ' · ✓' : '')));
       }),
-      el('button', { type: 'button', class: 'pfeil', id: 'un-weiter', 'aria-label': 'Nächste Phase', disabled: pi >= phasen.length - 1 ? true : null, onclick: () => unPhase(phasen[pi + 1].id) }, '›')));
+      el('button', { type: 'button', class: 'pfeil', id: 'un-weiter', 'aria-label': 'Weiter (nächste Folie oder Phase)', disabled: nach ? null : true, onclick: () => unSchritt(1) }, '›')));
+    if (folge.length > 1) wurzel.append(el('nav', { class: 'un-folien', 'aria-label': 'Folien der Phase' }, el('span', { class: 'klein' }, 'Folien dieser Phase:'),
+      folge.map((f, i) => el('button', { type: 'button', class: 'knopf hell', id: 'un-fo-' + f.id, 'aria-current': fAkt && f.id === fAkt.id ? 'step' : null, onclick: () => unPhase(phase.id, f.id) }, (i + 1) + '. ' + UO.folieName(f)))));
 
     // Links: Folie, wie die Tafel sie sieht, und die nächste
-    const L = liveDaten() || Object.assign({ aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: u.status, nachgeholt: u.nachgeholt, abweichungen: u.abw, offen: [] });
+    const L = liveDaten() || Object.assign({ aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, folieId: u.folieId || null, ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: u.status, nachgeholt: u.nachgeholt, abweichungen: u.abw, offen: [] });
     const jetzt = folieMitTimer(tafelKnoten(L), L, false);
-    const naechste = phasen[pi + 1] ? tafelKnoten(Object.assign({}, L, { phaseId: phasen[pi + 1].id, ansicht: 'aufgaben', frueher: null })) : null;
-    const zeigt = u.tafel.ansicht === 'wo' ? '"Wo sind wir?"' : u.tafel.ansicht === 'offen' ? 'die offenen Aufträge' : u.tafel.ansicht === 'frueher' ? 'eine frühere Folie' : 'die Aufgaben dieser Phase';
+    const naechste = nach ? tafelKnoten(Object.assign({}, L, { phaseId: nach.phaseId, folieId: nach.folieId, ansicht: 'aufgaben', frueher: null })) : null;
+    const zeigt = u.tafel.ansicht === 'wo' ? '"Wo sind wir?"' : u.tafel.ansicht === 'offen' ? 'die offenen Aufträge' : u.tafel.ansicht === 'frueher' ? 'eine frühere Folie'
+      : fAkt && fAkt.typ !== 'aufgaben' ? '"' + UO.folieName(fAkt) + '"' + (folge.length > 1 ? ' (Folie ' + (folge.indexOf(fAkt) + 1) + ' von ' + folge.length + ')' : '')
+      : 'die Aufgaben dieser Phase' + (folge.length > 1 ? ' (Folie ' + (folge.indexOf(fAkt) + 1) + ' von ' + folge.length + ')' : '');
     const frueherWahl = el('select', { id: 'un-frueher', 'aria-label': 'Frühere Folie wählen' },
       el('option', { value: '' }, 'Frühere Folie wählen ...'),
       liste.slice(0, Math.max(0, liste.indexOf(u.sid) + 1)).map((sid, i) => el('optgroup', { label: 'Stunde ' + (i + 1) + ': ' + ((stunden[sid] || {}).titel || sid) },
-        (((stunden[sid] || {}).phasen) || []).filter((p) => p && p.id && (sid !== u.sid || true)).map((p, j) => el('option', { value: sid + '|' + p.id }, 'Phase ' + (j + 1) + ': ' + (p.titel || UO.phasenTyp(p) || p.id))))));
+        (((stunden[sid] || {}).phasen) || []).filter((p) => p && p.id).flatMap((p, j) => {
+          const fl = UO.folienFolge(p), name = 'Phase ' + (j + 1) + ': ' + (p.titel || UO.phasenTyp(p) || p.id);
+          return fl.length > 1 ? fl.map((f) => el('option', { value: sid + '|' + p.id + '|' + f.id }, name + ' · ' + UO.folieName(f))) : [el('option', { value: sid + '|' + p.id }, name)];
+        }))));
     const links = el('section', { class: 'un-links', 'aria-label': 'Tafel' },
       el('h3', {}, 'Tafel zeigt ' + zeigt),
       u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, 'Die Tafel zeigt nicht die laufende Phase. ', el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, 'Zurück zur Phase')) : null,
@@ -1893,7 +2097,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('div', { class: 'un-werkzeug' },
         el('button', { type: 'button', class: 'knopf hell', id: 'un-wo', onclick: () => unTafel('wo') }, 'Wo sind wir?'),
         frueherWahl,
-        el('button', { type: 'button', class: 'knopf hell', id: 'un-frueher-zeigen', onclick: () => { if (!frueherWahl.value) { frueherWahl.focus(); return; } const [sid, pid] = frueherWahl.value.split('|'); unTafel('frueher', { sid, phaseId: pid }); } }, 'Auf die Tafel')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-frueher-zeigen', onclick: () => { if (!frueherWahl.value) { frueherWahl.focus(); return; } const [sid, pid, fid] = frueherWahl.value.split('|'); unTafel('frueher', Object.assign({ sid, phaseId: pid }, fid ? { folieId: fid } : {})); } }, 'Auf die Tafel')),
       el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': 'Timer' },
         el('b', {}, 'Timer'), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null,
         [1, 3, 5, 10].concat(phase && Number(phase.minuten) > 0 && ![1, 3, 5, 10].includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
@@ -1901,7 +2105,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: () => { liveTimer.rest ? timerWeiter() : timerPause(); render(); } }, liveTimer.rest ? 'Weiter' : 'Anhalten') : null,
         timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, 'Beenden') : null),
       el('h3', { class: 'un-klein-h' }, 'Danach'),
-      naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, 'Letzte Phase der Stunde.'));
+      naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, 'Letzte Folie der Stunde.'));
 
     // Rechts: offene Aufträge von früher, Aufträge der Phase mit Erwartungshorizont
     const rechts = el('section', { class: 'un-rechts', 'aria-label': 'Aufträge' });
@@ -2062,13 +2266,12 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('button', { type: 'button', class: 'knopf', id: 'als-tafel', onclick: () => { location.hash = 'tafel'; } }, 'Als Tafel zeigen'),
       el('button', { type: 'button', class: 'knopf hell', id: 'hier-weiter', onclick: () => unOeffnen(L.fach, L.laufId) }, 'Hier weiterführen'));
   }
-  // Präsentationsfernbedienung und Pfeiltasten schalten in der Lehreransicht die Phase.
+  // Präsentationsfernbedienung und Pfeiltasten schalten in der Lehreransicht Folie und Phase.
   document.addEventListener('keydown', (e) => {
     if (ansicht !== 'unterricht' || !un || !un.gestartet) return;
     const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    const ph = ((unStunden(un)[un.sid] || {}).phasen || []).filter((p) => p && p.id), i = ph.findIndex((p) => p.id === un.phaseId);
-    if (['ArrowRight', 'PageDown'].includes(e.key) && ph[i + 1]) { e.preventDefault(); unPhase(ph[i + 1].id); }
-    if (['ArrowLeft', 'PageUp'].includes(e.key) && i > 0) { e.preventDefault(); unPhase(ph[i - 1].id); }
+    if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); unSchritt(1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); unSchritt(-1); }
   });
 
   // ---- Dashboard ----------------------------------------------------------------
