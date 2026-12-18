@@ -96,7 +96,7 @@
       });
       if (ab && !isDatum(d.turnusAnker)) m.f('turnusAnker', 'fehlt: Montag einer A-Woche als YYYY-MM-DD, nötig bei turnus A oder B');
     }
-    if (d.kleineNotenSoll !== undefined && (!Number.isInteger(d.kleineNotenSoll) || d.kleineNotenSoll < 0)) m.f('kleineNotenSoll', 'muss eine ganze Zahl ab 0 sein');
+    ['kleineNotenSoll', 'grosseNotenSoll'].forEach((k) => { if (d[k] !== undefined && (!Number.isInteger(d[k]) || d[k] < 0)) m.f(k, 'muss eine ganze Zahl ab 0 sein'); });
     unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
@@ -1426,16 +1426,17 @@
   }
   const timerText = (sek) => (sek === null || sek === undefined) ? '' : Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
 
-  // ---- Paket 15: Leistungen, Fristen, Vorbereitung, Abhängigkeiten, Bewertung, Historie --------
+  // ---- Paket 15: Leistungen, Fristen, Vorbereitung, Abhängigkeiten, Historie --------
 
+  // Leonart, 18.12.2026: große Noten sind Klausuren, Klassenarbeiten, komplexe Leistungen, Hausarbeiten;
+  // kleine Noten sind Tests, kleine Abfragen, Präsentationen, Vorträge, Plakate, Stundenleistung. Ein Projekt kann beides sein.
   const LEISTUNGSARTEN = [
-    { id: 'klausur', text: 'Klausur', en: 'Exam' },
-    { id: 'kleineNote', text: 'Kleine Note', en: 'Minor grade' },
-    { id: 'projekt', text: 'Projekt', en: 'Project' },
+    { id: 'klausur', text: 'Klausur oder Klassenarbeit', en: 'Exam', gewicht: 'gross' },
+    { id: 'grosseNote', text: 'Andere große Note (komplexe Leistung, Hausarbeit, Projekt)', en: 'Major grade', gewicht: 'gross' },
+    { id: 'kleineNote', text: 'Kleine Note (Test, Vortrag, Plakat, Projekt, Stundenleistung)', en: 'Minor grade', gewicht: 'klein' },
   ];
   const KORREKTUR_TAGE = 14;   // Entscheidung Leonart 18.12.2026: zwei Wochen, Ferientage zählen nicht mit
   const NOTEN_TAGE = 7;        // Entscheidung Leonart 18.12.2026: Noten eintragen eine Woche nach der Rückgabe
-  const SKALA = ['++', '+', 'o', '-', '--', '/'];
   const AUFBAU_VORLAGEN = [
     { id: 'reihen', text: 'Reihen', en: 'Rows' },
     { id: 'u-form', text: 'U-Form', en: 'U-shape' },
@@ -1505,13 +1506,36 @@
     return l.map((x) => ({ ...x, tage: tageZwischen(heute, x.datum) })).sort((a, b) => a.datum.localeCompare(b.datum));
   }
 
-  // Wie viele kleine Noten hat die Lerngruppe im Halbjahr (geplant und gelaufen)? soll aus der Lerngruppe.
-  function kleineNoten(termine, lerngruppeId, lerngruppe, halbjahr, ereignisse, schuljahr) {
+  // Gewicht einer Leistung: 'gross', 'klein' oder null.
+  const notenGewicht = (t) => { const x = LEISTUNGSARTEN.find((l) => l.id === leistungsart(t)); return x ? x.gewicht : null; };
+  // Stand der Leistungen einer Lerngruppe im Halbjahr (geplant und gelaufen) gegen das Soll aus der Lerngruppe.
+  // Ergebnis: { gross: { ist, soll, termine }, klein: { ist, soll, termine } }. soll ist null, wenn nicht eingetragen.
+  function notenStand(termine, lerngruppeId, lerngruppe, halbjahr, ereignisse, schuljahr) {
     const jg = lerngruppe && lerngruppe.jahrgang;
-    const liste = (termine || []).map((x) => x.d || x).filter((t) => isO(t) && t.lerngruppeId === lerngruppeId && leistungsart(t) === 'kleineNote'
+    const imHj = (termine || []).map((x) => x.d || x).filter((t) => isO(t) && t.lerngruppeId === lerngruppeId && notenGewicht(t)
       && isDatum(t.datum) && (!schuljahr || schuljahrVon(t.datum) === schuljahr) && halbjahrVon(t, ereignisse, jg) === halbjahr);
-    const soll = lerngruppe && isN(lerngruppe.kleineNotenSoll) ? lerngruppe.kleineNotenSoll : null;
-    return { ist: liste.length, soll, termine: liste };
+    const teil = (g, k) => { const l = imHj.filter((t) => notenGewicht(t) === g); return { ist: l.length, soll: lerngruppe && Number.isInteger(lerngruppe[k]) ? lerngruppe[k] : null, termine: l }; };
+    return { gross: teil('gross', 'grosseNotenSoll'), klein: teil('klein', 'kleineNotenSoll') };
+  }
+  // Kurztext für Karte und Dialog: "Große Noten 1 von 2 · Kleine Noten 1 von 3". Leer, wenn es nichts zu sagen gibt.
+  function notenStandText(st) {
+    const t = (name, x) => (x.soll !== null ? name + ' ' + x.ist + ' von ' + x.soll : x.ist ? name + ' ' + x.ist : '');
+    return [t('Große Noten', st.gross), t('Kleine Noten', st.klein)].filter(Boolean).join(' · ');
+  }
+  const notenFehlen = (st) => Math.max(0, (st.gross.soll || 0) - st.gross.ist) + Math.max(0, (st.klein.soll || 0) - st.klein.ist);
+
+  // Nächster Notenschluss je Jahrgang der Lerngruppen (aus dem Schulkalender), als Frist.
+  // gruppen: [{ fach, id, jahrgang }]. Ein Eintrag je Kalenderereignis, mit den betroffenen Lerngruppen.
+  function notenschlussFristen(ereignisse, gruppen, heute) {
+    const out = [];
+    (ereignisse || []).filter((e) => isO(e) && isDatum(e.von) && e.von >= heute && /notenschluss/i.test(e.titel || '')).sort((a, b) => a.von.localeCompare(b.von)).forEach((e) => {
+      const betr = (gruppen || []).filter((g) => !isA(e.jahrgaenge) || !e.jahrgaenge.length || e.jahrgaenge.includes(Number(g.jahrgang)));
+      if (!betr.length) return;
+      // nur der jeweils nächste Notenschluss einer Gruppe
+      const neu = betr.filter((g) => !out.some((o) => o.gruppen.some((x) => x.fach === g.fach && x.id === g.id)));
+      if (neu.length) out.push({ art: 'notenschluss', typ: 'notenschluss', titel: e.titel, datum: e.von, gruppen: neu });
+    });
+    return out.sort((a, b) => a.datum.localeCompare(b.datum)).map((x) => ({ ...x, tage: tageZwischen(heute, x.datum) }));
   }
 
   // Abhängigkeiten zwischen Stunden: stunde.braucht = [{ stundeId, text }].
@@ -1567,7 +1591,7 @@
   function stundenUnterschied(alt, neu) {
     const a = alt || {}, b = neu || {}, out = [];
     const felder = [['titel', 'Titel'], ['tagesziel', 'Tagesziel'], ['frage', 'Frage der Stunde'], ['minuten', 'Minuten'], ['unterthemaId', 'Unterthema'],
-      ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten'], ['bewertung', 'Bewertung']];
+      ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten']];
     felder.forEach(([k, t]) => { if (!gleich(a[k], b[k])) out.push(t + (a[k] === undefined ? ' neu' : b[k] === undefined ? ' entfernt' : ' geändert')); });
     const pa = isA(a.phasen) ? a.phasen : [], pb = isA(b.phasen) ? b.phasen : [];
     const name = (p) => p.titel || p.id;
@@ -1629,14 +1653,6 @@
         if (ctx && ctx.id && b.stundeId === ctx.id) m.f('braucht[' + i + ']', 'zeigt auf die Stunde selbst');
       });
     }
-    if (d.bewertung !== undefined) {
-      if (!isO(d.bewertung)) m.f('bewertung', 'muss ein Objekt sein');
-      else {
-        if (d.bewertung.terminId !== undefined && !isS(d.bewertung.terminId)) m.f('bewertung.terminId', 'muss Text sein');
-        if (!isA(d.bewertung.kriterien)) m.f('bewertung.kriterien', 'fehlt oder ist keine Liste');
-        else { d.bewertung.kriterien.forEach((k, i) => { if (!isO(k) || !isS(k.id) || !isS(k.text)) m.f('bewertung.kriterien[' + i + ']', 'braucht id und text'); }); eindeutig(d.bewertung.kriterien.map((x) => x && x.id).filter(isS), 'bewertung.kriterien', m, 'Kriterien-ID'); }
-      }
-    }
   }
   function bereinigePlanung(n) {
     if (isA(n.vorbereitung)) { n.vorbereitung = n.vorbereitung.filter((x) => isO(x) && isS(x.text)).map((x) => ({ ...x, text: x.text.trim() })); if (!n.vorbereitung.length) delete n.vorbereitung; }
@@ -1647,11 +1663,6 @@
       if (!Object.keys(n.aufbau).length) delete n.aufbau;
     }
     if (isA(n.braucht)) { n.braucht = n.braucht.filter((b) => isO(b) && isS(b.stundeId)).map((b) => { const x = { ...b, text: String(b.text || '').trim() }; if (!x.text) delete x.text; return x; }); if (!n.braucht.length) delete n.braucht; }
-    if (isO(n.bewertung)) {
-      if (isA(n.bewertung.kriterien)) n.bewertung.kriterien = n.bewertung.kriterien.filter((x) => isO(x) && isS(x.text)).map((x) => ({ ...x, text: x.text.trim() }));
-      if (!n.bewertung.terminId) delete n.bewertung.terminId;
-      if (!isA(n.bewertung.kriterien) || !n.bewertung.kriterien.length) delete n.bewertung;
-    }
     return n;
   }
 
@@ -1670,7 +1681,7 @@
     pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
-    LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, SKALA, AUFBAU_VORLAGEN, leistungsart, leistungsartText, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, kleineNoten,
+    LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };

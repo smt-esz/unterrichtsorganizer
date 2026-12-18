@@ -920,42 +920,53 @@ test('Paket 15: Fristenliste zeigt Überfälliges und verschwindet mit den Haken
   assert.equal(UO.leistungsFristListe(T, KAL, '2026-12-18').length, 0);
   assert.equal(UO.leistungsFristListe(T, KAL, '2026-11-01').length, 0, 'vor der Leistung keine Frist');
 });
-test('Paket 15: kleine Noten je Halbjahr mit Soll aus der Lerngruppe', () => {
+test('Paket 15: große und kleine Noten je Halbjahr mit Soll aus der Lerngruppe', () => {
   const T = [
     { d: { lerngruppeId: 'g', typ: 'sonstiges', leistungsart: 'kleineNote', datum: '2026-12-16' } },
     { d: { lerngruppeId: 'g', typ: 'sonstiges', leistungsart: 'kleineNote', datum: '2027-03-01' } },
     { d: { lerngruppeId: 'x', typ: 'sonstiges', leistungsart: 'kleineNote', datum: '2026-12-16' } },
     { d: { lerngruppeId: 'g', typ: 'klausur', datum: '2026-11-02' } },
+    { d: { lerngruppeId: 'g', typ: 'sonstiges', leistungsart: 'grosseNote', datum: '2026-10-01' } },
+    { d: { lerngruppeId: 'g', typ: 'sonstiges', datum: '2026-10-02' } },
   ];
-  const k = UO.kleineNoten(T, 'g', { jahrgang: 11, kleineNotenSoll: 3 }, 1, KAL, '2026-27');
-  assert.equal(k.ist, 1); assert.equal(k.soll, 3);
-  assert.equal(UO.kleineNoten(T, 'g', { jahrgang: 11 }, 2, KAL, '2026-27').soll, null);
+  const st = UO.notenStand(T, 'g', { jahrgang: 11, kleineNotenSoll: 3, grosseNotenSoll: 2 }, 1, KAL, '2026-27');
+  assert.equal(st.klein.ist, 1); assert.equal(st.klein.soll, 3); assert.equal(st.gross.ist, 2); assert.equal(st.gross.soll, 2);
+  assert.equal(UO.notenStandText(st), 'Große Noten 2 von 2 · Kleine Noten 1 von 3');
+  assert.equal(UO.notenFehlen(st), 2);
+  const ohne = UO.notenStand(T, 'g', { jahrgang: 11 }, 2, KAL, '2026-27');
+  assert.equal(ohne.klein.soll, null); assert.equal(UO.notenStandText(ohne), 'Kleine Noten 1'); assert.equal(UO.notenFehlen(ohne), 0);
+});
+test('Paket 15: nächster Notenschluss je Jahrgang als Frist', () => {
+  const g = [{ fach: 'e', id: 'lk', jahrgang: 11 }, { fach: 'r', id: 'k7', jahrgang: 7 }, { fach: 'x', id: 'k12', jahrgang: 12 }];
+  const l = UO.notenschlussFristen(KAL, g, '2026-12-01');
+  assert.deepEqual(l.map((x) => [x.datum, x.gruppen.map((y) => y.id)]), [['2026-12-11', ['k12']], ['2027-01-22', ['lk', 'k7']]]);
+  assert.equal(UO.notenschlussFristen(KAL, g, '2026-12-12').length, 1);
 });
 test('Paket 15: Prüfung der neuen Termin-, Lerngruppen-, Lauf- und Stundenfelder', () => {
   const t = { schemaVersion: 2, lerngruppeId: 'g', typ: 'sonstiges', datum: '2026-12-16', titel: 'S' };
   assert.deepEqual(UO.pruefeTermin(t).filter((m) => m.level === 'fehler'), []);
   const f = (d) => UO.pruefeTermin({ ...t, ...d }).filter((m) => m.level === 'fehler').map((m) => m.pfad);
-  assert.deepEqual(f({ bis: '2026-12-01' }), ['bis']); assert.deepEqual(f({ leistungsart: 'test' }), ['leistungsart']);
+  assert.deepEqual(f({ bis: '2026-12-01' }), ['bis']); assert.deepEqual(f({ leistungsart: 'test' }), ['leistungsart']); assert.deepEqual(f({ leistungsart: 'grosseNote' }), []);
   assert.deepEqual(f({ halbjahr: 3 }), ['halbjahr']); assert.deepEqual(f({ zurueckgegeben: 'gestern' }), ['zurueckgegeben']);
   assert.deepEqual(f({ notenEingetragen: 'ja' }), ['notenEingetragen']);
   const lg = { schemaVersion: 2, name: 'G', jahrgang: 11, schuljahr: '2026-27', wochenraster: [] };
   assert.ok(UO.pruefeLerngruppe({ ...lg, kleineNotenSoll: 2.5 }).some((m) => m.pfad === 'kleineNotenSoll'));
-  assert.ok(!UO.pruefeLerngruppe({ ...lg, kleineNotenSoll: 3 }).some((m) => m.pfad === 'kleineNotenSoll'));
+  assert.ok(!UO.pruefeLerngruppe({ ...lg, kleineNotenSoll: 3, grosseNotenSoll: 2 }).some((m) => /NotenSoll/.test(m.pfad)));
+  assert.ok(UO.pruefeLerngruppe({ ...lg, grosseNotenSoll: -1 }).some((m) => m.pfad === 'grosseNotenSoll'));
   const lauf = { schemaVersion: 2, lerngruppeId: 'g', reiheId: 'r', schuljahr: '2026-27', status: 'laufend', start: '2026-09-01' };
   assert.ok(!UO.pruefeLauf({ ...lauf, vorbereitet: { s1: ['v1'] } }).some((m) => m.pfad === 'vorbereitet'));
   assert.ok(UO.pruefeLauf({ ...lauf, vorbereitet: { s1: 'v1' } }).some((m) => m.pfad === 'vorbereitet'));
   const st = { schemaVersion: 2, titel: 'T', unterthemaId: 'u1', tagesziel: 'Z', minuten: 45, phasen: [] };
   const fe = (d, ctx) => UO.pruefeStunde({ ...st, ...d }, ctx).filter((m) => m.level === 'fehler').map((m) => m.pfad);
-  assert.deepEqual(fe({ vorbereitung: [{ id: 'v1', text: 'Kopieren' }], aufbau: { vorlage: 'kreis' }, braucht: [{ stundeId: 's1', text: 'Bogen' }], bewertung: { kriterien: [{ id: 'k1', text: 'K' }] } }), []);
+  assert.deepEqual(fe({ vorbereitung: [{ id: 'v1', text: 'Kopieren' }], aufbau: { vorlage: 'kreis' }, braucht: [{ stundeId: 's1', text: 'Bogen' }] }), []);
   assert.deepEqual(fe({ vorbereitung: [{ id: 'v1' }] }), ['vorbereitung[0]']);
   assert.deepEqual(fe({ braucht: [{ stundeId: 's2' }] }, { id: 's2' }), ['braucht[0]']);
-  assert.deepEqual(fe({ bewertung: { terminId: 't' } }), ['bewertung.kriterien']);
   assert.ok(UO.pruefeStunde({ ...st, aufbau: { vorlage: 'zelt' } }).some((m) => m.pfad === 'aufbau.vorlage' && m.level === 'warnung'));
 });
 test('Paket 15: Bereinigung entfernt leere Planungsfelder', () => {
-  const st = { titel: 'T', phasen: [], vorbereitung: [], aufbau: { vorlage: '', text: ' ' }, braucht: [{ stundeId: 's1', text: '' }], bewertung: { terminId: 't1', kriterien: [] } };
+  const st = { titel: 'T', phasen: [], vorbereitung: [], aufbau: { vorlage: '', text: ' ' }, braucht: [{ stundeId: 's1', text: '' }] };
   const n = UO.bereinigeStunde(st);
-  assert.equal(n.vorbereitung, undefined); assert.equal(n.aufbau, undefined); assert.equal(n.bewertung, undefined);
+  assert.equal(n.vorbereitung, undefined); assert.equal(n.aufbau, undefined);
   assert.deepEqual(n.braucht, [{ stundeId: 's1' }]);
 });
 test('Paket 15: Zeilen behalten ihre IDs beim Tippen und Umstellen', () => {

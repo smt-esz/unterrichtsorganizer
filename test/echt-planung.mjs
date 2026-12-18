@@ -1,5 +1,5 @@
-// Paket 15 mit echten Englischdaten: Termine und Leistungen, Fristen, Vorbereitung, Aufbau, Abhängigkeiten,
-// Bewertung, Historie, Stelle im Lauf. Aufruf nach node tools/build.mjs: node test/echt-planung.mjs .daten/store.json [ausgabeordner]
+// Paket 15 mit echten Englischdaten: Termine und Leistungen, Fristen, Notenschluss, Vorbereitung, Aufbau,
+// Abhängigkeiten, Historie, Stelle im Lauf. Aufruf nach node tools/build.mjs: node test/echt-planung.mjs .daten/store.json [ausgabeordner]
 // Schreibt nichts in die echte Datenbank (Attrappe im Browser).
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -11,6 +11,10 @@ mkdirSync(out, { recursive: true });
 for (const k of Object.keys(store)) if (k.startsWith('live/')) delete store[k];
 const F = 'faecher/englisch', R = 'individual-and-society', LG = 'lk11-2026-27', LAUF = LG + '-' + R;
 const ST = (sid) => F + '/reihen/' + R + '/stunden/' + sid;
+// Stand der echten Datenbank seit 18.12.2026 merken, für Schritt 1 die Angaben von Leonart zurücknehmen (Ablauf in der App nachspielen).
+const echt = JSON.parse(JSON.stringify(store));
+for (const k of ['klausur-1', 'socratic-seminar', 'utopia-projekt']) { const t = store[F + '/termine/' + LG + '-' + k]; delete t.zurueckgegeben; delete t.notenEingetragen; if (t.typ !== 'klausur') delete t.leistungsart; else delete t.leistungsart; }
+delete store[F + '/lerngruppen/' + LG].kleineNotenSoll; delete store[F + '/lerngruppen/' + LG].grosseNotenSoll;
 const browser = await chromium.launch();
 async function seite(hash, heute, daten) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
@@ -36,16 +40,18 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
 {
   const daten = JSON.parse(JSON.stringify(store));
   const { page, fehler } = await seite('heute', '2026-12-18', daten);
-  assert.equal(await page.locator('#kn-englisch-' + LG).count(), 0, 'ohne Soll und ohne kleine Note keine Zeile');
+  assert.match(await page.textContent('#kn-englisch-' + LG), /^Große Noten 2 im 1\. Halbjahr$/, 'ohne Soll nur die Zahl');
   await page.click('#termine-englisch-' + LG); await page.waitForTimeout(200);
-  await page.fill('#tl-soll', '3'); await page.click('#tl-soll-speichern'); await page.waitForTimeout(400);
+  await page.fill('#tl-grosseNotenSoll', '2'); await page.fill('#tl-kleineNotenSoll', '3'); await page.click('#tl-soll-speichern'); await page.waitForTimeout(400);
   const ws = await schreibe(page, F + '/lerngruppen/' + LG);
-  assert.equal(ws[1].kleineNotenSoll, 3); assert.equal(ws[1].wochenraster.length, 6, 'Lerngruppe sonst unverändert');
+  assert.equal(ws[1].kleineNotenSoll, 3); assert.equal(ws[1].grosseNotenSoll, 2); assert.equal(ws[1].wochenraster.length, 6, 'Lerngruppe sonst unverändert');
   await page.click('#tl-zu'); await page.waitForTimeout(300);
   const fr = await page.textContent('.fr');
   assert.match(fr, /Korrektur zurück: Exam 1 \(11\/I\)/); assert.match(fr, /überfällig/);
   assert.match(fr, /Noten eintragen: Exam 1/);
-  assert.match(await page.textContent('#kn-englisch-' + LG), /Kleine Noten 0 von 3 im 1\. Halbjahr/);
+  assert.match(fr, /Notenschluss 5-11/);
+  assert.match(await page.textContent('#kn-englisch-' + LG), /Große Noten 2 von 2 · Kleine Noten 0 von 3 im 1\. Halbjahr/);
+  assert.match(await page.textContent('#ns-englisch-' + LG), /Bis Notenschluss 22\.01\.: noch 3 Noten offen, \d+ Unterrichtstage/);
   await page.screenshot({ path: out + '/dashboard-fristen.png' });
   // Socratic Seminar als kleine Note markieren
   await page.click('#termine-englisch-' + LG); await page.waitForTimeout(200);
@@ -59,6 +65,7 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
   let w = await schreibe(page, F + '/termine/' + LG + '-socratic-seminar');
   assert.equal(w[1].leistungsart, 'kleineNote'); assert.equal(w[1].titel, 'Socratic Seminar (graded contribution)'); assert.ok(Array.isArray(w[1].unsicher), 'fremde Felder bleiben');
   assert.match(await page.textContent('#kn-englisch-' + LG), /Kleine Noten 1 von 3/);
+  assert.match(await page.textContent('#ns-englisch-' + LG), /noch 2 Noten offen/);
   // Exam 1 zurückgegeben am 02.12.
   await page.locator('.fr button.fr-knopf').filter({ hasText: 'Korrektur zurück: Exam 1' }).click(); await page.waitForTimeout(200);
   await page.fill('#td-zurueckgegeben', '2026-12-02');
@@ -71,7 +78,7 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
   assert.deepEqual(fehler, []); await page.close();
 }
 
-// 2) Editor: s08 bekommt Vorbereitung, Aufbau, Bewertung; s07 braucht etwas aus s08
+// 2) Editor: s08 bekommt Vorbereitung und Aufbau; s07 braucht etwas aus s08
 {
   const { page, fehler } = await seite('editor', '2026-12-13');
   await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
@@ -89,19 +96,17 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
   assert.deepEqual(w[1].aufbau, { vorlage: 'gruppen4', text: 'Tables for pair work, contract on the wall' });
   assert.equal(w[1].phasen.length, store[ST('s08')].phasen.length, 'Phasen unverändert');
   assert.ok((await page.evaluate(() => window.__writes)).some((x) => x[0].startsWith(ST('s08') + '/fassungen/')), 'alte Fassung gesichert');
-  // s07: Abhängigkeit und Bewertung
+  // s07: Abhängigkeit
   await page.click('#ed-s-s07'); await page.waitForTimeout(300);
   await page.click('#ed-planung > summary'); await page.waitForTimeout(100);
   await page.click('#ed-braucht-plus'); await page.waitForTimeout(300);
   assert.equal(await page.inputValue('#ed-braucht-st-0'), 's08');
   await page.fill('#ed-braucht-text-0', 'Open questions written on Monday');
   await page.selectOption('#ed-aufbau', 'fishbowl'); await page.waitForTimeout(300);
-  await page.selectOption('#ed-bew-termin', LG + '-socratic-seminar'); await page.waitForTimeout(300);
-  await page.fill('#ed-bew-kriterien', 'Refers to the text\nAsks open questions\nResponds to others');
   await page.click('#ed-speichern'); await page.waitForTimeout(400);
   w = await schreibe(page, ST('s07'));
   assert.deepEqual(w[1].braucht, [{ stundeId: 's08', text: 'Open questions written on Monday' }]);
-  assert.equal(w[1].bewertung.terminId, LG + '-socratic-seminar'); assert.equal(w[1].bewertung.kriterien.length, 3);
+  assert.equal(w[1].bewertung, undefined); assert.equal(await page.locator('#ed-bewertung').count(), 0, 'kein Bewertungsbogen (Leonart, 18.12.2026)');
   assert.deepEqual(fehler, []);
   // Stand für die nächsten Schritte übernehmen
   const neu = await page.evaluate(() => window.__store);
@@ -133,7 +138,7 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
   assert.deepEqual(fehler, []); await page.close();
 }
 
-// 4) s07: Bewertungsbogen und "braucht" im Dialog, Unterrichtsansicht vor dem Start
+// 4) s07: "braucht" im Dialog, Unterrichtsansicht vor dem Start
 {
   const daten = JSON.parse(JSON.stringify(store));
   daten[F + '/termine/' + LG + '-socratic-seminar'].leistungsart = 'kleineNote';
@@ -144,14 +149,45 @@ const schreibe = async (page, pfad) => (await page.evaluate(() => window.__write
   assert.equal(await page.inputValue('#un-stunde'), 's07');
   const un = await page.textContent('.un');
   assert.match(un, /Needs from 6\. Socratic Seminar: preparation: Open questions written on Monday/);
-  assert.match(un, /Inner and outer circle/); assert.doesNotMatch(un, /Assessment/);
+  assert.match(un, /Inner and outer circle/);
   await page.screenshot({ path: out + '/unterricht-vor-start.png' });
   await page.goto(page.url().split('#')[0] + '#heute'); await page.waitForTimeout(500);
   await page.locator('button.std.haupt').first().click(); await page.waitForTimeout(400);
   const dlg = await page.textContent('#stunden-dialog');
-  assert.match(dlg, /Assessment/); assert.match(dlg, /Socratic Seminar \(graded contribution\), 16\.12\.2026/); assert.match(dlg, /Responds to others/);
-  assert.equal(await page.locator('#pl-bewertung th[scope=col]').count(), 6);
+  assert.match(dlg, /Needs from 6\. Socratic Seminar: preparation/); assert.match(dlg, /Inner and outer circle/); assert.doesNotMatch(dlg, /Assessment/);
   await page.locator('#stunden-dialog').screenshot({ path: out + '/dialog-s07.png' });
+  assert.deepEqual(fehler, []); await page.close();
+}
+// 5) Echter Stand nach Leonarts Angaben vom 18.12.2026
+{
+  const { page, fehler } = await seite('heute', '2026-12-18', echt);
+  assert.match(await page.textContent('#kn-englisch-' + LG), /Große Noten 2 von 2 · Kleine Noten 2 von 3 im 1\. Halbjahr/);
+  assert.match(await page.textContent('#ns-englisch-' + LG), /noch 1 Note offen/);
+  const fr = await page.textContent('.fr');
+  assert.doesNotMatch(fr, /Korrektur zurück: Exam 1/); assert.match(fr, /Korrektur zurück: Socratic Seminar/);
+  assert.match(await page.textContent('#kn-religion-gk11-2026-27'), /Große Noten 0 von 1 · Kleine Noten 0 von 2/);
+  await page.click('#termine-englisch-' + LG); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#termine-dialog'), /Achtung: Noten erst nach dem Notenschluss 22\.01\.2027/, 'Exam 2: Noten am 01.02. zu spät');
+  await page.locator('#termine-dialog').screenshot({ path: out + '/termine-echt.png' });
+  await page.click('#tl-zu'); await page.waitForTimeout(200);
+  await page.screenshot({ path: out + '/dashboard-echt.png' });
+  // "Erledigt" direkt in der Fristenliste
+  await page.locator('.fr li').filter({ hasText: 'Korrektur zurück: Build Your Own Utopia' }).locator('.fr-ok').click(); await page.waitForTimeout(500);
+  let u = await schreibe(page, F + '/termine/' + LG + '-utopia-projekt');
+  assert.equal(u[1].zurueckgegeben, '2026-10-08', 'alte Frist: Fristdatum'); assert.equal(u[1].leistungsart, 'kleineNote');
+  await page.locator('.fr li').filter({ hasText: 'Noten eintragen: Exam 1' }).locator('.fr-ok').click(); await page.waitForTimeout(500);
+  u = await schreibe(page, F + '/termine/' + LG + '-klausur-1');
+  assert.equal(u[1].notenEingetragen, true);
+  const fr3 = await page.textContent('.fr');
+  assert.doesNotMatch(fr3, /Korrektur zurück: Build Your Own Utopia|Noten eintragen: Exam 1/); assert.match(fr3, /Noten eintragen: Build Your Own Utopia/);
+  // Rückgabe im Nachhinein festlegen (Leonart, 18.12.2026)
+  await page.locator('.fr li').filter({ hasText: 'Korrektur zurück: Socratic' }).locator('.fr-knopf').click(); await page.waitForTimeout(200);
+  await page.fill('#td-rueckgabeBis', '2027-01-07'); await page.dispatchEvent('#td-rueckgabeBis', 'change'); await page.waitForTimeout(100);
+  assert.match(await page.textContent('#td-info'), /Korrektur zurück bis 07\.01\.2027 \(von dir festgelegt\)\. Noten eintragen bis 14\.01\.2027/);
+  await page.click('#td-speichern'); await page.waitForTimeout(500);
+  u = await schreibe(page, F + '/termine/' + LG + '-socratic-seminar');
+  assert.equal(u[1].rueckgabeBis, '2027-01-07');
+  assert.match(await page.locator('.fr li').filter({ hasText: 'Korrektur zurück: Socratic' }).textContent(), /Do 07\.01\./);
   assert.deepEqual(fehler, []); await page.close();
 }
 await browser.close();
