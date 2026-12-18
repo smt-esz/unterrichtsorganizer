@@ -96,6 +96,7 @@
       });
       if (ab && !isDatum(d.turnusAnker)) m.f('turnusAnker', 'fehlt: Montag einer A-Woche als YYYY-MM-DD, nötig bei turnus A oder B');
     }
+    if (d.kleineNotenSoll !== undefined && (!Number.isInteger(d.kleineNotenSoll) || d.kleineNotenSoll < 0)) m.f('kleineNotenSoll', 'muss eine ganze Zahl ab 0 sein');
     unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
@@ -261,6 +262,7 @@
         if (phasenIds.includes(p.id)) m.f('phasenArchiv[' + i + ']', 'ID "' + p.id + '" ist zugleich aktiv');
       });
     }
+    pruefeStundePlanung(d, m, ctx);
     if (isN(d.minuten) && d.phasen.length && summe !== d.minuten) m.w('minuten', 'Phasen ergeben ' + summe + ' min, Stunde nennt ' + d.minuten + ' min');
     return m.liste;
   }
@@ -280,6 +282,7 @@
     if (d.start === undefined && d.status !== 'geplant') m.w('start', 'fehlt bei Status ' + d.status);
     if (d.start === undefined && d.status === 'geplant') m.w('start', 'geplanter Zeitraum fehlt noch');
     if (d.position !== undefined && (!isO(d.position) || !isS(d.position.stundeId))) m.f('position', 'braucht stundeId (und phaseId)');
+    if (d.vorbereitet !== undefined && (!isO(d.vorbereitet) || !Object.values(d.vorbereitet).every((l) => isA(l) && l.every(isS)))) m.f('vorbereitet', 'muss { stundeId: [ID, ...] } sein');
     unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
@@ -296,6 +299,13 @@
     if (!isS(d.titel)) m.f('titel', 'fehlt');
     if (d.dauerMinuten !== undefined && (!isN(d.dauerMinuten) || d.dauerMinuten <= 0)) m.f('dauerMinuten', 'muss positive Zahl sein');
     if (d.typ === 'klausur' && d.dauerMinuten === undefined) m.w('dauerMinuten', 'Dauer der Klausur fehlt');
+    // Paket 15: Zeitraum, Leistungsart, Halbjahr, Rückgabe und Noten
+    if (d.bis !== undefined && !isDatum(d.bis)) m.f('bis', 'muss YYYY-MM-DD sein');
+    else if (isDatum(d.bis) && isDatum(d.datum) && d.bis < d.datum) m.f('bis', 'liegt vor "datum"');
+    if (d.leistungsart !== undefined && !LEISTUNGSARTEN.some((x) => x.id === d.leistungsart)) m.f('leistungsart', 'muss eine von ' + LEISTUNGSARTEN.map((x) => x.id).join(', ') + ' sein');
+    if (d.halbjahr !== undefined && d.halbjahr !== 1 && d.halbjahr !== 2) m.f('halbjahr', 'muss 1 oder 2 sein');
+    ['zurueckgegeben', 'rueckgabeBis'].forEach((k) => { if (d[k] !== undefined && !isDatum(d[k])) m.f(k, 'muss YYYY-MM-DD sein'); });
+    if (d.notenEingetragen !== undefined && typeof d.notenEingetragen !== 'boolean') m.f('notenEingetragen', 'muss true oder false sein');
     unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
   }
@@ -861,7 +871,7 @@
         }
       });
     });
-    return n;
+    return bereinigePlanung(n);
   }
   // Summe der Phasenminuten.
   const phasenMinuten = (s) => (s.phasen || []).reduce((x, p) => x + (Number(p && p.minuten) || 0), 0);
@@ -1416,6 +1426,235 @@
   }
   const timerText = (sek) => (sek === null || sek === undefined) ? '' : Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
 
+  // ---- Paket 15: Leistungen, Fristen, Vorbereitung, Abhängigkeiten, Bewertung, Historie --------
+
+  const LEISTUNGSARTEN = [
+    { id: 'klausur', text: 'Klausur', en: 'Exam' },
+    { id: 'kleineNote', text: 'Kleine Note', en: 'Minor grade' },
+    { id: 'projekt', text: 'Projekt', en: 'Project' },
+  ];
+  const KORREKTUR_TAGE = 14;   // Entscheidung Leonart 18.12.2026: zwei Wochen, Ferientage zählen nicht mit
+  const NOTEN_TAGE = 7;        // Entscheidung Leonart 18.12.2026: Noten eintragen eine Woche nach der Rückgabe
+  const SKALA = ['++', '+', 'o', '-', '--', '/'];
+  const AUFBAU_VORLAGEN = [
+    { id: 'reihen', text: 'Reihen', en: 'Rows' },
+    { id: 'u-form', text: 'U-Form', en: 'U-shape' },
+    { id: 'gruppen4', text: 'Gruppentische (4er)', en: 'Group tables (4)' },
+    { id: 'gruppen6', text: 'Gruppentische (6er)', en: 'Group tables (6)' },
+    { id: 'kreis', text: 'Stuhlkreis', en: 'Circle' },
+    { id: 'fishbowl', text: 'Innen- und Außenkreis', en: 'Inner and outer circle' },
+    { id: 'stationen', text: 'Stationen', en: 'Stations' },
+  ];
+
+  // Leistungsart eines Termins: gespeichert, sonst aus dem Typ (Klausur). Sonst keine.
+  function leistungsart(t) {
+    if (!isO(t)) return null;
+    if (LEISTUNGSARTEN.some((x) => x.id === t.leistungsart)) return t.leistungsart;
+    return t.typ === 'klausur' ? 'klausur' : null;
+  }
+  const leistungsartText = (id, sprache) => { const x = LEISTUNGSARTEN.find((l) => l.id === id); return x ? (sprache === 'en' ? x.en : x.text) : ''; };
+
+  // Grenze des ersten Halbjahrs: Notenschluss für den Jahrgang aus dem Schulkalender (der früheste im Schuljahr).
+  // Ohne passenden Eintrag: der 31. Januar des Schuljahrs.
+  function halbjahrGrenze(schuljahr, ereignisse, jahrgang) {
+    const j0 = Number(String(schuljahr || '').slice(0, 4));
+    const passt = (e) => isO(e) && isDatum(e.von) && /notenschluss/i.test(e.titel || '') && schuljahrVon(e.von) === schuljahr
+      && (!isA(e.jahrgaenge) || !e.jahrgaenge.length || jahrgang === undefined || e.jahrgaenge.includes(Number(jahrgang)));
+    const l = (ereignisse || []).filter(passt).map((e) => e.von).sort();
+    return l[0] || (j0 ? (j0 + 1) + '-01-31' : null);
+  }
+  function halbjahrVon(t, ereignisse, jahrgang) {
+    if (isO(t) && (t.halbjahr === 1 || t.halbjahr === 2)) return t.halbjahr;
+    const d = isO(t) ? t.datum : t;
+    if (!isDatum(d)) return null;
+    const g = halbjahrGrenze(schuljahrVon(d), ereignisse, jahrgang);
+    return g && d <= g ? 1 : 2;
+  }
+
+  // Tage dazuzählen, Ferientage nicht mitgezählt. ereignisse: Kalenderereignisse (art ferien zählt).
+  function plusSchultage(datum, n, ereignisse) {
+    const ferien = (ereignisse || []).filter((e) => isO(e) && e.art === 'ferien' && isDatum(e.von) && isDatum(e.bis));
+    const inFerien = (d) => ferien.some((e) => d >= e.von && d <= e.bis);
+    let d = datum, z = 0, schutz = 0;
+    while (z < n && schutz++ < 400) { d = plusTage(d, 1); if (!inFerien(d)) z++; }
+    return d;
+  }
+
+  // Fristen zu einer Leistung. Korrektur zurück: zwei Wochen nach dem letzten Tag (bis oder datum), Ferien zählen nicht.
+  // Noten eintragen: eine Woche nach der Rückgabe (zurueckgegeben, sonst nach der Korrekturfrist).
+  function leistungsFristen(t, ereignisse) {
+    if (!leistungsart(t) || !isDatum(t.datum)) return null;
+    const basis = isDatum(t.bis) && t.bis >= t.datum ? t.bis : t.datum;
+    const korrektur = isDatum(t.rueckgabeBis) ? t.rueckgabeBis : plusSchultage(basis, KORREKTUR_TAGE, ereignisse);
+    const zurueck = isDatum(t.zurueckgegeben) ? t.zurueckgegeben : null;
+    const noten = plusTage(zurueck || korrektur, NOTEN_TAGE);
+    return { basis, korrektur, zurueck, noten, notenErledigt: t.notenEingetragen === true };
+  }
+
+  // Offene Fristen aus Leistungen ab dem Tag nach der Leistung, auch überfällige (tage < 0).
+  // termine: [{ fach, id, d }]. Ergebnis: { art: 'korrektur'|'noten', titel, datum, tage, fach, lerngruppeId, id }.
+  function leistungsFristListe(termine, ereignisse, heute) {
+    const l = [];
+    (termine || []).forEach((x) => {
+      const t = x.d, fr = leistungsFristen(t, ereignisse);
+      if (!fr || fr.basis >= heute) return;
+      const basis = { fach: x.fach, lerngruppeId: t.lerngruppeId, id: x.id, bezug: t.titel };
+      if (!fr.zurueck) l.push(Object.assign({ art: 'korrektur', titel: 'Korrektur zurück: ' + t.titel, datum: fr.korrektur }, basis));
+      if (!fr.notenErledigt) l.push(Object.assign({ art: 'noten', titel: 'Noten eintragen: ' + t.titel, datum: fr.noten }, basis));
+    });
+    return l.map((x) => ({ ...x, tage: tageZwischen(heute, x.datum) })).sort((a, b) => a.datum.localeCompare(b.datum));
+  }
+
+  // Wie viele kleine Noten hat die Lerngruppe im Halbjahr (geplant und gelaufen)? soll aus der Lerngruppe.
+  function kleineNoten(termine, lerngruppeId, lerngruppe, halbjahr, ereignisse, schuljahr) {
+    const jg = lerngruppe && lerngruppe.jahrgang;
+    const liste = (termine || []).map((x) => x.d || x).filter((t) => isO(t) && t.lerngruppeId === lerngruppeId && leistungsart(t) === 'kleineNote'
+      && isDatum(t.datum) && (!schuljahr || schuljahrVon(t.datum) === schuljahr) && halbjahrVon(t, ereignisse, jg) === halbjahr);
+    const soll = lerngruppe && isN(lerngruppe.kleineNotenSoll) ? lerngruppe.kleineNotenSoll : null;
+    return { ist: liste.length, soll, termine: liste };
+  }
+
+  // Abhängigkeiten zwischen Stunden: stunde.braucht = [{ stundeId, text }].
+  // Liefert je Stunde, was sie braucht (mit Warnung, wenn die Quelle nicht vorher liegt) und wofür sie gebraucht wird.
+  function abhaengigkeiten(reihe, stunden, sid) {
+    const ids = (reihe && isA(reihe.stunden)) ? reihe.stunden : [];
+    const pos = (id) => ids.indexOf(id);
+    const st = stunden || {};
+    const braucht = ((st[sid] && isA(st[sid].braucht)) ? st[sid].braucht : []).filter((b) => isO(b) && isS(b.stundeId)).map((b) => ({
+      stundeId: b.stundeId, text: b.text || '', titel: (st[b.stundeId] && st[b.stundeId].titel) || b.stundeId,
+      problem: !st[b.stundeId] ? 'fehlt' : (pos(b.stundeId) < 0 || pos(sid) < 0) ? 'nicht in der Reihe' : pos(b.stundeId) >= pos(sid) ? 'liegt nicht davor' : null,
+    }));
+    const fuer = [];
+    Object.entries(st).forEach(([id, s]) => {
+      if (!isO(s) || !isA(s.braucht)) return;
+      s.braucht.forEach((b) => { if (isO(b) && b.stundeId === sid) fuer.push({ stundeId: id, text: b.text || '', titel: s.titel || id }); });
+    });
+    fuer.sort((a, b) => pos(a.stundeId) - pos(b.stundeId));
+    return { braucht, fuer };
+  }
+
+  // Zeilen aus einem Textfeld zu Einträgen mit stabiler ID. Bestehende IDs bleiben nach Position erhalten.
+  function zeilenZuEintraegen(text, alt, praefix) {
+    const vorher = isA(alt) ? alt : [];
+    const zeilen = String(text || '').split('\n').map((z) => z.trim()).filter(Boolean);
+    const belegt = new Set(vorher.map((x) => x && x.id));
+    let n = 0;
+    const frei = () => { let id; do { n++; id = praefix + n; } while (belegt.has(id)); belegt.add(id); return id; };
+    return zeilen.map((z, i) => {
+      const gleicherText = vorher.find((x) => x && x.text === z);
+      const id = gleicherText ? gleicherText.id : (vorher[i] && isS(vorher[i].id) && !zeilen.slice(0, i).some((y) => (vorher.find((x) => x && x.text === y) || {}).id === vorher[i].id) ? vorher[i].id : frei());
+      return { id, text: z };
+    }).filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
+  }
+
+  // Vorbereitung im Lauf: lauf.vorbereitet = { <stundeId>: [vorbereitungsId, ...] }.
+  function vorbereitungStand(stunde, lauf, sid) {
+    const liste = (stunde && isA(stunde.vorbereitung)) ? stunde.vorbereitung.filter((x) => isO(x) && isS(x.id)) : [];
+    const erledigt = new Set(lauf && isO(lauf.vorbereitet) && isA(lauf.vorbereitet[sid]) ? lauf.vorbereitet[sid] : []);
+    return { liste: liste.map((x) => ({ id: x.id, text: x.text || '', erledigt: erledigt.has(x.id) })), fertig: liste.filter((x) => erledigt.has(x.id)).length, gesamt: liste.length };
+  }
+  function setzeVorbereitet(lauf, sid, vid, an) {
+    const n = kopie(lauf || {});
+    n.vorbereitet = isO(n.vorbereitet) ? n.vorbereitet : {};
+    const l = new Set(isA(n.vorbereitet[sid]) ? n.vorbereitet[sid] : []);
+    if (an) l.add(vid); else l.delete(vid);
+    if (l.size) n.vorbereitet[sid] = [...l]; else delete n.vorbereitet[sid];
+    if (!Object.keys(n.vorbereitet).length) delete n.vorbereitet;
+    return n;
+  }
+
+  // Änderungen zwischen zwei Fassungen einer Stunde, in Worten. Für die Historie.
+  function stundenUnterschied(alt, neu) {
+    const a = alt || {}, b = neu || {}, out = [];
+    const felder = [['titel', 'Titel'], ['tagesziel', 'Tagesziel'], ['frage', 'Frage der Stunde'], ['minuten', 'Minuten'], ['unterthemaId', 'Unterthema'],
+      ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten'], ['bewertung', 'Bewertung']];
+    felder.forEach(([k, t]) => { if (!gleich(a[k], b[k])) out.push(t + (a[k] === undefined ? ' neu' : b[k] === undefined ? ' entfernt' : ' geändert')); });
+    const pa = isA(a.phasen) ? a.phasen : [], pb = isA(b.phasen) ? b.phasen : [];
+    const name = (p) => p.titel || p.id;
+    pb.forEach((p) => {
+      const q = pa.find((x) => x && p && x.id === p.id);
+      if (!q) { out.push('Phase "' + name(p) + '" neu'); return; }
+      if (gleich(q, p)) return;
+      const teile = [];
+      if (!gleich(q.titel, p.titel) || !gleich(q.phasentyp, p.phasentyp)) teile.push('Titel');
+      if (!gleich(q.minuten, p.minuten)) teile.push('Minuten ' + (q.minuten || 0) + ' → ' + (p.minuten || 0));
+      if (!gleich(q.sozialform, p.sozialform)) teile.push('Sozialform');
+      if (!gleich(q.variante, p.variante)) teile.push('Variante ' + (q.variante || 'v1') + ' → ' + (p.variante || 'v1'));
+      const aa = q.auftraege || [], ab = p.auftraege || [];
+      const neuA = ab.filter((x) => !aa.some((y) => y.id === x.id)).length, wegA = aa.filter((x) => !ab.some((y) => y.id === x.id)).length;
+      const geA = ab.filter((x) => { const y = aa.find((z) => z.id === x.id); return y && !gleich(y, x); }).length;
+      if (neuA) teile.push(neuA + (neuA > 1 ? ' Aufträge' : ' Auftrag') + ' neu');
+      if (wegA) teile.push(wegA + (wegA > 1 ? ' Aufträge' : ' Auftrag') + ' entfernt');
+      if (geA) teile.push(geA + (geA > 1 ? ' Aufträge' : ' Auftrag') + ' geändert');
+      const gemeinsam = (x, y) => x.map((z) => z.id).filter((id) => y.some((w) => w.id === id));
+      if (!gleich(gemeinsam(aa, ab), gemeinsam(ab, aa))) teile.push('Aufträge umgestellt');
+      if (!gleich(q.folien, p.folien)) teile.push('Folien');
+      if (!gleich(q.material, p.material)) teile.push('Material');
+      if (!teile.length) teile.push('Notizen');
+      out.push('Phase "' + name(p) + '": ' + teile.join(', '));
+    });
+    pa.forEach((p) => { if (p && !pb.some((x) => x && x.id === p.id)) out.push('Phase "' + name(p) + '" entfernt'); });
+    const gem = (x, y) => x.map((p) => p && p.id).filter((id) => y.some((q) => q && q.id === id));
+    if (!gleich(gem(pa, pb), gem(pb, pa))) out.push('Phasen umgestellt');
+    return out;
+  }
+  // Historie: Fassungen (ältere zuerst gesichert) plus aktueller Stand. Je Eintrag, was danach anders wurde.
+  // fassungen: [{ id, gesichert, grund, dokument }]. Ergebnis neueste zuerst: { wann, grund, aenderungen[] }.
+  function stundenHistorie(fassungen, aktuell) {
+    const l = (fassungen || []).filter((f) => isO(f) && isO(f.dokument)).slice().sort((a, b) => String(a.gesichert || a.id).localeCompare(String(b.gesichert || b.id)));
+    return l.map((f, i) => {
+      const danach = i + 1 < l.length ? l[i + 1].dokument : aktuell;
+      return { id: f.id, wann: f.gesichert || null, grund: f.grund || '', aenderungen: stundenUnterschied(f.dokument, danach) };
+    }).reverse();
+  }
+
+  function pruefeStundePlanung(d, m, ctx) {
+    if (d.vorbereitung !== undefined) {
+      if (!isA(d.vorbereitung)) m.f('vorbereitung', 'muss eine Liste sein');
+      else { d.vorbereitung.forEach((x, i) => { if (!isO(x) || !isS(x.id) || !isS(x.text)) m.f('vorbereitung[' + i + ']', 'braucht id und text'); }); eindeutig(d.vorbereitung.map((x) => x && x.id).filter(isS), 'vorbereitung', m, 'Vorbereitungs-ID'); }
+    }
+    if (d.aufbau !== undefined) {
+      if (!isO(d.aufbau)) m.f('aufbau', 'muss ein Objekt { vorlage, text } sein');
+      else {
+        if (d.aufbau.vorlage !== undefined && !AUFBAU_VORLAGEN.some((x) => x.id === d.aufbau.vorlage)) m.w('aufbau.vorlage', '"' + d.aufbau.vorlage + '" ist unbekannt, erlaubt: ' + AUFBAU_VORLAGEN.map((x) => x.id).join(', '));
+        if (d.aufbau.text !== undefined && typeof d.aufbau.text !== 'string') m.f('aufbau.text', 'muss ein Text sein');
+      }
+    }
+    if (d.braucht !== undefined) {
+      if (!isA(d.braucht)) m.f('braucht', 'muss eine Liste sein');
+      else d.braucht.forEach((b, i) => {
+        if (!isO(b) || !isS(b.stundeId)) { m.f('braucht[' + i + ']', 'braucht stundeId'); return; }
+        if (b.text !== undefined && typeof b.text !== 'string') m.f('braucht[' + i + '].text', 'muss ein Text sein');
+        if (ctx && ctx.reihe && isA(ctx.reihe.stunden) && !ctx.reihe.stunden.includes(b.stundeId)) m.w('braucht[' + i + ']', 'Stunde "' + b.stundeId + '" steht nicht in der Reihe');
+        if (ctx && ctx.id && b.stundeId === ctx.id) m.f('braucht[' + i + ']', 'zeigt auf die Stunde selbst');
+      });
+    }
+    if (d.bewertung !== undefined) {
+      if (!isO(d.bewertung)) m.f('bewertung', 'muss ein Objekt sein');
+      else {
+        if (d.bewertung.terminId !== undefined && !isS(d.bewertung.terminId)) m.f('bewertung.terminId', 'muss Text sein');
+        if (!isA(d.bewertung.kriterien)) m.f('bewertung.kriterien', 'fehlt oder ist keine Liste');
+        else { d.bewertung.kriterien.forEach((k, i) => { if (!isO(k) || !isS(k.id) || !isS(k.text)) m.f('bewertung.kriterien[' + i + ']', 'braucht id und text'); }); eindeutig(d.bewertung.kriterien.map((x) => x && x.id).filter(isS), 'bewertung.kriterien', m, 'Kriterien-ID'); }
+      }
+    }
+  }
+  function bereinigePlanung(n) {
+    if (isA(n.vorbereitung)) { n.vorbereitung = n.vorbereitung.filter((x) => isO(x) && isS(x.text)).map((x) => ({ ...x, text: x.text.trim() })); if (!n.vorbereitung.length) delete n.vorbereitung; }
+    if (isO(n.aufbau)) {
+      if (typeof n.aufbau.text === 'string') n.aufbau.text = n.aufbau.text.trim();
+      if (!n.aufbau.text) delete n.aufbau.text;
+      if (!n.aufbau.vorlage) delete n.aufbau.vorlage;
+      if (!Object.keys(n.aufbau).length) delete n.aufbau;
+    }
+    if (isA(n.braucht)) { n.braucht = n.braucht.filter((b) => isO(b) && isS(b.stundeId)).map((b) => { const x = { ...b, text: String(b.text || '').trim() }; if (!x.text) delete x.text; return x; }); if (!n.braucht.length) delete n.braucht; }
+    if (isO(n.bewertung)) {
+      if (isA(n.bewertung.kriterien)) n.bewertung.kriterien = n.bewertung.kriterien.filter((x) => isO(x) && isS(x.text)).map((x) => ({ ...x, text: x.text.trim() }));
+      if (!n.bewertung.terminId) delete n.bewertung.terminId;
+      if (!isA(n.bewertung.kriterien) || !n.bewertung.kriterien.length) delete n.bewertung;
+    }
+    return n;
+  }
+
 
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
@@ -1431,6 +1670,8 @@
     pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
+    LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, SKALA, AUFBAU_VORLAGEN, leistungsart, leistungsartText, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, kleineNoten,
+    abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

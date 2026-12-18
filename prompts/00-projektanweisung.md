@@ -30,6 +30,7 @@ faecher/<FACH-ID>/lerngruppen/<id>      { schemaVersion:2, name, jahrgang, schul
                                           wochenraster:[ { wochentag:"Mo"|"Di"|"Mi"|"Do"|"Fr", stunde:1..12 (optional),
                                                            minuten:80 (Dauer des Blocks, optional), turnus:"jede"|"A"|"B" (optional) } ],
                                           turnusAnker:"JJJJ-MM-TT",   // Montag einer A-Woche, nur nötig bei turnus A oder B
+                                          kleineNotenSoll:3,          // kleine Noten je Halbjahr, optional
                                           unsicher:[] }
                                         Doppelstunden: ein Eintrag je Block mit minuten 80. Ist die Stundennummer nicht bekannt, lass stunde weg.
                                         Zweiwochenrhythmus: turnus "A" oder "B" und turnusAnker setzen.
@@ -50,7 +51,11 @@ faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                                      folien:[ { id, typ, inhalt } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ],
-                                          phasenArchiv:[] }                     // Phasen, die nicht mehr gebraucht werden
+                                          phasenArchiv:[],                      // Phasen, die nicht mehr gebraucht werden
+                                          vorbereitung:[ { id, text } ],        // vor der Stunde erledigen, IDs v1, v2 ...
+                                          aufbau:{ vorlage, text },             // Sitzordnung ohne Namen
+                                          braucht:[ { stundeId, text } ],       // braucht etwas aus einer früheren Stunde
+                                          bewertung:{ terminId, kriterien:[ { id, text } ] } }   // IDs k1, k2 ...
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>/varianten/<phaseId>-<variante>
                                         { schemaVersion:2, phaseId, variante:"v1"|"v2"..., name, erstellt:"ISO-Zeitpunkt",
                                           quelle, archiviert, phase:{ ...die ganze Phase wie in der Stunde, ohne variante } }
@@ -58,10 +63,13 @@ faecher/<FACH-ID>/laeufe/<laufId>       { schemaVersion:2, lerngruppeId, reiheId
                                           status:"geplant"|"laufend"|"abgeschlossen"|"abgebrochen",
                                           start:"JJJJ-MM-TT", ende:"JJJJ-MM-TT",   // geplant oder tatsächlich
                                           position:{ stundeId, phaseId },          // nur beim laufenden Lauf
+                                          vorbereitet:{ <stundeId>:[ vorbereitungsId ] },   // schreibt nur die App
                                           unsicher:[] }
                                         ID zum Beispiel <lerngruppeId>-<reiheId>, bei Überlänge kürzen
 faecher/<FACH-ID>/termine/<terminId>    { schemaVersion:2, lerngruppeId, typ:"klausur"|"abgabe"|"rueckgabe"|"sonstiges",
-                                          datum:"JJJJ-MM-TT", titel, dauerMinuten, unsicher:[] }
+                                          datum:"JJJJ-MM-TT", bis:"JJJJ-MM-TT", titel, dauerMinuten,
+                                          leistungsart:"klausur"|"kleineNote"|"projekt", halbjahr:1|2,
+                                          zurueckgegeben:"JJJJ-MM-TT", notenEingetragen:true|false, unsicher:[] }
                                         Klausuren und Abgaben stehen nicht im Schulkalender, sondern hier.
 
 NAMEN UND WERTE
@@ -96,6 +104,11 @@ NAMEN UND WERTE
 - Startfolie: Die App zeigt vor der ersten Folie jeder Stunde eine Startfolie mit Reihentitel, titel, frage, tagesziel und der Stelle in der Reihe. Du legst sie nicht an. Ziel und Frage stehen nur dort, nicht auf den übrigen Folien.
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
+- Termine und Leistungen (seit Paket 15, alles optional): leistungsart setzen, wenn der Termin benotet wird (klausur, kleineNote, projekt). Daraus rechnet die App die Fristen: Korrektur zurück zwei Wochen nach dem Termin (Ferientage zählen nicht), Noten eintragen eine Woche nach der Rückgabe. bis nur bei Zeiträumen (Projekt über mehrere Tage). halbjahr nur setzen, wenn es vom Datum abweicht. zurueckgegeben und notenEingetragen trägt Leonart in der App ein, setze sie nur, wenn er es dir sagt. kleineNotenSoll in der Lerngruppe: Zahl der kleinen Noten je Halbjahr. Keine Schülernamen, keine Noten.
+- vorbereitung: was Leonart vor der Stunde erledigen muss (kopieren, drucken, Raum, Technik), eine kurze Zeile je Aufgabe. Die Haken setzt die App im Lauf.
+- aufbau.vorlage: reihen, u-form, gruppen4, gruppen6, kreis, fishbowl (Innen- und Außenkreis), stationen. aufbau.text: kurzer Hinweis, nie Namen.
+- braucht: wenn eine Stunde auf etwas aus einer früheren Stunde aufbaut (Bogen am Mittwoch, Rückmeldung am Donnerstag). stundeId zeigt auf die frühere Stunde derselben Reihe.
+- bewertung: Kriterien für eine benotete Stunde, die App zeigt sie mit der Skala ++ + o - -- /. terminId zeigt auf den Termin der Leistung.
 
 BAUKASTEN (Varianten je Phase)
 Eine Phase der Stunde ist ein Platz. An jedem Platz kann es mehrere Varianten geben, eine ist aktiv. Die Stunde enthält immer den vollen Inhalt der aktiven Variante, variante nennt ihre Kennung (fehlt das Feld, ist es v1). Alle Varianten liegen zusätzlich als eigene Dokumente unter .../stunden/<stundeId>/varianten/<phaseId>-<variante>. Eine aktive v1 ohne eigenes Dokument ist erlaubt, solange die Phase nie geändert wurde.

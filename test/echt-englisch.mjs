@@ -10,6 +10,8 @@ const out = process.argv[3] || '/tmp/echt';
 mkdirSync(out, { recursive: true });
 // Alte Laufzeitstände weglassen, sonst erscheint der Hinweis "Eine Stunde läuft".
 for (const k of Object.keys(store)) if (k.startsWith('live/')) delete store[k];
+// Logbuch ab dem Prüftag weglassen (seit dem 13.12.2026 stehen echte Einträge für den 13. und 14.12. darin), sonst gilt die Stunde als gestartet.
+for (const k of Object.keys(store)) if (/\/laeufe\/[^/]+\/stunden\/(\d{4}-\d{2}-\d{2})$/.test(k) && k.slice(-10) >= '2026-12-13') delete store[k];
 const browser = await chromium.launch();
 async function seite(hash, heute) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });

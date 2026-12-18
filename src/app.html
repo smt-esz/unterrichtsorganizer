@@ -443,6 +443,49 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .neu-dlg .zeile, .sd-log .zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .knopf.hell { background:#fff; color:var(--fachdunkel,#1d1b1e); }
 .meldung { margin:0; color:var(--err); font-weight:600; min-height:1.4em; }
+/* Paket 15: Planung rund um die Stunde */
+.pl { display:grid; gap:12px; padding:12px 20px; border-top:1px solid var(--line); }
+.pl.un-pl { padding:0; border:0; margin:0 0 14px; }
+.pl-block { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 14px; }
+.pl-block h3 { font-size:1.05rem; margin:0 0 6px; }
+.pl-block h3 small { font-weight:400; color:var(--muted); font-size:.92rem; }
+.pl-block summary { cursor:pointer; font-weight:600; min-height:36px; display:flex; align-items:center; }
+.pl-haken, .pl-liste { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.pl-haken label { display:flex; gap:10px; align-items:center; min-height:40px; cursor:pointer; }
+.pl-haken input { width:22px; height:22px; accent-color:var(--fachdunkel,#1d1b1e); }
+.pl-liste li { padding:4px 0; }
+.pl-warn { color:var(--err); font-weight:600; }
+.pl-aufbau-inhalt { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+.pl-aufbau-inhalt p { margin:0; flex:1 1 200px; }
+.aufbau-svg { width:240px; max-width:100%; height:auto; background:#fcfbfc; border:1px solid var(--line); border-radius:8px; }
+.aufbau-svg .ab-tafel { fill:#1d1b1e; }
+.aufbau-svg .ab-tisch { fill:#fff; stroke:#3f3b42; stroke-width:1.4; }
+.aufbau-svg .ab-stuhl { fill:var(--fachdunkel,#3f3b42); }
+.aufbau-svg .ab-nr { font:700 12px "Source Sans 3",system-ui,sans-serif; fill:#141215; }
+.pl-bew { border-collapse:collapse; width:100%; font-size:.95rem; }
+.pl-bew th, .pl-bew td { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+.pl-bew th[scope=col] { text-align:center; width:2.6em; }
+.pl-hist ol { margin:6px 0 0; padding-left:1.2em; display:grid; gap:8px; }
+.pl-hist small { color:var(--muted); }
+.pl-pos .zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.pl-pos select { min-height:44px; }
+.fr li.ueber .zahl { color:var(--err); }
+.fr-knopf { display:contents; font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer; }
+.fr li:has(.fr-knopf) { cursor:pointer; } .fr li:has(.fr-knopf):hover { background:#f6f5f7; }
+.sp section.sp-leist { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 12px; align-items:center; }
+.sp-fehlt { color:var(--warn); font-weight:600; }
+.std .vb { font-size:.92rem; color:var(--ok); font-weight:600; margin-top:2px; }
+.std .vb.offen { color:var(--warn); }
+.tl-stand { margin:12px 20px 0; padding:0; list-style:none; display:flex; gap:10px; flex-wrap:wrap; }
+.tl-stand li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; background:#fcfbfc; }
+.tl-soll { margin:10px 20px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.tl-soll input { font:inherit; width:5em; min-height:44px; padding:4px 8px; border:2px solid var(--line); border-radius:8px; }
+.tl-liste { list-style:none; margin:12px 20px; padding:0; display:grid; gap:8px; }
+.tl-liste li { display:flex; justify-content:space-between; gap:12px; align-items:center; border:1px solid var(--line); border-radius:8px; padding:8px 12px; }
+.tl-liste small { display:block; color:var(--muted); }
+.neu-dlg .td-haken { display:flex; gap:10px; align-items:center; min-height:44px; }
+.neu-dlg .td-haken input { width:22px; height:22px; min-height:0; }
+.ed-planung > summary { cursor:pointer; font-weight:700; min-height:40px; }
 .sd-log { padding:14px 20px; border-top:1px solid var(--line); display:grid; gap:10px; background:#fcfbfc; }
 .sd-log h3 { font-size:1.08rem; margin:0; }
 .sd-log label { display:grid; gap:4px; font-weight:600; }
@@ -1699,6 +1742,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         el('ul', {}, pArchiv.map((p) => el('li', {}, el('span', {}, (UO.phasenTyp(p) || p.titel || p.id) + ' (' + p.id + ')'),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-parchiv-' + p.id, onclick: () => edAendern((x) => UO.phaseZurueck(x, p.id), true) }, 'Zurückholen'))))));
       form.append(el('datalist', { id: 'ed-sozialformen' }, SOZIALFORMEN.map((x) => el('option', { value: x }))));
+      form.append(edPlanungBlock(s, r));
       form.append(edFassungen());
     }
 
@@ -1717,6 +1761,42 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     wurzel.append(el('div', { class: 'ed-raster' }, nav, form, vorschau));
     setTimeout(() => { edZustandZeigen(); edVollPruefen(); }, 0);
     return wurzel;
+  }
+
+  // Paket 15: Vorbereitung, Aufbau, Abhängigkeiten, Bewertung im Editor.
+  function edPlanungBlock(s, r) {
+    const text = (l) => (l || []).map((x) => x.text).join('\n');
+    const reiheIds = (r.stunden || []).filter((id) => id !== ed.sid);
+    const alleSt = S.stunden[ed.fach + '/' + ed.reihe] || {};
+    const braucht = Array.isArray(s.braucht) ? s.braucht : [];
+    const termine = Object.entries(S.termine[ed.fach] || {}).sort((a, b) => String(a[1].datum).localeCompare(String(b[1].datum)));
+    const bew = s.bewertung || {};
+    const block = el('details', { class: 'ed-block ed-planung', id: 'ed-planung', open: (s.vorbereitung || s.aufbau || s.braucht || s.bewertung) ? true : null },
+      el('summary', {}, 'Planung: vor der Stunde, Aufbau, Abhängigkeiten, Bewertung'),
+      feld('Vor der Stunde erledigen (eine Zeile je Aufgabe, zum Beispiel "Bögen kopieren")', 'ed-vorbereitung', text(s.vorbereitung),
+        (v) => edAendern((x) => { const l = UO.zeilenZuEintraegen(v, x.vorbereitung, 'v'); if (l.length) x.vorbereitung = l; else delete x.vorbereitung; }), { mehrzeilig: true, zeilen: 3 }),
+      el('div', { class: 'ed-reihe2' },
+        feld('Aufbau', 'ed-aufbau', (s.aufbau || {}).vorlage || '', (v) => edAendern((x) => { x.aufbau = Object.assign({}, x.aufbau || {}); if (v) x.aufbau.vorlage = v; else delete x.aufbau.vorlage; if (!Object.keys(x.aufbau).length) delete x.aufbau; }, true),
+          { auswahl: [['', 'Kein Aufbau angegeben']].concat(UO.AUFBAU_VORLAGEN.map((x) => [x.id, x.text])) }),
+        feld('Hinweis zum Aufbau (ohne Namen)', 'ed-aufbau-text', (s.aufbau || {}).text || '', (v) => edAendern((x) => { x.aufbau = Object.assign({}, x.aufbau || {}); if (v) x.aufbau.text = v; else delete x.aufbau.text; if (!Object.keys(x.aufbau).length) delete x.aufbau; }))),
+      (s.aufbau && s.aufbau.vorlage) ? el('div', { class: 'pl-aufbau-inhalt' }, aufbauSkizze(s.aufbau.vorlage)) : null,
+      el('fieldset', { class: 'ed-karte', id: 'ed-braucht' }, el('legend', {}, 'Braucht etwas aus einer anderen Stunde'),
+        braucht.map((b, i) => el('div', { class: 'ed-reihe2' },
+          feld('Stunde', 'ed-braucht-st-' + i, b.stundeId, (v) => edAendern((x) => { x.braucht[i].stundeId = v; }, true),
+            { auswahl: reiheIds.map((id) => [id, ((r.stunden || []).indexOf(id) + 1) + '. ' + ((alleSt[id] || {}).titel || id)]).concat(reiheIds.includes(b.stundeId) ? [] : [[b.stundeId, b.stundeId + ' (nicht in der Reihe)']]) }),
+          feld('Was', 'ed-braucht-text-' + i, b.text || '', (v) => edAendern((x) => { x.braucht[i].text = v; })),
+          el('button', { type: 'button', class: 'knopf hell', id: 'ed-braucht-weg-' + i, onclick: () => edAendern((x) => { x.braucht.splice(i, 1); if (!x.braucht.length) delete x.braucht; }, true) }, 'Entfernen'))),
+        reiheIds.length ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-braucht-plus', onclick: () => edAendern((x) => {
+          const idx = (r.stunden || []).indexOf(ed.sid), vorher = idx > 0 ? r.stunden[idx - 1] : reiheIds[0];
+          x.braucht = (x.braucht || []).concat([{ stundeId: vorher, text: '' }]); }, true) }, '+ Abhängigkeit') : null,
+        el('p', { class: 'klein' }, 'Beispiel: Stunde am Mittwoch sammelt einen Bogen ein, diese Stunde gibt Rückmeldung dazu. Die andere Stunde zeigt den Hinweis dann auch.')),
+      el('fieldset', { class: 'ed-karte', id: 'ed-bewertung' }, el('legend', {}, 'Bewertung (Skala ' + UO.SKALA.join(' ') + ')'),
+        feld('Termin der Leistung', 'ed-bew-termin', bew.terminId || '', (v) => edAendern((x) => { x.bewertung = Object.assign({ kriterien: [] }, x.bewertung || {}); if (v) x.bewertung.terminId = v; else delete x.bewertung.terminId; }, true),
+          { auswahl: [['', 'Kein Termin']].concat(termine.map(([id, t]) => [id, UO.datumDe(t.datum) + ' · ' + (t.titel || id) + (UO.leistungsart(t) ? ' (' + UO.leistungsartText(UO.leistungsart(t)) + ')' : '')])) }),
+        feld('Kriterien (eine Zeile je Kriterium)', 'ed-bew-kriterien', text(bew.kriterien),
+          (v) => edAendern((x) => { x.bewertung = Object.assign({}, x.bewertung || {}); x.bewertung.kriterien = UO.zeilenZuEintraegen(v, x.bewertung.kriterien, 'k'); }), { mehrzeilig: true, zeilen: 3 }),
+        el('p', { class: 'klein' }, 'Ohne Kriterien wird die Bewertung beim Speichern entfernt. Schülernamen und Noten speichert die App nicht.')));
+    return block;
   }
 
   // ---- Unterthemen und Leitfragen (Paket 4a) ------------------------------------------
@@ -2237,6 +2317,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     if (!u.gestartet) {
       wurzel.append(el('div', { class: 'hinweis ok' }, el('label', {}, tx('Heute dran laut Lauf: ', 'Next lesson in this unit: '), stundenWahl),
         el('span', { class: 'klein' }, tx(' Mit "Stunde starten" legt die App den Eintrag im Logbuch an, setzt den Lauf auf laufend und schickt die Folie an die Tafel.', ' "Start lesson" creates the log entry, sets the unit to running and sends the slide to the board.'))));
+      const pl = planungBereich({ f: u.f, reiheId: u.reiheId, sid: u.sid, s: roh, lauf: Object.assign({}, lauf, { id: u.laufId }), sp, kurz: true });
+      wurzel.append(el('div', { class: 'pl un-pl' }, pl, positionBereich(u.f, u.laufId, null, sp)));
     }
 
     // Tafel-Leiste
@@ -2529,6 +2611,10 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const inhalt = [el('span', { class: 'wann' }, tag, quelle ? el('span', { class: t.log ? 'gelaufen' : '' }, ' · ' + quelle) : null)];
     if (thema || k.lauf) inhalt.push(el('span', { class: 'thema' + (thema ? '' : ' ohne') }, thema || 'Thema noch nicht geplant'));
     if (gross && t.stunde && t.stunde.tagesziel) inhalt.push(el('span', { class: 'ziel' }, t.stunde.tagesziel));
+    if (gross && t.stunde && k.lauf && t.datum >= heute) {
+      const vb = UO.vorbereitungStand((S.stunden[k.g.f + '/' + k.lauf.d.reiheId] || {})[t.stunde.id], k.lauf.d, t.stunde.id);
+      if (vb.gesamt) inhalt.push(el('span', { class: 'vb' + (vb.fertig < vb.gesamt ? ' offen' : '') }, 'Vor der Stunde: ' + vb.fertig + ' von ' + vb.gesamt + ' erledigt'));
+    }
     const cls = 'std' + (gross ? ' haupt' : '') + (t.datum === heute ? ' heute' : '');
     const logbar = k.lauf && k.stand && t.datum <= heute;
     if (!t.stunde && !logbar) return el('div', { class: cls }, inhalt);
@@ -2581,6 +2667,14 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 
     const fr = fristListe.find((x) => x.art === 'termin' && x.fach === g.f && x.lerngruppeId === g.id);
     if (fr) sp.append(el('section', {}, el('span', { class: 'lab' }, 'Nächste Frist'), el('span', {}, fr.titel + ' ' + resttage(fr.tage))));
+    // Paket 15: kleine Noten im laufenden Halbjahr, Termine der Gruppe
+    const ereig = (S.kalender[g.d.schuljahr] || {}).ereignisse || [];
+    const tl = Object.entries(S.termine[g.f] || {}).map(([id, d]) => ({ fach: g.f, id, d }));
+    const hj = UO.halbjahrVon(ref, ereig, g.d.jahrgang);
+    const kn = UO.kleineNoten(tl, g.id, g.d, hj, ereig, g.d.schuljahr);
+    const knText = kn.soll !== null ? 'Kleine Noten ' + kn.ist + ' von ' + kn.soll + ' im ' + hj + '. Halbjahr' : kn.ist ? 'Kleine Noten im ' + hj + '. Halbjahr: ' + kn.ist : '';
+    sp.append(el('section', { class: 'sp-leist' }, knText ? el('span', { class: kn.soll !== null && kn.ist < kn.soll ? 'sp-fehlt' : '' , id: 'kn-' + g.f + '-' + g.id }, knText) : null,
+      el('button', { type: 'button', class: 'link', id: 'termine-' + g.f + '-' + g.id, onclick: () => termineDialog(g.f, g.id) }, 'Termine und Leistungen')));
     return sp;
   }
 
@@ -2673,7 +2767,12 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
         return [v, n ? tx('lief schon mit ', 'already taught with ') + n : ''].filter(Boolean).join(' · ');
       } }));
     }
+    if (s) {
+      const pl = planungBereich({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, lauf: Object.assign({}, (S.laeufe[k.g.f] || {})[k.lauf.id] || k.lauf.d, { id: k.lauf.id }), sp });
+      if (pl.length) d.append(el('div', { class: 'pl' }, pl));
+    }
     if (t.datum <= HEUTE() && k.stand) d.append(logbuchBereich(k, t, zu));
+    if (s || k.lauf) d.append(el('div', { class: 'pl pl-unten' }, s ? historieBereich(k.g.f, k.lauf.d.reiheId, t.stunde.id, s, sp) : null, k.lauf && k.stand ? positionBereich(k.g.f, k.lauf.id, t.stunde && t.stunde.id, sp) : null));
     d.append(el('div', { class: 'sd-fuss' },
       s && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
       s ? el('button', { type: 'button', class: 'knopf hell', id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, tx('Bearbeiten', 'Edit')) : null,
@@ -2683,16 +2782,252 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
 
+  // ---- Paket 15: Planung rund um die Stunde ------------------------------------------
+  // Liest ein Dokument, ändert es mit fn und schreibt es zurück. fn(alt) liefert das neue Dokument oder null (nichts schreiben).
+  function docAendern(pfad, fn, meldung) {
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc(pfad);
+        const snap = await ref.get();
+        const neu = fn(snap.exists ? kopie(snap.data()) : null);
+        if (!neu) return;
+        await ref.set(neu);
+        status(meldung || 'Gespeichert');
+      } catch (e) { status('Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'); }
+    });
+    return schreibKette;
+  }
+  const laufPfad = (f, laufId) => 'faecher/' + f + '/laeufe/' + laufId;
+  const terminPfad = (f, id) => 'faecher/' + f + '/termine/' + id;
+  function setzeVorbereitet(f, laufId, sid, vid, an) {
+    const l = (S.laeufe[f] || {})[laufId];
+    if (l) S.laeufe[f][laufId] = Object.assign(UO.setzeVorbereitet(l, sid, vid, an), { id: laufId });   // sofort sichtbar
+    return docAendern(laufPfad(f, laufId), (alt) => alt ? UO.setzeVorbereitet(alt, sid, vid, an) : null, 'Vorbereitung gespeichert');
+  }
+  function setzePosition(f, laufId, sid, phaseId) {
+    return docAendern(laufPfad(f, laufId), (alt) => {
+      if (!alt) return null;
+      alt.position = phaseId ? { stundeId: sid, phaseId } : { stundeId: sid };
+      return alt;
+    }, 'Stelle im Lauf gespeichert');
+  }
+
+  // Aufbauskizze als SVG, ohne Namen. Oben die Tafel.
+  function aufbauSkizze(vorlage, sp) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const s = (tag, a) => { const e = document.createElementNS(ns, tag); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    const svg = s('svg', { viewBox: '0 0 240 150', class: 'aufbau-svg', role: 'img', 'aria-label': (UO.AUFBAU_VORLAGEN.find((x) => x.id === vorlage) || {})[sp === 'en' ? 'en' : 'text'] || '' });
+    svg.append(s('rect', { x: 70, y: 4, width: 100, height: 8, rx: 2, class: 'ab-tafel' }));
+    const tisch = (x, y, w, h) => svg.append(s('rect', { x, y, width: w, height: h, rx: 2, class: 'ab-tisch' }));
+    const stuhl = (x, y) => svg.append(s('circle', { cx: x, cy: y, r: 4.2, class: 'ab-stuhl' }));
+    if (vorlage === 'reihen') for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { tisch(22 + c * 52, 30 + r * 29, 40, 11); stuhl(32 + c * 52, 47 + r * 29); stuhl(52 + c * 52, 47 + r * 29); }
+    else if (vorlage === 'u-form') {
+      for (let i = 0; i < 4; i++) { tisch(20, 30 + i * 28, 14, 24); stuhl(42, 42 + i * 28); tisch(206, 30 + i * 28, 14, 24); stuhl(198, 42 + i * 28); }
+      for (let i = 0; i < 5; i++) { tisch(40 + i * 33, 130, 28, 14); stuhl(54 + i * 33, 122); }
+    } else if (vorlage === 'gruppen4' || vorlage === 'gruppen6') {
+      const sechs = vorlage === 'gruppen6';
+      [[30, 34], [100, 34], [170, 34], [30, 96], [100, 96], [170, 96]].forEach(([x, y]) => {
+        tisch(x, y, 40, sechs ? 30 : 24);
+        const h = sechs ? 30 : 24;
+        [x + 10, x + 30].forEach((cx) => { stuhl(cx, y - 6); stuhl(cx, y + h + 6); });
+        if (sechs) { stuhl(x - 6, y + 15); stuhl(x + 46, y + 15); }
+      });
+    } else if (vorlage === 'kreis' || vorlage === 'fishbowl') {
+      const ring = (r, n) => { for (let i = 0; i < n; i++) { const w = (i / n) * Math.PI * 2; stuhl(120 + r * 1.35 * Math.cos(w), 82 + r * Math.sin(w)); } };
+      if (vorlage === 'kreis') ring(52, 18); else { ring(26, 7); ring(56, 16); }
+    } else if (vorlage === 'stationen') {
+      [[24, 30], [96, 30], [168, 30], [24, 104], [96, 104], [168, 104]].forEach(([x, y], i) => {
+        tisch(x, y, 48, 22);
+        const t = s('text', { x: x + 24, y: y + 15, 'text-anchor': 'middle', class: 'ab-nr' }); t.textContent = String(i + 1); svg.append(t);
+      });
+    }
+    return svg;
+  }
+
+  // Vorbereitung, Aufbau, Abhängigkeiten, Bewertung einer Stunde. o = { f, reiheId, sid, s, lauf, sp, kurz }
+  function planungBereich(o) {
+    const tx = tr(o.sp), s = o.s || {}, out = [];
+    const reihe = (S.reihen[o.f] || {})[o.reiheId] || {}, stunden = S.stunden[o.f + '/' + o.reiheId] || {};
+    // Vorbereitung
+    const vb = UO.vorbereitungStand(s, o.lauf, o.sid);
+    if (vb.gesamt) out.push(el('section', { class: 'pl-block', id: 'pl-vorbereitung' },
+      el('h3', {}, tx('Vor der Stunde', 'Before the lesson'), el('small', {}, ' ' + vb.fertig + tx(' von ', ' of ') + vb.gesamt + tx(' erledigt', ' done'))),
+      el('ul', { class: 'pl-haken' }, vb.liste.map((x) => el('li', {}, o.lauf
+        ? el('label', {}, el('input', { type: 'checkbox', id: 'pl-vb-' + x.id, checked: x.erledigt ? true : null, onchange: (e) => { setzeVorbereitet(o.f, o.lauf.id, o.sid, x.id, e.target.checked); planRender(); } }), el('span', {}, x.text))
+        : el('span', {}, '• ' + x.text))))));
+    // Aufbau
+    if (s.aufbau && (s.aufbau.vorlage || s.aufbau.text)) {
+      const v = UO.AUFBAU_VORLAGEN.find((x) => x.id === s.aufbau.vorlage);
+      out.push(el('section', { class: 'pl-block pl-aufbau', id: 'pl-aufbau' }, el('h3', {}, tx('Aufbau', 'Room set-up'), v ? el('small', {}, ' ' + (o.sp === 'en' ? v.en : v.text)) : null),
+        el('div', { class: 'pl-aufbau-inhalt' }, v ? aufbauSkizze(v.id, o.sp) : null, s.aufbau.text ? el('p', {}, s.aufbau.text) : null)));
+    }
+    // Abhängigkeiten
+    const ab = UO.abhaengigkeiten(reihe, stunden, o.sid);
+    if (ab.braucht.length || ab.fuer.length) {
+      const nr = (id) => { const i = (reihe.stunden || []).indexOf(id); return i >= 0 ? (i + 1) + '. ' : ''; };
+      const problem = { 'fehlt': tx('Stunde fehlt', 'lesson missing'), 'nicht in der Reihe': tx('nicht in der Reihe', 'not in this unit'), 'liegt nicht davor': tx('liegt nicht davor', 'does not come before') };
+      out.push(el('section', { class: 'pl-block', id: 'pl-abh' }, el('h3', {}, tx('Hängt zusammen mit', 'Linked lessons')),
+        el('ul', { class: 'pl-liste' },
+          ab.braucht.map((b) => el('li', {}, el('b', {}, tx('Braucht aus ', 'Needs from ') + nr(b.stundeId) + b.titel + ': '), b.text || '', b.problem ? el('span', { class: 'pl-warn' }, ' ' + problem[b.problem]) : null)),
+          ab.fuer.map((b) => el('li', {}, el('b', {}, tx('Wird gebraucht in ', 'Needed in ') + nr(b.stundeId) + b.titel + ': '), b.text || '')))));
+    }
+    // Bewertung
+    if (s.bewertung && Array.isArray(s.bewertung.kriterien) && s.bewertung.kriterien.length && !o.kurz) {
+      const t = s.bewertung.terminId ? (S.termine[o.f] || {})[s.bewertung.terminId] : null;
+      out.push(el('section', { class: 'pl-block', id: 'pl-bewertung' },
+        el('h3', {}, tx('Bewertung', 'Assessment'), t ? el('small', {}, ' ' + t.titel + ', ' + UO.datumDe(t.datum)) : s.bewertung.terminId ? el('small', { class: 'pl-warn' }, tx(' Termin fehlt', ' date missing')) : null),
+        el('table', { class: 'pl-bew' }, el('thead', {}, el('tr', {}, el('th', {}, tx('Kriterium', 'Criterion')), UO.SKALA.map((x) => el('th', { scope: 'col' }, x)))),
+          el('tbody', {}, s.bewertung.kriterien.map((k) => el('tr', {}, el('td', {}, k.text), UO.SKALA.map(() => el('td', { class: 'pl-feld' }))))))));
+    }
+    return out;
+  }
+
+  // Historie einer Stunde aus den gesicherten Fassungen.
+  function historieBereich(f, reiheId, sid, s, sp) {
+    const tx = tr(sp);
+    const pfad = stPfad(f, reiheId, sid) + '/fassungen';
+    // Der Dialog wird nicht neu gezeichnet: neue Fassungen ersetzen nur diesen Block, offen bleibt offen.
+    if (db) sub('fa/' + pfad, db.collection(pfad), (snap) => {
+      S.fassungen[pfad] = snap.docs.map(daten);
+      const alt = document.getElementById('pl-historie');
+      if (alt && alt.dataset.pfad === pfad) { const n = historieBereich(f, reiheId, sid, (S.stunden[f + '/' + reiheId] || {})[sid] || s, sp); n.open = alt.open; alt.replaceWith(n); }
+      if (ansicht === 'editor') planRender();
+    });
+    const liste = UO.stundenHistorie(S.fassungen[pfad] || [], ohneId(s));
+    return el('details', { class: 'pl-block pl-hist', id: 'pl-historie', 'data-pfad': pfad },
+      el('summary', {}, tx('Änderungen an dieser Stunde', 'Changes to this lesson') + ' (' + liste.length + ')'),
+      liste.length ? el('ol', {}, liste.slice(0, 20).map((h) => el('li', {},
+        el('b', {}, h.wann ? new Date(h.wann).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : h.id), el('small', {}, ' · ' + (h.grund || '')),
+        el('div', {}, h.aenderungen.length ? h.aenderungen.join('; ') : tx('keine inhaltliche Änderung', 'no change in content')))))
+        : el('p', { class: 'klein' }, tx('Noch keine Änderungen gesichert. Beim Speichern im Editor legt die App die vorige Fassung ab.', 'No saved changes yet. The editor keeps the previous version on every save.')));
+  }
+
+  // Stelle im Lauf korrigieren: Stunde und Phase wählen, speichern.
+  function positionBereich(f, laufId, vorschlagSid, sp) {
+    const tx = tr(sp), lauf = (S.laeufe[f] || {})[laufId];
+    if (!lauf) return null;
+    const reihe = (S.reihen[f] || {})[lauf.reiheId] || {}, st = S.stunden[f + '/' + lauf.reiheId] || {};
+    const liste = UO.lernweg(reihe, st).unterthemen.flatMap((x) => x.stunden.map((s) => s.id));
+    const pos = lauf.position || {};
+    let sid = vorschlagSid && liste.includes(vorschlagSid) ? vorschlagSid : pos.stundeId || liste[0];
+    const phasenWahl = el('select', { id: 'pos-phase', 'aria-label': tx('Phase', 'Phase') });
+    const fuelle = () => {
+      phasenWahl.replaceChildren(el('option', { value: '' }, tx('Anfang der Stunde', 'Start of lesson')),
+        ((st[sid] || {}).phasen || []).filter((p) => p && p.id).map((p, i) => el('option', { value: p.id, selected: sid === pos.stundeId && p.id === pos.phaseId ? true : null }, (i + 1) + '. ' + (UO.phasenTyp(p, sp) || p.titel || p.id))));
+    };
+    fuelle();
+    const stWahl = el('select', { id: 'pos-stunde', 'aria-label': tx('Stunde', 'Lesson'), onchange: (e) => { sid = e.target.value; fuelle(); } },
+      liste.map((id, i) => el('option', { value: id, selected: id === sid ? true : null }, (i + 1) + '. ' + ((st[id] || {}).titel || id))));
+    const meld = el('span', { class: 'klein', role: 'status', id: 'pos-meld' });
+    const jetzt = pos.stundeId ? (liste.indexOf(pos.stundeId) + 1) + '. ' + ((st[pos.stundeId] || {}).titel || pos.stundeId) : tx('noch keine', 'none yet');
+    return el('details', { class: 'pl-block pl-pos', id: 'pl-position' },
+      el('summary', {}, tx('Stelle im Lauf: ', 'Position in this unit: ') + jetzt),
+      el('p', { class: 'klein' }, tx('Hier korrigierst du, wo es beim nächsten Unterrichten weitergeht. Logbuch und Haken bleiben unverändert.', 'Correct where the next lesson continues. Log and ticks stay unchanged.')),
+      el('div', { class: 'zeile' }, stWahl, phasenWahl,
+        el('button', { type: 'button', class: 'knopf', id: 'pos-speichern', onclick: async () => { await setzePosition(f, laufId, stWahl.value, phasenWahl.value || null); meld.textContent = tx('Gespeichert.', 'Saved.'); } }, tx('Stelle speichern', 'Save position')), meld));
+  }
+
+  // Termine und Leistungen ----------------------------------------------------------------
+  const TERMIN_TYP_TEXT = { klausur: 'Klausur', abgabe: 'Abgabe', rueckgabe: 'Rückgabe', sonstiges: 'Sonstiges' };
+  function terminDialog(f, id, lgId) {
+    const alt = document.getElementById('termin-dialog'); if (alt) alt.remove();
+    const t0 = id ? kopie(ohneId((S.termine[f] || {})[id] || {})) : { schemaVersion: 2, lerngruppeId: lgId, typ: 'sonstiges', datum: HEUTE(), titel: '' };
+    const t = t0;
+    const zu = () => { d.close(); d.remove(); };
+    const d = el('dialog', { id: 'termin-dialog', class: 'neu-dlg', 'aria-labelledby': 'td-titel', onclose: () => d.remove() });
+    const inp = (lab, key, typ, extra) => { const e = el('input', Object.assign({ id: 'td-' + key, type: typ || 'text', value: t[key] === undefined ? '' : String(t[key]) }, extra || {})); return [el('label', {}, lab, e), e]; };
+    const [lTitel, iTitel] = inp('Titel', 'titel');
+    const [lDatum, iDatum] = inp('Datum (von)', 'datum', 'date');
+    const [lBis, iBis] = inp('Bis (optional, für Zeiträume wie Projekte)', 'bis', 'date');
+    const typ = el('select', { id: 'td-typ' }, UO.TERMINTYPEN.map((x) => el('option', { value: x, selected: x === t.typ ? true : null }, TERMIN_TYP_TEXT[x] || x)));
+    const la = el('select', { id: 'td-leistungsart' }, el('option', { value: '' }, 'Keine Leistung'), UO.LEISTUNGSARTEN.map((x) => el('option', { value: x.id, selected: x.id === t.leistungsart ? true : null }, x.text)));
+    const hj = el('select', { id: 'td-halbjahr' }, el('option', { value: '' }, 'Aus dem Datum'), el('option', { value: '1', selected: t.halbjahr === 1 ? true : null }, '1. Halbjahr'), el('option', { value: '2', selected: t.halbjahr === 2 ? true : null }, '2. Halbjahr'));
+    const [lZur, iZur] = inp('Zurückgegeben am', 'zurueckgegeben', 'date');
+    const noten = el('input', { type: 'checkbox', id: 'td-noten', checked: t.notenEingetragen ? true : null });
+    const ereig = ((S.kalender[UO.schuljahrVon(t.datum || HEUTE())] || {}).ereignisse) || [];
+    const lg = (S.lerngruppen[f] || {})[t.lerngruppeId] || {};
+    const infoBox = el('p', { class: 'klein', id: 'td-info' });
+    const info = () => {
+      const probe = Object.assign({}, t, { datum: iDatum.value, bis: iBis.value || undefined, leistungsart: la.value || undefined, typ: typ.value, zurueckgegeben: iZur.value || undefined, halbjahr: hj.value ? Number(hj.value) : undefined });
+      const fr = UO.leistungsFristen(probe, ereig);
+      infoBox.textContent = fr ? (UO.halbjahrVon(probe, ereig, lg.jahrgang) + '. Halbjahr. Korrektur zurück bis ' + UO.datumDe(fr.korrektur) + ' (zwei Wochen, Ferien zählen nicht). Noten eintragen bis ' + UO.datumDe(fr.noten) + '.') : 'Ohne Leistungsart gibt es keine Fristen für Korrektur und Noten.';
+    };
+    [iDatum, iBis, la, typ, iZur, hj].forEach((e) => e.addEventListener('change', info));
+    info();
+    const meld = el('span', { class: 'klein', role: 'status', id: 'td-meld' });
+    const ok = el('button', { type: 'button', class: 'knopf', id: 'td-speichern', onclick: async () => {
+      const n = Object.assign({}, t, { schemaVersion: 2, titel: iTitel.value.trim(), datum: iDatum.value, typ: typ.value });
+      const setz = (k, v) => { if (v === '' || v === undefined || v === null || v === false) delete n[k]; else n[k] = v; };
+      setz('bis', iBis.value); setz('leistungsart', la.value); setz('halbjahr', hj.value ? Number(hj.value) : ''); setz('zurueckgegeben', iZur.value); setz('notenEingetragen', noten.checked);
+      const fehler = UO.pruefeTermin(n, { fach: f }).filter((m) => m.level === 'fehler');
+      if (fehler.length) { meld.textContent = fehler.map((m) => UO.pfadText(m.pfad) + ' ' + m.text).join('; '); return; }
+      const neueId = id || UO.reiheId(t.lerngruppeId + '-' + (n.titel || 'termin'), new Set(Object.keys(S.termine[f] || {})));
+      ok.disabled = true;
+      await docAendern(terminPfad(f, neueId), (vorher) => {
+        if (!vorher) return n;
+        const r = Object.assign(vorher, n);
+        ['bis', 'leistungsart', 'halbjahr', 'zurueckgegeben', 'notenEingetragen'].forEach((k) => { if (!(k in n)) delete r[k]; });
+        return r;
+      }, 'Termin gespeichert');
+      zu(); planRender();
+    } }, 'Speichern');
+    d.append(el('div', { class: 'neu-inhalt' },
+      el('h2', { id: 'td-titel' }, id ? 'Termin bearbeiten' : 'Neuer Termin'),
+      el('p', { class: 'klein' }, (UO.kursName(lg) || t.lerngruppeId) + '. Keine Schülerdaten: nur Termin, Art und Fristen.'),
+      lTitel, el('div', { class: 'zeile' }, lDatum, lBis),
+      el('div', { class: 'zeile' }, el('label', {}, 'Typ', typ), el('label', {}, 'Leistungsart', la), el('label', {}, 'Halbjahr', hj)),
+      el('div', { class: 'zeile' }, lZur, el('label', { class: 'td-haken' }, noten, el('span', {}, 'Noten eingetragen'))),
+      infoBox,
+      el('div', { class: 'zeile' }, ok, el('button', { type: 'button', class: 'knopf hell', id: 'td-abbrechen', onclick: zu }, 'Abbrechen'), meld)));
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+  // Alle Termine einer Lerngruppe mit Leistungsstand je Halbjahr.
+  function termineDialog(f, lgId) {
+    const alt = document.getElementById('termine-dialog'); if (alt) alt.remove();
+    const zu = () => { d.close(); d.remove(); };
+    const lg = (S.lerngruppen[f] || {})[lgId] || {};
+    const jahr = lg.schuljahr || UO.schuljahrVon(HEUTE());
+    const ereig = (S.kalender[jahr] || {}).ereignisse || [];
+    const alle = Object.entries(S.termine[f] || {}).map(([id, d]) => ({ fach: f, id, d })).filter((x) => x.d.lerngruppeId === lgId).sort((a, b) => String(a.d.datum).localeCompare(String(b.d.datum)));
+    const d = el('dialog', { id: 'termine-dialog', class: 'sd', style: fachStil(f), 'aria-labelledby': 'tl-titel', onclose: () => d.remove() });
+    d.append(el('div', { class: 'sd-kopf' }, el('div', {}, el('small', {}, (S.faecher[f] || {}).name || f), el('h2', { id: 'tl-titel' }, 'Termine und Leistungen: ' + (UO.kursName(lg) || lgId))),
+      el('button', { type: 'button', class: 'pfeil', id: 'tl-zu', 'aria-label': 'Schließen', onclick: zu }, '✕')));
+    const stand = [1, 2].map((h) => { const k = UO.kleineNoten(alle, lgId, lg, h, ereig, jahr); return el('li', {}, h + '. Halbjahr: kleine Noten ' + k.ist + (k.soll !== null ? ' von ' + k.soll : '')); });
+    const soll = el('input', { type: 'number', min: 0, max: 20, id: 'tl-soll', value: Number.isInteger(lg.kleineNotenSoll) ? String(lg.kleineNotenSoll) : '', 'aria-label': 'Kleine Noten je Halbjahr' });
+    const sollMeld = el('span', { class: 'klein', role: 'status', id: 'tl-soll-meld' });
+    d.append(el('ul', { class: 'tl-stand' }, stand),
+      el('div', { class: 'tl-soll' }, el('label', {}, 'Kleine Noten je Halbjahr (Soll) ', soll),
+        el('button', { type: 'button', class: 'knopf hell', id: 'tl-soll-speichern', onclick: async () => {
+          const v = soll.value === '' ? null : Number(soll.value);
+          if (v !== null && (!Number.isInteger(v) || v < 0)) { sollMeld.textContent = 'Bitte eine ganze Zahl.'; return; }
+          await docAendern('faecher/' + f + '/lerngruppen/' + lgId, (alt) => { if (!alt) return null; if (v === null) delete alt.kleineNotenSoll; else alt.kleineNotenSoll = v; return alt; }, 'Soll gespeichert');
+          sollMeld.textContent = 'Gespeichert.';
+        } }, 'Speichern'), sollMeld));
+    d.append(el('ul', { class: 'tl-liste' }, alle.map((x) => {
+      const t = x.d, art = UO.leistungsart(t), fr = UO.leistungsFristen(t, ereig);
+      const zeile = [UO.datumDe(t.datum) + (t.bis ? ' bis ' + UO.datumDe(t.bis) : ''), TERMIN_TYP_TEXT[t.typ] || t.typ, art ? UO.leistungsartText(art) + ', ' + UO.halbjahrVon(t, ereig, lg.jahrgang) + '. Hj.' : null].filter(Boolean).join(' · ');
+      const fz = fr && fr.basis < HEUTE() ? [fr.zurueck ? 'zurückgegeben ' + UO.datumDe(fr.zurueck) : 'Korrektur bis ' + UO.datumDe(fr.korrektur), fr.notenErledigt ? 'Noten eingetragen' : 'Noten bis ' + UO.datumDe(fr.noten)].join(' · ') : '';
+      return el('li', {}, el('div', {}, el('b', {}, t.titel || x.id), el('small', {}, zeile), fz ? el('small', {}, fz) : null),
+        el('button', { type: 'button', class: 'knopf hell', id: 'tl-' + x.id, onclick: () => { zu(); terminDialog(f, x.id); } }, 'Bearbeiten'));
+    })));
+    d.append(el('div', { class: 'sd-fuss' }, el('button', { type: 'button', class: 'knopf', id: 'tl-neu', onclick: () => { zu(); terminDialog(f, null, lgId); } }, 'Neuer Termin')));
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
   function fristenSpalte(fl) {
     const box = el('aside', { class: 'fr', 'aria-labelledby': 'fr-titel' }, el('h3', { id: 'fr-titel' }, 'Fristen'));
-    if (!fl.length) { box.append(el('div', { class: 'leer' }, 'Keine Fristen. Klausuren und Rückgaben trägt das Fachprojekt als Termine ein.')); return box; }
-    box.append(el('ul', {}, fl.map((x) => {
+    if (!fl.length) { box.append(el('div', { class: 'leer' }, 'Keine Fristen. Klausuren und Rückgaben trägt das Fachprojekt als Termine ein, oder du legst sie über "Termine" an einer Lerngruppe an.')); return box; }
+    box.append(el('ul', {}, fl.map((x, i) => {
       const lg = x.lerngruppeId ? UO.kursName((S.lerngruppen[x.fach] || {})[x.lerngruppeId] || {}) || x.lerngruppeId : null;
       const wt = langDatum(x.datum, { weekday: 'short' }).replace('.', '');
-      return el('li', { style: x.fach ? fachStil(x.fach) : null },
-        el('span', { class: 'zahl' }, String(x.tage), el('small', {}, x.tage === 1 ? 'Tag' : 'Tage')),
+      const ueber = x.tage < 0;
+      const inhalt = [el('span', { class: 'zahl' }, String(Math.abs(x.tage)), el('small', {}, ueber ? 'überfällig' : x.tage === 1 ? 'Tag' : 'Tage')),
         el('span', { class: 'was' }, el('b', {}, x.titel),
-          el('small', {}, (lg ? lg + ' · ' : '') + wt + ' ' + kurz(x.datum) + (x.bis ? ' bis ' + kurz(x.bis) : ''))));
+          el('small', {}, (lg ? lg + ' · ' : '') + wt + ' ' + kurz(x.datum) + (x.bis ? ' bis ' + kurz(x.bis) : '')))];
+      return el('li', { style: x.fach ? fachStil(x.fach) : null, class: ueber ? 'ueber' : null },
+        x.id && x.fach ? el('button', { type: 'button', class: 'fr-knopf', id: 'fr-' + i, 'aria-label': x.titel + ', bearbeiten', onclick: () => terminDialog(x.fach, x.id) }, inhalt) : inhalt);
     })));
     return box;
   }
@@ -2731,7 +3066,8 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 
     const termine = [];
     Object.keys(S.termine).forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => termine.push({ fach: f, id, d })));
-    const fl = UO.fristen(termine, (S.kalender[jahr] || {}).ereignisse || [], heute);
+    const ereig = (S.kalender[jahr] || {}).ereignisse || [];
+    const fl = UO.fristen(termine, ereig, heute).concat(UO.leistungsFristListe(termine, ereig, heute)).sort((a, b) => a.datum.localeCompare(b.datum));
 
     // Reihenfolge: wer als Nächstes dran ist, steht vorne.
     const karten = gruppen.map((g) => kartenDaten(g, heute, ref, woche)).sort((a, b) => a.sortKey.localeCompare(b.sortKey));

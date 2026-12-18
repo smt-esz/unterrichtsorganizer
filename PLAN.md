@@ -4,11 +4,11 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 13.12.2026, nach Paket 13 (Unterricht auf einen Blick).
+Stand: 18.12.2026, nach Paket 15 (Planung: Termine, Aufgaben vor der Stunde, Abhängigkeiten, Bewertung, Historie).
 
-Die Unterrichtsansicht, der Stundendialog mit den Phasenkarten, die Tafel und ihre Hinweise folgen jetzt der Sprache des Fachs: Englisch ist dort ganz englisch. Jede Stunde beginnt mit einer Startfolie (Einheit, Thema, Frage der Stunde, Tagesziel, Stelle in der Reihe). Die übrigen Folien zeigen Ziel und Frage nicht mehr. Die Fußzeile hat links Einheit und Unterthema, rechts Thema oder Frage der Stunde (in der Unterrichtsansicht umschaltbar) und den Ring, der jetzt nach Stunden zählt. Der Erwartungshorizont steht in einer Zeile, ausklappbar, mit optionaler Kurzfassung. Der Hinweis "Eine Stunde läuft" hat oben einen Knopf "Stunde schließen". Geprüft in Chromium mit den echten Englischdaten (s08, s07) gegen eine Attrappe, nicht an der Tafel, nicht in der echten App.
+Termine haben jetzt Zeitraum, Leistungsart und Halbjahr. Die Fristen "Korrektur zurück" (zwei Wochen, Ferien zählen nicht) und "Noten eintragen" (eine Woche nach der Rückgabe) stehen im Dashboard, auch überfällig, und verschwinden mit den Haken im Termin. Jede Karte zeigt "Kleine Noten 1 von 3 im 1. Halbjahr" und öffnet "Termine und Leistungen". Stunden können Aufgaben vor der Stunde (mit Haken im Lauf), einen Aufbau aus Vorlagen, Abhängigkeiten zu anderen Stunden und Bewertungskriterien mit Skala ++ bis / tragen. Der Stundendialog zeigt das alles, dazu die Änderungshistorie und "Stelle im Lauf" zum Korrigieren. Geprüft in Chromium mit den echten Englischdaten gegen eine Attrappe, nicht in der echten App.
 
-Davor (Paket 5c, 5b, 7, 4b, 5, 4a, 6): Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Davor (Paket 13, 5c, 5b, 7, 4b, 5, 4a, 6): Unterricht auf einen Blick, Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
@@ -28,6 +28,20 @@ Abnahme:
 - Englisch s08 lässt sich mit einer TPS-Folie statt drei Aufträgen zeigen, Minuten je Schritt an der Tafel
 - Alte Stunden zeigen dasselbe wie vorher (Test mit echten Daten)
 - Tests in `test/core.test.mjs`, Oberflächentest, `node test/echt-englisch.mjs .daten/store.json`, Kontrast 7:1
+
+## Paket 15: Planung rund um die Stunde
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Auf Leonarts Wunsch vor Paket 14 gezogen.
+
+- Deine Entscheidungen vom 18.12.2026: Korrektur zurück zwei Wochen nach der Leistung, Ferientage zählen nicht. Noten eintragen eine Woche nach der Rückgabe. Englisch LK 11 braucht 3 kleine Noten je Halbjahr. Aufbau aus Vorlagen.
+- Termine: im Dashboard an jeder Karte "Termine und Leistungen". Dort das Soll der kleinen Noten (bitte einmal 3 eintragen, steht noch nicht in der Datenbank), alle Termine, "Neuer Termin" und "Bearbeiten" mit Bis, Leistungsart, Halbjahr, "Zurückgegeben am" und "Noten eingetragen". Klausuren zählen ohne Eintrag als Leistungsart Klausur.
+- Fristen: "Korrektur zurück: Exam 1" und "Noten eintragen: Exam 1" stehen jetzt als überfällig da, weil im Termin noch keine Rückgabe steht. Ein Klick auf die Frist öffnet den Termin. Halbjahr: bis zum Notenschluss des Jahrgangs aus dem Schulkalender (Klasse 11: 22.01.2027).
+- Vor der Stunde: im Editor unter "Planung" eine Zeile je Aufgabe. Haken im Stundendialog und vor dem Start in der Unterrichtsansicht, die Karte zeigt "Vor der Stunde: 1 von 2 erledigt".
+- Aufbau: Reihen, U-Form, Gruppentische 4er und 6er, Stuhlkreis, Innen- und Außenkreis, Stationen, dazu ein Hinweis. Als Skizze ohne Namen.
+- Abhängigkeiten: "Braucht etwas aus einer anderen Stunde", beide Stunden zeigen den Hinweis, mit Warnung, wenn die Quelle nicht davor liegt. Übertrag nicht fertiger Aufträge gab es schon seit Paket 7 (offene Aufträge kommen in der nächsten Stunde vorn).
+- Bewertung: Termin wählen, Kriterien eintragen, der Dialog zeigt den Bogen mit ++ + o - -- /. Keine Namen, keine Noten.
+- Historie: "Änderungen an dieser Stunde" im Stundendialog, aus den gesicherten Fassungen des Editors, in Worten ("Phase Lead-in: Minuten 10 → 15").
+- Stelle im Lauf: im Stundendialog und vor dem Start in der Unterrichtsansicht Stunde und Phase wählen, "Stelle speichern".
 
 ## Paket 13: Unterricht auf einen Blick
 
@@ -124,7 +138,6 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
-| 15 | Planung: Termine, Aufgaben vor der Stunde, Abhängigkeiten, Bewertung, Historie | Punkte 8 bis 12 aus Leonarts Auftrag vom 13.12.2026, schließt das frühere Paket 3 ein. Termine mit Zeitraum (von, bis), Leistungsart (Klausur, kleine Note, Projekt) und Halbjahr, Anzeige "kleine Noten 2 von 3 im Halbjahr"; Korrektur zurück und Noten eintragen als Fristen (Regel vorher klären). Aufgaben der Lehrkraft vor der Stunde mit Erledigt-Haken, Aufbauskizze (Sitzordnung). Abhängigkeiten zwischen Stunden (Bogen Mittwoch wird Rückmeldung Donnerstag), Übertrag nicht fertiger Aufträge. Bewertungskriterien mit Skala ++ bis / an der Stunde, verknüpft mit dem Termin der kleinen Note. Änderungshistorie an der Stunde, Position im Lauf in der Oberfläche korrigierbar. Keine Schülerdaten. Vor jeder Formatänderung Folgen nennen. Abnahme je Punkt mit echten Englischdaten. | Opus 5.5 | vor der 1.0 | groß |
 | 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
@@ -133,13 +146,18 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Offene Fragen an Leonart
 
+- [ ] Paket 15 in der echten App ansehen: "Termine und Leistungen" an der Karte LK 11, dort das Soll 3 eintragen, Exam 1 "Zurückgegeben am" setzen (laut Termin "Exam 1 review" am 02.12.?), Socratic Seminar als kleine Note markieren. Dann im Editor bei einer Stunde "Planung" ausfüllen. Was fehlt?
+- [ ] Rückgabe-Termine: Soll ein Termin vom Typ Rückgabe (wie "Exam 1 review") die Klausur davor automatisch als zurückgegeben zählen? Gebaut ist: nur der Eintrag "Zurückgegeben am" zählt.
+- [ ] Projekte: zählen sie wie gebaut auch für die Fristen Korrektur und Noten?
+- [ ] Halbjahr: Grenze ist der Notenschluss des Jahrgangs (Klasse 11: 22.01.2027). Leistungen zwischen Notenschluss und Halbjahresende zählen fürs 2. Halbjahr. Passt das?
+- [ ] Bewertungsbogen: Reicht die Ansicht im Dialog, oder brauchst du ihn zum Drucken (PDF, mit leeren Namenszeilen)?
 - [ ] Paket 13 in der echten App ansehen (Englisch, Unterricht, Stunde s08): Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile. Was soll anders?
 - [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
 - [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
 - [ ] Fußzeile: Steht "Verortung in der Reihe" für Einheit und Unterthema links plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
 - [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
 - [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
-- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Für Paket 14 und 15 bitte ins Repo legen oder hier in den Chat kopieren.
+- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Für Paket 14 bitte ins Repo legen oder hier in den Chat kopieren.
 - [ ] Material: In den echten Daten ist `material` eine Liste von Texten, `handoff.md` beschreibt Objekte mit `materialId`. Welche Form soll gelten (Paket 14)?
 
 - [ ] Bild hochladen in der echten App ausprobieren (Editor, Folie "Bild"): Klappt das Hochladen, erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
@@ -183,6 +201,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 18.12.2026 · Paket 15: Planung. Termine mit Zeitraum, Leistungsart und Halbjahr, Fristen Korrektur zurück und Noten eintragen (auch überfällig), kleine Noten je Halbjahr mit Soll, Aufgaben vor der Stunde mit Haken im Lauf, Aufbau aus Vorlagen als Skizze, Abhängigkeiten zwischen Stunden, Bewertungskriterien mit Skala am Termin, Änderungshistorie im Stundendialog, Stelle im Lauf korrigierbar. Auf Leonarts Wunsch vor Paket 14
 - 13.12.2026 · Paket 13: Unterricht auf einen Blick. Sprache folgt dem Fach in Unterrichtsansicht, Dialog und Tafel, Erwartungshorizont einzeilig mit Kurzfassung, Startfolie je Stunde, Fußzeile neu (Einheit und Unterthema links, Thema oder Frage rechts umschaltbar, Ring nach Stunden, keine Pillen), "Stunde schließen" im Hinweis. Auftrag von Leonart im Chat, ersetzt Paket 3 als nächstes Paket
 - 13.12.2026 · Korrektur: App immer hell. Bei dunklem Design des Geräts war der Stunden-Dialog schwarz, Schließen-Kreuz und einige Knöpfe unsichtbar. Gemeldet von Leonart mit Bildschirmfoto
 - 13.12.2026 · Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bildfolie mit Hochladen und Vollbild. Auf Leonarts Wunsch im selben Chat wie 5b
