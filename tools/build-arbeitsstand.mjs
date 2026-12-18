@@ -52,11 +52,50 @@ const PAKETE = abschnitte['Paketliste']
   .filter(z => z[0] !== 'Nr');
 for (const p of PAKETE) if (p.length !== 6) fehler(`Zeile der Paketliste hat ${p.length} statt 6 Spalten: ${p.join(' | ')}`);
 
-const DICH = liste(abschnitte['Offene Fragen an Leonart'])
-  .filter(z => !/^\[x\]/i.test(z))
-  .map(z => z.replace(/^\[ \]\s*/, ''));
+// Offene Fragen und Zum Ausprobieren: Gruppen nach "### Titel", Einträge "- [ ] Text". Abgehakte fallen weg.
+function gruppen(zeilen) {
+  const out = []; let g = null; const intro = [];
+  for (const z of zeilen) {
+    const m = z.match(/^### (.+)$/);
+    if (m) { g = [ohneMd(m[1].trim()), []]; out.push(g); continue; }
+    if (/^- /.test(z)) {
+      const t = z.slice(2).trim();
+      if (/^\[x\]/i.test(t)) continue;
+      if (!g) { g = ['Weitere', []]; out.push(g); }
+      g[1].push(ohneMd(t.replace(/^\[ \]\s*/, '')));
+      continue;
+    }
+    if (!g && z.trim()) intro.push(ohneMd(z.trim()));
+  }
+  return { gruppen: out.filter(x => x[1].length), intro: intro.join(' ') };
+}
+const FRAGEN = gruppen(abschnitte['Offene Fragen an Leonart']).gruppen;
 
-const ERL = liste(abschnitte['Erledigt']);
+// Was ein Paket gebaut hat ("## Paket 15: ..."), als Hilfe beim Ausprobieren
+const gebaut = {};
+for (const [titel, zeilen] of Object.entries(abschnitte)) {
+  const m = titel.match(/^Paket (\d+[a-z]?)\b/);
+  if (m) gebaut[m[1]] = liste(zeilen);
+}
+const AUS = abschnitte['Zum Ausprobieren'] ? gruppen(abschnitte['Zum Ausprobieren']) : { gruppen: [], intro: '' };
+const PROBE = AUS.gruppen.map(([titel, items]) => {
+  const nrn = (titel.match(/^Paket ([^:]+)/) || ['', ''])[1].match(/\d+[a-z]?/g) || [];
+  return [titel, items, nrn.flatMap(n => gebaut[n] || [])];
+});
+const PROBE_INTRO = AUS.intro;
+
+// Erledigt: "Datum · Titel. Rest" in drei Teile
+const ERL = liste(abschnitte['Erledigt']).map(e => {
+  const m = e.match(/^([\d.]+)\s*·\s*(.*)$/);
+  const datum = m ? m[1] : '', rest = m ? m[2] : e;
+  // Titel: erster Satz, wenn er kurz ist, sonst bis zum ersten Doppelpunkt oder Komma
+  const satz = rest.search(/\.(\s|$)/);
+  let ende = satz > 0 && satz <= 70 ? satz : -1;
+  for (const re of [/:\s/, /,\s/]) { if (ende >= 0) break; const d = rest.search(re); ende = d > 0 && d <= 70 ? d : -1; }
+  if (ende < 0) return [datum, rest, ''];
+  const titel = rest.slice(0, ende).trim(), mehr = rest.slice(ende + 1).trim();
+  return [datum, titel, mehr];
+});
 
 // Funktionskatalog: ### Titel, darunter Text
 const KAT = [];
@@ -73,7 +112,9 @@ const daten = [
   `const WERK=${j(WERK)};`,
   `const KAT=${j(KAT)};`,
   `const PAKETE=${j(PAKETE)};`,
-  `const DICH=${j(DICH)};`,
+  `const FRAGEN=${j(FRAGEN)};`,
+  `const PROBE=${j(PROBE)};`,
+  `const PROBE_INTRO=${j(PROBE_INTRO)};`,
   `const ERL=${j(ERL)};`,
   `const START=${j(START)};`,
   `const GEBAUT=${j(GEBAUT)};`,
@@ -81,4 +122,4 @@ const daten = [
 
 if (!vorlage.includes('/*DATEN*/')) throw new Error('Platzhalter /*DATEN*/ fehlt in arbeitsstand/vorlage.html');
 writeFileSync(new URL('arbeitsstand/index.html', root), vorlage.replace('/*DATEN*/', () => daten));
-console.log(`arbeitsstand/index.html geschrieben: Als Nächstes Paket ${WERK.nr}, ${PAKETE.length} Pakete, ${DICH.length} offene Fragen, ${ERL.length} erledigt`);
+console.log(`arbeitsstand/index.html geschrieben: Als Nächstes Paket ${WERK.nr}, ${PAKETE.length} Pakete, ${FRAGEN.reduce((n, g) => n + g[1].length, 0)} offene Fragen in ${FRAGEN.length} Gruppen, ${PROBE.reduce((n, g) => n + g[1].length, 0)} zum Ausprobieren, ${ERL.length} erledigt`);

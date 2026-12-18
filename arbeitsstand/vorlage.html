@@ -2,53 +2,125 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unterrichtsorganizer Pakete</title>
 <style>
-:root{--bg:#faf8f3;--ink:#2a2622;--mut:#6f675d;--card:#fff;--line:#e4ddd0;--gelb:#F2C230;--gd:#6E5200;--gh:#FDF3D3;--lila:#5E3144}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1b18;--ink:#ece6da;--mut:#a39a8b;--card:#26231f;--line:#3a352e;--gh:#3a3217}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
-main{max-width:820px;margin:0 auto;padding:24px 18px 80px}
-h1{font:700 30px Georgia,serif;margin:0 0 4px}h2{font:700 21px Georgia,serif;margin:38px 0 10px}
-.stand{color:var(--mut);margin:0 0 6px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+:root{--bg:#faf8f3;--ink:#221f1b;--mut:#4a443c;--card:#fff;--line:#ddd5c6;--gelb:#F2C230;--gd:#5a4300;--gh:#FDF3D3;--ok:#1f5a2a;--okh:#e3f1df}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1b18;--ink:#f0eadf;--mut:#cfc6b6;--card:#27241f;--line:#433d34;--gd:#f2d27a;--gh:#352d14;--ok:#bfe5b5;--okh:#1f3320}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+h1{font:700 28px Georgia,serif;margin:0}
+h2{font:700 21px Georgia,serif;margin:34px 0 8px;scroll-margin-top:12px}
+.stand{margin:6px 0 0}
+.mut{color:var(--mut)}
+.klein{font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:15px;min-height:36px;display:inline-flex;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
 .werk{border:2px solid var(--gelb);background:var(--gh)}
-.tag{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;margin:2px 4px 2px 0;color:var(--mut)}
+.werk h3{margin:0 0 4px;font:700 19px Georgia,serif}
 .nr{font-weight:700;color:var(--gd)}
-button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--gd);background:var(--gelb);color:#2a2200;cursor:pointer}
-button.ok{background:#cfe8c8}
-textarea{width:100%;min-height:70px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-ul{margin:6px 0 6px 20px;padding:0}li{margin:3px 0}
-.t{font-size:15px;color:var(--mut)}
+.tag{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:0 9px;margin:2px 4px 2px 0;color:var(--mut)}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--gd);background:var(--gelb);color:#221a00;cursor:pointer}
+button.hell{background:transparent;color:var(--ink);border-color:var(--line)}
+button.ok{background:var(--okh);color:var(--ok);border-color:var(--ok)}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--gd);width:1em}
+details[open]>summary::before{content:"▾"}
+.gruppe>summary{font-weight:700}
+.anz{font-weight:400;color:var(--mut);font-size:15px;white-space:nowrap}
+textarea::placeholder{color:var(--mut);font-style:italic;opacity:1}
+ul{margin:4px 0 4px 20px;padding:0}li{margin:3px 0}
+.frage{padding:10px 0;border-top:1px solid var(--line)}
+.frage:first-of-type{border-top:0}
+textarea{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin-top:6px}
+.probe{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.probe input{width:24px;height:24px;margin:2px 0 0}
+.probe textarea{grid-column:2}
+.paket{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.leiste{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--gelb);padding:10px 16px;display:none}
+.leiste.an{display:block}
+.leiste div{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.leiste span{flex:1 1 180px}
+.erl li{list-style:none;margin:0}
+.erl{margin:0;padding:0}
+footer{margin-top:40px}
 </style></head><body><main>
 <h1>Unterrichtsorganizer</h1>
 <p class="stand" id="stand"></p>
+<nav id="nav"></nav>
 
-<h2>Auf der Werkbank</h2><div id="werk"></div>
+<h2 id="s-weiter">Als Nächstes</h2><div id="werk"></div>
 
-<h2>Funktionskatalog (was die App können soll)</h2><div id="kat"></div>
+<h2 id="s-fragen">Deine Fragen</h2>
+<p class="mut klein">Antwort ins Feld tippen oder diktieren. Unten erscheint dann ein Knopf, der alles für den nächsten Chat kopiert. Was du eintippst, bleibt nur in diesem Browser.</p>
+<div id="fragen"></div>
 
-<h2>Später, als Paket geschnitten</h2><div id="pakete"></div>
+<h2 id="s-probe">Zum Ausprobieren</h2>
+<p class="mut klein" id="probeIntro"></p>
+<div id="probe"></div>
 
-<h2>Ideen, noch roh</h2>
-<div class="card"><textarea id="idee" placeholder="Idee eintippen"></textarea>
-<p><button id="ideeBtn">Als Satz für den Chat kopieren</button></p><div id="ideen"></div></div>
+<h2 id="s-plan">Fahrplan</h2><div id="pakete"></div>
 
-<h2>Wartet auf dich</h2><div id="dich"></div>
+<h2 id="s-idee">Neue Idee</h2>
+<div class="card"><textarea id="idee" data-k="idee" placeholder="Idee eintippen, sie kommt mit in die Rückmeldung"></textarea></div>
 
-<h2>Zuletzt erledigt</h2><details class="card"><summary>Aufklappen</summary><div id="erl"></div></details>
+<h2 id="s-erl">Erledigt</h2><div class="card"><details><summary id="erlSum"></summary><ul class="erl" id="erl"></ul></details></div>
 
-<p class="t">Diese Seite wird aus PLAN.md im Repo gebaut (Zweig main). Gebaut am <span id="gebaut"></span>. Modellempfehlungen sind meine Einschätzung. Ich habe keine geprüften Vergleichswerte zu den Modellen, die Zuordnung solltest du nach den ersten Paketen selbst überprüfen.</p>
+<h2 id="s-kat">Was die App am Ende können soll</h2><div class="card"><details><summary>Funktionskatalog</summary><div id="kat"></div></details></div>
+
+<footer class="mut klein">Gebaut aus PLAN.md (Zweig main) am <span id="gebaut"></span>.</footer>
 </main>
+<div class="leiste" id="leiste"><div><span id="leisteText"></span>
+<button id="kopStart">Mit Startsatz kopieren</button><button class="hell" id="kopNur">Nur Rückmeldung</button><button class="hell" id="leeren">Leeren</button></div></div>
 <script>
 /*DATEN*/
 const $=s=>document.querySelector(s);
-const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1500)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='uo-arbeitsstand';
+let M={};try{M=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){M={}}
+const merk=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
+const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1600)};
+const feld=(k,ph)=>`<textarea rows="1" data-k="${esc(k)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(M[k]||'')}</textarea>`;
+const anzahl=n=>n===1?'1 Frage':n+' Fragen';
+
 $('#stand').textContent=STAND;$('#gebaut').textContent=GEBAUT;
-$('#werk').innerHTML=`<div class="card werk"><div><span class="nr">Paket ${WERK.nr}</span> · ${esc(WERK.titel)}</div><p>${esc(WERK.ziel)}</p><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.abnahme.length?'<p><b>Abnahme</b></p><ul>'+WERK.abnahme.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':''}${WERK.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}<span class="tag">Empfohlenes Modell: ${esc(WERK.modell)}</span><p><button data-c="${esc(START)}">Startsatz für den nächsten Chat kopieren</button></p></div>`;
-$('#kat').innerHTML=KAT.map(k=>`<div class="card"><b>${esc(k[0])}</b><br>${esc(k[1])}</div>`).join('');
-$('#pakete').innerHTML=PAKETE.map(p=>`<div class="card"><span class="nr">${p[0]}</span> · <b>${esc(p[1])}</b><br>${esc(p[2])}<br>${p.slice(3).map(t=>'<span class="tag">'+t+'</span>').join('')}<p><button data-c="${esc(START+' Abweichend vom Plan: Paket '+p[0]+', '+p[1]+'.')}">Stattdessen dieses Paket</button></p></div>`).join('');
-$('#dich').innerHTML=DICH.map(d=>`<div class="card">${esc(d)}</div>`).join('');
-$('#erl').innerHTML='<ul>'+ERL.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul>';
+const nFragen=FRAGEN.reduce((n,g)=>n+g[1].length,0),nProbe=PROBE.reduce((n,g)=>n+g[1].length,0);
+$('#nav').innerHTML=[['s-weiter','Als Nächstes'],['s-fragen','Fragen ('+nFragen+')'],['s-probe','Ausprobieren ('+nProbe+')'],['s-plan','Fahrplan ('+PAKETE.length+')'],['s-erl','Erledigt']].map(([i,t])=>`<a href="#${i}">${esc(t)}</a>`).join('');
+
+$('#werk').innerHTML=`<div class="card werk"><h3><span class="nr">Paket ${esc(WERK.nr)}</span> · ${esc(WERK.titel)}</h3><p>${esc(WERK.ziel)}</p>
+<details><summary>Punkte und Abnahme</summary><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.abnahme.length?'<p><b>Abnahme</b></p><ul>'+WERK.abnahme.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':''}</details>
+<p>${WERK.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}<span class="tag">${esc(WERK.modell)}</span></p>
+<button data-c="${esc(START)}">Startsatz kopieren</button></div>`;
+
+$('#fragen').innerHTML=FRAGEN.map(([g,l],i)=>`<details class="card gruppe"${i===0?' open':''}><summary>${esc(g)} <span class="anz">${anzahl(l.length)}</span></summary>${l.map((f,j)=>`<div class="frage">${esc(f)}${feld('f:'+f,'Deine Antwort')}</div>`).join('')}</details>`).join('');
+
+$('#probeIntro').textContent=PROBE_INTRO;
+$('#probe').innerHTML=PROBE.map(([g,l,so])=>`<details class="card gruppe"><summary>${esc(g)} <span class="anz">${l.length}</span></summary>${l.map(p=>{const k='p:'+p;return `<label class="probe"><input type="checkbox" data-k="${esc(k)}:ok"${M[k+':ok']?' checked':''}><span>${esc(p)}</span>${feld(k,'Notiz, wenn etwas nicht passt')}</label>`}).join('')}${so.length?`<details><summary class="klein">Was gebaut ist</summary><ul class="klein">${so.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}</details>`).join('');
+
+const block=(titel,l)=>l.length?`<h3 class="klein mut" style="margin:14px 0 2px">${titel}</h3>`+l.map(p=>`<details class="card"><summary><span class="paket"><span class="nr">${esc(p[0])}</span><b>${esc(p[1])}</b><span class="tag">${esc(p[5])}</span></span></summary><p>${esc(p[2])}</p><p><span class="tag">${esc(p[3])}</span><span class="tag">${esc(p[4])}</span></p><button class="hell" data-c="${esc(START+' Abweichend vom Plan: Paket '+p[0]+', '+p[1]+'.')}">Stattdessen mit diesem Paket starten</button></details>`).join(''):'';
+$('#pakete').innerHTML=block('Vor der 1.0',PAKETE.filter(p=>/vor/.test(p[4])))+block('Nach der 1.0',PAKETE.filter(p=>!/vor/.test(p[4])));
+
+$('#erlSum').textContent=ERL.length+' Einträge, zuletzt '+(ERL[0]?ERL[0][1]:'');
+$('#erl').innerHTML=ERL.map(e=>`<li class="frage"><span class="mut klein">${esc(e[0])}</span> <b>${esc(e[1])}</b>${e[2]?'<br><span class="klein">'+esc(e[2])+'</span>':''}</li>`).join('');
+$('#kat').innerHTML=KAT.map(k=>`<p><b>${esc(k[0])}</b><br>${esc(k[1])}</p>`).join('');
+
+function rueckmeldung(){
+  const t=[];
+  const fa=FRAGEN.flatMap(g=>g[1]).filter(f=>(M['f:'+f]||'').trim());
+  if(fa.length)t.push('Antworten auf offene Fragen:\n'+fa.map(f=>'- Frage: '+f+'\n  Antwort: '+M['f:'+f].trim()).join('\n'));
+  const pr=PROBE.flatMap(g=>g[1]).filter(p=>M['p:'+p+':ok']||(M['p:'+p]||'').trim());
+  if(pr.length)t.push('Ausprobiert in der echten App:\n'+pr.map(p=>'- '+p+'\n  '+[M['p:'+p+':ok']?'passt':'',(M['p:'+p]||'').trim()].filter(Boolean).join('. ')).join('\n'));
+  if((M.idee||'').trim())t.push('Neue Idee: '+M.idee.trim());
+  return {text:t.length?'Rückmeldung aus dem Arbeitsstand:\n\n'+t.join('\n\n'):'',n:fa.length+pr.length+((M.idee||'').trim()?1:0)};
+}
+function leiste(){const r=rueckmeldung();$('#leiste').classList.toggle('an',r.n>0);$('#leisteText').textContent=r.n===1?'1 Rückmeldung':r.n+' Rückmeldungen';}
+const hoch=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+document.querySelectorAll('textarea[data-k]').forEach(t=>{if(t.value)hoch(t)});
+document.addEventListener('input',e=>{const x=e.target;if(!x.dataset||!x.dataset.k)return;M[x.dataset.k]=x.type==='checkbox'?x.checked:x.value;if(!M[x.dataset.k])delete M[x.dataset.k];merk();if(x.tagName==='TEXTAREA')hoch(x);leiste();});
+document.addEventListener('change',e=>{const x=e.target;if(x.type==='checkbox'&&x.dataset.k){M[x.dataset.k]=x.checked;if(!x.checked)delete M[x.dataset.k];merk();leiste();}});
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)cp(b.dataset.c,b)});
-$('#ideeBtn').onclick=e=>{const t=$('#idee').value.trim();if(t)cp('Neue Idee für den Unterrichtsorganizer: '+t,e.target)};
+$('#kopStart').onclick=e=>cp(START+'\n\n'+rueckmeldung().text+'\n\nBitte trag das in PLAN.md ein, bevor du mit dem Paket anfängst.',e.target);
+$('#kopNur').onclick=e=>cp(rueckmeldung().text,e.target);
+$('#leeren').onclick=()=>{if(!confirm('Alle Antworten und Haken auf dieser Seite löschen?'))return;M={};merk();document.querySelectorAll('[data-k]').forEach(x=>{if(x.type==='checkbox')x.checked=false;else{x.value='';x.style.height=''}});leiste();};
+leiste();
 </script></body></html>

@@ -4,11 +4,7 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 18.12.2026, nach Paket 14, Teil 1 (Think-Pair-Share als Folie, Minuten und Sozialform je Auftrag).
-
-Think-Pair-Share ist ein eigener Folientyp: Schritte untereinander mit Name und Sozialform, Text je Schritt änderbar, Sprachhilfen rechts im Kasten. Minuten stehen auf deinen Wunsch nicht mehr auf der Schülerfolie, auch nicht die Minuten der Phase. Sie erscheinen in der Lehreransicht und als Timer-Knöpfe ("Pair · 7 min"). Aufträge können eigene Minuten und eine eigene Sozialform haben. Geprüft in Chromium mit einer Kopie der echten Daten, nicht in der echten App. Offen in Paket 14 ist nur noch das Material, dazu fehlt deine Entscheidung.
-
-Davor (Paket 15, 13, 5c, 5b, 7, 4b, 5, 4a, 6): Planung mit Terminen und Fristen, Unterricht auf einen Blick, Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Stand: 18.12.2026. Gebaut sind Dashboard, Katalog, Editor, Tafelfolien mit zwölf Folientypen, Unterrichten mit Tafel, Baukasten mit Varianten und die Planung mit Terminen und Fristen. Vieles davon ist in der echten App noch nicht von dir abgenommen, dafür gibt es die Liste "Zum Ausprobieren". In Paket 14 fehlt nur noch das Material, dazu brauche ich deine Entscheidung.
 
 ## Als Nächstes
 
@@ -146,87 +142,110 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Paketliste
 
+Reihenfolge von oben nach unten. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
+
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
-| 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. | Sonnet 5.5 | vor der 1.0 | mittel |
-| 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
+| 11 | Abnahme am echten Gerät | Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
+| 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
+| 18b | Folienmaster: neue Folientypen | Sitzordnung (ein Tisch, 15 Plätze, aufbauend auf der Aufbau-Skizze aus Paket 15), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle (dieselben Wendungen wie die Sprachhilfen der Think-Pair-Share-Folie). Von 18a getrennt, damit jedes Paket in eine Sitzung passt. Abnahme: die drei Folien mit Daten aus s07 oder s08. | Opus 5.5 | vor der 1.0 | mittel |
+| 17 | Prüfung beim Speichern | Die App meldet selbst, was Claude bisher von Hand prüft: Phasenminuten in 5er-Schritten, Summe der Phasen gleich Stundenminuten, Phasen- und Auftrags-IDs eindeutig (auch über Varianten und Archiv), im Fach Englisch Lehrerfelder auf Englisch und Erwartungshorizont einzeilig. Zuerst als Warnung im Editor und in der Prüfansicht. Paket 14 warnt schon, wenn Auftragsminuten die Phase übersteigen. Abnahme: Englisch s07 und s08 mit den echten Daten ohne falsche Warnung, alte Stunden unverändert. | Sonnet 5.5 | vor der 1.0 | klein |
+| 8 | Advance Organizer bearbeiten | Stationen, Leitfrage, Ziele, Kompetenzen im Editor; erscheint als Folie. Dazu aus den offenen Fragen: aktuelle Station hervorheben (jede Station bekommt eine Zuordnung zu Unterthemen) und Station für Station einblenden. | Sonnet 5.5 | vor der 1.0 | mittel |
+| 16 | Kalender für die Verlaufsplanung | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Dazu: Verschiebung, wenn eine Stunde ausfällt (Lücke 16). Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
+| 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Dazu die Fragen der Gruppe "Fachprojekte und Daten". Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
+| 23 | Nachbereitung nach der Stunde | Vorschlag aus der Arbeit mit dir: Nach "Stunde abschließen" zeigt die App, was heute anders lief (Abweichungen, offene Aufträge, Notiz), und bietet je Punkt "in den Plan übernehmen" (als neue Variante, Paket 4b) oder "verwerfen". Greift die offene Frage zu Abweichungen auf. Abnahme: eine Abweichung in s08 wird zur neuen Variante. | Sonnet 5.5 | nach der 1.0 | klein |
+| 19 | Bausteine: Phasen wiederverwenden | Wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten), dazu ganze Phasen aus anderen Stunden holen (bisher nur einzelne Aufträge). Einfügen kopiert in die Stunde, spätere Änderungen am Baustein ändern vorhandene Stunden nicht. Braucht 18a und 18b. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: derselbe Baustein in zwei Stunden eingefügt. | Opus 5.5 | nach der 1.0 | mittel |
+| 20 | Varianten vergleichen und freigeben | Zwei Fassungen einer Phase nebeneinander mit einer Kurznotiz, warum gewechselt wurde (in Englisch s08 laufen p1 auf v4, p6 und p7 auf v2, p2, p3 und p5 auf v3), dazu eine angezeigte Positionsnummer der Phase, unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Mit dem früheren Paket 22 (Entwurfsstatus): Das Fachprojekt schreibt neue Fassungen als Entwurf, du siehst sie im selben Vergleich und gibst frei oder verwirfst. Ergänzt die Regel, dass Schülertexte zuerst im Chat gezeigt werden. Offen: Verhältnis zu Regel 8 (Zurücklesen und Version melden). | Sonnet 5.5 | nach der 1.0 | mittel |
+| 21 | PPTX-Export der Folien | Folien einer Stunde als PowerPoint aus denselben Angaben wie die Tafel, mit dem Master aus Paket 18a, damit beide nicht auseinanderlaufen. Unsicher: ob die App eine Datei selbst in den Ordner auf Leonarts Rechner legen kann oder nur einen Download anbietet, vorher prüfen. Hängt an der Frage, ob ein PPTX-Export überhaupt gewünscht ist. Abnahme: PPTX von s07 gleicht der Tafel. | Opus 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
-| 11 | Prüfung auf echtem Gerät | Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank. | Sonnet 5.5 | vor der 1.0 | klein |
-| 16 | Kalender für die Verlaufsplanung | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
-| 17 | Prüfung beim Speichern | Die App meldet selbst, was Claude bisher von Hand prüft: Phasenminuten in 5er-Schritten, Summe der Phasen gleich Stundenminuten, Phasen- und Auftrags-IDs eindeutig (auch über Varianten und Archiv), im Fach Englisch Lehrerfelder auf Englisch und Erwartungshorizont einzeilig. Zuerst als Warnung im Editor und in der Prüfansicht. Paket 14 warnt schon, wenn Auftragsminuten die Phase übersteigen, das hier ergänzt es. Abnahme: Englisch s07 und s08 mit den echten Daten ohne falsche Warnung, alte Stunden unverändert. | Sonnet 5.5 | vor der 1.0 | klein |
-| 18 | Folienmaster | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export; Schalter Aufgabenfolie nicht zeigen; neue Folientypen Sitzordnung (ein Tisch, 15 Plätze), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Think-Pair-Share und Bildquelle sind schon Paket 14. Abnahme: s07 mit den Mittwochsfolien in der App sieht aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
-| 19 | Phasenbausteine | Wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen: Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten. Einfügen kopiert in die Stunde, spätere Änderungen am Baustein ändern vorhandene Stunden nicht. Braucht Paket 14 und 18. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: derselbe Baustein in zwei Stunden eingefügt. | Opus 5.5 | nach der 1.0 | mittel |
-| 20 | Varianten vergleichen, Phasennummer | Zwei Fassungen einer Phase nebeneinander mit einer Kurznotiz, warum gewechselt wurde (in Englisch s08 laufen p1 auf v4, p6 und p7 auf v2, p2, p3 und p5 auf v3). Dazu eine angezeigte Positionsnummer der Phase, unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Die Änderungshistorie der Stunde gibt es seit Paket 15. | Sonnet 5.5 | nach der 1.0 | klein |
-| 21 | PPTX-Export der Folien | Folien einer Stunde als PowerPoint aus denselben Angaben wie die Tafel, mit dem Master aus Paket 18, damit beide nicht auseinanderlaufen. Unsicher: ob die App eine Datei selbst in den Ordner auf Leonarts Rechner legen kann oder nur einen Download anbietet, vorher prüfen. Hängt an der offenen Frage, ob ein PPTX-Export überhaupt gewünscht ist. Abnahme: PPTX von s07 gleicht der Tafel. | Opus 5.5 | nach der 1.0 | mittel |
-| 22 | Entwurfsstatus | Claude schreibt neue Fassungen als Entwurf, Leonart sieht sie in der App und gibt frei oder verwirft. Ergänzt die Regel, dass Schülertexte zuerst im Chat gezeigt werden, und ersetzt sie nicht. Offen: Verhältnis zu Regel 8 (Zurücklesen und Version melden). | Sonnet 5.5 | nach der 1.0 | klein |
-| 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
+| 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 
 ## Offene Fragen an Leonart
 
-- [ ] Herkunft: Die Pakete 17 bis 22 und die folgenden sechs Fragen hat eine parallele Sitzung am 18.12.2026 um 22:35 in den Arbeitsstand gestellt, ohne dass sie auf `main` lagen. Übernommen aus dem Artifact, damit nichts verloren geht. Bitte die parallele Sitzung beim Mergen zusammenführen, nicht doppelt eintragen.
-- [ ] Neue Pakete 17 bis 22 (Planung vom 18.12.2026, Paket 17 Prüfung, 18 Folienmaster, 19 Bausteine, 20 Varianten, 21 PPTX-Export, 22 Entwurfsstatus): Passt die Reihenfolge? Ich habe 17 und 18 vor die 1.0 gesetzt, die übrigen danach. Das ist eine Schätzung, ich kenne deinen Plan für die 1.0 nicht.
-- [ ] Paket 17: Soll die Prüfung nur warnen oder das Speichern bei Fehlern sperren?
-- [ ] Paket 19: Sollen die Bausteine für Englisch und Religion gemeinsam gelten oder je Fach getrennt sein?
-- [ ] Paket 18 und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Claude-Projekt Leistungskurs Englisch. Beide liegen nicht im Repo, bitte ablegen. Die Planung dazu steht außerdem als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt, mit der älteren Aufteilung A bis H.
-- [ ] Paket 21: Aus deinem Wunsch, Dateien in den Ordner zu legen, lese ich, dass ein PPTX-Export gewünscht ist. Sicher bin ich nicht. Bitte kurz bestätigen, bei der Frage zum PPTX-Export weiter unten.
-- [ ] Nicht aufgenommen: Aufgaben vor der Stunde, Abhängigkeiten und Änderungshistorie gibt es seit Paket 15. Einen Bewertungsbogen wolltest du nicht in der App. Verschiebung bei ausgefallener Stunde (Lücke 16) gehört eher zu Paket 16 (Kalender). Passt das so?
-- [ ] Paket 18 sagt "keine Zeile mit Sozialform und Minuten auf Folien". Paket 14 hat die Minuten entfernt, die Sozialform steht aber noch oben auf der Aufgabenfolie, bei Aufträgen mit eigener Sozialform und bei jedem Think-Pair-Share-Schritt. Soll sie auch weg, oder ist sie an den Schritten gewollt?
-- [ ] Paket 15 in der echten App ansehen: Karte Englisch LK 11, "Termine und Leistungen", Fristen im Dashboard, im Editor bei einer Stunde "Planung" ausfüllen. Was fehlt?
+### Zuerst (hält ein Paket auf)
+- [ ] Material (Paket 14, Rest): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
+- [ ] Folien ohne Zeitangabe: Die Minuten sind weg, auch oben auf der Aufgabenfolie ("Pair work" statt "Pair work · 15 min"). Der Folienmaster (Paket 18a) sagt außerdem "keine Zeile mit Sozialform". Soll die Sozialform auch weg, oben, an den Aufträgen und an den Think-Pair-Share-Schritten?
+- [ ] Folienmaster und Lückenliste: Paket 18a, 18b und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Projekt Leistungskurs Englisch. Bitte ins Repo legen oder in den Chat kopieren. Die ältere Planung dazu steht als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt.
+- [ ] Neue Reihenfolge der Pakete (18.12.2026): erst Abnahme (11), dann Folienmaster (18a, 18b), Prüfung (17), Advance Organizer (8), Kalender (16), Fachprojekte (12). Passt das, oder ist dir etwas davon dringender?
+
+### Noten und Fristen
 - [ ] Überfällig stehen: "Noten eintragen" für das Utopia Project und für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Die Rückgabe des Utopia Project (08.10.) steht seit dem 18.12. abends in der Datenbank.
 - [ ] Religion GK 11: Die Klausur vom 04.12. steht nicht als Termin in der Datenbank, deshalb zeigt die Karte "0 von 1" große Noten. Bitte als Termin anlegen (in der App oder über das Religion-Projekt).
 - [ ] Exam 2: Die Frist "Noten eintragen" fällt nach dem Notenschluss (22.01.2027). Termin vorziehen oder "Rückgabe bis" früher setzen?
-- [ ] Englisch Klasse 5 bis 10: Du schriebst "ich glaube" 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr. Stimmt das? Dann trage ich es ein, sobald es eine solche Lerngruppe in der App gibt.
 - [ ] Halbjahr: Grenze ist der Notenschluss des Jahrgangs (Klasse 11: 22.01.2027). Leistungen zwischen Notenschluss und Halbjahresende zählen fürs 2. Halbjahr. Passt das?
-- [ ] Paket 16 (Kalender): Welche Termine gibt es außer Ferien, Feiertagen und pädagogischen Tagen, bei denen Unterricht ausfällt (Prüfungen, Projekttage, Exkursionen)? Und woher kommen sie: Schulkalender in der Datenbank wie bisher oder Eintrag von dir in der App?
-- [ ] Paket 13 in der echten App ansehen (Englisch, Unterricht, Stunde s08): Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile. Was soll anders?
-- [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
-- [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
-- [ ] Fußzeile: Steht "Verortung in der Reihe" für Einheit und Unterthema links plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
-- [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
-- [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
-- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Wenn darin noch etwas zu Paket 14 steht, bitte ins Repo legen oder in den Chat kopieren.
-- [ ] Paket 14 ansehen: Editor, Englisch s08, Phase 1, "Neue Folie" Think-Pair-Share anlegen, "Groß zeigen", dann im Unterricht die Timer-Knöpfe. Passt die Folie so?
-- [ ] Minuten der Phase: Ich habe sie auch oben auf der Aufgabenfolie entfernt ("Pair work" statt "Pair work · 15 min"), weil du sagtest, die Folie für die Kids braucht keine Minuten. Richtig so?
-- [ ] Material (Paket 14, Rest, am 18.12. vertagt): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
+- [ ] Englisch Klasse 5 bis 10: Du schriebst "ich glaube" 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr. Stimmt das? Dann trage ich es ein, sobald es eine solche Lerngruppe in der App gibt.
 
-- [ ] Bild hochladen in der echten App ausprobieren (Editor, Folie "Bild"): Klappt das Hochladen, erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
+### Unterricht und Tafel
+- [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
+- [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
+- [ ] Abweichungen gibt es bisher nur für Auftragstexte. Brauchst du auch Tagesziel, neue Aufträge oder Folientexte für heute? Die Nachbereitung steht jetzt als Paket 23 im Plan.
+- [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
+- [ ] Phasenwechsel von der Tafel aus per Touch fehlt noch (nur Timer und Menü). Brauchst du ihn?
+- [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
+
+### Folien gestalten (klärt sich zum Teil mit Paket 18a)
+- [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
+- [ ] Fußzeile: Reicht links Einheit und Unterthema plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
+- [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
 - [ ] Drei Stufen: Passen die Namen Basis, Standard, Experte auf Deutsch?
 - [ ] Boxen: Reichen die Ränder als Unterscheidung, oder brauchst du zusätzlich Symbole je Art?
-- [ ] Folien aus Paket 5b in der echten App ansehen (Editor, "Groß zeigen", Lehreransicht): Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer. Was soll anders aussehen?
-- [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
-- [ ] Advance Organizer: Soll die aktuelle Station hervorgehoben werden? Dafür bräuchte jede Station eine Zuordnung zu den Unterthemen (Paket 8). Und Einblenden Station für Station per Klick?
-- [ ] Paket 7 an der Tafel ausprobieren: Öffnet "Tafel öffnen" ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht? Geht Vollbild im claude.ai-Rahmen?
-- [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
-- [ ] Abweichungen gibt es bisher nur für Auftragstexte. Brauchst du auch Tagesziel, neue Aufträge oder Folientexte für heute? Und die Nachbereitung in der App ("in den Plan übernehmen" oder "verwerfen")?
-- [ ] Phasenwechsel von der Tafel aus per Touch fehlt noch (nur Timer und Menü). Brauchst du ihn?
-- [ ] Tafelfolie in der echten App ansehen (Editor, "Groß zeigen", und Reihenansicht): Tagesziel mit Farbstreifen, Tagesthema klein über der Frage, Pillen und Ring. Was soll anders?
-- [ ] Unterpunkte: Auf die Frage nach dem Standard-Stil hast du "Alle drei" geantwortet. Gebaut ist: alle drei sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
-- [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Passt das?
-- [ ] Leitfragen ansehen: Dashboard, Stundendialog, Katalog, Reihe, Editor. Wo brauchst du sie, wo stören sie?
-- [ ] Editor in der echten App ausprobieren: eine Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung (Liste, Felder, Vorschau)?
-- [ ] Editor, nächste Schritte: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
+- [ ] Unterpunkte: Alle drei Stile sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
+- [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Der Folienmaster will ein Symbol je Aufgabe. Passt das zusammen?
+
+### Editor und Baukasten
+- [ ] Editor: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
 - [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
-- [ ] Baukasten in der echten App ausprobieren: eine Phase ändern und als neue Variante speichern, zurückwechseln, Auftrag holen, Phase ins Archiv. Passt die Rückfrage beim Speichern, oder nervt sie bei jeder Änderung?
-- [ ] Baukasten: Sollen ganze Phasen auch über Stunden hinweg einsetzbar sein (Phase aus s02 in s05)? Bisher nur einzelne Aufträge.
 - [ ] Baukasten: Varianten wählt man bisher nur im Editor. Soll das auch im Stundendialog gehen, kurz vor der Stunde?
-- [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)? Die Reife (Skizze, Rahmen, Ausgearbeitet) kommt aus dem Reihendokument, ohne Eintrag wird sie aus den Unterthemen abgeleitet
-- [ ] Stundenkarten und Prompt-Seite in der echten App ansehen. Welche Farben der Knöpfe und der Verlaufsskizze meintest du genau, wenn etwas noch nicht stimmt?
+- [ ] Paket 19: Sollen die Bausteine für Englisch und Religion gemeinsam gelten oder je Fach getrennt sein?
+- [ ] Paket 17: Soll die Prüfung nur warnen oder das Speichern bei Fehlern sperren?
+- [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)?
+
+### Kalender
+- [ ] Paket 16: Welche Termine gibt es außer Ferien, Feiertagen und pädagogischen Tagen, bei denen Unterricht ausfällt (Prüfungen, Projekttage, Exkursionen)? Und woher kommen sie: Schulkalender in der Datenbank wie bisher oder Eintrag von dir in der App?
+- [ ] Kann die App den Schulkalender selbst abrufen, oder schreibt immer ein Claude-Chat den Stand in die Datenbank?
+- [ ] Gesetzliche Feiertage Sachsen 2026/27 gegen eine offizielle Quelle prüfen (berechnet, ungeprüft)
+
+### Fachprojekte und Daten (für Paket 12)
 - [ ] Verlauf abgleichen: Englisch LK, eine Einheit als erster Versuch (Prompt "Verlauf abgleichen" und "Phasen ergänzen" in der Prompt-Seite)
+- [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Aktuell 4 aus den Chats
 - [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
-- [ ] Klausurtermine Englisch ins Projekt-Chat geben lassen (Nachtrag 2), dann erscheinen sie als Fristen
+- [ ] Religion: Ergebnis der Tests zurückmelden
 - [ ] Klausurformat und Dauer K2 bis K4 in Englisch
 - [ ] Ist die Sommernachtstraum-Aufführung (20./25.03.2027) Teil deines LK?
 - [ ] Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt hochladen
-- [ ] Religion: Ergebnis der Tests zurückmelden
-- [ ] Soll es zusätzlich einen PPTX-Export geben, oder zeigst du nur im Artifact?
-- [ ] Tafeltest: zwei Fenster, Kanal und Verzögerung, Touch, Vollbild, Browser am Tafel-Laptop
-- [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Aktuell 4 aus den Chats
-- [ ] Jahresplan: Gilt die Schulvorlage, Leonarts eigener Plan, oder sollen beide erzeugt werden?
-- [ ] Gesetzliche Feiertage Sachsen 2026/27 gegen eine offizielle Quelle prüfen (berechnet, ungeprüft)
-- [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
-- [ ] Kann die App den Schulkalender selbst abrufen, oder schreibt immer ein Claude-Chat den Stand in die Datenbank?
 - [ ] Wie sehen die bestehenden Pläne in den Fachprojekten aus (Tabellen, Word, Markdown), und wie viele sind es?
+- [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
+- [ ] Jahresplan: Gilt die Schulvorlage, dein eigener Plan, oder sollen beide erzeugt werden?
+- [ ] PPTX-Export (Paket 21): Aus deinem Wunsch, Dateien in den Ordner zu legen, lese ich, dass er gewünscht ist. Sicher bin ich nicht. Willst du ihn, oder zeigst du nur im Artifact?
 - [ ] Soll die alte Prüfansicht als internes Werkzeug in der App bleiben?
+
+## Zum Ausprobieren
+
+In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
+
+### Paket 14: Think-Pair-Share
+- [ ] Editor, Englisch s08, Phase 1: "Neue Folie", Art Think-Pair-Share, Minuten je Schritt eintragen, "Groß zeigen". Passt die Folie?
+- [ ] Unterricht, s08: Timer-Knöpfe "Think · 3 min" usw. Startet der Timer an der Tafel?
+### Paket 15: Planung
+- [ ] Dashboard, Karte Englisch LK 11: "Termine und Leistungen" und die Fristen. Was fehlt?
+- [ ] Editor, eine Stunde: Block "Planung" ausfüllen (vor der Stunde, Aufbau, Abhängigkeit), danach Stundendialog mit Historie.
+### Paket 13: Unterricht auf einen Blick
+- [ ] Unterricht, Englisch s08: Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile.
+### Paket 5b und 5c: Folientypen
+- [ ] Editor, "Groß zeigen" und Lehreransicht: Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer, Drei Stufen, Boxen.
+- [ ] Bildfolie: Hochladen im Editor. Erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
+### Paket 7: Unterrichten mit Tafel
+- [ ] "Tafel öffnen": Kommt ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht?
+- [ ] Am Tafel-Laptop: Browser, Vollbild im claude.ai-Rahmen, Touch.
+### Paket 5: Tafelfolie
+- [ ] Editor "Groß zeigen" und Reihenansicht: Tagesthema klein über der Frage, Ring unten rechts.
+### Paket 4b: Baukasten
+- [ ] Editor: Phase ändern, als neue Variante speichern, zurückwechseln, Auftrag holen, Phase ins Archiv. Nervt die Rückfrage beim Speichern?
+### Paket 6 und 4a: Editor und Leitfragen
+- [ ] Editor: Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung in Liste, Felder, Vorschau?
+- [ ] Leitfragen in Dashboard, Stundendialog, Katalog, Reihe, Editor: Wo brauchst du sie, wo stören sie?
+### Paket 3a: Stundenkarten
+- [ ] Stundenkarten und Prompt-Seite: Stimmen die Farben der Knöpfe und der Verlaufsskizze?
 
 ## Erledigt
 

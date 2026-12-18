@@ -33,7 +33,9 @@ Eine Sitzung ist erst fertig, wenn alle Schritte erledigt sind. Fehlt ein Schrit
    - "Stand": Datum und zwei bis drei Sätze, was jetzt läuft.
    - Das erledigte Paket aus "Als Nächstes" nach "Erledigt" (oben anfügen, mit Datum).
    - Das nächste Paket aus der Paketliste nach "Als Nächstes" holen und dort ausformulieren: Ziel, Punkte, Abnahme, Modell. Ist das Paket nicht fertig geworden, bleibt es unter "Als Nächstes", und unter "Punkte" steht, was noch fehlt.
-   - Neue Fragen an Leonart unter "Offene Fragen" eintragen, beantwortete abhaken oder löschen.
+   - Neue Fragen an Leonart unter "Offene Fragen" in die passende Gruppe (`### ...`) eintragen, beantwortete löschen. Was ein Paket blockiert, kommt in die Gruppe "Zuerst". Keine Fragen doppelt, keine Fragen, die sich aus den Daten beantworten lassen.
+   - Was Leonart in der echten App ansehen soll, kommt nicht unter "Offene Fragen", sondern unter "Zum Ausprobieren" in eine Gruppe `### Paket <Nr>: <Titel>`, je Punkt eine Zeile mit Ort und Frage.
+   - Bringt Leonart eine "Rückmeldung aus dem Arbeitsstand" in den Chat (kopiert aus dem Artifact), zuerst in `PLAN.md` übertragen: beantwortete Fragen löschen, Entscheidungen in `handoff.md`, abgehakte Punkte aus "Zum Ausprobieren" löschen.
 4. **`handoff.md` ergänzen**: ein neuer Abschnitt am Ende, `## Paket <Nr>: <Titel> (<Datum>)`. Darin: Entscheidungen, Befunde, was geprüft ist und was nicht. Kein Plan, keine Liste der nächsten Pakete.
 5. **Arbeitsstand bauen und veröffentlichen**: `node tools/build-arbeitsstand.mjs`, dann `arbeitsstand/index.html` als `index.html` in das Artifact `be28bcd0-59fd-4d3b-946b-1629dfbbe4c8`.
 6. **Nach `main` bringen.**
