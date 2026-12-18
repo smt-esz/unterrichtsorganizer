@@ -4,24 +4,32 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 18.12.2026. Gebaut sind Dashboard, Katalog, Editor, Tafelfolien mit zwölf Folientypen, Unterrichten mit Tafel, Baukasten mit Varianten und die Planung mit Terminen und Fristen. Vieles davon ist in der echten App noch nicht von dir abgenommen, dafür gibt es die Liste "Zum Ausprobieren". In Paket 14 fehlt nur noch das Material, dazu brauche ich deine Entscheidung.
+Stand: 18.12.2026. Vor dem Feldtest wird die App neu geordnet (Paket 24), weil sie sich noch wie eine Sammlung von Funktionen bedient. Gebaut sind Dashboard, Katalog, Editor, Tafelfolien mit zwölf Folientypen, Unterrichten mit Tafel, Baukasten mit Varianten und die Planung mit Terminen und Fristen. Vieles davon ist in der echten App noch nicht von dir abgenommen, dafür gibt es die Liste "Zum Ausprobieren". In Paket 14 fehlt noch das Material, es steht jetzt in der Paketliste.
 
 ## Als Nächstes
 
-Paket: 14 (Rest)
-Titel: Material strukturiert
+Paket: 24
+Titel: Neu geordnet vor dem Feldtest
 Modell: Opus 5.5
 Phase: vor der 1.0
-Umfang: klein bis mittel, je nach Entscheidung
-Ziel: Punkt 7 aus Leonarts Auftrag vom 13.12.2026. Material mit Titel, Bild, Lizenz und Dateiname statt nur Freitext.
+Umfang: groß, in zwei bis drei Sitzungen
+Ziel: Leonart, 18.12.2026: Die App ist so nicht benutzerfreundlich, sie wirkt wie eine Sammlung von Funktionen ohne Anordnung. Vor dem Feldtest (Paket 11) braucht sie eine klare Ordnung. Ausdrücklich genannt: Folien lassen sich nicht ausblenden, man kann nicht sagen "für diese Phase brauche ich keine Folie", und das Durchklicken, bei dem jeder Schritt einer Phase eine eigene Folie ist, ist wackelig.
+Befund (Bildschirmfotos mit echten Daten, 1280 px, Chromium, 18.12.2026):
+- Sieben gleichrangige Menüpunkte (Heute, Katalog, Reihen, Editor, Unterricht, Kalender, Prüfung). Katalog, Reihen und Editor zeigen dreimal dieselbe Reihe mit ihren Stunden. Prüfung ist ein Werkzeug für Claude. Unterricht ist leer, solange keine Stunde läuft.
+- Der Editor für Englisch s08 ist rund 18.400 px lang. Jeder Auftrag zeigt immer acht Felder, auch leere. Die Folien sitzen in einer Vorschau rechts, die beim Scrollen wegrutscht.
+- Unterrichten hat drei Reihen Navigation übereinander (Phasen, Folien der Phase, "frühere Folie wählen"), dazu Timer, "Wo sind wir", Frage/Thema. Jede Phase hat mindestens eine Folie, weil die Aufgabenfolie automatisch entsteht (`folienFolge` in `core.js`).
+Vorschlag (noch nicht mit Leonart abgestimmt, siehe Offene Fragen, Gruppe "Zuerst"):
+- Vier Bereiche statt sieben: Heute, Planen (Katalog, Reihen und Editor in einem: links Reihe mit Unterthemen und Stunden, Mitte die Stunde), Unterrichten (nur wenn eine Stunde läuft, eigene ruhige Ansicht), Kalender. Prüfung wird zu Hinweisen an der Stunde, Prompts wandern unter "Mehr".
+- Stunde planen als kompakter Verlauf: je Phase eine Zeile mit Zeit, Titel, Sozialform, Aufträgen einzeilig und den Folien als kleine Bilder. Erst ein Klick öffnet eine Phase zum Bearbeiten, im Auftrag erst ein Klick die Felder Erwartung, Unterpunkte, Kasten.
+- Je Phase ein Schalter "Folie an der Tafel" (aus: die Phase hat keine Folie), je Folie "ausblenden" (bleibt gespeichert, wird nicht gezeigt).
+- Unterrichten: eine Leiste mit den Phasen, ein großer Weiter-Knopf. Schritte einer Phase (Aufträge, Think-Pair-Share) stehen auf einer Folie und werden dort nacheinander hervorgehoben statt als einzelne Folien.
 Punkte:
-- Zuerst Leonart die Entscheidung abnehmen (Frage unten unter "Offene Fragen", am 18.12.2026 vertagt, weil er müde war). Variante 1: Eintrag ist Text oder `{ titel, bild?, lizenz?, datei? }` direkt an der Phase. Variante 2: eigene Sammlung `faecher/<fach>/material/<id>`, die Phase verweist per `materialId`. Variante 3: bleibt Text. Beispiel zum Zeigen: Englisch s08, Phase p7, "The Sick Lion (Aesop, ed. Joseph Jacobs, public domain)".
-- Lizenz: freies Textfeld (Leonart, 18.12.2026), keine Auswahl.
-- Bei Variante 1: alte Texte bleiben gültig, schemaVersion 2, keine Migration. Prüfung und Bereinigung in `core.js`, Editor zeigt je Eintrag Titel, Lizenz, Datei, Bild (Hochladen wie bei der Bildfolie). Lehreransicht und Phasenkarten zeigen den Titel, die Lizenz klein. `handoff.md` Abschnitt 6 (Datenmodell) anpassen, `prompts/00` ergänzen.
-- Bei Variante 2: eigenes Paket anlegen (Materialliste mit Pflege), hier nur notieren.
+- Zuerst die drei Fragen in "Zuerst" klären, dann bauen. Reihenfolge: Folien je Phase (Schalter, ausblenden, Datenfeld und `folienFolge`), Unterrichten, Planen, Menü.
+- Datenmodell: neue Felder nur zusätzlich (zum Beispiel `folien[].aus`, `phase.ohneFolie`), alte Stunden bleiben gültig, `handoff.md` Datenmodell und `prompts/00` nachziehen.
 Abnahme:
-- Alte Stunden zeigen dasselbe wie vorher (Vergleich mit echten Daten wie in Paket 14, Teil 1)
-- Tests in `test/core.test.mjs`, Oberflächentest, `node test/echt-tps.mjs .daten/store.json`, Kontrast 7:1
+- Englisch s08 mit echten Daten: Phase ohne Folie, eine ausgeblendete Folie, Durchklicken der ganzen Stunde nur mit Weiter
+- Editor s08 deutlich kürzer (Ziel unter 4.000 px bei geschlossenen Phasen)
+- Alle Tests, `echt-englisch`, `echt-planung`, `echt-tps`, Kontrast 7:1
 
 ## Paket 14, Teil 1: Think-Pair-Share, Zeit und Sozialform je Auftrag
 
@@ -146,6 +154,7 @@ Reihenfolge von oben nach unten. Zusammengelegt am 18.12.2026: 18 in 18a und 18b
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
+| 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
 | 11 | Abnahme am echten Gerät | Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
 | 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
 | 18b | Folienmaster: neue Folientypen | Sitzordnung (ein Tisch, 15 Plätze, aufbauend auf der Aufbau-Skizze aus Paket 15), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle (dieselben Wendungen wie die Sprachhilfen der Think-Pair-Share-Folie). Von 18a getrennt, damit jedes Paket in eine Sitzung passt. Abnahme: die drei Folien mit Daten aus s07 oder s08. | Opus 5.5 | vor der 1.0 | mittel |
@@ -163,6 +172,9 @@ Reihenfolge von oben nach unten. Zusammengelegt am 18.12.2026: 18 in 18a und 18b
 ## Offene Fragen an Leonart
 
 ### Zuerst (hält ein Paket auf)
+- [ ] Paket 24, Phase ohne Folie: Was steht an der Tafel, wenn eine Phase keine Folie hat? Die letzte Folie bleibt stehen, die Startfolie mit der Stundenfrage, oder die Tafel wird dunkel?
+- [ ] Paket 24, Schritte einer Phase: Eine Folie je Phase, auf der alle Schritte stehen und der aktuelle hervorgehoben wird (die anderen blass, aber lesbar)? Oder werden die Schritte nacheinander aufgedeckt, also erst Think, dann Pair, dann Share?
+- [ ] Paket 24, Menü: Vier Bereiche Heute, Planen, Unterrichten, Kalender, dazu "Mehr" für Prüfung und Prompts. Fehlt dir da etwas, oder brauchst du Katalog und Reihen weiter getrennt?
 - [ ] Material (Paket 14, Rest): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
 - [ ] Folien ohne Zeitangabe: Die Minuten sind weg, auch oben auf der Aufgabenfolie ("Pair work" statt "Pair work · 15 min"). Der Folienmaster (Paket 18a) sagt außerdem "keine Zeile mit Sozialform". Soll die Sozialform auch weg, oben, an den Aufträgen und an den Think-Pair-Share-Schritten?
 - [ ] Folienmaster und Lückenliste: Paket 18a, 18b und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Projekt Leistungskurs Englisch. Bitte ins Repo legen oder in den Chat kopieren. Die ältere Planung dazu steht als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt.
