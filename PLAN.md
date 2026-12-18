@@ -4,9 +4,9 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 18.12.2026, nach Paket 15 (Planung: Termine, Aufgaben vor der Stunde, Abhängigkeiten, Bewertung, Historie).
+Stand: 18.12.2026, nach Paket 15 (Planung: Termine, Fristen, große und kleine Noten, Aufgaben vor der Stunde, Abhängigkeiten, Historie).
 
-Termine haben jetzt Zeitraum, Leistungsart und Halbjahr. Die Fristen "Korrektur zurück" (zwei Wochen, Ferien zählen nicht) und "Noten eintragen" (eine Woche nach der Rückgabe) stehen im Dashboard, auch überfällig, und verschwinden mit den Haken im Termin. Jede Karte zeigt "Kleine Noten 1 von 3 im 1. Halbjahr" und öffnet "Termine und Leistungen". Stunden können Aufgaben vor der Stunde (mit Haken im Lauf), einen Aufbau aus Vorlagen, Abhängigkeiten zu anderen Stunden und Bewertungskriterien mit Skala ++ bis / tragen. Der Stundendialog zeigt das alles, dazu die Änderungshistorie und "Stelle im Lauf" zum Korrigieren. Geprüft in Chromium mit den echten Englischdaten gegen eine Attrappe, nicht in der echten App.
+Das Dashboard zeigt jetzt alle Fristen rund um Leistungen: Korrektur zurück (zwei Wochen, Ferien zählen nicht, oder eigenes "Rückgabe bis"), Noten eintragen (eine Woche nach der Rückgabe) und den Notenschluss je Lerngruppe, auch überfällig, mit Knopf "Erledigt". Jede Karte zeigt "Große Noten 1 von 2 · Kleine Noten 1 von 3 im 1. Halbjahr" und wie viele Noten bis zum Notenschluss noch fehlen. Stunden tragen Aufgaben vor der Stunde, Aufbau als Skizze und Abhängigkeiten, der Stundendialog zeigt die Änderungshistorie. Einen Bewertungsbogen gibt es auf deinen Wunsch nicht in der App. Geprüft in Chromium mit den echten Daten gegen eine Attrappe, nicht in der echten App.
 
 Davor (Paket 13, 5c, 5b, 7, 4b, 5, 4a, 6): Unterricht auf einen Blick, Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
@@ -33,14 +33,15 @@ Abnahme:
 
 Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Auf Leonarts Wunsch vor Paket 14 gezogen.
 
-- Deine Entscheidungen vom 18.12.2026: Korrektur zurück zwei Wochen nach der Leistung, Ferientage zählen nicht. Noten eintragen eine Woche nach der Rückgabe. Englisch LK 11 braucht 3 kleine Noten je Halbjahr. Aufbau aus Vorlagen.
-- Termine: im Dashboard an jeder Karte "Termine und Leistungen". Dort das Soll der kleinen Noten (bitte einmal 3 eintragen, steht noch nicht in der Datenbank), alle Termine, "Neuer Termin" und "Bearbeiten" mit Bis, Leistungsart, Halbjahr, "Zurückgegeben am" und "Noten eingetragen". Klausuren zählen ohne Eintrag als Leistungsart Klausur.
-- Fristen: "Korrektur zurück: Exam 1" und "Noten eintragen: Exam 1" stehen jetzt als überfällig da, weil im Termin noch keine Rückgabe steht. Ein Klick auf die Frist öffnet den Termin. Halbjahr: bis zum Notenschluss des Jahrgangs aus dem Schulkalender (Klasse 11: 22.01.2027).
+- Deine Entscheidungen vom 18.12.2026: Korrektur zurück zwei Wochen nach der Leistung, Ferientage zählen nicht. Noten eintragen eine Woche nach der Rückgabe. Notenschluss zwei Wochen vor Halbjahres- und Schuljahresende. Soll je Halbjahr: LK 2 Klausuren und 3 kleine Noten, GK 1 Klausur und 2 kleine Noten, Religion Klasse 5 bis 10 mindestens 2 kleine Noten. Aufbau aus Vorlagen. Kein Bewertungsbogen in der App, die bleiben in den Projekten.
+- Leistungsarten: Klausur oder Klassenarbeit, andere große Note (komplexe Leistung, Hausarbeit, Projekt), kleine Note (Test, Abfrage, Präsentation, Vortrag, Plakat, Projekt, Stundenleistung). Ein Projekt ist groß oder klein, je nachdem, was du angibst. Sobald ein Termin eine Leistungsart hat, entstehen die Fristen von selbst.
+- Schon eingetragen (18.12.2026): Exam 1 als Klausur, zurückgegeben am 02.12.; Socratic Seminar und Utopia Project als kleine Noten; Soll für Englisch LK 11 (2 und 3), Religion GK 11 (1 und 2), Religion 7 (2 kleine).
+- Termine: im Dashboard an jeder Karte "Termine und Leistungen". Dort Soll, Stand je Halbjahr, alle Termine mit ihren Fristen, "Neuer Termin" und "Bearbeiten" mit Bis, Leistungsart, Halbjahr, "Rückgabe bis" (leer: zwei Wochen automatisch), "Zurückgegeben am" und "Noten eingetragen".
+- Fristen im Dashboard: Klick öffnet den Termin, "Erledigt" setzt die Rückgabe auf heute (oder auf die Frist, wenn die früher liegt) beziehungsweise "Noten eingetragen". Liegt eine Frist nach dem Notenschluss, warnt der Termin.
 - Vor der Stunde: im Editor unter "Planung" eine Zeile je Aufgabe. Haken im Stundendialog und vor dem Start in der Unterrichtsansicht, die Karte zeigt "Vor der Stunde: 1 von 2 erledigt".
 - Aufbau: Reihen, U-Form, Gruppentische 4er und 6er, Stuhlkreis, Innen- und Außenkreis, Stationen, dazu ein Hinweis. Als Skizze ohne Namen.
-- Abhängigkeiten: "Braucht etwas aus einer anderen Stunde", beide Stunden zeigen den Hinweis, mit Warnung, wenn die Quelle nicht davor liegt. Übertrag nicht fertiger Aufträge gab es schon seit Paket 7 (offene Aufträge kommen in der nächsten Stunde vorn).
-- Bewertung: Termin wählen, Kriterien eintragen, der Dialog zeigt den Bogen mit ++ + o - -- /. Keine Namen, keine Noten.
-- Historie: "Änderungen an dieser Stunde" im Stundendialog, aus den gesicherten Fassungen des Editors, in Worten ("Phase Lead-in: Minuten 10 → 15").
+- Abhängigkeiten: "Braucht etwas aus einer anderen Stunde", beide Stunden zeigen den Hinweis, mit Warnung, wenn die Quelle nicht davor liegt.
+- Historie: "Änderungen an dieser Stunde" im Stundendialog, aus den gesicherten Fassungen des Editors, in Worten.
 - Stelle im Lauf: im Stundendialog und vor dem Start in der Unterrichtsansicht Stunde und Phase wählen, "Stelle speichern".
 
 ## Paket 13: Unterricht auf einen Blick
@@ -142,15 +143,18 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | 9 | Stundenfüller | Hangman, Wordle, Zufallsgruppen, Gruppenpuzzle als kleine Werkzeuge. | Sonnet 5.5 | nach der 1.0 | mittel |
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
 | 11 | Prüfung auf echtem Gerät | Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank. | Sonnet 5.5 | vor der 1.0 | klein |
+| 16 | Kalender für die Verlaufsplanung | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
 | 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
 
 ## Offene Fragen an Leonart
 
-- [ ] Paket 15 in der echten App ansehen: "Termine und Leistungen" an der Karte LK 11, dort das Soll 3 eintragen, Exam 1 "Zurückgegeben am" setzen (laut Termin "Exam 1 review" am 02.12.?), Socratic Seminar als kleine Note markieren. Dann im Editor bei einer Stunde "Planung" ausfüllen. Was fehlt?
-- [ ] Rückgabe-Termine: Soll ein Termin vom Typ Rückgabe (wie "Exam 1 review") die Klausur davor automatisch als zurückgegeben zählen? Gebaut ist: nur der Eintrag "Zurückgegeben am" zählt.
-- [ ] Projekte: zählen sie wie gebaut auch für die Fristen Korrektur und Noten?
+- [ ] Paket 15 in der echten App ansehen: Karte Englisch LK 11, "Termine und Leistungen", Fristen im Dashboard, im Editor bei einer Stunde "Planung" ausfüllen. Was fehlt?
+- [ ] Überfällig stehen: "Korrektur zurück" und "Noten eintragen" für das Utopia Project, "Noten eintragen" für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Ich habe es nicht auf Verdacht gesetzt.
+- [ ] Religion GK 11: Die Klausur vom 04.12. steht nicht als Termin in der Datenbank, deshalb zeigt die Karte "0 von 1" große Noten. Bitte als Termin anlegen (in der App oder über das Religion-Projekt).
+- [ ] Exam 2: Die Frist "Noten eintragen" fällt nach dem Notenschluss (22.01.2027). Termin vorziehen oder "Rückgabe bis" früher setzen?
+- [ ] Englisch Klasse 5 bis 10: Du schriebst "ich glaube" 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr. Stimmt das? Dann trage ich es ein, sobald es eine solche Lerngruppe in der App gibt.
 - [ ] Halbjahr: Grenze ist der Notenschluss des Jahrgangs (Klasse 11: 22.01.2027). Leistungen zwischen Notenschluss und Halbjahresende zählen fürs 2. Halbjahr. Passt das?
-- [ ] Bewertungsbogen: Reicht die Ansicht im Dialog, oder brauchst du ihn zum Drucken (PDF, mit leeren Namenszeilen)?
+- [ ] Paket 16 (Kalender): Welche Termine gibt es außer Ferien, Feiertagen und pädagogischen Tagen, bei denen Unterricht ausfällt (Prüfungen, Projekttage, Exkursionen)? Und woher kommen sie: Schulkalender in der Datenbank wie bisher oder Eintrag von dir in der App?
 - [ ] Paket 13 in der echten App ansehen (Englisch, Unterricht, Stunde s08): Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile. Was soll anders?
 - [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
 - [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
@@ -201,7 +205,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
-- 18.12.2026 · Paket 15: Planung. Termine mit Zeitraum, Leistungsart und Halbjahr, Fristen Korrektur zurück und Noten eintragen (auch überfällig), kleine Noten je Halbjahr mit Soll, Aufgaben vor der Stunde mit Haken im Lauf, Aufbau aus Vorlagen als Skizze, Abhängigkeiten zwischen Stunden, Bewertungskriterien mit Skala am Termin, Änderungshistorie im Stundendialog, Stelle im Lauf korrigierbar. Auf Leonarts Wunsch vor Paket 14
+- 18.12.2026 · Paket 15: Planung. Termine mit Zeitraum, Leistungsart (Klausur, große Note, kleine Note) und Halbjahr, Fristen Korrektur zurück (zwei Wochen oder "Rückgabe bis"), Noten eintragen und Notenschluss im Dashboard (auch überfällig, mit "Erledigt"), große und kleine Noten je Halbjahr mit Soll, Aufgaben vor der Stunde mit Haken im Lauf, Aufbau aus Vorlagen als Skizze, Abhängigkeiten zwischen Stunden, Änderungshistorie im Stundendialog, Stelle im Lauf korrigierbar. Kein Bewertungsbogen (Leonart). Auf Leonarts Wunsch vor Paket 14
 - 13.12.2026 · Paket 13: Unterricht auf einen Blick. Sprache folgt dem Fach in Unterrichtsansicht, Dialog und Tafel, Erwartungshorizont einzeilig mit Kurzfassung, Startfolie je Stunde, Fußzeile neu (Einheit und Unterthema links, Thema oder Frage rechts umschaltbar, Ring nach Stunden, keine Pillen), "Stunde schließen" im Hinweis. Auftrag von Leonart im Chat, ersetzt Paket 3 als nächstes Paket
 - 13.12.2026 · Korrektur: App immer hell. Bei dunklem Design des Geräts war der Stunden-Dialog schwarz, Schließen-Kreuz und einige Knöpfe unsichtbar. Gemeldet von Leonart mit Bildschirmfoto
 - 13.12.2026 · Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bildfolie mit Hochladen und Vollbild. Auf Leonarts Wunsch im selben Chat wie 5b
