@@ -411,7 +411,7 @@ const store3 = { ...store2,
   assert.match(await page.textContent('#ed-karten q.tf-fusstext'), /Was prüfen wir heute\?/);          // Paket 13: Frage rechts in der Fußzeile
   assert.equal(await page.locator('#ed-karten .tf-aufgaben > li').count(), 2);
   assert.equal(await page.locator('#ed-karten .tf-unter.num li').count(), 2);
-  assert.match(await page.textContent('#ed-karten .tf-meta'), /Partnerarbeit · 30 min/);
+  assert.equal((await page.textContent('#ed-karten .tf-meta')).trim(), 'Partnerarbeit', 'Paket 14: keine Minuten auf der Folie');
   const folText = await page.textContent('#ed-karten .tf');
   assert.doesNotMatch(folText, /EH \d/);                                                                 // kein Erwartungshorizont auf der Tafel
   assert.match(await page.textContent('#ed-karten .tf-fuss .tf-ut'), /Frage eins\?/);
@@ -449,7 +449,7 @@ const store3 = { ...store2,
   const en = { ...store, 'faecher/test': { ...store['faecher/test'], sprache: 'en', farbe: '#F2C230' } };
   const e = await seite(en, 'tafel-en', 'editor', '2026-12-10');
   await e.page.click('#ed-fol-p2'); await e.page.waitForTimeout(100);
-  assert.match(await e.page.textContent('#ed-karten .tf-meta'), /Pair work · 30 min/);
+  assert.equal((await e.page.textContent('#ed-karten .tf-meta')).trim(), 'Pair work');
   assert.match(await e.page.textContent('#ed-karten .tf-datum'), /December 10th, 2026/);
   assert.doesNotMatch(await e.page.textContent('#ed-karten .tf-fuss'), /We are asking/);
   await e.page.click('#ed-fol-p1'); await e.page.waitForTimeout(100);

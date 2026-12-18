@@ -9,6 +9,8 @@ const faelle=[['heute-woche','heute',null],['heute-tag','heute','#dash-tag'],['h
 if(process.env.KTERMINE){faelle.push(['termine','heute','#termine-'+process.env.KTERMINE]);faelle.push(['termin','heute','#termine-'+process.env.KTERMINE+'|#tl-'+process.env.KTERMIN]);faelle.push(['dialog-planung','heute',(process.env.DIALOG||'button.std.haupt')+'|#pl-historie > summary|#pl-position > summary']);faelle.push(['editor-planung','editor','#ed-planung > summary']);faelle.push(['unterricht-planung','unterricht',(process.env.KUNT||'#un-start-test-g1').split('|')[0]]);}
 // Paket 5b: mit KFOLIEN=1 auch die festen Folien (die Stunde im Editor braucht in Phase p1 die Folien f1 bis f9, siehe handoff.md, Paket 5c).
 if(process.env.KFOLIEN)['aufgaben','f1','f2','f3','f4','f5','f6','f7','f8','f9'].forEach(f=>faelle.push(['editor-folie-'+f,'editor','#ed-p1-fo-'+f+'-zeigen|#ed-gross']));
+// Paket 14: KTPS = Klickfolgen nach KUNT, mit ; getrennt (zum Beispiel '#un-ph-p1|#un-fo-f20;#un-ph-p7|#un-fo-f15').
+if(process.env.KTPS)process.env.KTPS.split(';').forEach((k,i)=>faelle.push(['unterricht-tps-'+i,'unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los')+'|'+k]));
 if(process.env.KFOLIEN)faelle.push(['unterricht-folien','unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los')+'|#un-fo-f1']);
 (async()=>{const b=await chromium.launch();let schlecht=0;
 for(const [name,hash,klick] of faelle){

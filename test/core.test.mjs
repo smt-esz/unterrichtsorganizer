@@ -1005,3 +1005,50 @@ test('Paket 15: Historie beschreibt die Änderungen zwischen den Fassungen', () 
   assert.deepEqual(h.map((x) => x.aenderungen), [['Vorbereitung neu'], ['Titel geändert', 'Phase "E": Minuten 10 → 15, 1 Auftrag neu, 1 Auftrag geändert', 'Phase "S" neu']]);
   assert.deepEqual(UO.stundenUnterschied(v2, { ...v2, phasen: [v2.phasen[1], v2.phasen[0]] }), ['Phasen umgestellt']);
 });
+test('Paket 14: Think-Pair-Share mit Vorgaben, Minuten und Sprachhilfen', () => {
+  const st = klon(fx.stunden); const s = Object.values(st)[0]; const p = s.phasen[0];
+  const neu = UO.neueFolie(s, 'tps', 'en');
+  assert.deepEqual(neu.inhalt.schritte.map((x) => [x.name, x.sozialform]), [['Think', 'Einzelarbeit'], ['Pair', 'Partnerarbeit'], ['Share', 'Plenum']]);
+  p.folien = [{ id: 'f1', typ: 'tps', inhalt: { titel: 'Questions', schritte: [{ name: '', text: '', minuten: 3, sozialform: 'Einzelarbeit' }, { text: 'Agree on your top 2 questions.', minuten: 5, sozialform: 'Partnerarbeit' }, { text: 'Share.', sozialform: 'Plenum' }], sprachhilfen: ['I think ...', 'Let us agree on ...'] } }];
+  const d = UO.tafelDaten({ stunde: s, sid: 'x', phaseId: p.id, folieId: 'f1', reihe: fx.reihe, sprache: 'en' });
+  assert.equal(d.folie.typ, 'tps');
+  assert.deepEqual(d.folie.schritte.map((x) => [x.name, x.minuten, x.sozialform]), [['Think', 3, 'Individual work'], ['Pair', 5, 'Pair work'], ['Share', null, 'Whole class']]);
+  assert.equal(d.folie.schritte[0].text, UO.TPS_STANDARD.en[0].text);
+  assert.equal(d.folie.schritte[1].text, 'Agree on your top 2 questions.');
+  assert.deepEqual(d.folie.sprachhilfen, ['I think ...', 'Let us agree on ...']);
+  // ohne schritte: Vorgabe auf Deutsch
+  p.folien = [{ id: 'f2', typ: 'tps' }];
+  assert.equal(UO.tafelDaten({ stunde: s, sid: 'x', phaseId: p.id, folieId: 'f2', reihe: fx.reihe, sprache: 'de' }).folie.schritte[2].sozialform, 'Plenum');
+  assert.deepEqual(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })), []);
+});
+test('Paket 14: Prüfung und Bereinigung der TPS-Folie', () => {
+  const s = klon(Object.values(fx.stunden)[0]); const p = s.phasen[0]; p.minuten = 10;
+  p.folien = [{ id: 'f1', typ: 'tps', inhalt: { schritte: [{ text: 'a', minuten: 6 }, { text: 'b', minuten: 6, sozialform: 'Tanz' }, 'x'] } }];
+  const m = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.ok(fehler(m).some((x) => x.pfad.endsWith('schritte[2]')));
+  assert.ok(m.some((x) => x.level !== 'fehler' && /Think-Pair-Share ergibt 12 min, die Phase hat 10 min/.test(x.text)));
+  assert.ok(m.some((x) => x.pfad.endsWith('schritte[1].sozialform')));
+  p.folien = [{ id: 'f1', typ: 'tps', inhalt: { schritte: [{ name: ' ', text: ' a ', minuten: '4', sozialform: '' }, { name: 'Pair', text: 'b', minuten: '' }], sprachhilfen: [' x ', ''] } }];
+  const b = UO.bereinigeStunde(s).phasen[0].folien[0].inhalt;
+  assert.deepEqual(b, { schritte: [{ text: 'a', minuten: 4 }, { name: 'Pair', text: 'b' }], sprachhilfen: ['x'] });
+});
+test('Paket 14: Minuten und Sozialform je Auftrag', () => {
+  const s = klon(Object.values(fx.stunden)[0]); const p = s.phasen[0]; p.minuten = 10;
+  const a = p.auftraege[0];
+  // ohne die Felder: Tafel wie vorher
+  const vorher = UO.tafelDaten({ stunde: s, sid: 'x', phaseId: p.id, reihe: fx.reihe, sprache: 'de' }).aufgaben[0];
+  assert.equal(vorher.minuten, null); assert.equal(vorher.sozialform, '');
+  a.minuten = 4; a.sozialform = 'Partnerarbeit';
+  const en = UO.tafelDaten({ stunde: s, sid: 'x', phaseId: p.id, reihe: fx.reihe, sprache: 'en' }).aufgaben[0];
+  assert.deepEqual([en.minuten, en.sozialform, en.sozialSymbol], [4, 'Pair work', 'groups']);
+  assert.deepEqual(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })), []);
+  a.minuten = 12;
+  assert.ok(UO.pruefeStunde(s, { reihe: fx.reihe }).some((x) => /Aufträge ergeben 12 min, die Phase hat 10 min/.test(x.text)));
+  a.minuten = -1;
+  assert.ok(fehler(UO.pruefeStunde(s, { reihe: fx.reihe })).some((x) => x.pfad.endsWith('.minuten')));
+  a.minuten = '5'; a.sozialform = ' ';
+  const b = UO.bereinigeStunde(s).phasen[0].auftraege[0];
+  assert.equal(b.minuten, 5); assert.equal('sozialform' in b, false);
+  a.minuten = '';
+  assert.equal('minuten' in UO.bereinigeStunde(s).phasen[0].auftraege[0], false);
+});

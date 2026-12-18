@@ -47,7 +47,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
                                           phasen:[ { id, variante, titel, phasentyp, sozialform, minuten,
-                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, erwartungshorizontKurz, kasten } ],
+                                                     auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, erwartungshorizontKurz, kasten, minuten, sozialform } ],
                                                      folien:[ { id, typ, inhalt } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ],
@@ -83,6 +83,7 @@ NAMEN UND WERTE
 - unterpunkte eines Auftrags: Liste kurzer Texte, ohne Buchstaben oder Nummern. stil sagt, wie die App sie zählt: abc (a) b) c)), num (1. 2. 3.) oder punkt (Bullet Points). Ohne stil gilt abc. Lass beides weg, wenn der Auftrag keine Unterpunkte hat.
 - symbole: edit (Schreiben), forum (Austausch), groups (Partner oder Gruppe), menu_book (Lesen), search (Prüfen), category (Zuordnen), lightbulb (Merken), headphones (Hören), psychology (Nachdenken oder Think-Pair-Share), hourglass (Zeit). Nur setzen, wo es nötig ist.
 - sozialform: Plenum, Einzelarbeit, Partnerarbeit, Gruppenarbeit.
+- minuten und sozialform eines Auftrags (beide optional): nur setzen, wenn ein Auftrag anders läuft als die Phase, zum Beispiel 4 Minuten Einzelarbeit in einer Phase mit 10 Minuten. Die Summe der Auftragsminuten darf die Minuten der Phase nicht übersteigen. Ohne Angabe gilt, was bei der Phase steht. An der Tafel steht nur die Sozialform, die Minuten sieht Leonart in der Unterrichtsansicht und startet damit den Timer.
 - kasten eines Auftrags: { art, titel, text, punkte:[] } mit art beispiel, hilfe, referenz, info oder experte. Er steht an der Tafel rechts neben den Aufgaben, zum Beispiel ein Hilfe-Kasten zu Aufgabe 2. Nur setzen, wenn er den Schülern wirklich hilft.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
@@ -95,6 +96,7 @@ NAMEN UND WERTE
   box      { titel, boxen:[ { art, titel, text, punkte:[] } ] }  ein bis drei Kästen, art: beispiel, hilfe, referenz, info, experte
   leer     { titel }                           freie Fläche zum Anschreiben
   bild     { titel, assetId, alt, vollbild }   das Bild lädt Leonart in der App hoch, lege diese Folie nicht selbst an
+  tps      { titel, schritte:[ { name, text, minuten, sozialform } ], sprachhilfen:[] }  Think-Pair-Share als eine Folie statt drei Aufträgen "THINK: ...", "PAIR: ...", "SHARE: ...". Ohne schritte oder bei leerem name/text nimmt die App die Vorgabe Think (Einzelarbeit), Pair (Partnerarbeit: einigen auf Top 2 oder 3, begründen, Kompromiss), Share (Plenum). Texte je Schritt frei, zum Beispiel "Agree on your top 2 questions". Bis zu 4 Schritte. minuten nicht auf der Folie, nur für den Timer; die Summe darf die Phase nicht übersteigen. sprachhilfen: Wendungen, stehen rechts im Kasten.
   Fehlt titel, nimmt die App den Titel der Phase. Jede Stunde soll am Ende ein Exit Ticket haben. Folientexte stehen in der SPRACHE DER SCHÜLERTEXTE.
 - phasentyp: einstieg, erarbeitung, sicherung, vertiefung, transfer, abschluss. Die App zeigt ihn als Überschrift der Phasenkarte. Setze ihn nur, wenn die Phase eindeutig ist.
 - material: Liste kurzer Angaben je Phase (zum Beispiel "Arbeitsblatt 2", "Text S. 14", "Tafelbild"). Nur eintragen, was die Phase wirklich braucht.

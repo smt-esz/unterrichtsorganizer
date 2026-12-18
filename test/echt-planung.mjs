@@ -13,6 +13,8 @@ const F = 'faecher/englisch', R = 'individual-and-society', LG = 'lk11-2026-27',
 const ST = (sid) => F + '/reihen/' + R + '/stunden/' + sid;
 // Stand der echten Datenbank seit 18.12.2026 merken, für Schritt 1 die Angaben von Leonart zurücknehmen (Ablauf in der App nachspielen).
 const echt = JSON.parse(JSON.stringify(store));
+// Seit dem 18.12.2026 abends steht beim Utopia Project "zurückgegeben am 08.10." in der Datenbank. Der Teil 5 prüft den Knopf "Erledigt" am Stand davor.
+delete echt[F + '/termine/' + LG + '-utopia-projekt'].zurueckgegeben;
 for (const k of ['klausur-1', 'socratic-seminar', 'utopia-projekt']) { const t = store[F + '/termine/' + LG + '-' + k]; delete t.zurueckgegeben; delete t.notenEingetragen; if (t.typ !== 'klausur') delete t.leistungsart; else delete t.leistungsart; }
 delete store[F + '/lerngruppen/' + LG].kleineNotenSoll; delete store[F + '/lerngruppen/' + LG].grosseNotenSoll;
 const browser = await chromium.launch();

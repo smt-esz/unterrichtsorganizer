@@ -56,7 +56,7 @@ const R = 'individual-and-society';
   assert.match(fuss, /Individual and Society/); assert.match(fuss, /Normalcy and identity/); assert.match(fuss, /How do we prepare/);
   assert.doesNotMatch(fuss, /We are asking/); assert.equal(await f1.locator('.tf-pillen').count(), 0);
   assert.equal(await f1.locator('.tf-ziel, .tf-frage').count(), 0, 'Inhaltsfolie ohne Ziel und Frage');
-  assert.match(await f1.locator('.tf-meta').textContent(), /Pair work · 15 min/);
+  assert.equal((await f1.locator('.tf-meta').textContent()).trim(), 'Pair work', 'Paket 14: keine Minuten auf der Folie');
   await f1.screenshot({ path: out + '/s08-p1-frage.png' });
   await page.click('#un-fuss-thema'); await page.waitForTimeout(300);
   assert.match(await page.locator('.un-links .tf-fuss').first().textContent(), /Socratic Seminar: preparation/);

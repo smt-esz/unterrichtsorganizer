@@ -175,7 +175,7 @@
       if (!FOLIENTYPEN.some((x) => x.id === fo.typ)) { m.w(fp + '.typ', '"' + fo.typ + '" ist unbekannt, erlaubt: ' + FOLIENTYPEN.map((x) => x.id).join(', ')); return; }
       if (fo.typ === 'aufgaben') aufg++;
       const i = fo.inhalt;
-      if (i === undefined) { if (!['aufgaben', 'ao', 'titel', 'exit', 'leer'].includes(fo.typ)) m.w(fp + '.inhalt', 'fehlt'); return; }
+      if (i === undefined) { if (!['aufgaben', 'ao', 'titel', 'exit', 'leer', 'tps'].includes(fo.typ)) m.w(fp + '.inhalt', 'fehlt'); return; }
       if (!isO(i)) { m.f(fp + '.inhalt', 'muss ein Objekt sein'); return; }
       const ip = fp + '.inhalt';
       ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (i[k] !== undefined && typeof i[k] !== 'string') m.f(ip + '.' + k, 'muss ein Text sein'); });
@@ -203,6 +203,18 @@
         if (i.assetId === undefined) m.w(ip + '.assetId', 'noch kein Bild');
         if (i.vollbild !== undefined && typeof i.vollbild !== 'boolean') m.f(ip + '.vollbild', 'muss true oder false sein');
         if (i.alt !== undefined && typeof i.alt !== 'string') m.f(ip + '.alt', 'muss ein Text sein');
+      }
+      if (fo.typ === 'tps') {
+        if (i.schritte !== undefined && !isA(i.schritte)) m.f(ip + '.schritte', 'muss eine Liste sein');
+        else (i.schritte || []).forEach((x, k) => {
+          const sp = ip + '.schritte[' + k + ']';
+          if (!isO(x)) { m.f(sp, 'muss ein Objekt { name, text, minuten?, sozialform? } sein'); return; }
+          ['name', 'text', 'sozialform'].forEach((q) => { if (x[q] !== undefined && typeof x[q] !== 'string') m.f(sp + '.' + q, 'muss ein Text sein'); });
+          if (x.minuten !== undefined && (!isN(x.minuten) || x.minuten <= 0)) m.f(sp + '.minuten', 'muss positive Zahl sein');
+          if (isS(x.sozialform) && !SOZIALFORMEN.includes(x.sozialform)) m.w(sp + '.sozialform', '"' + x.sozialform + '" ist unbekannt, üblich: ' + SOZIALFORMEN.join(', '));
+        });
+        if (isA(i.schritte) && i.schritte.length > TPS_MAX) m.w(ip + '.schritte', 'mehr als ' + TPS_MAX + ' Schritte, gezeigt werden ' + TPS_MAX);
+        if (i.sprachhilfen !== undefined) strings(i.sprachhilfen, ip + '.sprachhilfen', m);
       }
       if (fo.typ === 'exit' && i.zeilen !== undefined && (!isA(i.zeilen) || !i.zeilen.every((z) => isO(z) && typeof z.text === 'string' && (z.zahl === undefined || isN(z.zahl))))) m.f(ip + '.zeilen', 'muss eine Liste von { zahl, text } sein');
     });
@@ -249,8 +261,20 @@
         if (!isS(a.erwartungshorizont)) m.w(pa + '.erwartungshorizont', 'fehlt');
         if (a.erwartungshorizontKurz !== undefined && typeof a.erwartungshorizontKurz !== 'string') m.f(pa + '.erwartungshorizontKurz', 'muss ein Text sein');
         if (a.kasten !== undefined) pruefeKasten(a.kasten, pa + '.kasten', m);
+        // Paket 14: Zeit und Sozialform je Auftrag, beide optional. Ohne Angabe gelten die Werte der Phase.
+        if (a.minuten !== undefined && (!isN(a.minuten) || a.minuten <= 0)) m.f(pa + '.minuten', 'muss positive Zahl sein');
+        if (a.sozialform !== undefined && typeof a.sozialform !== 'string') m.f(pa + '.sozialform', 'muss ein Text sein');
+        else if (isS(a.sozialform) && !SOZIALFORMEN.includes(a.sozialform)) m.w(pa + '.sozialform', '"' + a.sozialform + '" ist unbekannt, üblich: ' + SOZIALFORMEN.join(', '));
       });
       if (p.folien !== undefined) pruefeFolien(p.folien, pp + '.folien', m);
+      if (isN(p.minuten) && p.minuten > 0) {
+        const am = auftragsMinuten(p);
+        if (am > p.minuten) m.w(pp + '.auftraege', 'Aufträge ergeben ' + am + ' min, die Phase hat ' + p.minuten + ' min');
+        (isA(p.folien) ? p.folien : []).forEach((fo, k) => { if (isO(fo) && fo.typ === 'tps' && isO(fo.inhalt)) {
+          const tm = tpsMinuten(fo.inhalt);
+          if (tm > p.minuten) m.w(pp + '.folien[' + k + ']', 'Think-Pair-Share ergibt ' + tm + ' min, die Phase hat ' + p.minuten + ' min');
+        } });
+      }
     });
     eindeutig(phasenIds, 'phasen', m, 'Phasen-ID');
     eindeutig(auftragIds, 'phasen', m, 'Auftrags-ID');
@@ -849,6 +873,10 @@
         ['karten', 'boxen'].forEach((k) => { if (Array.isArray(i[k])) i[k].forEach((b) => { if (!b || typeof b !== 'object') return;
           ['name', 'titel', 'text'].forEach((x) => { if (typeof b[x] === 'string') b[x] = b[x].trim(); if (b[x] === '' && x !== 'text') delete b[x]; });
           if (Array.isArray(b.punkte)) { b.punkte = b.punkte.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!b.punkte.length) delete b.punkte; } }); });
+        if (f.typ === 'tps' && Array.isArray(i.schritte)) i.schritte.forEach((x) => { if (!x || typeof x !== 'object') return;
+          ['name', 'text', 'sozialform'].forEach((q) => { if (typeof x[q] === 'string') x[q] = x[q].trim(); if (x[q] === '' && q !== 'text') delete x[q]; });
+          if (x.minuten === '' || x.minuten === null) delete x.minuten; else if (x.minuten !== undefined) x.minuten = zahl(x.minuten); });
+        if (f.typ === 'tps' && Array.isArray(i.sprachhilfen)) { i.sprachhilfen = i.sprachhilfen.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== ''); if (!i.sprachhilfen.length) delete i.sprachhilfen; }
         if (Array.isArray(i.zeilen) && f.typ === 'exit') i.zeilen.forEach((z) => { if (z && typeof z.text === 'string') z.text = z.text.trim(); });
         if (Array.isArray(i.kopf)) i.kopf = i.kopf.map((x) => typeof x === 'string' ? x.trim() : x);
         if (Array.isArray(i.zeilen) && f.typ === 'tabelle') i.zeilen = i.zeilen.map((z) => Array.isArray(z) ? z.map((x) => typeof x === 'string' ? x.trim() : x) : z);
@@ -863,6 +891,8 @@
           if (!a.unterpunkte.length) delete a.unterpunkte;
         }
         if (a.stil === '') delete a.stil;
+        if (a.minuten === '' || a.minuten === null) delete a.minuten; else if (a.minuten !== undefined) a.minuten = zahl(a.minuten);
+        if (typeof a.sozialform === 'string') { a.sozialform = a.sozialform.trim(); if (!a.sozialform) delete a.sozialform; }
         if (a.kasten && typeof a.kasten === 'object') {
           ['titel', 'text'].forEach((k) => { if (typeof a.kasten[k] === 'string') a.kasten[k] = a.kasten[k].trim(); });
           if (a.kasten.titel === '') delete a.kasten.titel;
@@ -1052,6 +1082,7 @@
   // ---- Tafelfolie (Paket 5) ---------------------------------------------------------
 
   const SOZIAL_EN = { Plenum: 'Whole class', Einzelarbeit: 'Individual work', Partnerarbeit: 'Pair work', Gruppenarbeit: 'Group work' };
+  const SOZIALFORMEN = Object.keys(SOZIAL_EN);
   const sozialformText = (sf, sprache) => { const x = txt(sf); return sprache === 'en' ? (SOZIAL_EN[x] || x) : x; };
   const SOZIAL_SYMBOL = { Plenum: 'forum', Einzelarbeit: 'edit', Partnerarbeit: 'groups', Gruppenarbeit: 'groups' };
   const TAFEL_TEXTE = {
@@ -1124,6 +1155,10 @@
         stil: STILE.some((x) => x.id === a.stil) ? a.stil : 'abc',
         unterpunkte: Array.isArray(a.unterpunkte) ? a.unterpunkte.map(txt).filter(Boolean) : [],
         kasten: isO(a.kasten) && (txt(a.kasten.text) || textListe(a.kasten.punkte).length) ? kastenDaten(a.kasten, en) : null,
+        // Paket 14: nur wenn am Auftrag gesetzt. Sonst gilt, was oben bei der Phase steht.
+        minuten: isN(a.minuten) && a.minuten > 0 ? a.minuten : null,
+        sozialform: isS(a.sozialform) ? (en ? (SOZIAL_EN[a.sozialform.trim()] || a.sozialform.trim()) : a.sozialform.trim()) : '',
+        sozialSymbol: isS(a.sozialform) ? SOZIAL_SYMBOL[a.sozialform.trim()] || '' : '',
       })),
       tagesziel: txt(s.tagesziel),
       reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
@@ -1153,7 +1188,21 @@
     { id: 'tabelle', text: 'Tabelle', en: 'Table' }, { id: 'mindmap', text: 'Mindmap', en: 'Mind map' }, { id: 'exit', text: 'Exit Ticket', en: 'Exit ticket' },
     { id: 'ao', text: 'Advance Organizer', en: 'Advance organiser' }, { id: 'stufen', text: 'Drei Stufen', en: 'Three levels' }, { id: 'box', text: 'Boxen', en: 'Boxes' },
     { id: 'leer', text: 'Leere Folie', en: 'Blank slide' }, { id: 'bild', text: 'Bild', en: 'Picture' },
+    { id: 'tps', text: 'Think-Pair-Share', en: 'Think-Pair-Share' },
   ];
+  // Think-Pair-Share (Paket 14): Vorgabe für neue Folien und für leere Schritte. Texte je Schritt änderbar,
+  // so dient dieselbe Folie auch für "Agree on your top 2 questions".
+  const TPS_MAX = 4;
+  const TPS_STANDARD = {
+    de: [{ name: 'Think', text: 'Denke allein nach und notiere deine Ideen.', sozialform: 'Einzelarbeit' },
+      { name: 'Pair', text: 'Vergleicht eure Ideen. Einigt euch auf eure Top 2 oder 3, begründet eure Wahl und findet einen Kompromiss.', sozialform: 'Partnerarbeit' },
+      { name: 'Share', text: 'Stellt euer Ergebnis der Klasse vor.', sozialform: 'Plenum' }],
+    en: [{ name: 'Think', text: 'Think on your own and note down your ideas.', sozialform: 'Einzelarbeit' },
+      { name: 'Pair', text: 'Compare your ideas. Agree on your top 2 or 3, give reasons and find a compromise.', sozialform: 'Partnerarbeit' },
+      { name: 'Share', text: 'Present your result to the class.', sozialform: 'Plenum' }],
+  };
+  const tpsMinuten = (i) => (isA(i.schritte) ? i.schritte : []).reduce((n, x) => n + (isO(x) && isN(x.minuten) && x.minuten > 0 ? x.minuten : 0), 0);
+  const auftragsMinuten = (p) => (isA(p.auftraege) ? p.auftraege : []).reduce((n, a) => n + (isO(a) && isN(a.minuten) && a.minuten > 0 ? a.minuten : 0), 0);
   // Startfolie: nie gespeichert, steht immer vorn in der ersten Phase der Stunde (Paket 13).
   const START_ID = 'start';
   const BOXARTEN = [{ id: 'beispiel', text: 'Beispiel' }, { id: 'hilfe', text: 'Hilfe' }, { id: 'referenz', text: 'Referenz' }, { id: 'info', text: 'Info' }, { id: 'experte', text: 'Experte' }];
@@ -1162,9 +1211,9 @@
   const AUFGABEN_ID = 'aufgaben';
   const FOLIEN_TEXTE = {
     de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele', stufen: ['Basis', 'Standard', 'Experte'],
-      box: { beispiel: 'Beispiel', hilfe: 'Hilfe', referenz: 'Referenz', info: 'Info', experte: 'Experte' }, ohneBild: 'Noch kein Bild' },
+      box: { beispiel: 'Beispiel', hilfe: 'Hilfe', referenz: 'Referenz', info: 'Info', experte: 'Experte' }, ohneBild: 'Noch kein Bild', sprachhilfen: 'Sprachhilfen' },
     en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals', stufen: ['Basic', 'Standard', 'Expert'],
-      box: { beispiel: 'Example', hilfe: 'Help', referenz: 'Reference', info: 'Info', experte: 'Expert' }, ohneBild: 'No picture yet' },
+      box: { beispiel: 'Example', hilfe: 'Help', referenz: 'Reference', info: 'Info', experte: 'Expert' }, ohneBild: 'No picture yet', sprachhilfen: 'Language help' },
   };
   const EXIT_STANDARD = {
     de: [{ zahl: 3, text: 'Dinge, die ich heute gelernt habe' }, { zahl: 2, text: 'Dinge, die ich interessant fand' }, { zahl: 1, text: 'Frage, die ich noch habe' }],
@@ -1232,6 +1281,16 @@
       return { titel: txt(i.titel) || phTitel, karten: [0, 1, 2].map((n) => { const x = isO(k[n]) ? k[n] : {}; return { name: txt(x.name) || namen[n], text: txt(x.text), punkte: textListe(x.punkte) }; }) };
     }
     if (f.typ === 'box') return { titel: txt(i.titel) || phTitel, boxen: (isA(i.boxen) ? i.boxen : []).filter((b) => isO(b) && (txt(b.text) || textListe(b.punkte).length)).slice(0, BOX_MAX).map((b) => kastenDaten(b, en)) };
+    if (f.typ === 'tps') {
+      const std = TPS_STANDARD[en ? 'en' : 'de'];
+      const roh = isA(i.schritte) ? i.schritte.filter(isO).slice(0, TPS_MAX) : std;
+      const schritte = roh.map((x, n) => {
+        const v = std[n] || {}, sf = txt(x.sozialform);
+        return { name: txt(x.name) || v.name || String(n + 1), text: txt(x.text) || v.text || '', minuten: isN(x.minuten) && x.minuten > 0 ? x.minuten : null,
+          sozialform: sf ? (en ? (SOZIAL_EN[sf] || sf) : sf) : '', sozialSymbol: SOZIAL_SYMBOL[sf] || '' };
+      });
+      return { titel: txt(i.titel) || phTitel, schritte, sprachhilfen: textListe(i.sprachhilfen) };
+    }
     if (f.typ === 'leer') return { titel: txt(i.titel) || phTitel };
     if (f.typ === 'bild') return { titel: txt(i.titel) || phTitel, assetId: isS(i.assetId) && /^[A-Za-z0-9_-]+$/.test(i.assetId) ? i.assetId : '', alt: txt(i.alt), vollbild: i.vollbild === true };
     return {};
@@ -1266,6 +1325,7 @@
       stufen: { karten: [{ text: '' }, { text: '' }, { text: '' }] },
       box: { boxen: [{ art: 'beispiel', text: '' }] },
       leer: {}, bild: {},
+      tps: { schritte: TPS_STANDARD[en ? 'en' : 'de'].map((x) => Object.assign({}, x)) },
     }[typ];
     const f = { id, typ };
     if (start !== undefined) f.inhalt = start;
@@ -1670,7 +1730,7 @@
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
-    FOLIENTYPEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
+    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

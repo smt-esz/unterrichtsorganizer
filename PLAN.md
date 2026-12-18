@@ -4,30 +4,39 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 18.12.2026, nach Paket 15 (Planung: Termine, Fristen, große und kleine Noten, Aufgaben vor der Stunde, Abhängigkeiten, Historie).
+Stand: 18.12.2026, nach Paket 14, Teil 1 (Think-Pair-Share als Folie, Minuten und Sozialform je Auftrag).
 
-Das Dashboard zeigt jetzt alle Fristen rund um Leistungen: Korrektur zurück (zwei Wochen, Ferien zählen nicht, oder eigenes "Rückgabe bis"), Noten eintragen (eine Woche nach der Rückgabe) und den Notenschluss je Lerngruppe, auch überfällig, mit Knopf "Erledigt". Jede Karte zeigt "Große Noten 1 von 2 · Kleine Noten 1 von 3 im 1. Halbjahr" und wie viele Noten bis zum Notenschluss noch fehlen. Stunden tragen Aufgaben vor der Stunde, Aufbau als Skizze und Abhängigkeiten, der Stundendialog zeigt die Änderungshistorie. Einen Bewertungsbogen gibt es auf deinen Wunsch nicht in der App. Geprüft in Chromium mit den echten Daten gegen eine Attrappe, nicht in der echten App.
+Think-Pair-Share ist ein eigener Folientyp: Schritte untereinander mit Name und Sozialform, Text je Schritt änderbar, Sprachhilfen rechts im Kasten. Minuten stehen auf deinen Wunsch nicht mehr auf der Schülerfolie, auch nicht die Minuten der Phase. Sie erscheinen in der Lehreransicht und als Timer-Knöpfe ("Pair · 7 min"). Aufträge können eigene Minuten und eine eigene Sozialform haben. Geprüft in Chromium mit einer Kopie der echten Daten, nicht in der echten App. Offen in Paket 14 ist nur noch das Material, dazu fehlt deine Entscheidung.
 
-Davor (Paket 13, 5c, 5b, 7, 4b, 5, 4a, 6): Unterricht auf einen Blick, Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
+Davor (Paket 15, 13, 5c, 5b, 7, 4b, 5, 4a, 6): Planung mit Terminen und Fristen, Unterricht auf einen Blick, Folientypen, Unterrichten mit Tafel, Baukasten, Tafelfolie, Leitfragen, Editor. Leonart hat das alles noch nicht in der echten App benutzt. Leitfragen für Englisch, Kurznamen und die Datenbefunde in den Fachprojekten kommen mit Paket 12.
 
 ## Als Nächstes
 
-Paket: 14
-Titel: Folien und Aufträge (Think-Pair-Share, Zeit und Sozialform je Auftrag, Material strukturiert)
+Paket: 14 (Rest)
+Titel: Material strukturiert
 Modell: Opus 5.5
 Phase: vor der 1.0
-Umfang: mittel
-Ziel: Punkte 5 bis 7 aus Leonarts Auftrag vom 13.12.2026. Think-Pair-Share als Folientyp, Minuten und Sozialform je Auftrag, Material mit Bild, Lizenz und Dateiname statt Freitext.
+Umfang: klein bis mittel, je nach Entscheidung
+Ziel: Punkt 7 aus Leonarts Auftrag vom 13.12.2026. Material mit Titel, Bild, Lizenz und Dateiname statt nur Freitext.
 Punkte:
-- Vor dem Bau Leonart die Folgen fürs Datenformat nennen (wie unten), dann bauen. Alles optional, schemaVersion bleibt 2, keine Migration.
-- Folientyp `tps { titel?, schritte:[ { name, text, minuten?, sozialform? } ], sprachhilfen:[] }`, Vorgabe Think (allein), Pair (einigen auf Top 2 oder 3, begründen, Kompromiss), Share (Plenum). Dieselbe Folie für "Agree on your top 2 questions" (Text je Schritt änderbar). Kasten Sprachhilfen rechts. Folgen: nur neue Folien, vorhandene Stunden und Varianten unverändert. Echte Vorlage: Englisch s08, Phase p1 (heute drei Aufträge THINK, PAIR, SHARE) und p4.
-- Auftrag bekommt `minuten?` und `sozialform?`. Phase behält ihre Werte, die Summe der Auftragsminuten darf sie nicht übersteigen (Warnung). Tafel zeigt je Auftrag Minuten und Sozialform, wenn gesetzt. Folgen: alte Aufträge ohne die Felder zeigen weiter die Werte der Phase.
-- Material: Einträge dürfen Text (wie bisher) oder Objekt `{ titel, bild?, lizenz?, datei? }` sein. Folgen: vorhandene Texte bleiben gültig. Achtung: `handoff.md` beschreibt `material` als `{ materialId, seite?, folieId? }`, die echten Daten haben Texte. Vor dem Bau mit Leonart klären, welche Form gilt.
-- Editor: Felder für alle drei, Prüfung und Bereinigung in `core.js`, `prompts/00` ergänzen.
+- Zuerst Leonart die Entscheidung abnehmen (Frage unten unter "Offene Fragen", am 18.12.2026 vertagt, weil er müde war). Variante 1: Eintrag ist Text oder `{ titel, bild?, lizenz?, datei? }` direkt an der Phase. Variante 2: eigene Sammlung `faecher/<fach>/material/<id>`, die Phase verweist per `materialId`. Variante 3: bleibt Text. Beispiel zum Zeigen: Englisch s08, Phase p7, "The Sick Lion (Aesop, ed. Joseph Jacobs, public domain)".
+- Lizenz: freies Textfeld (Leonart, 18.12.2026), keine Auswahl.
+- Bei Variante 1: alte Texte bleiben gültig, schemaVersion 2, keine Migration. Prüfung und Bereinigung in `core.js`, Editor zeigt je Eintrag Titel, Lizenz, Datei, Bild (Hochladen wie bei der Bildfolie). Lehreransicht und Phasenkarten zeigen den Titel, die Lizenz klein. `handoff.md` Abschnitt 6 (Datenmodell) anpassen, `prompts/00` ergänzen.
+- Bei Variante 2: eigenes Paket anlegen (Materialliste mit Pflege), hier nur notieren.
 Abnahme:
-- Englisch s08 lässt sich mit einer TPS-Folie statt drei Aufträgen zeigen, Minuten je Schritt an der Tafel
-- Alte Stunden zeigen dasselbe wie vorher (Test mit echten Daten)
-- Tests in `test/core.test.mjs`, Oberflächentest, `node test/echt-englisch.mjs .daten/store.json`, Kontrast 7:1
+- Alte Stunden zeigen dasselbe wie vorher (Vergleich mit echten Daten wie in Paket 14, Teil 1)
+- Tests in `test/core.test.mjs`, Oberflächentest, `node test/echt-tps.mjs .daten/store.json`, Kontrast 7:1
+
+## Paket 14, Teil 1: Think-Pair-Share, Zeit und Sozialform je Auftrag
+
+Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+
+- Deine Entscheidungen vom 18.12.2026: keine Minuten auf der Folie für die Schüler, Minuten nur als Timer. s08 in der echten Datenbank nicht umbauen, nur die Funktion. Lizenz beim Material als freies Textfeld (kommt mit dem Rest von Paket 14).
+- Think-Pair-Share: im Editor "Neue Folie", Art "Think-Pair-Share". Vorgabe Think (Einzelarbeit), Pair (Partnerarbeit: auf Top 2 oder 3 einigen, begründen, Kompromiss), Share (Plenum). Name, Auftrag, Sozialform und Minuten je Schritt, bis zu vier Schritte, Sprachhilfen eine Zeile je Wendung. Leerer Name oder Auftrag zeigt die Vorgabe. Die Summe der Minuten wird mit der Phase verglichen.
+- Auftrag: neben "Ebene" jetzt "Minuten" und "Sozialform" ("wie Phase" ist die Vorgabe). Unter den Aufträgen steht die Summe, mit Warnung, wenn sie die Phase übersteigt.
+- Tafel: je Auftrag und je Schritt nur die Sozialform mit Symbol. Die Minuten der Phase stehen auch nicht mehr oben neben der Sozialform. Das gilt für alle Stunden.
+- Lehreransicht: Minuten und Sozialform je Auftrag unter dem Text. Im Timer-Block zusätzlich Knöpfe je Schritt ("Think · 3 min") und je Auftrag mit Zeit ("Task 1 · 4 min").
+- Phasenkarten im Stundendialog zeigen Sozialform und Minuten je Auftrag, wenn gesetzt.
 
 ## Paket 15: Planung rund um die Stunde
 
@@ -144,12 +153,26 @@ Stand: gebaut, Abnahme durch Leonart offen.
 | 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
 | 11 | Prüfung auf echtem Gerät | Tafel-Laptop, zwei Fenster, Touch, Vollbild, echte Datenbank. | Sonnet 5.5 | vor der 1.0 | klein |
 | 16 | Kalender für die Verlaufsplanung | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
+| 17 | Prüfung beim Speichern | Die App meldet selbst, was Claude bisher von Hand prüft: Phasenminuten in 5er-Schritten, Summe der Phasen gleich Stundenminuten, Phasen- und Auftrags-IDs eindeutig (auch über Varianten und Archiv), im Fach Englisch Lehrerfelder auf Englisch und Erwartungshorizont einzeilig. Zuerst als Warnung im Editor und in der Prüfansicht. Paket 14 warnt schon, wenn Auftragsminuten die Phase übersteigen, das hier ergänzt es. Abnahme: Englisch s07 und s08 mit den echten Daten ohne falsche Warnung, alte Stunden unverändert. | Sonnet 5.5 | vor der 1.0 | klein |
+| 18 | Folienmaster | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export; Schalter Aufgabenfolie nicht zeigen; neue Folientypen Sitzordnung (ein Tisch, 15 Plätze), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Think-Pair-Share und Bildquelle sind schon Paket 14. Abnahme: s07 mit den Mittwochsfolien in der App sieht aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
+| 19 | Phasenbausteine | Wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen: Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten. Einfügen kopiert in die Stunde, spätere Änderungen am Baustein ändern vorhandene Stunden nicht. Braucht Paket 14 und 18. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: derselbe Baustein in zwei Stunden eingefügt. | Opus 5.5 | nach der 1.0 | mittel |
+| 20 | Varianten vergleichen, Phasennummer | Zwei Fassungen einer Phase nebeneinander mit einer Kurznotiz, warum gewechselt wurde (in Englisch s08 laufen p1 auf v4, p6 und p7 auf v2, p2, p3 und p5 auf v3). Dazu eine angezeigte Positionsnummer der Phase, unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Die Änderungshistorie der Stunde gibt es seit Paket 15. | Sonnet 5.5 | nach der 1.0 | klein |
+| 21 | PPTX-Export der Folien | Folien einer Stunde als PowerPoint aus denselben Angaben wie die Tafel, mit dem Master aus Paket 18, damit beide nicht auseinanderlaufen. Unsicher: ob die App eine Datei selbst in den Ordner auf Leonarts Rechner legen kann oder nur einen Download anbietet, vorher prüfen. Hängt an der offenen Frage, ob ein PPTX-Export überhaupt gewünscht ist. Abnahme: PPTX von s07 gleicht der Tafel. | Opus 5.5 | nach der 1.0 | mittel |
+| 22 | Entwurfsstatus | Claude schreibt neue Fassungen als Entwurf, Leonart sieht sie in der App und gibt frei oder verwirft. Ergänzt die Regel, dass Schülertexte zuerst im Chat gezeigt werden, und ersetzt sie nicht. Offen: Verhältnis zu Regel 8 (Zurücklesen und Version melden). | Sonnet 5.5 | nach der 1.0 | klein |
 | 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
 
 ## Offene Fragen an Leonart
 
+- [ ] Herkunft: Die Pakete 17 bis 22 und die folgenden sechs Fragen hat eine parallele Sitzung am 18.12.2026 um 22:35 in den Arbeitsstand gestellt, ohne dass sie auf `main` lagen. Übernommen aus dem Artifact, damit nichts verloren geht. Bitte die parallele Sitzung beim Mergen zusammenführen, nicht doppelt eintragen.
+- [ ] Neue Pakete 17 bis 22 (Planung vom 18.12.2026, Paket 17 Prüfung, 18 Folienmaster, 19 Bausteine, 20 Varianten, 21 PPTX-Export, 22 Entwurfsstatus): Passt die Reihenfolge? Ich habe 17 und 18 vor die 1.0 gesetzt, die übrigen danach. Das ist eine Schätzung, ich kenne deinen Plan für die 1.0 nicht.
+- [ ] Paket 17: Soll die Prüfung nur warnen oder das Speichern bei Fehlern sperren?
+- [ ] Paket 19: Sollen die Bausteine für Englisch und Religion gemeinsam gelten oder je Fach getrennt sein?
+- [ ] Paket 18 und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Claude-Projekt Leistungskurs Englisch. Beide liegen nicht im Repo, bitte ablegen. Die Planung dazu steht außerdem als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt, mit der älteren Aufteilung A bis H.
+- [ ] Paket 21: Aus deinem Wunsch, Dateien in den Ordner zu legen, lese ich, dass ein PPTX-Export gewünscht ist. Sicher bin ich nicht. Bitte kurz bestätigen, bei der Frage zum PPTX-Export weiter unten.
+- [ ] Nicht aufgenommen: Aufgaben vor der Stunde, Abhängigkeiten und Änderungshistorie gibt es seit Paket 15. Einen Bewertungsbogen wolltest du nicht in der App. Verschiebung bei ausgefallener Stunde (Lücke 16) gehört eher zu Paket 16 (Kalender). Passt das so?
+- [ ] Paket 18 sagt "keine Zeile mit Sozialform und Minuten auf Folien". Paket 14 hat die Minuten entfernt, die Sozialform steht aber noch oben auf der Aufgabenfolie, bei Aufträgen mit eigener Sozialform und bei jedem Think-Pair-Share-Schritt. Soll sie auch weg, oder ist sie an den Schritten gewollt?
 - [ ] Paket 15 in der echten App ansehen: Karte Englisch LK 11, "Termine und Leistungen", Fristen im Dashboard, im Editor bei einer Stunde "Planung" ausfüllen. Was fehlt?
-- [ ] Überfällig stehen: "Korrektur zurück" und "Noten eintragen" für das Utopia Project, "Noten eintragen" für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Ich habe es nicht auf Verdacht gesetzt.
+- [ ] Überfällig stehen: "Noten eintragen" für das Utopia Project und für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Die Rückgabe des Utopia Project (08.10.) steht seit dem 18.12. abends in der Datenbank.
 - [ ] Religion GK 11: Die Klausur vom 04.12. steht nicht als Termin in der Datenbank, deshalb zeigt die Karte "0 von 1" große Noten. Bitte als Termin anlegen (in der App oder über das Religion-Projekt).
 - [ ] Exam 2: Die Frist "Noten eintragen" fällt nach dem Notenschluss (22.01.2027). Termin vorziehen oder "Rückgabe bis" früher setzen?
 - [ ] Englisch Klasse 5 bis 10: Du schriebst "ich glaube" 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr. Stimmt das? Dann trage ich es ein, sobald es eine solche Lerngruppe in der App gibt.
@@ -161,8 +184,10 @@ Stand: gebaut, Abnahme durch Leonart offen.
 - [ ] Fußzeile: Steht "Verortung in der Reihe" für Einheit und Unterthema links plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
 - [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
 - [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
-- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Für Paket 14 bitte ins Repo legen oder hier in den Chat kopieren.
-- [ ] Material: In den echten Daten ist `material` eine Liste von Texten, `handoff.md` beschreibt Objekte mit `materialId`. Welche Form soll gelten (Paket 14)?
+- [ ] Die Lückenliste `claude/organizer-luecken.md` liegt nicht im Repo. Wenn darin noch etwas zu Paket 14 steht, bitte ins Repo legen oder in den Chat kopieren.
+- [ ] Paket 14 ansehen: Editor, Englisch s08, Phase 1, "Neue Folie" Think-Pair-Share anlegen, "Groß zeigen", dann im Unterricht die Timer-Knöpfe. Passt die Folie so?
+- [ ] Minuten der Phase: Ich habe sie auch oben auf der Aufgabenfolie entfernt ("Pair work" statt "Pair work · 15 min"), weil du sagtest, die Folie für die Kids braucht keine Minuten. Richtig so?
+- [ ] Material (Paket 14, Rest, am 18.12. vertagt): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
 
 - [ ] Bild hochladen in der echten App ausprobieren (Editor, Folie "Bild"): Klappt das Hochladen, erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
 - [ ] Drei Stufen: Passen die Namen Basis, Standard, Experte auf Deutsch?
@@ -205,6 +230,7 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Erledigt
 
+- 18.12.2026 · Paket 14, Teil 1: Think-Pair-Share als Folientyp mit Sprachhilfen, Minuten und Sozialform je Auftrag, Timer-Knöpfe aus diesen Minuten, keine Minuten mehr auf der Schülerfolie (Leonart). Material vertagt.
 - 18.12.2026 · Paket 15: Planung. Termine mit Zeitraum, Leistungsart (Klausur, große Note, kleine Note) und Halbjahr, Fristen Korrektur zurück (zwei Wochen oder "Rückgabe bis"), Noten eintragen und Notenschluss im Dashboard (auch überfällig, mit "Erledigt"), große und kleine Noten je Halbjahr mit Soll, Aufgaben vor der Stunde mit Haken im Lauf, Aufbau aus Vorlagen als Skizze, Abhängigkeiten zwischen Stunden, Änderungshistorie im Stundendialog, Stelle im Lauf korrigierbar. Kein Bewertungsbogen (Leonart). Auf Leonarts Wunsch vor Paket 14
 - 13.12.2026 · Paket 13: Unterricht auf einen Blick. Sprache folgt dem Fach in Unterrichtsansicht, Dialog und Tafel, Erwartungshorizont einzeilig mit Kurzfassung, Startfolie je Stunde, Fußzeile neu (Einheit und Unterthema links, Thema oder Frage rechts umschaltbar, Ring nach Stunden, keine Pillen), "Stunde schließen" im Hinweis. Auftrag von Leonart im Chat, ersetzt Paket 3 als nächstes Paket
 - 13.12.2026 · Korrektur: App immer hell. Bei dunklem Design des Geräts war der Stunden-Dialog schwarz, Schließen-Kreuz und einige Knöpfe unsichtbar. Gemeldet von Leonart mit Bildschirmfoto
