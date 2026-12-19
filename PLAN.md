@@ -4,25 +4,32 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 19.12.2026, abends. Paket 24 ist gebaut, dazu aus dem Hintergrundpaket 26 die Teile A (Prüfung warnt), B (Planen) und C (Advance Organizer). Im Editor legt "+ Folie" Folien über Kacheln an, zugeklappte Phasen zeigen ihre Folien als kleine Bilder, die Vorschau steht wahlweise rechts oder neben der offenen Phase, und ganze Phasen lassen sich aus anderen Stunden des Fachs als Kopie holen. Der Advance Organizer ist im Editor bearbeitbar, die Folie markiert die Station der Stunde und deckt Station für Station auf. Jetzt kommt der Feldtest (Paket 11) mit der Liste "Zum Ausprobieren". Paket 14 (Material) wartet auf deine Entscheidung unter "Zuerst".
+Stand: 19.12.2026, spät. Paket 24 und aus dem Hintergrundpaket 26 die Teile A, B und C sind gebaut. Neu: Die ganze Oberfläche ist mit dem Werkzeug Impeccable durchgesehen (Paket 27, Teil A, nur Bericht, 26 von 40 Punkten). Als Nächstes werden die zwölf Befunde behoben (27, Teil B), danach kommt der Feldtest (Paket 11). Paket 14 (Material) wartet auf deine Entscheidung unter "Zuerst".
 
 ## Als Nächstes
 
-Paket: 11
-Titel: Abnahme am echten Gerät
-Modell: Sonnet 5.5
-Phase: vor der 1.0
-Umfang: klein bis mittel, eine Sitzung mit Leonart
-Ziel: Die App ist vor dem Feldtest neu geordnet (Paket 24). Jetzt prüft Leonart sie in der echten App am Schreibtisch und am Tafel-Laptop. Die Sitzung sammelt die Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete.
+Paket: 27, Teil B
+Titel: Oberfläche überarbeiten nach dem Impeccable-Bericht
+Modell: Opus 5.5
+Phase: vor der 1.0, vor der Abnahme 11
+Umfang: mittel, eine bis zwei Sitzungen
+Ziel: Die zwölf Befunde aus `berichte/2026-12-19-oberflaeche-impeccable.md` sind behoben, bevor Leonart die App am echten Gerät abnimmt (Paket 11). Der Look vom 19.12.2026 bleibt (Manrope, feine Linien, hell, 7:1). Tafelfolien bleiben unberührt.
 Punkte:
-- Leonart geht "Zum Ausprobieren" durch, zuerst die Gruppen "Paket 24, Teil 2" und "Paket 24, Teil 1", dann die älteren Gruppen. Bringt er eine "Rückmeldung aus dem Arbeitsstand", zuerst nach CLAUDE.md übertragen.
-- Tafel-Laptop: zwei Fenster (Lehreransicht und Tafel), Vollbild, Touch, Fernbedienung, Verzögerung zwischen Klick und Tafel. Was davon nur am echten Gerät geht, ausdrücklich festhalten.
-- Kleine Fehler sofort beheben, mit Test. Alles, was mehr als eine Stunde Arbeit ist, als Paket in die Liste.
-- Paket 26 läuft daneben in eigenen Sitzungen (A, B und C sind gebaut, D und E fehlen). Was gebaut ist, steht ebenfalls unter "Zum Ausprobieren". Nicht am selben Teil von src/app.html arbeiten wie eine laufende Sitzung von Paket 26.
-- Danach entscheiden, ob 14 (Material) oder 18a (Folienmaster) als Nächstes kommt.
+- Zuerst den Bericht ganz lesen. Die Befunde F1 bis F12 dort sind die Liste, Reihenfolge P1 vor P2 vor P3.
+- F1 und F9: Kalender, "Reihen im Überblick" und Prüfung laufen bei 390 px nicht mehr seitlich über (Tabellen im eigenen Scrollrahmen oder als Liste, Auswahl und Pfade begrenzt).
+- F2, Entscheidung Leonart 19.12.2026: In der Lehreransicht stehen unter der Folie nur Zurück, Weiter und die Folienknöpfe. Startfolie, Tafel dunkel, Wo sind wir, andere Folie, Frage oder Thema und Timer liegen eingeklappt in einem Fach "Tafel-Werkzeuge". Pfeiltasten und Fernbedienung gehen weiter wie bisher.
+- F3: Editor-Kopf ordnen. Wege (Überblick, Unterrichten) beim Titel, Rückgängig, Verwerfen, Speichern und Status als Gruppe.
+- F4: Fachfarbe auf den Karten von "Unterrichten" zurück (Zeile 694 in `src/app.html` überschreibt `border-top`), ein Kartenmuster und eine Regel für Hauptknöpfe.
+- F5 und F6, Entscheidung Leonart 19.12.2026: Wörter verständlicher machen. Für "Läufe", "Rahmen", "Skizze" und "Verbunden" je einen Vorschlag machen, Leonart wählt vor dem Einbau (Frage unter "Offene Fragen"). "Unterricht" und "Unterrichten" angleichen, den Verweis auf "Ansicht Reihen" berichtigen.
+- F7: Schalter der Folienliste im Editor mindestens 24 px, besser 44 px.
+- F8: Farbwerte in `:root` sammeln, die vom Block "Look" überschriebenen alten Regeln bereinigen, ohne dass sich das Bild ändert (Bildschirmfotos vorher und nachher vergleichen).
+- F10 bis F12: Schließen-Knopf im Stundendialog, Kartenhöhe auf Planen, Filter "nur Probleme" in der Prüfung.
+- Der Skill Impeccable ist nicht im Repo. Wer ihn nutzen will: in Claude Code `/plugin marketplace add pbakaus/impeccable`, dann `/plugin install impeccable@impeccable` (nicht geprüft, Befehl aus der Anleitung des Projekts). Für die Umsetzung reicht der Bericht.
 Abnahme:
-- Jeder Punkt unter "Zum Ausprobieren" ist abgehakt, hat eine Notiz oder ist zu einem Paket geworden
+- Kein seitlicher Überlauf bei 390 px in allen Ansichten, gemessen im Browser
+- Lehreransicht s08: unter der Folie nur Zurück, Weiter und Folienknöpfe sichtbar, das Fach öffnet die Werkzeuge
 - Alle Tests grün (`core`, `ui`, `echt-englisch`, `echt-planung`, `echt-tps`, `echt-p24`, `echt-editor`, `echt-p26`), Kontrast 7:1
+- Bericht erneut mit Impeccable oder von Hand gegengeprüft, Punktzahl im handoff festgehalten
 
 ## Paket 24, Teil 2: Planen und Menü
 
@@ -173,7 +180,8 @@ Reihenfolge von oben nach unten. Paket 24 ist seit dem 19.12.2026 gebaut, jetzt 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
 | 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
-| 11 | Abnahme am echten Gerät (unter "Als Nächstes") | Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
+| 27 (Teil B) | Oberfläche überarbeiten (unter "Als Nächstes") | Die zwölf Befunde aus dem Impeccable-Bericht vom 19.12.2026 (`berichte/2026-12-19-oberflaeche-impeccable.md`) beheben. Teil A (Bericht) ist erledigt. | Opus 5.5 | vor der 1.0 | mittel |
+| 11 | Abnahme am echten Gerät (nach 27) | Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
 | 26 | Hintergrundpaket: Technik ohne fachlichen Input | Leonart, 19.12.2026: alles, was ohne seinen fachlichen Input gebaut werden kann, in einem Paket. Läuft neben der Abnahme (11) in eigenen Sitzungen, je Teil eine Sitzung, nie zwei Teile gleichzeitig (alle ändern src/app.html). Startsatz mit "Abweichend vom Plan: Paket 26, Teil A." usw. Teil A (gebaut am 19.12.2026), Prüfung beim Speichern (früher Paket 17): die App warnt im Editor und in der Prüfansicht bei Phasenminuten außerhalb der 5er-Schritte, Summe der Phasen ungleich Stundenminuten, doppelten Phasen- und Auftrags-IDs (auch über Varianten und Archiv) und mehrzeiligem Erwartungshorizont in Englisch. Nur Warnungen, kein Sperren, bis Leonart die Frage dazu beantwortet. "Lehrerfelder auf Englisch" bleibt weg, weil die App die Sprache nur raten kann. Abnahme: Englisch s07 und s08 ohne falsche Warnung, alte Stunden unverändert. Teil B (gebaut am 19.12.2026), Planen (früher 24 Rest): "+ Folie" mit den Folienarten als Kacheln, kleine Folienbilder in der zugeklappten Phase, ein Schalter für die Vorschau neben der offenen Phase oder rechts (Standard bleibt rechts), dazu "Phase holen" aus einer anderen Stunde des Fachs als Kopie. Abnahme: s08 zugeklappt nicht höher als jetzt (Seite 2.174 px bei 1280 px), eine Phase aus s07 in s08 geholt und gespeichert. Teil C (gebaut am 19.12.2026), Advance Organizer bearbeiten (früher Paket 8): Stationen, Leitfrage, Ziele und Kompetenzen im Editor, Stationen den Unterthemen zuordnen, aktuelle Station auf der Folie hervorheben und Station für Station einblenden. Abnahme: der Organizer von "Individual and Society" im Editor geändert und an der Tafel. Teil D, Varianten vergleichen (Teil von Paket 20): zwei Fassungen einer Phase nebeneinander mit Kurznotiz, warum gewechselt wurde, und eine angezeigte Positionsnummer der Phase unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Abnahme: s08, p1 v3 neben v4. Teil E, Werkzeuge im Unterricht (Teil von Paket 9): Zufallsgruppen aus einer Anzahl (ohne Namen der Schüler) und Timer-Werkzeuge an der Tafel. Abnahme: 15 Schüler in Paare und Dreiergruppen, es geht immer auf. Was jeder Teil baut, kommt unter "Zum Ausprobieren". | Sonnet 5.5 (Teil B und C: Opus 5.5) | vor der 1.0 (Teil D und E vorgezogen) | groß, fünf Sitzungen |
 | 19 | Presets: fertige Stundenverläufe und Bausteine | Leonart, 18.12.2026: vorgefertigte Stundenverläufe als Leitfaden zum Auswählen, dann die Stunde danach planen. Dazu wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten). Ganze Phasen aus anderen Stunden holen baut Paket 26, Teil B. Einfügen kopiert in die Stunde, spätere Änderungen am Preset ändern vorhandene Stunden nicht. Setzt auf dem Baukasten aus Paket 24, Teil 2 auf. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: eine neue Stunde aus einem Preset, derselbe Baustein in zwei Stunden. | Opus 5.5 | vor der 1.0 | mittel |
 | 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
@@ -220,6 +228,7 @@ Reihenfolge von oben nach unten. Paket 24 ist seit dem 19.12.2026 gebaut, jetzt 
 - [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Der Folienmaster will ein Symbol je Aufgabe. Passt das zusammen?
 
 ### Editor und Baukasten
+- [ ] Prüfung der Daten (unter "Mehr"): Ist das nur ein Werkzeug für die Code-Sitzungen, oder soll sie für dich lesbar werden? Danach richtet sich Befund F12 in Paket 27.
 - [ ] Advance Organizer: Stationen hängen an Unterthemen. In Religion "Wirklichkeit und Wahrheit" gibt es 7 Stationen, aber nur 4 Unterthemen; Konstruktivismus, Mythos/Logos und Kreationismus haben kein eigenes Unterthema. Die Stunde zu Konstruktivismus markiert deshalb "Wirklichkeit". Reicht das, oder sollen Stationen auch einzelnen Stunden zugeordnet werden können?
 - [ ] Advance Organizer: Ich habe Kompetenzen neben den Zielen auf die Folie gesetzt (Englisch "Skills"). Passt das Wort, und sollen sie immer mit auf die Folie?
 - [ ] Phase holen: Die Kopie bekommt keinen Hinweis, woher sie stammt. Willst du an der Phase sehen, aus welcher Stunde sie kam?
@@ -303,6 +312,7 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
+- 19.12.2026 · Paket 27, Teil A: Oberfläche mit Impeccable durchgesehen, nur Bericht (`berichte/2026-12-19-oberflaeche-impeccable.md`). 26 von 40 Punkten nach Nielsen, zwölf Befunde, zwei wichtige (Kalender auf dem Handy, Lehreransicht überladen). Gefunden: Der Look-Block hat die Fachfarbe auf den Karten von "Unterrichten" überschrieben. Auftrag von Leonart im Chat.
 - 19.12.2026 · Paket 26, Teil B und C: Planen und Advance Organizer. Folienarten als Kacheln, kleine Folienbilder in zugeklappten Phasen (s08 zugeklappt 2.086 statt 2.174 px), Vorschau rechts oder an der Phase, Phase aus einer Stunde des Fachs holen. Advance Organizer im Editor (Leitfrage, Stationen mit Unterthema, Ziele, Kompetenzen), Station der Stunde auf der Folie markiert, Station für Station aufdecken. Neuer Test `echt-p26`. Auftrag von Leonart im Chat (abweichend vom Plan)
 - 19.12.2026 · Paket 26, Teil A: Prüfung beim Speichern. Neue Warnungen (kein Sperren): Phasenminuten nicht in 5er-Schritten, doppelte Auftrags-IDs über aktive Phasen, Archiv und Varianten, doppelte Archiv-Phasen-IDs und Variantendokumente, mehrzeiliger Erwartungshorizont im Fach mit Sprache en. Sichtbar im Editor (Hinweise an der Stunde) und in der Prüfansicht. Englisch s07 und s08 samt 19 Varianten ohne Warnung. Drei neue Tests.
 - 19.12.2026 · Paket 24, Teil 2: Planen und Menü. Vier Bereiche und "Mehr", Planen öffnet die Reihe im Editor, Phasen zugeklappt mit Kurzfassung, Aufträge kompakt, Plus-Leiste mit Phasenart (neu: Diskussion), "+ Think-Pair-Share" als drei Aufträge, Hinweise der Prüfung an der Stunde. Auftrag von Leonart im Chat
