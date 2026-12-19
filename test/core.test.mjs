@@ -1052,3 +1052,39 @@ test('Paket 14: Minuten und Sozialform je Auftrag', () => {
   a.minuten = '';
   assert.equal('minuten' in UO.bereinigeStunde(s).phasen[0].auftraege[0], false);
 });
+test('Paket 24: Folie ausblenden, Phase ohne Folie, Schritte aufdecken', () => {
+  const s = klon(fx.stunden.s01);
+  const [p1, p2] = s.phasen;
+  p1.folien = [{ id: 'f1', typ: 'merk', inhalt: { text: 'x' } }, { id: 'f2', typ: 'exit', aus: true }];
+  assert.deepEqual(UO.folienFolge(p1).map((f) => f.id), ['aufgaben', 'f1'], 'ausgeblendete Folie fehlt an der Tafel');
+  assert.deepEqual(UO.folienFolge(p1, { alle: true }).map((f) => [f.id, !!f.aus]), [['aufgaben', false], ['f1', false], ['f2', true]], 'Editor sieht sie');
+  UO.setzeFolienFolge(p1, UO.folienFolge(p1, { alle: true }));
+  assert.equal(p1.folien.find((f) => f.id === 'f2').aus, true, 'aus bleibt beim Zurückschreiben');
+  // Alle Folien ausgeblendet, keine Aufträge: keine Ersatzfolie
+  assert.deepEqual(UO.folienFolge({ id: 'p', folien: [{ id: 'f1', typ: 'merk', aus: true }] }), []);
+  p2.ohneFolie = true;
+  assert.deepEqual(UO.folienFolge(p2), []);
+  assert.ok(UO.folienFolge(p2, { alle: true }).length > 0);
+  assert.deepEqual(UO.folienSchritt(s, p1.id, 'f1', 1), { phaseId: p2.id, folieId: null }, 'Phase ohne Folie ist ein eigener Halt');
+  assert.deepEqual(UO.folienSchritt(s, p2.id, null, -1), { phaseId: p1.id, folieId: 'f1' });
+  // Schritte
+  delete p2.ohneFolie;
+  const n = p2.auftraege.filter((a) => a && a.text).length;
+  assert.ok(n >= 2, 'Fixture braucht zwei Aufträge in Phase 2');
+  p2.schrittweise = 'aufdecken';
+  const h = UO.halte(s, 'de').filter((x) => x.phaseId === p2.id && x.folieId === 'aufgaben');
+  assert.deepEqual(h.map((x) => x.schritt), Array.from({ length: n }, (_, i) => i));
+  assert.deepEqual(UO.folienSchritt(s, p1.id, 'f1', 1), { phaseId: p2.id, folieId: 'aufgaben', schritt: 0 });
+  assert.deepEqual(UO.folienSchritt(s, p2.id, 'aufgaben', 1, 0), { phaseId: p2.id, folieId: 'aufgaben', schritt: 1 });
+  const d = UO.tafelDaten({ stunde: s, sid: 's01', phaseId: p2.id, folieId: 'aufgaben', schritt: 1, reihe: fx.reihe, sprache: 'de' });
+  assert.deepEqual(d.schritt, { modus: 'aufdecken', nr: 1, von: n });
+  assert.equal(UO.tafelDaten({ stunde: s, sid: 's01', phaseId: p2.id, folieId: 'aufgaben', reihe: fx.reihe, sprache: 'de' }).schritt, null, 'ohne Schritt alles zeigen');
+  // Think-Pair-Share zählt seine Schritte
+  p2.folien = [{ id: 'f9', typ: 'tps' }]; p2.schrittweise = 'hervorheben';
+  assert.equal(UO.schrittZahl(p2, p2.folien[0], 'en'), 3);
+  // Prüfen und Bereinigen
+  p2.schrittweise = 'quatsch'; p2.ohneFolie = false; p2.folien[0].aus = false;
+  assert.ok(UO.pruefeStunde(s, { reihe: fx.reihe }).some((x) => x.pfad.endsWith('.schrittweise')));
+  const b = UO.bereinigeStunde(s).phasen[1];
+  assert.equal('schrittweise' in b, false); assert.equal('ohneFolie' in b, false); assert.equal('aus' in b.folien[0], false);
+});

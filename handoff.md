@@ -127,7 +127,9 @@ faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
                                                     id, titel, sozialform, minuten, unterthemaId?,     // erbt von der Stunde, wenn leer
                                                     auftraege: [ { id, text, ebene: 1|2, symbole[],
                                                                    erwartungshorizont, erwartungshorizontKurz?, hilfe?, experte? } ],   // Kurzfassung seit Paket 13
-                                                    folien: [ { id, typ, inhalt } ],                   // feste Folien
+                                                    folien: [ { id, typ, inhalt, aus? } ],             // feste Folien, aus: ausgeblendet (Paket 24)
+                                                    schrittweise?: "aufdecken"|"hervorheben",          // Paket 24
+                                                    ohneFolie?: true,                                  // Paket 24
                                                     material: [ { materialId, seite?, folieId? } ],
                                                     differenzierung, vertiefung, gedanken,
                                                     diskussionsfragen[], notizPrivat } ] }
@@ -671,3 +673,37 @@ Grundlage: Abschnitt "Reihenlogik und Baukasten". Hier steht der Vorschlag von C
 * Paketliste: 18 Folienmaster in 18a (Feinschliff am Bestehenden) und 18b (neue Folientypen) geteilt, weil es für eine Sitzung zu groß war. 22 Entwurfsstatus in 20 aufgegangen, weil ein Entwurf aus dem Fachprojekt technisch eine Variante mit Status ist und denselben Vergleich braucht. 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren" und steht vorn, weil seit Paket 3a fast alles mit "Abnahme offen" endet. Neu als Vorschlag 23 Nachbereitung nach der Stunde (aus der offenen Frage zu Abweichungen). Offene Fragen, die zu einem Paket gehören, stehen jetzt im Inhalt des Pakets (Advance Organizer hervorheben in 8, Verschiebung bei Ausfall in 16, ganze Phasen holen in 19). Die Paketnummern sind gleich geblieben, damit ältere Verweise stimmen.
 * Offene Fragen: von 63 auf 43, in sieben Gruppen. Weg sind nur Doppelungen (PPTX-Export, Lückenliste, Tafeltest, Sozialform und Phasenminuten), die Frage nach den Klausurterminen Englisch (alle vier stehen in der Datenbank), der Vermerk zur parallelen Sitzung und deren Frage nach der Reihenfolge (ersetzt durch die neue Reihenfolge). Alle "in der echten App ansehen"-Fragen stehen jetzt unter "Zum Ausprobieren" (14 Punkte in 9 Gruppen). Stand vorher: `git show 46a0e0a:PLAN.md`.
 * Artifact: neue Vorlage `arbeitsstand/vorlage.html`, Bauskript liest `###`-Gruppen in "Offene Fragen" und den neuen Abschnitt "Zum Ausprobieren" und hängt an jede Gruppe "Paket <Nr>" die Punkte aus dem Abschnitt `## Paket <Nr>: ...` als "Was gebaut ist". Erledigt zeigt Datum und Kurztitel. Jede Frage hat ein Antwortfeld, jeder Ausprobier-Punkt Haken und Notiz; eine Leiste unten kopiert alles als "Rückmeldung aus dem Arbeitsstand", wahlweise mit Startsatz. Gespeichert wird nur im Browser (`localStorage`, Schlüssel `uo-arbeitsstand`); ob das im claude.ai-Rahmen dauerhaft hält, ist ungeprüft. Kontrast hell und dunkel gemessen: alle Texte mindestens 8:1. Geprüft in Chromium bei 420 und 1100 px mit Datei, nicht im Artifact-Rahmen.
+
+## Paket 24, Teil 1: Tafel und Unterrichten (18.12.2026)
+
+Auftrag von Leonart im Chat: Die App ist vor dem Feldtest nicht benutzerfreundlich, sie wirkt wie eine Sammlung von Funktionen. Genannt: Folien lassen sich nicht ausblenden, man kann nicht "keine Folie" sagen, das Durchklicken mit einer Folie je Schritt ist wackelig. Befund mit Bildschirmfotos (echte Daten, 1280 px): sieben gleichrangige Menüpunkte, Editor s08 rund 18.400 px lang, drei Reihen Navigation in der Lehreransicht, jede Phase hatte zwangsläufig eine Folie.
+
+Entscheidungen von Leonart (18.12.2026):
+* Menü mit vier Bereichen (Heute, Planen, Unterrichten, Kalender) und "Mehr". Kommt in Teil 2.
+* Schritte einer Phase: beides, nacheinander aufdecken oder alle zeigen und den aktuellen hervorheben.
+* Phase ohne Folie: letzte Folie bleibt stehen, dazu Startfolie und Tafel dunkel. Zu anderen Folien springen, auch aus früheren Einheiten, soll besser gehen.
+* Stunde als Baukasten mit Plus (Phase nach Art anlegen, darunter Aufgaben, Think-Pair-Share als Aufgabentyp) und Presets (fertige Stundenverläufe). Kommt in Teil 2 und Paket 19.
+* Idee Paar-Challenge beim Pair ("Pair with someone who ..."), Leonart war unsicher, ob sinnvoll. Als Paket 25 mit Frage aufgenommen.
+
+Datenmodell (nur zusätzliche Felder, alte Stunden unverändert):
+* `folien[].aus: true` blendet eine Folie aus. `UO.folienFolge(phase)` lässt sie weg, `UO.folienFolge(phase, { alle: true })` liefert sie mit `aus: true` (Editor). `setzeFolienFolge` behält `aus`. Sind alle gespeicherten Folien ausgeblendet und die Phase hat keine Aufträge, kommt keine leere Aufgabenfolie mehr dazu (vorher: leere Phase bekam immer eine).
+* `phase.ohneFolie: true`: `folienFolge` liefert eine leere Liste. Mit `alle: true` kommen die gespeicherten Folien trotzdem (der Editor zeigt sie aber nicht, nur einen Hinweis).
+* `phase.schrittweise: "aufdecken" | "hervorheben"`. `UO.schrittZahl(phase, folie, sprache)` zählt Aufträge mit Text (Aufgabenfolie) oder Schritte (Think-Pair-Share), sonst 0. `UO.halte(stunde, sprache)` liefert alle Halte der Stunde: je Folie einer, bei schrittweisen Folien je Schritt `{ phaseId, folieId, schritt }`, eine Phase ohne Folie `{ phaseId, folieId: null }`.
+* `UO.folienSchritt(stunde, phaseId, folieId, richtung, schritt?, sprache?)` geht über diese Halte. Ohne Schritte verhält es sich wie vorher (alte Tests unverändert grün).
+* `UO.tafelDaten` nimmt `schritt` und liefert `schritt: { modus, nr, von }` oder null. Ohne `schritt` steht alles da (auch für schrittweise Phasen, zum Beispiel in "Andere Folie zeigen").
+* `live/tafel` hat neu `schritt`, `ansicht` kennt neu `start` und `dunkel`, `frueher` hat neu `reiheId` (andere Reihe desselben Fachs). Bei einer Phase ohne Folie schickt die Lehreransicht Phase und Folie des letzten Halts mit Folie (`un.halt`), ohne solchen Halt die Startfolie.
+* Prüfung: unbekanntes `schrittweise` und nicht-boolesches `ohneFolie` sind Warnungen. Bereinigung löscht `ohneFolie` ungleich true, unbekanntes `schrittweise` und `aus` ungleich true.
+
+Oberfläche:
+* Tafel: `.tf-schritte > li.tf-zu` ist `visibility:hidden` (Platz bleibt, nichts springt), `li.tf-akt` hat den hellen Fachgrund und links einen Balken in der Fachfarbe. Kein `opacity`. Kästen an verdeckten Aufträgen fehlen. `.tf-dunkel` ist eine fast schwarze Fläche ohne Text.
+* Lehreransicht: Phasenleiste ohne Pfeile, unter der Folie "Zurück" und ein großer "Weiter" mit dem Namen des nächsten Halts, beim Aufdecken "Alles aufdecken", Halte der Phase als kleine Knöpfe (IDs `un-fo-<folie>` für den ersten Schritt, `un-fo-<folie>-s<n>` für weitere). Werkzeuge: `#un-start-folie`, `#un-dunkel`, `#un-wo` (zweiter Klick zurück zur Phase), `#un-suchen` öffnet `#su-dialog` mit Reihe, Stunde und Folien als kleine Bilder (`#su-<phase>-<folie>`). "Tafel öffnen" sitzt jetzt oben bei den anderen Knöpfen. Die Auswahlliste "frühere Folie" ist weg.
+* Editor: je Phase `#ed-<pid>-fo-an` (Haken "Folie an der Tafel") und `#ed-<pid>-fo-schritte`, je Folie `#ed-<pid>-fo-<fid>-aus`. Der Editor ist sonst unverändert lang, das ist Teil 2.
+* `prompts/00` und `handoff.md` Datenmodell v2 kennen die drei Felder.
+
+Geprüft:
+* `node --test test/core.test.mjs` 101 Tests (100 bestanden, 1 übersprungen), davon neu "Paket 24".
+* `node test/ui.mjs` (angepasst: "Andere Folie zeigen" statt Auswahlliste).
+* Echte Daten (`.daten/store.json`, Kopie, Chromium): `echt-englisch`, `echt-planung`, `echt-tps` und neu `test/echt-p24.mjs` (s08: p1 aufdecken, zwei Bilder ausgeblendet, p6 leere Folie ausgeblendet, p2 ohne Folie, Tafel dunkel, Startfolie, andere Folie aus s07, Tafel im zweiten Fenster zeigt den Schritt, Editor-Schalter speichern bereinigt).
+* Kontrast mit `.daten/store-p24.json` (Kopie von store-p14 mit p1 hervorheben, p7 aufdecken, p2 ohne Folie), Fälle Lehreransicht p1, p7 nach zwei Schritten, p2, Suchdialog: 0 unter AA, alles ab 7:1.
+* Nicht geprüft: echtes Gerät, Fernbedienung, zweites Gerät über die Datenbank (nur die Attrappe), Touch.
+* Befund: s08 p1 mit beiden Kästen ragt der Hilfe-Kasten in die Fußzeile. Lag schon vorher so, gehört zu 18a.

@@ -243,6 +243,8 @@
       if (!isS(p.id) || !ID_RE.test(p.id)) m.f(pp + '.id', 'fehlt oder enthält ungültige Zeichen'); else phasenIds.push(p.id);
       if (!isS(p.titel)) m.f(pp + '.titel', 'fehlt');
       if (!isS(p.sozialform)) m.w(pp + '.sozialform', 'fehlt');
+      if (p.schrittweise !== undefined && !SCHRITTWEISE.includes(p.schrittweise)) m.w(pp + '.schrittweise', '"' + p.schrittweise + '" ist unbekannt, erlaubt: ' + SCHRITTWEISE.join(', '));
+      if (p.ohneFolie !== undefined && typeof p.ohneFolie !== 'boolean') m.w(pp + '.ohneFolie', 'muss true oder false sein');
       if (p.phasentyp !== undefined && !PHASENTYPEN.some((x) => x.id === p.phasentyp)) m.w(pp + '.phasentyp', '"' + p.phasentyp + '" ist unbekannt, erlaubt: ' + PHASENTYPEN.map((x) => x.id).join(', '));
       if (p.material !== undefined) strings(p.material, pp + '.material', m);
       if (p.variante !== undefined && !VARIANTE_RE.test(String(p.variante))) m.f(pp + '.variante', 'muss die Form v1, v2 ... haben');
@@ -862,6 +864,9 @@
       ['titel', 'sozialform'].forEach((k) => { if (typeof p[k] === 'string') p[k] = p[k].trim(); });
       if (p.phasentyp === '') delete p.phasentyp;
       if (p.sozialform === '') delete p.sozialform;
+      if (p.ohneFolie !== true) delete p.ohneFolie;
+      if (!SCHRITTWEISE.includes(p.schrittweise)) delete p.schrittweise;
+      if (Array.isArray(p.folien)) p.folien.forEach((f) => { if (f && f.aus !== true) delete f.aus; });
       ['differenzierung', 'vertiefung', 'gedanken', 'notizPrivat'].forEach((k) => { if (typeof p[k] === 'string' && !p[k].trim()) delete p[k]; });
       if (Array.isArray(p.material)) p.material = p.material.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
       if (Array.isArray(p.folien)) p.folien.forEach((f) => {
@@ -1138,7 +1143,11 @@
     if (fol.typ === START_ID) Object.assign(folie, { einheit: ein.reihe, thema: txt(s.titel), frage: txt(s.frage), tagesziel: txt(s.tagesziel),
       unterthemen: ein.unterthemen, aktuell: ein.aktuell, stunde: ein.stundeNr ? T.stunde(ein.stundeNr, ein.stundenGesamt) : '' });
     const frage = txt(s.frage);
+    // Paket 24: schrittweise Folie. nr ist der aktuelle Schritt (ab 0); ohne Angabe sind alle Schritte da.
+    const nSchritte = phase ? schrittZahl(phase, fol, o.sprache) : 0;
+    const schritt = nSchritte && isN(o.schritt) ? { modus: phase.schrittweise, nr: Math.max(0, Math.min(nSchritte - 1, o.schritt)), von: nSchritte } : null;
     return {
+      schritt,
       folien: folge.map((f) => ({ id: f.id, typ: f.typ, name: folieName(f, o.sprache) })), folie, folieNr: folge.indexOf(fol) + 1,
       sprache: en ? 'en' : 'de', texte: T,
       // Fußzeile (Paket 13): links Einheit und Unterthema, rechts Stundenthema oder Stundenfrage (umschaltbar) und Ring.
@@ -1222,17 +1231,34 @@
   const folienTypText = (typ, sprache) => typ === START_ID ? TAFEL_TEXTE[sprache === 'en' ? 'en' : 'de'].start
     : ((FOLIENTYPEN.find((x) => x.id === typ) || {})[sprache === 'en' ? 'en' : 'text']) || typ;
   // Folien einer Phase in der Reihenfolge, in der sie gezeigt werden.
-  function folienFolge(phase) {
-    const p = isO(phase) ? phase : {};
-    const liste = []; let aufg = false;
+  // Paket 24: folien[].aus = true blendet eine Folie aus (bleibt gespeichert), phase.ohneFolie = true heißt
+  // "für diese Phase keine Folie". Mit { alle: true } kommen beide trotzdem zurück (für den Editor), markiert mit aus.
+  function folienFolge(phase, opt) {
+    const p = isO(phase) ? phase : {}, alle = !!(opt && opt.alle);
+    if (p.ohneFolie === true && !alle) return [];
+    const liste = []; let aufg = false, roh = 0;
     (isA(p.folien) ? p.folien : []).forEach((f) => {
       if (!isO(f) || !isS(f.id) || f.id === START_ID || !FOLIENTYPEN.some((x) => x.id === f.typ)) return;
       if (f.typ === 'aufgaben') { if (aufg) return; aufg = true; }
-      liste.push({ id: f.id, typ: f.typ, inhalt: isO(f.inhalt) ? f.inhalt : {}, gespeichert: true });
+      roh++;
+      if (f.aus === true && !alle) return;
+      const n = { id: f.id, typ: f.typ, inhalt: isO(f.inhalt) ? f.inhalt : {}, gespeichert: true };
+      if (f.aus === true) n.aus = true;
+      liste.push(n);
     });
     const hatAuf = (isA(p.auftraege) ? p.auftraege : []).some((a) => isO(a) && txt(a.text));
-    if (!aufg && (hatAuf || !liste.length)) liste.unshift({ id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {}, gespeichert: false });
+    if (!aufg && (hatAuf || !roh)) liste.unshift({ id: AUFGABEN_ID, typ: 'aufgaben', inhalt: {}, gespeichert: false });
     return liste;
+  }
+  // Schritte einer Phase (Paket 24): phase.schrittweise = 'aufdecken' (Schritt für Schritt zeigen) oder
+  // 'hervorheben' (alle sichtbar, der aktuelle markiert). Gilt für die Aufgabenfolie und Think-Pair-Share.
+  const SCHRITTWEISE = ['aufdecken', 'hervorheben'];
+  function schrittZahl(phase, folie, sprache) {
+    const p = isO(phase) ? phase : {};
+    if (!SCHRITTWEISE.includes(p.schrittweise) || !isO(folie)) return 0;
+    if (folie.typ === 'aufgaben') return (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).length;
+    if (folie.typ === 'tps') return folieInhalt(folie, { sprache, phase: p }).schritte.length;
+    return 0;
   }
   // Folien einer Phase, wie die Tafel sie zeigt: in der ersten Phase vorn die Startfolie.
   function folienDerPhase(stunde, phaseId) {
@@ -1301,13 +1327,29 @@
     return { art, name: FOLIEN_TEXTE[en ? 'en' : 'de'].box[art], titel: txt(b.titel), text: txt(b.text), punkte: textListe(b.punkte) };
   }
   // Nächste oder vorige Folie über Phasengrenzen hinweg. Liefert { phaseId, folieId } oder null.
-  function folienSchritt(stunde, phaseId, folieId, richtung) {
+  // Alle Halte einer Stunde der Reihe nach: je Folie einer, bei schrittweisen Folien je Schritt einer,
+  // eine Phase ohne Folie hat einen Halt ohne Folie (folieId null, die Tafel zeigt dann weiter, was sie zeigte).
+  function halte(stunde, sprache) {
     const phasen = ((stunde || {}).phasen || []).filter((p) => isO(p) && isS(p.id));
-    const flach = phasen.flatMap((p) => folienDerPhase(stunde, p.id).map((f) => ({ phaseId: p.id, folieId: f.id })));
-    let i = flach.findIndex((x) => x.phaseId === phaseId && x.folieId === folieId);
+    return phasen.flatMap((p) => {
+      const fl = folienDerPhase(stunde, p.id);
+      if (!fl.length) return [{ phaseId: p.id, folieId: null }];
+      return fl.flatMap((f) => {
+        const n = schrittZahl(p, f, sprache);
+        return n ? Array.from({ length: n }, (_, k) => ({ phaseId: p.id, folieId: f.id, schritt: k })) : [{ phaseId: p.id, folieId: f.id }];
+      });
+    });
+  }
+  // Weiter und zurück. Ohne schritt (oder bei Folien ohne Schritte) wie bisher von Folie zu Folie.
+  function folienSchritt(stunde, phaseId, folieId, richtung, schritt, sprache) {
+    const flach = halte(stunde, sprache);
+    const gleich = (x) => x.phaseId === phaseId && x.folieId === (folieId || null) && (x.schritt === undefined || !isN(schritt) || x.schritt === schritt);
+    let i = flach.findIndex(gleich);
     if (i < 0) i = flach.findIndex((x) => x.phaseId === phaseId);
     const z = flach[i + (richtung < 0 ? -1 : 1)];
-    return i >= 0 && z ? z : null;
+    if (!(i >= 0 && z)) return null;
+    // Rückwärts auf eine schrittweise Folie: auf ihren letzten Schritt (so liegt er in der Liste).
+    return z;
   }
   // Exit Ticket irgendwo in der Stunde? (Die App erinnert, wenn es fehlt.)
   const hatExitTicket = (s) => ((s || {}).phasen || []).some((p) => isO(p) && isA(p.folien) && p.folien.some((f) => isO(f) && f.typ === 'exit'));
@@ -1333,7 +1375,7 @@
   }
   // Schreibt die gezeigte Folge in phase.folien zurück (die Aufgabenfolie wird dabei ein fester Eintrag).
   function setzeFolienFolge(phase, folge) {
-    phase.folien = folge.filter((f) => f.id !== START_ID).map((f) => { const n = { id: f.id, typ: f.typ }; if (f.typ !== 'aufgaben') n.inhalt = kopie(f.inhalt || {}); return n; });
+    phase.folien = folge.filter((f) => f.id !== START_ID).map((f) => { const n = { id: f.id, typ: f.typ }; if (f.typ !== 'aufgaben') n.inhalt = kopie(f.inhalt || {}); if (f.aus === true) n.aus = true; return n; });
     return phase;
   }
 
@@ -1730,7 +1772,7 @@
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
-    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, hatExitTicket, neueFolie, setzeFolienFolge,
+    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

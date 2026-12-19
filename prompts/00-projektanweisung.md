@@ -46,9 +46,9 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                         voll   = alle Stunden ausgearbeitet
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                         { schemaVersion:2, titel, frage, unterthemaId, tagesziel, minuten,
-                                          phasen:[ { id, variante, titel, phasentyp, sozialform, minuten,
+                                          phasen:[ { id, variante, titel, phasentyp, sozialform, minuten, schrittweise, ohneFolie,
                                                      auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, erwartungshorizontKurz, kasten, minuten, sozialform } ],
-                                                     folien:[ { id, typ, inhalt } ], material:[],
+                                                     folien:[ { id, typ, inhalt, aus } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
                                                      diskussionsfragen:[], notizPrivat } ],
                                           phasenArchiv:[],                      // Phasen, die nicht mehr gebraucht werden
@@ -85,6 +85,9 @@ NAMEN UND WERTE
 - sozialform: Plenum, Einzelarbeit, Partnerarbeit, Gruppenarbeit.
 - minuten und sozialform eines Auftrags (beide optional): nur setzen, wenn ein Auftrag anders läuft als die Phase, zum Beispiel 4 Minuten Einzelarbeit in einer Phase mit 10 Minuten. Die Summe der Auftragsminuten darf die Minuten der Phase nicht übersteigen. Ohne Angabe gilt, was bei der Phase steht. An der Tafel steht nur die Sozialform, die Minuten sieht Leonart in der Unterrichtsansicht und startet damit den Timer.
 - kasten eines Auftrags: { art, titel, text, punkte:[] } mit art beispiel, hilfe, referenz, info oder experte. Er steht an der Tafel rechts neben den Aufgaben, zum Beispiel ein Hilfe-Kasten zu Aufgabe 2. Nur setzen, wenn er den Schülern wirklich hilft.
+- schrittweise einer Phase (optional): "aufdecken", wenn die Aufträge an der Tafel nacheinander erscheinen sollen (erst Aufgabe 1, auf Klick die nächste), "hervorheben", wenn alle zu sehen sind und die aktuelle markiert ist. Gilt für die Aufgabenfolie und die Think-Pair-Share-Folie der Phase. Ohne Angabe steht alles auf einmal da. Nur setzen, wenn Leonart es so geplant hat.
+- ohneFolie einer Phase (optional): true, wenn die Phase keine Folie braucht. Die Tafel zeigt dann weiter die letzte Folie. Vorhandene Folien der Phase bleiben gespeichert.
+- aus an einer Folie (optional): true blendet die Folie aus. Sie bleibt gespeichert, die Tafel zeigt sie nicht. Nicht löschen, was Leonart nur ausgeblendet hat.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
   merk     { titel, text, punkte:[] }          Merkkasten, text ist der Merksatz

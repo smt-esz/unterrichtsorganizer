@@ -217,6 +217,13 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-tps-name svg.ic, .tf-a-meta svg.ic { width:1.9cqw; height:1.9cqw; color:var(--tf-fd); flex:none; }
 .tf-tps p { margin:0; font-size:2.2cqw; line-height:1.3; }
 .tf-a-meta { margin-top:.3cqw; }
+/* Paket 24: schrittweise Folien. Aufdecken lässt spätere Schritte leer (Platz bleibt), der aktuelle Schritt ist markiert. */
+.tf-schritte > li { position:relative; border-radius:.8cqw; }
+.tf-schritte > li.tf-akt { background:var(--tf-h); box-shadow:-1.2cqw 0 0 0 var(--tf-h), 1.2cqw 0 0 0 var(--tf-h); }
+.tf-schritte > li.tf-akt::before { content:""; position:absolute; left:-1.2cqw; top:.4cqw; bottom:.4cqw; width:.6cqw; border-radius:.3cqw; background:var(--tf-f); }
+.tf-schritte > li.tf-zu { visibility:hidden; }
+.tf.tf-dunkel { background:#0d0c0e; border-color:#0d0c0e; }
+.tf.tf-dunkel::before { display:none; }
 .tf-paar { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:16px; max-width:1400px; }
 .tf-voll { border:0; padding:0; background:transparent; width:min(96vw,166vh); max-width:none; }
 .tf-voll::backdrop { background:rgb(20 18 22/.82); }
@@ -236,6 +243,24 @@ details.eh1 > p { margin:4px 0 0; }
 .un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:8px solid var(--sz); border-radius:10px; background:#fff; color:#141215; cursor:pointer; text-align:left; }
 .un-ph small { color:var(--muted); }
 .un-ph[aria-current="step"] { background:var(--sz-hell); border-color:var(--sz); outline:2px solid #141215; outline-offset:1px; }
+.ed-fol-schalter { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:end; margin:0 0 10px; padding:0 0 10px; border-bottom:1px solid var(--line); }
+.ed-fol-aus .ed-fol-schalter { border-bottom:0; margin:0; }
+.ed-fol-versteckt > .ed-fol-kopf strong { color:#4a454e; }
+.un-steuer { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:12px 0 8px; }
+.un-weiter-knopf { flex:1 1 260px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; min-height:64px; font-size:1.25rem; text-align:left; }
+.un-weiter-knopf small { font-size:.92rem; font-weight:400; }
+.un-zurueck-knopf { min-height:64px; padding:4px 18px; }
+.un-folien .un-schritt { min-width:44px; padding:4px 10px; }
+.un-tafelstatus { margin:-6px 0 12px; }
+.un-werkzeug .knopf[aria-pressed="true"] { background:#1d1b1e; color:#fff; border-color:#1d1b1e; }
+dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
+.su-in { padding:16px 20px 20px; display:grid; gap:12px; }
+.su-kopf { display:flex; justify-content:space-between; align-items:center; gap:12px; } .su-kopf h2 { margin:0; }
+.su-wahl { display:flex; flex-wrap:wrap; gap:12px; } .su-wahl label { display:grid; gap:4px; font-size:.95rem; } .su-wahl select { font:inherit; padding:6px 8px; min-height:44px; max-width:min(480px,90vw); }
+.su-raster { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; max-height:60vh; overflow:auto; padding:2px; }
+.su-folie { font:inherit; display:grid; gap:6px; text-align:left; padding:6px; border:2px solid var(--line); border-radius:10px; background:#fff; color:#141215; cursor:pointer; }
+.su-folie:hover, .su-folie:focus-visible { border-color:#141215; }
+.su-bild { display:block; pointer-events:none; }
 .un-folien { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:-4px 0 14px; }
 .un-folien .knopf { min-height:40px; padding:4px 12px; }
 .un-folien .knopf[aria-current="step"] { outline:3px solid #141215; outline-offset:1px; font-weight:700; }
@@ -1078,8 +1103,16 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   function sozMeta(symName, sozialform, klasse) {
     return sozialform ? el('span', { class: klasse }, symName ? symbol(symName) : null, el('span', {}, sozialform)) : null;
   }
+  // Paket 24: Klasse eines Schritts auf einer schrittweisen Folie. Aufdecken: spätere Schritte bleiben leer
+  // (Platz bleibt, damit nichts springt). Hervorheben und Aufdecken: der aktuelle Schritt ist markiert.
+  function schrittKlasse(d, i) {
+    const s = d.schritt; if (!s) return '';
+    if (i === s.nr) return 'tf-akt';
+    if (s.modus === 'aufdecken' && i > s.nr) return 'tf-zu';
+    return '';
+  }
   function tfTps(d, f, fach) {
-    const liste = el('ol', { class: 'tf-tps' }, f.schritte.map((x) => el('li', {},
+    const liste = el('ol', { class: 'tf-tps' + (d.schritt ? ' tf-schritte' : '') }, f.schritte.map((x, i) => el('li', { class: schrittKlasse(d, i) || null, 'aria-hidden': schrittKlasse(d, i) === 'tf-zu' ? 'true' : null },
       el('div', { class: 'tf-tps-name' }, el('b', {}, x.name), sozMeta(x.sozialSymbol, x.sozialform, 'tf-tps-meta')),
       el('p', {}, x.text))));
     const hilfe = f.sprachhilfen.length ? el('div', { class: 'tf-kaesten' }, kasten({ art: 'hilfe', name: f.texte.sprachhilfen, titel: '', text: '', punkte: f.sprachhilfen })) : null;
@@ -1095,13 +1128,13 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
   function tafelAufgaben(d, fach) {
     const meta = d.sozialform;
-    const auf = d.aufgaben.length ? el('ol', { class: 'tf-aufgaben' }, d.aufgaben.map((a) => el('li', {},
+    const auf = d.aufgaben.length ? el('ol', { class: 'tf-aufgaben' + (d.schritt ? ' tf-schritte' : '') }, d.aufgaben.map((a, i) => el('li', { class: schrittKlasse(d, i) || null, 'aria-hidden': schrittKlasse(d, i) === 'tf-zu' ? 'true' : null },
       el('span', { class: 'tf-syms' }, a.symbole.map(symbol)),
       el('span', { class: 'tf-nr' }, a.nr + '.'),
       el('div', { class: 'tf-txt' }, a.text, a.unterpunkte.length ? el(a.stil === 'punkt' ? 'ul' : 'ol', { class: 'tf-unter ' + a.stil }, a.unterpunkte.map((u) => el('li', {}, u))) : null,
         sozMeta(a.sozialSymbol, a.sozialform, 'tf-a-meta')))))
       : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No tasks in this phase.' : 'In dieser Phase gibt es keine Aufgaben.');
-    const kaesten = d.aufgaben.filter((a) => a.kasten);
+    const kaesten = d.aufgaben.filter((a, i) => a.kasten && schrittKlasse(d, i) !== 'tf-zu');
     const zu = d.sprache === 'en' ? 'task ' : 'zu ';
     return tafelRahmen(fach, d.sprache, d.sprache === 'en' ? 'Slide' : 'Tafelfolie', [
       tafelKopf(d),
@@ -1519,13 +1552,13 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     } catch (e) { const s = document.getElementById(status.id) || status; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); }
   }
   function edFolienBlock(p, i) {
-    const folge = UO.folienFolge(p);
+    const folge = UO.folienFolge(p, { alle: true });
     const pre = 'ed-' + p.id + '-fo-';
     const hatAuf = (p.auftraege || []).some((a) => a && String(a.text || '').trim());
     // Ändert die Reihenfolge; die Aufgabenfolie wird dabei ein fester Eintrag. Eine vorn ergänzte, leere fällt weg.
     const folgeAendern = (fn) => edAendern((x) => {
       const ph = x.phasen[i];
-      let f = UO.folienFolge(ph);
+      let f = UO.folienFolge(ph, { alle: true });
       if (!(ph.auftraege || []).some((a) => a && String(a.text || '').trim())) f = f.filter((z) => z.gespeichert || z.typ !== 'aufgaben');
       fn(f, x); UO.setzeFolienFolge(ph, f);
     }, true);
@@ -1611,16 +1644,30 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('div', { class: 'ed-fol-kopf' }, el('strong', {}, '0. ' + UO.folienTypText(UO.START_ID)),
         el('button', { type: 'button', class: 'knopf hell', id: pre + 'start-zeigen', onclick: () => { ed.folPhase = p.id; ed.folFolie = UO.START_ID; edVorschauPlanen(true); } }, 'Vorschau')),
       el('p', { class: 'klein' }, 'Steht immer vorn: Einheit, Thema der Stunde, Frage der Stunde, Tagesziel und wo die Stunde in der Reihe steht. Felder oben bei der Stunde.')) : null;
+    // Paket 24: Schalter für die ganze Phase und für die Schritte.
+    const pSetzen = (fn) => edAendern((x) => { fn(x.phasen[i]); ed.folPhase = p.id; }, true);
+    const ohne = p.ohneFolie === true;
+    const schalter = el('div', { class: 'ed-fol-schalter' },
+      el('label', { class: 'ed-check' }, el('input', { type: 'checkbox', id: pre + 'an', checked: ohne ? null : true,
+        onchange: (e) => pSetzen((ph) => { if (e.target.checked) delete ph.ohneFolie; else ph.ohneFolie = true; }) }), ' Folie an der Tafel'),
+      ohne ? null : feld('Aufträge an der Tafel', pre + 'schritte', p.schrittweise || '', (v) => pSetzen((ph) => { if (v) ph.schrittweise = v; else delete ph.schrittweise; }),
+        { auswahl: [['', 'alle auf einmal'], ['aufdecken', 'nacheinander aufdecken'], ['hervorheben', 'alle zeigen, aktuellen hervorheben']] }));
+    if (ohne) return el('div', { class: 'ed-fol ed-fol-aus', 'aria-label': 'Folien der Phase ' + (i + 1), role: 'group' }, schalter,
+      el('p', { class: 'klein' }, 'Diese Phase hat keine Folie. Im Unterricht zeigt die Tafel weiter die letzte Folie, du kannst dort auch die Startfolie zeigen oder die Tafel dunkel schalten.' +
+        ((p.folien || []).length ? ' Die Folien der Phase bleiben gespeichert und kommen zurück, wenn du den Haken wieder setzt.' : '')));
+    const ausSetzen = (fid, aus) => folgeAendern((l) => { const f = l.find((z) => z.id === fid); if (!f) return; if (aus) f.aus = true; else delete f.aus; ed.folPhase = p.id; ed.folFolie = fid; });
     return el('div', { class: 'ed-fol', 'aria-label': 'Folien der Phase ' + (i + 1), role: 'group' },
+      schalter,
       el('strong', {}, 'Folien (Reihenfolge an der Tafel)'),
-      el('ol', {}, start, folge.map((f, k) => el('li', { class: 'ed-fol-item', 'data-folie-id': f.id },
+      el('ol', {}, start, folge.map((f, k) => el('li', { class: 'ed-fol-item' + (f.aus ? ' ed-fol-versteckt' : ''), 'data-folie-id': f.id },
         el('div', { class: 'ed-fol-kopf' },
           el('button', { type: 'button', class: 'ed-pfeil', id: pre + f.id + '-hoch', 'aria-label': 'Folie ' + (k + 1) + ' nach vorn', disabled: k === 0 ? true : null, onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j > 0) l.splice(j - 1, 0, l.splice(j, 1)[0]); }) }, '▲'),
           el('button', { type: 'button', class: 'ed-pfeil', id: pre + f.id + '-runter', 'aria-label': 'Folie ' + (k + 1) + ' nach hinten', disabled: k === folge.length - 1 ? true : null, onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j >= 0 && j < l.length - 1) l.splice(j + 1, 0, l.splice(j, 1)[0]); }) }, '▼'),
-          el('strong', {}, (k + 1) + '. ' + UO.folienTypText(f.typ)),
-          el('button', { type: 'button', class: 'knopf hell', id: pre + f.id + '-zeigen', onclick: () => { ed.folPhase = p.id; ed.folFolie = f.id; edVorschauPlanen(true); } }, 'Vorschau'),
+          el('strong', {}, (k + 1) + '. ' + UO.folienTypText(f.typ) + (f.aus ? ' (ausgeblendet)' : '')),
+          f.aus ? null : el('button', { type: 'button', class: 'knopf hell', id: pre + f.id + '-zeigen', onclick: () => { ed.folPhase = p.id; ed.folFolie = f.id; edVorschauPlanen(true); } }, 'Vorschau'),
+          el('button', { type: 'button', class: 'knopf hell', id: pre + f.id + '-aus', 'aria-pressed': String(!!f.aus), onclick: () => ausSetzen(f.id, !f.aus) }, f.aus ? 'Einblenden' : 'Ausblenden'),
           f.typ === 'aufgaben' ? null : el('button', { type: 'button', class: 'ed-weg', id: pre + f.id + '-weg', 'aria-label': 'Folie ' + (k + 1) + ' entfernen', onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j >= 0) l.splice(j, 1); ed.folPhase = p.id; ed.folFolie = (l[Math.max(0, j - 1)] || {}).id || null; }) }, 'Entfernen')),
-        ...felder(f)))),
+        ...(f.aus ? [el('p', { class: 'klein' }, 'Bleibt gespeichert, die Tafel zeigt sie nicht.')] : felder(f))))),
       el('div', { class: 'ed-fol-neu' },
         el('label', { class: 'ed-feld inline' }, el('span', {}, 'Neue Folie'), wahl),
         el('button', { type: 'button', class: 'knopf hell ed-plus', id: pre + 'plus', onclick: () => {
@@ -1781,7 +1828,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       if (phasen.length && !UO.hatExitTicket(s)) form.append(el('p', { class: 'hinweis warn', id: 'ed-exit-fehlt' }, 'Diese Stunde hat noch kein Exit Ticket. ',
         el('button', { type: 'button', class: 'knopf hell', id: 'ed-exit-plus', onclick: () => {
           const li = phasen.length - 1, pid = phasen[li].id;
-          edAendern((x) => { const ph = x.phasen[li]; let f = UO.folienFolge(ph);
+          edAendern((x) => { const ph = x.phasen[li]; let f = UO.folienFolge(ph, { alle: true });
             if (!(ph.auftraege || []).some((a) => a && String(a.text || '').trim())) f = f.filter((z) => z.gespeichert || z.typ !== 'aufgaben');
             const n = UO.neueFolie(x, 'exit', (S.faecher[ed.fach] || {}).sprache); f.push(n); UO.setzeFolienFolge(ph, f); ed.folPhase = pid; ed.folFolie = n.id; }, true);
         } }, 'Exit Ticket in die letzte Phase')));
@@ -2098,7 +2145,11 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const u = un;
     if (!u || !u.gestartet) return null;
     const offen = UO.offeneAuftraege(unLogs(u.f, u.laufId), u.datum);
-    return { schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, folieId: u.folieId || null,
+    // Phase ohne Folie (Paket 24): die Tafel zeigt weiter die letzte Folie.
+    const erste = ((((unStunden(u)[u.sid] || {}).phasen) || []).find((p) => p && p.id) || {}).id || null;
+    const gezeigt = u.folieId ? { phaseId: u.phaseId, folieId: u.folieId, schritt: u.schritt } : u.halt || { phaseId: erste, folieId: UO.START_ID };
+    return { schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: gezeigt.phaseId, folieId: gezeigt.folieId || null,
+      schritt: typeof gezeigt.schritt === 'number' ? gezeigt.schritt : null,
       ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, fuss: u.fuss || null, status: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)),
       offen: offen.map((x) => ({ stundeId: x.stundeId, auftragId: x.auftragId })),
       abweichungen: u.abw.slice(), t: Date.now(), nr: ++liveZaehler, von: FENSTER };
@@ -2189,15 +2240,23 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
   // Aus einem live-Stand und den Daten der Datenbank. Liefert null, wenn etwas fehlt.
   function tafelKnoten(L) {
     if (!L || !L.aktiv) return null;
-    const reihe = (S.reihen[L.fach] || {})[L.reiheId], stunden = S.stunden[L.fach + '/' + L.reiheId] || {};
+    // Paket 24: Tafel dunkel. Nur eine dunkle Fläche, kein Text.
+    if (L.ansicht === 'dunkel') return el('div', { class: 'tf tf-dunkel', role: 'img', 'aria-label': 'Tafel dunkel' });
+    const reiheLauf = (S.reihen[L.fach] || {})[L.reiheId], stundenLauf = S.stunden[L.fach + '/' + L.reiheId] || {};
     const fachDoc = S.faecher[L.fach] || {};
-    if (!reihe || !stunden[L.sid]) return null;
+    if (!reiheLauf || !stundenLauf[L.sid]) return null;
     const eintraege = unLogs(L.fach, L.laufId).filter((e) => e.datum !== L.datum).concat([{ datum: L.datum, stundeId: L.sid, auftraege: L.status || {}, nachgeholt: L.nachgeholt || {} }]);
-    const fertig = UO.fertigImLauf({ reihe, stunden, sid: L.sid, eintraege });
-    const fr = L.ansicht === 'frueher' && L.frueher && stunden[L.frueher.sid] ? L.frueher : null;
+    // Frühere Folie, auch aus einer anderen Reihe desselben Fachs (Paket 24: Folie suchen).
+    const frReihe = L.ansicht === 'frueher' && L.frueher ? (L.frueher.reiheId || L.reiheId) : null;
+    const frStunden = frReihe ? S.stunden[L.fach + '/' + frReihe] || {} : {};
+    const fr = frReihe && frStunden[L.frueher.sid] && (S.reihen[L.fach] || {})[frReihe] ? L.frueher : null;
+    const reihe = fr ? (S.reihen[L.fach] || {})[frReihe] : reiheLauf, stunden = fr ? frStunden : stundenLauf;
+    const fertig = fr && frReihe !== L.reiheId ? null : UO.fertigImLauf({ reihe: reiheLauf, stunden: stundenLauf, sid: L.sid, eintraege });
     const sid = fr ? fr.sid : L.sid;
     const stunde = fr ? stunden[sid] : UO.mitAbweichungen(stunden[sid], L.abweichungen);
-    const d = UO.tafelDaten({ stunde, sid, phaseId: fr ? fr.phaseId : L.phaseId, folieId: fr ? fr.folieId : L.folieId, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig, fuss: L.fuss });
+    const erste = ((stunde.phasen || []).find((p) => p && p.id) || {}).id || null;
+    const pos = L.ansicht === 'start' ? { phaseId: erste, folieId: UO.START_ID } : fr ? fr : L;
+    const d = UO.tafelDaten({ stunde, sid, phaseId: pos.phaseId, folieId: pos.folieId, schritt: L.ansicht === 'start' ? null : pos.schritt, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig, fuss: L.fuss });
     if (L.ansicht === 'wo' || (fr && fr.phaseId === '__wo__')) return tafelWo(d, L.fach);
     if (L.ansicht === 'offen') {
       const en = d.sprache === 'en';
@@ -2304,16 +2363,26 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     if (st) m[aid] = st; else delete m[aid];
     unLogSchreiben(); sendeTafel(); render();
   }
-  function unPhase(pid, fid) {
-    un.phaseId = pid; un.folieId = fid || null; un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
+  // Halt anfahren (Paket 24): Phase, Folie, Schritt. Ohne Folie die erste der Phase, bei schrittweisen Folien Schritt 1.
+  // Hat die Phase keine Folie, merkt sich un.halt, was die Tafel weiter zeigt.
+  function unPhase(pid, fid, schritt) {
+    const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw), sp = (S.faecher[un.f] || {}).sprache;
+    const h = UO.halte(s, sp).filter((x) => x.phaseId === pid);
+    const ziel = h.find((x) => x.folieId === (fid || null) && (typeof schritt !== 'number' || x.schritt === schritt)) || h.find((x) => !fid || x.folieId === fid) || h[0] || { phaseId: pid, folieId: null };
+    un.phaseId = pid; un.folieId = ziel.folieId || null; un.schritt = typeof ziel.schritt === 'number' ? ziel.schritt : null;
+    if (un.folieId) un.halt = { phaseId: pid, folieId: un.folieId, schritt: un.schritt };
+    un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
     unPositionSchreiben(); sendeTafel(); render();
   }
-  // Weiter und zurück: erst durch die Folien der Phase, dann in die nächste Phase (Paket 5b).
+  // Weiter und zurück: Schritt, Folie, Phase, in dieser Reihenfolge (Paket 5b, Paket 24).
+  function unNachbar(richtung) {
+    const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw), sp = (S.faecher[un.f] || {}).sprache;
+    const akt = un.folieId || (UO.folienDerPhase(s, un.phaseId)[0] || {}).id || null;
+    return UO.folienSchritt(s, un.phaseId, akt, richtung, typeof un.schritt === 'number' ? un.schritt : undefined, sp);
+  }
   function unSchritt(richtung) {
-    const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw);
-    const akt = un.folieId || (UO.folienDerPhase(s, un.phaseId)[0] || {}).id;
-    const z = UO.folienSchritt(s, un.phaseId, akt, richtung);
-    if (z) unPhase(z.phaseId, z.folieId);
+    const z = unNachbar(richtung);
+    if (z) unPhase(z.phaseId, z.folieId, z.schritt);
   }
   function unTafel(ansichtName, frueher) { un.tafel = { ansicht: ansichtName, frueher: frueher || null }; sendeTafel(); render(); }
   function tafelOeffnen() {
@@ -2322,6 +2391,48 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const m = document.getElementById('un-tafelhinweis'), tx = tr(un ? (S.faecher[un.f] || {}).sprache : 'de');
     if (m) m.textContent = w ? tx('Neues Fenster geöffnet. Dort "Als Tafel zeigen" tippen, falls es nicht von selbst zur Tafel wird, und das Fenster auf die Tafel ziehen.', 'New window opened. Tap "Use as board" there if it does not switch by itself, and drag the window to the board.')
       : tx('Der Browser hat kein Fenster geöffnet. Öffne die App ein zweites Mal (neuer Tab oder zweites Gerät), dort erscheint oben "Als Tafel zeigen".', 'The browser did not open a window. Open the app a second time (new tab or second device), "Use as board" appears at the top.');
+  }
+
+  // Paket 24: andere Folie zeigen, auch aus früheren Stunden oder einer anderen Reihe des Fachs.
+  // Reihe und Stunde wählen, dann eine Folie antippen. Die Tafel zeigt sie, bis du zurück zur Phase gehst.
+  function folieSuchenDialog(sp) {
+    const u = un, tx = tr(sp);
+    if (!u) return;
+    const reihen = Object.entries(S.reihen[u.f] || {}).filter(([id]) => Object.keys(S.stunden[u.f + '/' + id] || {}).length)
+      .sort((a, b) => (a[0] === u.reiheId ? -1 : b[0] === u.reiheId ? 1 : String(a[1].titel || a[0]).localeCompare(String(b[1].titel || b[0]))));
+    let reiheId = u.reiheId, sid = u.sid;
+    const stundenVon = (rid) => { const st = S.stunden[u.f + '/' + rid] || {}; return UO.lernweg((S.reihen[u.f] || {})[rid] || {}, st).unterthemen.flatMap((x) => x.stunden.map((z) => z.id)).filter((id) => st[id]); };
+    const reiheWahl = el('select', { id: 'su-reihe', 'aria-label': tx('Reihe', 'Unit') }, reihen.map(([id, r]) => el('option', { value: id, selected: id === reiheId }, r.titel || id)));
+    const stundeWahl = el('select', { id: 'su-stunde', 'aria-label': tx('Stunde', 'Lesson') });
+    const raster = el('div', { class: 'su-raster', id: 'su-raster' });
+    const fuellen = () => {
+      const st = S.stunden[u.f + '/' + reiheId] || {}, l = stundenVon(reiheId);
+      if (!l.includes(sid)) sid = reiheId === u.reiheId ? u.sid : l[0];
+      stundeWahl.replaceChildren(...l.map((id, i) => el('option', { value: id, selected: id === sid }, (i + 1) + '. ' + (st[id].titel || id))));
+      raster.replaceChildren();
+      const stunde = st[sid]; if (!stunde) return;
+      (stunde.phasen || []).filter((p) => p && p.id).forEach((p, j) => {
+        UO.folienDerPhase(stunde, p.id).forEach((f) => {
+          const fr = { reiheId, sid, phaseId: p.id, folieId: f.id };
+          const L = { aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, ansicht: 'frueher', frueher: fr, status: {}, nachgeholt: {}, abweichungen: [], offen: [] };
+          const bild = tafelKnoten(L);
+          raster.append(el('button', { type: 'button', class: 'su-folie', id: 'su-' + p.id + '-' + f.id, onclick: () => { d.close(); unTafel('frueher', fr); } },
+            bild ? el('span', { class: 'su-bild', 'aria-hidden': 'true' }, bild) : null,
+            el('span', {}, tx('Phase ', 'Phase ') + (j + 1) + ' · ' + UO.folieName(f, sp))));
+        });
+      });
+    };
+    reiheWahl.onchange = () => { reiheId = reiheWahl.value; sid = null; fuellen(); };
+    stundeWahl.onchange = () => { sid = stundeWahl.value; fuellen(); };
+    const d = el('dialog', { id: 'su-dialog', class: 'sd su-dlg', 'aria-labelledby': 'su-titel', onclose: () => d.remove() },
+      el('div', { class: 'su-in' },
+        el('div', { class: 'su-kopf' }, el('h2', { id: 'su-titel' }, tx('Andere Folie zeigen', 'Show another slide')),
+          el('button', { type: 'button', class: 'knopf hell', id: 'su-zu', onclick: () => d.close() }, tx('Schließen', 'Close'))),
+        el('div', { class: 'su-wahl' }, el('label', {}, tx('Reihe', 'Unit'), reiheWahl), el('label', {}, tx('Stunde', 'Lesson'), stundeWahl)),
+        raster));
+    document.body.append(d);
+    fuellen();
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
 
   function ansichtUnterricht() {
@@ -2341,13 +2452,26 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
     const phase = phasen[pi] || null;
     const folge = phase ? UO.folienDerPhase(s, phase.id) : [];
     if (u.folieId && !folge.some((f) => f.id === u.folieId)) u.folieId = null;
-    const fAkt = folge.find((f) => f.id === u.folieId) || folge[0] || null;
-    const vor = phase && fAkt ? UO.folienSchritt(s, phase.id, fAkt.id, -1) : null, nach = phase && fAkt ? UO.folienSchritt(s, phase.id, fAkt.id, 1) : null;
+    // Paket 24: ohne gewählte Folie der erste Halt der Phase (bei schrittweisen Folien Schritt 1).
+    const halteAlle = UO.halte(s, sp), haltePhase = halteAlle.filter((x) => phase && x.phaseId === phase.id);
+    if (!u.folieId && folge.length && haltePhase[0]) { u.folieId = haltePhase[0].folieId; u.schritt = typeof haltePhase[0].schritt === 'number' ? haltePhase[0].schritt : null; }
+    if (u.folieId) u.halt = { phaseId: phase.id, folieId: u.folieId, schritt: u.schritt };
+    const fAkt = folge.find((f) => f.id === u.folieId) || null;
+    const vor = phase ? unNachbar(-1) : null, nach = phase ? unNachbar(1) : null;
     const nr = liste.indexOf(u.sid) + 1;
+    const haltName = (h) => {
+      if (!h) return '';
+      const p = phasen.find((x) => x.id === h.phaseId), j = phasen.indexOf(p);
+      const f = h.folieId ? UO.folienDerPhase(s, h.phaseId).find((x) => x.id === h.folieId) : null;
+      const phName = (j + 1) + '. ' + (UO.phasenTyp(p, sp) || (p || {}).titel || h.phaseId);
+      const schrittTxt = typeof h.schritt === 'number' ? tx('Schritt ', 'Step ') + (h.schritt + 1) : '';
+      if (phase && h.phaseId === phase.id) return [f ? UO.folieName(f, sp) : '', schrittTxt].filter(Boolean).join(' · ');
+      return phName + (f ? '' : tx(' (ohne Folie)', ' (no slide)'));
+    };
 
     // Kopf
     const stundenWahl = el('select', { id: 'un-stunde', 'aria-label': tx('Stunde wählen', 'Choose lesson'), disabled: u.gestartet ? true : null, onchange: (e) => {
-      u.sid = e.target.value; u.status = {}; u.abw = []; u.folieId = null; const p = ((stunden[u.sid] || {}).phasen || []).find((x) => x && x.id); u.phaseId = p ? p.id : null; render(); } },
+      u.sid = e.target.value; u.status = {}; u.abw = []; u.folieId = null; u.schritt = null; u.halt = null; const p = ((stunden[u.sid] || {}).phasen || []).find((x) => x && x.id); u.phaseId = p ? p.id : null; render(); } },
       liste.map((id, i) => el('option', { value: id, selected: id === u.sid }, (i + 1) + '. ' + ((stunden[id] || {}).titel || id))));
     wurzel.append(el('div', { class: 'un-kopf' },
       el('div', {}, el('small', {}, (fachDoc.name || u.f) + ' · ' + (g ? UO.kursName(g) : lauf.lerngruppeId) + ' · ' + (reihe.titel || u.reiheId) + (nr ? tx(' · Stunde ', ' · Lesson ') + nr + tx(' von ', ' of ') + liste.length : '')),
@@ -2355,7 +2479,10 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       el('div', { class: 'un-kopf-knoepfe' },
         u.gestartet ? el('button', { type: 'button', class: 'knopf', id: 'un-abschluss', onclick: abschlussDialog }, tx('Stunde abschließen', 'Finish lesson'))
           : el('button', { type: 'button', class: 'knopf', id: 'un-los', onclick: unStarten }, tx('Stunde starten', 'Start lesson')),
-        el('button', { type: 'button', class: 'knopf hell', id: 'un-zurueck', onclick: () => { un = null; location.hash = 'heute'; } }, u.gestartet ? tx('Pause (Stand bleibt)', 'Pause (progress kept)') : tx('Zurück', 'Back')))));
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-zurueck', onclick: () => { un = null; location.hash = 'heute'; } }, u.gestartet ? tx('Pause (Stand bleibt)', 'Pause (progress kept)') : tx('Zurück', 'Back')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-oeffnen', onclick: tafelOeffnen }, tx('Tafel öffnen', 'Open board')))));
+    wurzel.append(el('p', { class: 'klein un-tafelstatus' }, el('span', { id: 'un-tafelstatus', role: 'status' }, u.gestartet ? tafelStatusText() : tx('Die Tafel folgt, sobald die Stunde gestartet ist.', 'The board follows once the lesson has started.')),
+      ' ', el('span', { id: 'un-tafelhinweis', role: 'status' })));
     if (!u.gestartet) {
       wurzel.append(el('div', { class: 'hinweis ok' }, el('label', {}, tx('Heute dran laut Lauf: ', 'Next lesson in this unit: '), stundenWahl),
         el('span', { class: 'klein' }, tx(' Mit "Stunde starten" legt die App den Eintrag im Logbuch an, setzt den Lauf auf laufend und schickt die Folie an die Tafel.', ' "Start lesson" creates the log entry, sets the unit to running and sends the slide to the board.'))));
@@ -2363,53 +2490,61 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
       wurzel.append(el('div', { class: 'pl un-pl' }, pl, positionBereich(u.f, u.laufId, null, sp)));
     }
 
-    // Tafel-Leiste
-    wurzel.append(el('div', { class: 'un-tafelleiste' },
-      el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-oeffnen', onclick: tafelOeffnen }, tx('Tafel öffnen', 'Open board')),
-      el('span', { class: 'klein', id: 'un-tafelstatus', role: 'status' }, u.gestartet ? tafelStatusText() : tx('Die Tafel folgt, sobald die Stunde gestartet ist.', 'The board follows once the lesson has started.')),
-      el('span', { class: 'klein', id: 'un-tafelhinweis', role: 'status' })));
-
-    // Phasen
+    // Phasen: eine Leiste, ein Klick springt an den Anfang der Phase.
     wurzel.append(el('nav', { class: 'un-phasen', 'aria-label': tx('Phasen', 'Phases') },
-      el('button', { type: 'button', class: 'pfeil', id: 'un-zurueckphase', 'aria-label': tx('Zurück (vorige Folie oder Phase)', 'Back (slide or phase)'), disabled: vor ? null : true, onclick: () => unSchritt(-1) }, '‹'),
       phasen.map((p, i) => {
         const auf = (p.auftraege || []).filter(Boolean);
         const fertig = auf.length && auf.every((a) => ['erledigt', 'ausgelassen'].includes(u.status[UO.auftragKey(s, p.id, a.id)]));
+        const ohne = !UO.folienDerPhase(s, p.id).length;
         return el('button', { type: 'button', class: 'un-ph ' + szKlasse(p.sozialform), id: 'un-ph-' + p.id, 'aria-current': i === pi ? 'step' : null, onclick: () => unPhase(p.id) },
-          el('b', {}, (i + 1) + '. ' + (UO.phasenTyp(p, sp) || p.titel || p.id)), el('small', {}, (p.minuten || 0) + ' min' + (fertig ? ' · ✓' : '')));
-      }),
-      el('button', { type: 'button', class: 'pfeil', id: 'un-weiter', 'aria-label': tx('Weiter (nächste Folie oder Phase)', 'Next (slide or phase)'), disabled: nach ? null : true, onclick: () => unSchritt(1) }, '›')));
-    if (folge.length > 1) wurzel.append(el('nav', { class: 'un-folien', 'aria-label': tx('Folien der Phase', 'Slides of this phase') }, el('span', { class: 'klein' }, tx('Folien dieser Phase:', 'Slides in this phase:')),
-      folge.map((f, i) => el('button', { type: 'button', class: 'knopf hell', id: 'un-fo-' + f.id, 'aria-current': fAkt && f.id === fAkt.id ? 'step' : null, onclick: () => unPhase(phase.id, f.id) }, (i + 1) + '. ' + UO.folieName(f, sp)))));
+          el('b', {}, (i + 1) + '. ' + (UO.phasenTyp(p, sp) || p.titel || p.id)), el('small', {}, (p.minuten || 0) + ' min' + (ohne ? tx(' · ohne Folie', ' · no slide') : '') + (fertig ? ' · ✓' : '')));
+      })));
 
-    // Links: Folie, wie die Tafel sie sieht, und die nächste
-    const L = liveDaten() || Object.assign({ aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.phaseId, folieId: u.folieId || null, fuss: u.fuss || null, ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: u.status, nachgeholt: u.nachgeholt, abweichungen: u.abw, offen: [] });
+    // Links: Folie, wie die Tafel sie sieht, darunter Zurück und Weiter
+    const L = liveDaten() || Object.assign({ aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: u.folieId ? u.phaseId : (u.halt || {}).phaseId || (phasen[0] || {}).id, folieId: u.folieId || (u.halt || {}).folieId || UO.START_ID, schritt: u.folieId ? u.schritt : (u.halt || {}).schritt, fuss: u.fuss || null, ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, status: u.status, nachgeholt: u.nachgeholt, abweichungen: u.abw, offen: [] });
     const jetzt = folieMitTimer(tafelKnoten(L), L, false);
-    const naechste = nach ? tafelKnoten(Object.assign({}, L, { phaseId: nach.phaseId, folieId: nach.folieId, ansicht: 'aufgaben', frueher: null })) : null;
-    const zeigt = u.tafel.ansicht === 'wo' ? tx('"Wo sind wir?"', '"Where are we?"') : u.tafel.ansicht === 'offen' ? tx('die offenen Aufträge', 'the open tasks') : u.tafel.ansicht === 'frueher' ? tx('eine frühere Folie', 'an earlier slide')
-      : fAkt && fAkt.typ !== 'aufgaben' ? '"' + UO.folieName(fAkt, sp) + '"' + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '')
-      : tx('die Aufgaben dieser Phase', 'the tasks of this phase') + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '');
-    const frueherWahl = el('select', { id: 'un-frueher', 'aria-label': tx('Frühere Folie wählen', 'Choose an earlier slide') },
-      el('option', { value: '' }, tx('Frühere Folie wählen ...', 'Choose an earlier slide ...')),
-      liste.slice(0, Math.max(0, liste.indexOf(u.sid) + 1)).map((sid, i) => el('optgroup', { label: tx('Stunde ', 'Lesson ') + (i + 1) + ': ' + ((stunden[sid] || {}).titel || sid) },
-        (((stunden[sid] || {}).phasen) || []).filter((p) => p && p.id).flatMap((p, j) => {
-          const fl = UO.folienDerPhase(stunden[sid], p.id), name = tx('Phase ', 'Phase ') + (j + 1) + ': ' + (p.titel || UO.phasenTyp(p, sp) || p.id);
-          return fl.length > 1 ? fl.map((f) => el('option', { value: sid + '|' + p.id + '|' + f.id }, name + ' · ' + UO.folieName(f, sp))) : [el('option', { value: sid + '|' + p.id }, name)];
-        }))));
+    const naechste = nach ? tafelKnoten(Object.assign({}, L, { phaseId: nach.phaseId, folieId: nach.folieId || (L.folieId), schritt: nach.folieId ? nach.schritt : L.schritt, ansicht: 'aufgaben', frueher: null })) : null;
+    const zeigt = u.tafel.ansicht === 'wo' ? tx('"Wo sind wir?"', '"Where are we?"') : u.tafel.ansicht === 'offen' ? tx('die offenen Aufträge', 'the open tasks') : u.tafel.ansicht === 'frueher' ? tx('eine andere Folie', 'another slide')
+      : u.tafel.ansicht === 'start' ? tx('die Startfolie', 'the start slide') : u.tafel.ansicht === 'dunkel' ? tx('nichts (dunkel)', 'nothing (dark)')
+      : !fAkt ? tx('weiter die letzte Folie', 'the last slide') : '"' + UO.folieName(fAkt, sp) + '"'
+        + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '')
+        + (typeof u.schritt === 'number' ? tx(', Schritt ', ', step ') + (u.schritt + 1) + tx(' von ', ' of ') + UO.schrittZahl(phase, fAkt, sp) : '');
+    const schrittZahl = fAkt && phase ? UO.schrittZahl(phase, fAkt, sp) : 0;
+    const steuerung = el('div', { class: 'un-steuer' },
+      el('button', { type: 'button', class: 'knopf hell un-zurueck-knopf', id: 'un-zurueckphase', 'aria-label': tx('Zurück', 'Back'), disabled: vor ? null : true, onclick: () => unSchritt(-1) }, '‹ ' + tx('Zurück', 'Back')),
+      el('button', { type: 'button', class: 'knopf un-weiter-knopf', id: 'un-weiter', disabled: nach ? null : true, onclick: () => unSchritt(1) },
+        el('span', {}, tx('Weiter', 'Next') + ' ›'), nach ? el('small', {}, haltName(nach)) : el('small', {}, tx('Ende der Stunde', 'End of lesson'))),
+      schrittZahl && phase.schrittweise === 'aufdecken' && typeof u.schritt === 'number' && u.schritt < schrittZahl - 1
+        ? el('button', { type: 'button', class: 'knopf hell', id: 'un-alles', onclick: () => unPhase(phase.id, fAkt.id, schrittZahl - 1) }, tx('Alles aufdecken', 'Reveal all')) : null);
+    // Halte der Phase als kleine Knöpfe (nur wenn es mehr als einen gibt).
+    const halteLeiste = haltePhase.length > 1 ? el('nav', { class: 'un-folien', 'aria-label': tx('In dieser Phase', 'In this phase') },
+      haltePhase.map((h) => {
+        const f = folge.find((x) => x.id === h.folieId);
+        const ersterSchritt = typeof h.schritt !== 'number' || h.schritt === 0;
+        const name = typeof h.schritt === 'number' ? (ersterSchritt ? UO.folieName(f, sp) + ' · ' : '') + (h.schritt + 1) : UO.folieName(f, sp);
+        const id = 'un-fo-' + h.folieId + (typeof h.schritt === 'number' ? '-s' + h.schritt : '');
+        const akt = h.folieId === u.folieId && (typeof h.schritt !== 'number' || h.schritt === u.schritt);
+        return el('button', { type: 'button', class: 'knopf hell' + (typeof h.schritt === 'number' && !ersterSchritt ? ' un-schritt' : ''), id: ersterSchritt && typeof h.schritt === 'number' ? 'un-fo-' + h.folieId : id, 'aria-current': akt ? 'step' : null,
+          'aria-label': typeof h.schritt === 'number' ? UO.folieName(f, sp) + tx(', Schritt ', ', step ') + (h.schritt + 1) : null, onclick: () => unPhase(phase.id, h.folieId, h.schritt) }, name);
+      })) : null;
+    const tafelKnopf = (id, ansichtName, text) => el('button', { type: 'button', class: 'knopf hell', id, 'aria-pressed': String(u.tafel.ansicht === ansichtName), onclick: () => unTafel(u.tafel.ansicht === ansichtName ? 'aufgaben' : ansichtName) }, text);
     const links = el('section', { class: 'un-links', 'aria-label': tx('Tafel', 'Board') },
       el('h3', {}, tx('Tafel zeigt ', 'Board shows ') + zeigt),
+      phase && !folge.length && u.tafel.ansicht === 'aufgaben' ? el('p', { class: 'hinweis ok', id: 'un-ohne-folie' }, tx('Diese Phase hat keine Folie. Die Tafel zeigt weiter die letzte Folie. Du kannst auch die Startfolie zeigen oder die Tafel dunkel schalten.', 'This phase has no slide. The board keeps showing the last slide. You can also show the start slide or switch the board to dark.')) : null,
       u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
       jetzt || el('div', { class: 'leer' }, tx('Keine Folie', 'No slide')),
-      el('div', { class: 'un-werkzeug' },
-        el('button', { type: 'button', class: 'knopf hell', id: 'un-wo', onclick: () => unTafel('wo') }, tx('Wo sind wir?', 'Where are we?')),
+      steuerung, halteLeiste,
+      el('div', { class: 'un-werkzeug', role: 'group', 'aria-label': tx('Tafel', 'Board') },
+        tafelKnopf('un-start-folie', 'start', tx('Startfolie zeigen', 'Show start slide')),
+        tafelKnopf('un-dunkel', 'dunkel', tx('Tafel dunkel', 'Board dark')),
+        tafelKnopf('un-wo', 'wo', tx('Wo sind wir?', 'Where are we?')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-suchen', onclick: () => folieSuchenDialog(sp) }, tx('Andere Folie zeigen ...', 'Show another slide ...')),
         // Fußzeile rechts: Stundenthema oder Stundenfrage (Paket 13), wirkt sofort an der Tafel.
         el('div', { class: 'seg', role: 'group', 'aria-label': tx('Fußzeile rechts', 'Footer right') },
           [['frage', tx('Frage', 'Question')], ['thema', tx('Thema', 'Topic')]].map(([w, name]) => el('button', { type: 'button', id: 'un-fuss-' + w,
             disabled: w === 'frage' && !String(s.frage || '').trim() ? true : null, title: w === 'frage' && !String(s.frage || '').trim() ? tx('Die Stunde hat keine Frage.', 'This lesson has no question.') : null,
             'aria-pressed': String((String(s.frage || '').trim() && u.fuss !== 'thema' ? 'frage' : 'thema') === w),
-            onclick: () => { u.fuss = w; sendeTafel(); render(); } }, name))),
-        frueherWahl,
-        el('button', { type: 'button', class: 'knopf hell', id: 'un-frueher-zeigen', onclick: () => { if (!frueherWahl.value) { frueherWahl.focus(); return; } const [sid, pid, fid] = frueherWahl.value.split('|'); unTafel('frueher', Object.assign({ sid, phaseId: pid }, fid ? { folieId: fid } : {})); } }, tx('Auf die Tafel', 'Show on board'))),
+            onclick: () => { u.fuss = w; sendeTafel(); render(); } }, name)))),
       el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': tx('Timer', 'Timer') },
         el('b', {}, tx('Timer', 'Timer')), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null,
         [1, 3, 5, 10].concat(phase && Number(phase.minuten) > 0 && ![1, 3, 5, 10].includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>

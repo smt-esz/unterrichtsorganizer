@@ -597,9 +597,11 @@ const store3 = { ...store2,
   assert.equal(await pg.locator('.un-links .tf .timer').count(), 1);
   await pg.screenshot({ path: out + '/ui-unterricht.png', fullPage: true });
   const storeTafel = anwenden(store2, w);
-  await pg.selectOption('#un-frueher', 's01|p2'); await pg.click('#un-frueher-zeigen'); await pg.waitForTimeout(400);
+  await pg.click('#un-suchen'); await pg.waitForTimeout(200);
+  await pg.selectOption('#su-stunde', 's01'); await pg.waitForTimeout(100);
+  await pg.click('#su-p2-aufgaben'); await pg.waitForTimeout(400);
   w = await pg.evaluate(() => window.__writes);
-  assert.deepEqual([letzte('live/tafel')[1].ansicht, letzte('live/tafel')[1].frueher], ['frueher', { sid: 's01', phaseId: 'p2' }]);
+  assert.deepEqual([letzte('live/tafel')[1].ansicht, letzte('live/tafel')[1].frueher], ['frueher', { reiheId: 'r1', sid: 's01', phaseId: 'p2', folieId: 'aufgaben' }]);
   assert.match(await pg.textContent('.un-links .tf'), /Auftrag 3/);
   await pg.click('#un-tafel-zurueck'); await pg.waitForTimeout(300);
   await pg.click('#un-timer-stopp'); await pg.waitForTimeout(200);
@@ -767,7 +769,9 @@ const store3 = { ...store2,
   assert.equal(await pg.locator('.un-links .tf-exit li').count(), 3);
   assert.ok(await pg.isDisabled('#un-weiter'), 'letzte Folie der Stunde');
   assert.match(await pg.textContent('.un-links'), /Letzte Folie der Stunde/);
-  assert.ok(await pg.locator('#un-frueher option[value="s02|p1|f1"]').count() === 1);
+  await pg.click('#un-suchen'); await pg.waitForTimeout(200);
+  assert.equal(await pg.locator('#su-p1-f1').count(), 1, 'Folie suchen zeigt die Folien der Stunde');
+  await pg.click('#su-zu'); await pg.waitForTimeout(100);
   await pg.screenshot({ path: out + '/ui-unterricht-folien.png', fullPage: true });
   await pg.keyboard.press('ArrowLeft'); await pg.waitForTimeout(400);
   assert.equal(await pg.getAttribute('#un-fo-aufgaben', 'aria-current'), 'step');
