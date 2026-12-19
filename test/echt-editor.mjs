@@ -60,7 +60,8 @@ async function seite(hash) {
   // keine Zeile ragt in die Vorschau
   const rechts = await page.evaluate(() => {
     const form = document.querySelector('.ed-raster > :nth-child(2)').getBoundingClientRect().right;
-    return Math.max(...[...document.querySelectorAll('.ed-phase-kurz *')].map((e) => e.getBoundingClientRect().right)) - form;
+    // Innenleben der kleinen Folienbilder zählt nicht (die Folie schneidet selbst ab), die Bilder selbst schon.
+    return Math.max(...[...document.querySelectorAll('.ed-phase-kurz *')].filter((e) => !e.closest('.ed-mini .tf')).map((e) => e.getBoundingClientRect().right)) - form;
   });
   assert.ok(rechts <= 1, 'Kurzfassung bleibt in ihrer Spalte, ragt ' + rechts + ' px heraus');
   await page.click('#ed-p1-kurz'); await page.waitForTimeout(200);

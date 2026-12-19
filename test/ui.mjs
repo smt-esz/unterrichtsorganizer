@@ -280,7 +280,7 @@ const store3 = { ...store2,
   // Stunde 2 per Maus ins Zweite Unterthema ziehen, hinter Stunde 3
   await ziehe('#g-stunde-s02', '#ed-s-s03', false);
   const liste = (await page.innerText('.ed-liste')).replace(/[⠿\s]+/g, ' ');
-  assert.match(liste, /^Unterthemen und Leitfragen bearbeiten Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 3\. Stunde 2 \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 ?$/);
+  assert.match(liste, /^Unterthemen und Leitfragen bearbeiten ?Advance Organizer bearbeiten Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 3\. Stunde 2 \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 ?$/);
   assert.match(await page.textContent('#ed-zustand'), /2 Stunden, Reihenfolge der Stunden/);
   await page.screenshot({ path: out + '/ui-editor.png', fullPage: true });
   await page.click('#ed-speichern'); await page.waitForTimeout(300);
@@ -685,7 +685,7 @@ const store3 = { ...store2,
   assert.deepEqual(await folgeVon('p1'), ['aufgaben']);
   assert.ok(await page.isVisible('#ed-exit-fehlt'), 'Erinnerung: kein Exit Ticket');
   // Merkkasten in Phase 1
-  await page.selectOption('#ed-p1-fo-neu', 'merk'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  await page.click('#ed-p1-fo-plus'); await page.click('#ed-p1-fo-neu-merk'); await page.waitForTimeout(200);
   assert.deepEqual(await folgeVon('p1'), ['aufgaben', 'f1']);
   await page.fill('#ed-p1-fo-f1-text', 'Wahrnehmung ist Konstruktion.'); await page.fill('#ed-p1-fo-f1-punkte', 'Sinne filtern\n\nGehirn ergänzt'); await page.waitForTimeout(250);
   assert.match(await page.textContent('#ed-karten .tf-merk'), /Merken.*Wahrnehmung ist Konstruktion\..*Sinne filtern.*Gehirn ergänzt/s);
@@ -694,12 +694,12 @@ const store3 = { ...store2,
   await page.click('#ed-p1-fo-f1-hoch'); await page.waitForTimeout(150);
   assert.deepEqual(await folgeVon('p1'), ['f1', 'aufgaben'], 'Aufgabenfolie ist sortierbar');
   // Tabelle und Mindmap in Phase 2
-  await page.selectOption('#ed-p2-fo-neu', 'tabelle'); await page.click('#ed-p2-fo-plus'); await page.waitForTimeout(200);
+  await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-tabelle'); await page.waitForTimeout(200);
   await page.fill('#ed-p2-fo-f2-titel', 'Sinne im Vergleich'); await page.fill('#ed-p2-fo-f2-kopf', 'Sinn | Beispiel'); await page.fill('#ed-p2-fo-f2-zeilen', 'Sehen | Farbe\n | \n'); await page.waitForTimeout(250);
   assert.equal(await page.locator('#ed-karten .tf-tab th').count(), 2);
   assert.equal(await page.locator('#ed-karten .tf-tab tbody tr').count(), 2);
   assert.match(await page.textContent('#ed-karten .tf-titel'), /Sinne im Vergleich/);
-  await page.selectOption('#ed-p2-fo-neu', 'mindmap'); await page.click('#ed-p2-fo-plus'); await page.waitForTimeout(200);
+  await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-mindmap'); await page.waitForTimeout(200);
   await page.fill('#ed-p2-fo-f3-mitte', 'Ich'); await page.fill('#ed-p2-fo-f3-aeste', 'Familie\n- Eltern\n- Geschwister\nSchule\nFreunde\nVerein'); await page.waitForTimeout(250);
   assert.equal(await page.locator('#ed-karten .tf-mm-ast').count(), 4);
   assert.equal(await page.locator('#ed-karten .tf-mm-ast li').count(), 2);
@@ -714,9 +714,9 @@ const store3 = { ...store2,
   await page.fill('#ed-p2-fo-f4-zeilen', '2 Dinge, die ich mitnehme\n1 Frage'); await page.waitForTimeout(250);
   assert.equal(await page.locator('#ed-karten .tf-exit li').count(), 2);
   // Titel und Advance Organizer in Phase 1, Titel wieder entfernen
-  await page.selectOption('#ed-p1-fo-neu', 'titel'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  await page.click('#ed-p1-fo-plus'); await page.click('#ed-p1-fo-neu-titel'); await page.waitForTimeout(200);
   assert.match(await page.textContent('#ed-karten .tf-tgross'), /Stunde 1.*TESTREIHE|Stunde 1/si);
-  await page.selectOption('#ed-p1-fo-neu', 'ao'); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
+  await page.click('#ed-p1-fo-plus'); await page.click('#ed-p1-fo-neu-ao'); await page.waitForTimeout(200);
   assert.equal(await page.locator('#ed-karten .tf-ao-weg li').count(), 4);
   assert.match(await page.textContent('#ed-karten .tf-ao'), /Testfrage\?.*I can test\./s);
   await page.click('#ed-p1-fo-f5-weg'); await page.waitForTimeout(150);
@@ -793,7 +793,7 @@ const store3 = { ...store2,
 {
   const { page, fehler } = await seite(store, 'folien5c', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 3600 }); await page.waitForTimeout(100);
-  const neu = async (typ) => { await page.selectOption('#ed-p1-fo-neu', typ); await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200); };
+  const neu = async (typ) => { await page.click('#ed-p1-fo-plus'); await page.click('#ed-p1-fo-neu-' + typ); await page.waitForTimeout(200); };
   await neu('stufen');
   await page.fill('#ed-p1-fo-f1-k0-text', 'Nenne zwei Sinne.'); await page.fill('#ed-p1-fo-f1-k2-punkte', 'erstens\nzweitens'); await page.waitForTimeout(250);
   assert.deepEqual(await page.$$eval('#ed-karten .tf-stufe-kopf b', (l) => l.map((x) => x.textContent)), ['Basis', 'Standard', 'Experte']);

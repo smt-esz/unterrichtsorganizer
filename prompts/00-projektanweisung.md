@@ -39,7 +39,10 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                           reife:"skizze"|"rahmen"|"voll", stand:"JJJJ-MM-TT", aenderungen:[ {datum,text} ],
                                           unterthemen:[ { id, leitfrage, titel, kurzname, ziele:[] } ],
                                           stunden:[ stundeId, ... ],            // Reihenfolge = Unterrichtsreihenfolge
-                                          advanceOrganizer:{ stationen:[], leitfrage, ziele:[] },
+                                          advanceOrganizer:{ stationen:[], leitfrage, ziele:[], kompetenzen:[] },
+                                          // Station: Text ("Identity") oder { text, unterthemaId } (Zuordnung zum Unterthema).
+                                          // Als Text ordnet die App über Kurzname, Titel oder Leitfrage zu. Objekte, die die App
+                                          // geschrieben hat, unverändert zurückschreiben.
                                           geplanteStunden, quelle, unsicher:[] }
                                         skizze = Titel und Richtung, Unterthemen und Stundenliste dürfen fehlen
                                         rahmen = Unterthemen und Stundenliste, Stunden mit Rahmendaten
@@ -94,7 +97,8 @@ NAMEN UND WERTE
   tabelle  { titel, kopf:[], zeilen:[[]] }     leere Zellen ("") sind Platz zum Ausfüllen
   mindmap  { titel, mitte, aeste:[ { text, punkte:[] } ] }   höchstens 8 Äste
   exit     { titel, zeilen:[ { zahl, text } ] } ohne zeilen zeigt die App 3-2-1
-  ao       {}                                  zeigt den advanceOrganizer der Reihe
+  ao       {}                                  zeigt den advanceOrganizer der Reihe, die Station der Stunde ist markiert;
+                                               mit schrittweise "aufdecken" kommt eine Station nach der anderen
   stufen   { titel, karten:[ { name, text, punkte:[] } ] }  drei Karten von leicht nach schwer, ohne name Basis/Standard/Experte (Englisch Basic/Standard/Expert)
   box      { titel, boxen:[ { art, titel, text, punkte:[] } ] }  ein bis drei Kästen, art: beispiel, hilfe, referenz, info, experte
   leer     { titel }                           freie Fläche zum Anschreiben

@@ -1130,3 +1130,86 @@ test('Prüfung: Auftrags-ID doppelt über Archiv und Varianten, gleiche Platz-Va
   m = UO.pruefeStunde(s, { reihe: fx.reihe, varianten: [{ phaseId: p0.id, variante: 'v1', phase: klon(p0) }, { phaseId: p0.id, variante: 'v1', phase: klon(p0) }] });
   assert.ok(m.some((x) => x.pfad === 'varianten' && /Variante/.test(x.text)));
 });
+
+test('Paket 26, Teil C: Advance Organizer, Stationen den Unterthemen zuordnen', () => {
+  const r = klon(fx.reihe);
+  // Text: Zuordnung über Kurzname (auch Titel und Leitfrage, Groß- und Kleinschreibung egal)
+  r.advanceOrganizer.stationen = ['eins', 'Zweites Unterthema', { text: 'Dritte', unterthemaId: 'u3' }, { text: 'Ohne', unterthemaId: '' }, 'Nichts', { text: 'Weg', unterthemaId: 'u9' }];
+  const st = UO.aoStationen(r);
+  assert.deepEqual(st.map((x) => [x.text, x.unterthemaId, x.automatisch]), [['eins', 'u1', true], ['Zweites Unterthema', 'u2', true], ['Dritte', 'u3', false], ['Ohne', '', false], ['Nichts', '', true], ['Weg', '', false]]);
+  // Prüfung: Objekte erlaubt, unbekanntes Unterthema ist eine Warnung, falsche Form ein Fehler
+  let m = UO.pruefeReihe(r);
+  assert.deepEqual(fehler(m), []);
+  assert.ok(m.some((x) => x.level === 'warnung' && x.pfad === 'advanceOrganizer.stationen[5].unterthemaId'));
+  r.advanceOrganizer.stationen.push({ unterthemaId: 'u1' }, 3);
+  r.advanceOrganizer.kompetenzen = ['ok', 4];
+  m = fehler(UO.pruefeReihe(r));
+  assert.deepEqual(m.map((x) => x.pfad), ['advanceOrganizer.stationen[6]', 'advanceOrganizer.stationen[7]', 'advanceOrganizer.kompetenzen[1]']);
+  // Alte Form bleibt gültig
+  assert.deepEqual(fehler(UO.pruefeReihe(fx.reihe)), []);
+});
+
+test('Paket 26, Teil C: Bereinigen behält Text, wo keine Zuordnung gesetzt ist', () => {
+  const ao = { leitfrage: '  ', stationen: [' Eins ', '', { text: ' Zwei ' }, { text: 'Drei ', unterthemaId: ' u3 ' }, { text: '  ', unterthemaId: 'u4' }], ziele: ['a', ' ', ''], kompetenzen: ['', ' '] };
+  assert.deepEqual(UO.bereinigeAo(ao), { stationen: ['Eins', 'Zwei', { text: 'Drei', unterthemaId: 'u3' }], ziele: ['a'] });
+  // Reihe ohne Organizer bekommt keinen
+  const r = klon(fx.reihe); delete r.advanceOrganizer;
+  assert.ok(!('advanceOrganizer' in UO.bereinigeReihe(r)));
+  // Aus Unterthemen: je Unterthema eine Station mit Zuordnung
+  const n = UO.aoAusUnterthemen(fx.reihe);
+  assert.deepEqual(n.stationen, [{ text: 'Eins', unterthemaId: 'u1' }, { text: 'Zwei', unterthemaId: 'u2' }, { text: 'Drei', unterthemaId: 'u3' }, { text: 'Vier', unterthemaId: 'u4' }]);
+  assert.equal(n.leitfrage, 'Testfrage?');
+});
+
+test('Paket 26, Teil C: Folie markiert die Station der Stunde, schrittweise Station für Station', () => {
+  const r = klon(fx.reihe); r.advanceOrganizer.kompetenzen = ['K1'];
+  const s = klon(fx.stunden.s03); // Unterthema der Stunde
+  const ut = s.unterthemaId, idx = ['u1', 'u2', 'u3', 'u4'].indexOf(ut);
+  s.phasen[0].folien = [{ id: 'f1', typ: 'ao', inhalt: {} }];
+  const d = UO.tafelDaten({ stunde: s, sid: 's03', phaseId: s.phasen[0].id, folieId: 'f1', reihe: r, stunden: fx.stunden, sprache: 'de' });
+  assert.equal(d.folie.hier, idx);
+  assert.deepEqual(d.folie.stationen.map((x) => x.hier), [0, 1, 2, 3].map((k) => k === idx));
+  assert.deepEqual(d.folie.stationen.map((x) => x.vor), [0, 1, 2, 3].map((k) => k < idx));
+  assert.deepEqual(d.folie.kompetenzen, ['K1']);
+  assert.equal(d.schritt, null, 'ohne schrittweise keine Schritte');
+  // schrittweise: vier Halte für die vier Stationen, ohne Reihe keine (alte Aufrufe)
+  s.phasen[0].schrittweise = 'aufdecken';
+  const f = { id: 'f1', typ: 'ao', inhalt: {} };
+  assert.equal(UO.schrittZahl(s.phasen[0], f, 'de', r), 4);
+  assert.equal(UO.schrittZahl(s.phasen[0], f, 'de'), 0);
+  const h = UO.halte(s, 'de', r).filter((x) => x.folieId === 'f1');
+  assert.deepEqual(h.map((x) => x.schritt), [0, 1, 2, 3]);
+  const d2 = UO.tafelDaten({ stunde: s, sid: 's03', phaseId: s.phasen[0].id, folieId: 'f1', schritt: 1, reihe: r, stunden: fx.stunden, sprache: 'de' });
+  assert.deepEqual(d2.schritt, { modus: 'aufdecken', nr: 1, von: 4 });
+  assert.deepEqual(UO.folienSchritt(s, s.phasen[0].id, 'f1', 1, 1, 'de', r), { phaseId: s.phasen[0].id, folieId: 'f1', schritt: 2 });
+  // Stunde ohne passende Station: nichts markiert
+  s.unterthemaId = 'u9';
+  assert.equal(UO.tafelDaten({ stunde: s, sid: 's03', phaseId: s.phasen[0].id, folieId: 'f1', reihe: r, stunden: fx.stunden, sprache: 'de' }).folie.hier, -1);
+});
+
+test('Paket 26, Teil B: Phase aus einer anderen Stunde holen', () => {
+  const ziel = klon(fx.stunden.s01), quelle = klon(fx.stunden.s02);
+  const ph = Object.assign(klon(quelle.phasen[0]), { variante: 'v3', unterthemaId: 'u2',
+    folien: [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'merk', inhalt: { text: 'M' } }] });
+  ziel.phasen[0].folien = [{ id: 'f1', typ: 'titel', inhalt: {} }];
+  ziel.phasenArchiv = [{ id: 'p9', titel: 'alt', auftraege: [{ id: 'a50', text: 'x' }] }];
+  const vorher = JSON.stringify(ph);
+  const { stunde, phaseId } = UO.phaseHolen(ziel, ph, { extraPhasenIds: ['p10'], extraAuftragIds: ['a51'], utIds: ['u1'] });
+  assert.equal(JSON.stringify(ph), vorher, 'Quelle unverändert');
+  const neu = stunde.phasen.at(-1);
+  assert.equal(neu.id, phaseId);
+  assert.ok(![...ziel.phasen.map((p) => p.id), 'p9', 'p10'].includes(phaseId), 'freie Phasen-ID');
+  const alleA = [...ziel.phasen, ...ziel.phasenArchiv].flatMap((p) => (p.auftraege || []).map((a) => a.id)).concat(['a51']);
+  neu.auftraege.forEach((a) => assert.ok(!alleA.includes(a.id), 'freie Auftrags-ID ' + a.id));
+  assert.equal(new Set(neu.auftraege.map((a) => a.id)).size, neu.auftraege.length);
+  assert.deepEqual(neu.folien.map((f) => f.id), ['aufgaben', 'f2'], 'Folien-ID frei in der Stunde, Aufgabenfolie bleibt');
+  assert.ok(!('variante' in neu) && !('unterthemaId' in neu));
+  assert.equal(neu.auftraege[0].text, quelle.phasen[0].auftraege[0].text);
+  assert.deepEqual(fehler(UO.pruefeStunde(UO.bereinigeStunde(stunde), { reihe: fx.reihe })), []);
+  assert.equal(ziel.phasen.length + 1, stunde.phasen.length, 'Ziel als Kopie, Original unverändert');
+  // Quellen: andere Stunden der Reihe, ohne die Stunde selbst
+  const q = UO.phasenQuellen({ reihen: { r: fx.reihe }, stunden: { r: fx.stunden }, reiheId: 'r', sid: 's01', sprache: 'de' });
+  assert.equal(q.length, 1);
+  assert.ok(!q[0].stunden.some((x) => x.sid === 's01'));
+  assert.ok(q[0].stunden.every((x) => x.phasen.length && x.phasen.every((p) => p.phase && p.name)));
+});

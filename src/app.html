@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>Unterrichtsorganizer</title>
-<meta name="claude:search" content="Planungsseite für Unterricht: startet mit einem Dashboard, das je Lerngruppe eine Spalte mit Unterrichtstagen, nächster Stunde, Stand in der Reihe und Frist zeigt, umschaltbar zwischen Woche und Tag, daneben eine Fristenliste. Dazu Reihen mit Lernweg, Rotem Faden und Stunden, ein Editor zum Bearbeiten und Umordnen von Stunden, Phasen und Aufträgen per Ziehen, den Schulkalender mit unterrichtsfreien Tagen und eine Prüfansicht für die gespeicherten Daten. Die Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
+<meta name="claude:search" content="Planungsseite für Unterricht mit Dashboard je Lerngruppe (Unterrichtstage, nächste Stunde, Stand in der Reihe, Fristen), Reihen mit Lernweg und Advance Organizer, einem Editor für Stunden, Phasen, Aufträge und Tafelfolien mit kleinen Folienbildern, Lehreransicht mit Tafel, Schulkalender und Prüfansicht. Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root { --ui:"Manrope","Segoe UI",system-ui,sans-serif; --f:#5E3144; --fd:#5E3144; --text:#141215; --muted:#3f3b42; --line:#c4bec7; --bg:#efedf0; --ok:#14572e; --warn:#734a00; --err:#8f1a19; }
@@ -179,6 +179,15 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-ao-weg::before { content:""; position:absolute; left:calc(50% / var(--n,4)); right:calc(50% / var(--n,4)); top:2.1cqw; height:.35cqw; background:var(--tf-m); }
 .tf-ao-weg li { position:relative; flex:1 1 0; min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; align-items:center; gap:.6cqw; text-align:center; font-size:1.8cqw; line-height:1.2; counter-increment:st; }
 .tf-ao-weg li::before { content:counter(st); display:grid; place-items:center; width:4.2cqw; height:4.2cqw; border-radius:50%; background:#fff; border:.35cqw solid var(--tf-fd); font:400 2.2cqw/1 "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
+.tf-ao-weg li.vor::before { background:var(--tf-h); }
+.tf-ao-weg li.hier::before { background:var(--tf-fd); color:#fff; }
+.tf-ao-weg li.hier .tf-ao-txt { font-weight:600; }
+.tf-ao-hier { font:600 1.2cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--tf-fd); }
+.tf-ao-weg > li.tf-zu { visibility:hidden; }
+.tf-ao-weg.bis::before { right:calc((var(--n) - var(--bis)) * 100% / var(--n) + 50% / var(--n)); }
+.tf-ao-weg > li.tf-akt { background:var(--tf-h); border-radius:.8cqw; padding-bottom:.6cqw; }
+.tf-ao-unten { display:grid; gap:2cqw; }
+.tf-ao-unten.zwei { grid-template-columns:1fr 1fr; }
 .tf-ao-ziele b { display:block; font:600 1.4cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tf-fd); margin-bottom:.4cqw; }
 .tf-ao-ziele ul { margin:0; padding:0 0 0 2.4cqw; list-style:disc; display:grid; gap:.3cqw; font-size:2cqw; line-height:1.3; }
 /* Paket 5c: Drei Stufen, Kästen, leere Folie, Bild */
@@ -709,6 +718,34 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
 .ed-modus { border-width:1px; font-weight:500; }
 .chip { border-color:var(--line-stark); }
 .ed-phase { border-radius:var(--radius); }
+/* Paket 26, Teil B und C */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.ed-kacheln { flex-basis:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px; }
+.ed-kachel { font:inherit; display:grid; gap:2px; align-content:start; min-height:60px; padding:8px 10px; text-align:left; background:#fff; color:#141215; border:1px solid var(--line-stark); border-radius:var(--radius); cursor:pointer; }
+.ed-kachel:hover, .ed-kachel:focus-visible { background:var(--sz-hell,#f5f4f6); }
+.ed-kachel b { font-weight:600; }
+.ed-kachel span { font-size:.85rem; color:#3f3b42; line-height:1.3; }
+.ed-phase.zu .ed-phase-kurz { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
+.ed-phase.zu .ed-phase-kurz > * { grid-column:1; }
+.ed-phase.zu .ed-phase-kurz > .ed-k-bilder { grid-column:2; grid-row:1 / span 3; align-self:start; }
+.ed-k-bilder { display:flex; flex-wrap:wrap; gap:4px; max-width:176px; justify-content:flex-end; }
+.ed-mini { display:block; width:56px; flex:0 0 56px; }
+.ed-mini .tf { border-radius:2px; pointer-events:none; }
+.ed-mini img { color:transparent; }
+.ed-raster.ohne-rechts { grid-template-columns:240px minmax(0,1fr); }
+.ed-phase.mit-vorschau { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,44%); column-gap:12px; }
+.ed-phase.mit-vorschau > * { grid-column:1; }
+.ed-phase.mit-vorschau > .ed-phase-kopf { grid-column:1 / -1; }
+.ed-phase.mit-vorschau > .ed-vorschau { grid-column:2; grid-row:2 / span 40; align-self:start; margin:8px 10px 8px 0; }
+.ed-ao-stationen { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.ed-ao-station { display:grid; grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto; gap:8px; align-items:end; padding:8px 10px; border:1px solid var(--line); border-radius:var(--radius); background:#fff; }
+.ed-ao-station .pk-nr { font-weight:600; font-size:1.2rem; align-self:center; }
+.ed-ao-auto { grid-column:3; grid-row:2; margin-top:-4px; }
+.ed-ao-knoepfe { display:flex; gap:4px; align-items:center; }
+.ed-phholen h4 { margin:10px 0 4px; }
+@media (max-width:1180px) { .ed-raster.ohne-rechts { grid-template-columns:220px minmax(0,1fr); } }
+@media (max-width:900px) { .ed-phase.mit-vorschau { display:block; } .ed-phase.mit-vorschau > .ed-vorschau { margin:8px; } }
+@media (max-width:760px) { .ed-raster.ohne-rechts { grid-template-columns:1fr; } .ed-ao-station { grid-template-columns:auto minmax(0,1fr); } .ed-ao-station > * { grid-column:2; } .ed-ao-station .pk-nr { grid-column:1; grid-row:1 / span 4; } .ed-ao-auto { grid-row:auto; margin:0; } }
 </style>
 </head>
 <body>
@@ -1166,11 +1203,22 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('ol', { class: 'tf-exit' }, f.zeilen.map((z) =>
       el('li', {}, z.zahl !== null ? el('span', { class: 'tf-exit-zahl' }, String(z.zahl)) : el('span'), el('span', {}, z.text)))));
   }
+  // Advance Organizer. Paket 26, Teil C: die Station der aktuellen Stunde ist markiert ("hier"), frühere sind gefüllt.
+  // Schrittweise Phase: Station für Station aufdecken oder hervorheben, wie die Aufträge.
   function tfAo(d, f, fach) {
+    const en = d.sprache === 'en';
+    const unten = [f.ziele.length ? el('div', { class: 'tf-ao-ziele' }, el('b', {}, f.texte.aoZiele), el('ul', {}, f.ziele.map((x) => el('li', {}, x)))) : null,
+      f.kompetenzen.length ? el('div', { class: 'tf-ao-ziele' }, el('b', {}, f.texte.aoKompetenzen), el('ul', {}, f.kompetenzen.map((x) => el('li', {}, x)))) : null].filter(Boolean);
     return tfFeste(d, f, fach, tfNurDatum(d), f.titel, el('div', { class: 'tf-ao' },
       f.leitfrage ? el('div', { class: 'tf-ao-frage' }, f.texte.aoFrage, el('q', {}, f.leitfrage)) : null,
-      f.stationen.length ? el('ol', { class: 'tf-ao-weg', 'aria-label': f.texte.ao, style: '--n:' + f.stationen.length }, f.stationen.map((x) => el('li', {}, x))) : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No advance organiser yet.' : 'Für diese Reihe gibt es noch keinen Advance Organizer.'),
-      f.ziele.length ? el('div', { class: 'tf-ao-ziele' }, el('b', {}, f.texte.aoZiele), el('ul', {}, f.ziele.map((x) => el('li', {}, x)))) : null));
+      // Beim Aufdecken endet die Linie an der letzten sichtbaren Station (--bis).
+      f.stationen.length ? el('ol', { class: 'tf-ao-weg' + (d.schritt && d.schritt.modus === 'aufdecken' ? ' bis' : ''), 'aria-label': f.texte.ao,
+        style: '--n:' + f.stationen.length + (d.schritt && d.schritt.modus === 'aufdecken' ? ';--bis:' + (d.schritt.nr + 1) : '') }, f.stationen.map((x, i) => {
+        const sk = schrittKlasse(d, i);
+        return el('li', { class: [x.hier ? 'hier' : x.vor ? 'vor' : '', sk].filter(Boolean).join(' ') || null, 'aria-current': x.hier ? 'step' : null, 'aria-hidden': sk === 'tf-zu' ? 'true' : null },
+          el('span', { class: 'tf-ao-txt' }, x.text), x.hier ? el('small', { class: 'tf-ao-hier' }, f.texte.aoHier) : null);
+      })) : el('p', { class: 'tf-leer' }, en ? 'No advance organiser yet.' : 'Für diese Reihe gibt es noch keinen Advance Organizer.'),
+      unten.length ? el('div', { class: 'tf-ao-unten' + (unten.length > 1 ? ' zwei' : '') }, unten) : null));
   }
   // Kasten in der Form aus dem Glossar: Beispiel durchgezogen, Hilfe gestrichelt, Referenz lang gestrichelt,
   // Info dünn durchgezogen, Experte strichpunktiert. Der Rand ist ein SVG, damit die Strichlängen stimmen.
@@ -1368,6 +1416,50 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
             const z = Number(ziel.value); ed.holen = null; edAendern((st) => UO.auftragHolen(st, p.id, a, z, edVarAuftragIds()), true); } }, 'Übernehmen'))))))
         : el('p', { class: 'klein' }, 'Keine anderen Aufträge in Varianten dieser Phase oder in anderen Stunden der Reihe.'));
   }
+  // Paket 26, Teil B: ganze Phase aus einer anderen Stunde des Fachs holen, als Kopie mit neuen IDs.
+  function edPhaseHolenBlock(s) {
+    const reihen = S.reihen[ed.fach] || {};
+    const rid = ed.phReihe && reihen[ed.phReihe] ? ed.phReihe : ed.reihe;
+    const stunden = {}, rr = {};
+    Object.keys(reihen).forEach((id) => { rr[id] = id === ed.reihe ? edRD() : reihen[id]; });
+    const roh = S.stunden[ed.fach + '/' + rid] || {};
+    stunden[rid] = {};
+    Object.keys(roh).forEach((sid) => { const x = rid === ed.reihe ? edStunde(sid) : ohneId(roh[sid]); if (x) stunden[rid][sid] = x; });
+    const sp = (S.faecher[ed.fach] || {}).sprache;
+    const quellen = UO.phasenQuellen({ reihen: { [rid]: rr[rid] }, stunden, reiheId: ed.reihe, sid: ed.sid, sprache: sp });
+    const holen = (q, ph) => {
+      const r = edRD(), vdocs = edVarDocs(ed.sid) || [];
+      let neu = null;
+      edAendern((st) => {
+        const h = UO.phaseHolen(st, ph, { extraPhasenIds: vdocs.map((d) => d && d.phaseId).filter(Boolean), extraAuftragIds: edVarAuftragIds(), utIds: (r.unterthemen || []).map((u) => u.id) });
+        neu = h.phaseId; ed.auf = ed.auf || {}; ed.auf[neu] = true; ed.folPhase = neu; ed.folFolie = null; ed.phHolen = false;
+        return h.stunde;
+      }, true);
+      status('Phase aus "' + q + '" geholt. Speichern nicht vergessen.');
+    };
+    const ansehen = (st, ph) => {
+      const r = rr[rid] || {};
+      const d = UO.tafelDaten({ stunde: UO.bereinigeStunde(st), sid: null, phaseId: ph.id, reihe: r, stunden: {}, sprache: sp, heute: HEUTE() });
+      tafelGross(tafelFolie(d, ed.fach));
+    };
+    return el('div', { class: 'ed-holen ed-phholen', id: 'ed-phholen' },
+      el('div', { class: 'ed-auftrag-kopf' }, el('strong', {}, 'Phase aus einer anderen Stunde holen'),
+        el('label', { class: 'ed-feld inline' }, el('span', {}, 'Reihe'),
+          el('select', { id: 'ed-ph-reihe', onchange: (e) => { ed.phReihe = e.target.value; render(); } },
+            Object.keys(reihen).sort((a, b) => (a === ed.reihe ? -1 : b === ed.reihe ? 1 : String(reihen[a].titel || a).localeCompare(String(reihen[b].titel || b))))
+              .map((id) => el('option', { value: id, selected: id === rid }, (reihen[id].titel || id) + (id === ed.reihe ? ' (diese Reihe)' : ''))))),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-zu', onclick: () => { ed.phHolen = false; render(); } }, 'Schließen')),
+      el('p', { class: 'klein', style: 'margin:2px 0' }, 'Die Phase kommt als Kopie ans Ende dieser Stunde, mit Aufträgen, Erwartungshorizont und Folien. Änderungen an der Kopie ändern die andere Stunde nicht.'),
+      quellen.length ? quellen[0].stunden.map((q) => el('div', {}, el('h4', {}, q.nr + '. ' + q.titel),
+        el('ul', {}, q.phasen.map((x) => el('li', {},
+          el('div', {}, el('span', {}, x.nr + '. ' + x.name + (x.titel && x.titel !== x.name ? ': ' + x.titel : '') + (x.minuten ? ' · ' + x.minuten + ' min' : '')),
+            el('div', { class: 'klein' }, [x.auftraege.length ? x.auftraege.length + (x.auftraege.length === 1 ? ' Auftrag: ' : ' Aufträge: ') + x.auftraege[0].slice(0, 70) + (x.auftraege[0].length > 70 ? ' ...' : '') : 'keine Aufträge',
+              x.folien.length ? 'Folien: ' + x.folien.join(', ') : ''].filter(Boolean).join(' · '))),
+          el('div', { class: 'knoepfe' },
+            el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-' + q.sid + '-' + x.phase.id + '-sehen', onclick: () => ansehen(stunden[rid][q.sid], x.phase) }, 'Ansehen'),
+            el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-' + q.sid + '-' + x.phase.id, onclick: () => holen(q.titel, x.phase) }, 'Holen')))))))
+        : el('p', { class: 'klein' }, 'In dieser Reihe gibt es keine andere Stunde mit Phasen.'));
+  }
   // Rückfrage beim Speichern: je geänderter Phase neue Variante oder Korrektur der aktiven.
   function edVarWahlBlock() {
     const box = el('div', { class: 'hinweis warn ed-varwahl', id: 'ed-varwahl' },
@@ -1417,7 +1509,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     return ed.st[sid].doc;
   }
   // Entwurf der Reihe (Unterthemen, Reihenfolge der Stunden). Ohne eigene Änderung folgt er der Datenbank.
-  const normReihe = (d) => Object.assign({}, d, { unterthemen: UO.bereinigeUnterthemen(d.unterthemen) });
+  const normReihe = (d) => UO.bereinigeReihe(d);
   function edRGeaendert() { return !!ed.rd && !UO.gleich(normReihe(ed.rd.basis), normReihe(ed.rd.doc)); }
   function edRD() {
     const db0 = ohneId(edReihe() || {});
@@ -1431,7 +1523,8 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     if (!ed.rd) return '';
     const a = normReihe(ed.rd.basis), b = normReihe(ed.rd.doc);
     return [!UO.gleich(a.unterthemen, b.unterthemen) || !UO.gleich(a.unterthemenArchiv || [], b.unterthemenArchiv || []) ? 'Unterthemen' : '',
-      !UO.gleich(a.stunden || [], b.stunden || []) ? 'Reihenfolge der Stunden' : ''].filter(Boolean).join(' und ') || 'Reihe';
+      !UO.gleich(a.stunden || [], b.stunden || []) ? 'Reihenfolge der Stunden' : '',
+      !UO.gleich(a.advanceOrganizer, b.advanceOrganizer) ? 'Advance Organizer' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' und $1') || 'Reihe';
   }
   // Geändert heißt: nach Bereinigung (Leerzeichen, leere Felder, Zahlen) anders als in der Datenbank.
   function edGeaendert(sid) { const e = ed.st[sid]; return !!e && !UO.gleich(UO.bereinigeStunde(e.basis), UO.bereinigeStunde(e.doc)); }
@@ -1552,6 +1645,15 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     clearTimeout(edVorschauTimer);
     edVorschauTimer = setTimeout(() => {
       const box = document.getElementById('ed-karten'); const s = ed && edStunde(ed.sid);
+      // Vorschau an der Phase: wandert mit, wenn in einer anderen offenen Phase getippt wird.
+      const aside = document.getElementById('ed-vorschau');
+      if (aside && aside.classList.contains('an-phase') && ed.folPhase) {
+        const li = document.querySelector('li.ed-phase[data-phase-id="' + ed.folPhase + '"]');
+        if (li && !li.classList.contains('zu') && aside.parentNode !== li) {
+          const alt = aside.closest('li.ed-phase'); if (alt) alt.classList.remove('mit-vorschau');
+          li.classList.add('mit-vorschau'); li.append(aside);
+        }
+      }
       if (box && s) { box.replaceChildren(...edVorschauInhalt(s)); requestAnimationFrame(edVollPruefen); }
       // Was sonst nur ein Neuzeichnen zeigt, wird hier nachgeführt. Neuzeichnen beim Verlassen eines Feldes
       // würde den Knopf ersetzen, auf den gerade geklickt wird, und der Klick ginge verloren.
@@ -1560,11 +1662,22 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
         (s.phasen || []).forEach((p) => {
           const pn = document.getElementById('ed-pname-' + p.id); if (!pn) return;
           pn.textContent = UO.phasenTyp(p) || p.titel || 'Neue Phase';
-          const li = pn.closest('.ed-phase'); if (li) li.className = 'ed-phase ' + (li.classList.contains('zu') ? 'zu ' : '') + szKlasse(p.sozialform);
+          const li = pn.closest('.ed-phase'); if (li) li.className = 'ed-phase ' + (li.classList.contains('zu') ? 'zu ' : '') + (li.classList.contains('mit-vorschau') ? 'mit-vorschau ' : '') + szKlasse(p.sozialform);
         });
       }
       const sum = document.getElementById('ed-summe'); if (sum && s) sum.replaceChildren(...summeText(s));
     }, sofort ? 0 : 150);
+  }
+  // Paket 26, Teil B: kleine Folienbilder in der zugeklappten Phase. Reihe und Stunden einmal je Zeichnen.
+  function edMiniKontext() {
+    const r = normReihe(edRD()), stunden = {};
+    (r.stunden || []).forEach((sid) => { const x = edStunde(sid); if (x) stunden[sid] = UO.bereinigeStunde(x); });
+    return { r, stunden, sprache: (S.faecher[ed.fach] || {}).sprache };
+  }
+  function edMiniFolie(s, phaseId, folieId, k) {
+    const d = UO.tafelDaten({ stunde: k.stunden[ed.sid] || UO.bereinigeStunde(s), sid: ed.sid, phaseId, folieId, reihe: k.r, stunden: k.stunden, sprache: k.sprache, heute: HEUTE() });
+    const t = tafelFolie(d, ed.fach); t.removeAttribute('role'); t.removeAttribute('aria-label');
+    return t;
   }
   // Rechte Spalte im Editor: Live-Tafelfolie der gewählten Phase, umschaltbar auf die Stundenkarten.
   function edFolienDaten(s, phaseId) {
@@ -1578,7 +1691,8 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const d = edFolienDaten(s);
     const phasen = (s.phasen || []);
     return [
-      phasen.length > 1 ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Phase für die Folie' }, phasen.map((p, i) =>
+      // An der Phase (Paket 26, Teil B) entfällt die Wahl der Phase: die Vorschau zeigt die Phase, neben der sie steht.
+      phasen.length > 1 && !edVorschauPhase(s) ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Phase für die Folie' }, phasen.map((p, i) =>
         el('button', { type: 'button', id: 'ed-fol-' + p.id, 'aria-pressed': p.id === d.phaseId ? 'true' : 'false', title: p.titel || '',
           onclick: () => { ed.folPhase = p.id; ed.folFolie = null; edVorschauPlanen(true); } }, 'Phase ' + (i + 1)))) : null,
       d.folien.length > 1 ? el('div', { class: 'seg ed-folwahl', role: 'group', 'aria-label': 'Folie der Phase' }, d.folien.map((f, i) =>
@@ -1594,14 +1708,27 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const l = document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
     if (h) h.hidden = !l || l.scrollHeight <= l.clientHeight + 1;
   }
-  function edStundeVorschau(s, fachDoc) {
-    const karten = ed.vorschau === 'karten';
-    return el('aside', { class: 'ed-vorschau', 'aria-label': 'Vorschau' },
+  // Paket 26, Teil B: Vorschau rechts (Standard) oder neben der offenen Phase. Die Wahl merkt sich der Browser.
+  const edVorschauOrt = () => { try { return localStorage.getItem('uo-vorschau-ort') === 'phase' ? 'phase' : 'rechts'; } catch (e) { return 'rechts'; } };
+  function edVorschauOrtSetzen(o) { try { localStorage.setItem('uo-vorschau-ort', o); } catch (e) { /* ohne Speicher gilt rechts */ } render(); }
+  // Phase, neben der die Vorschau steht: die gewählte, wenn sie offen ist, sonst die erste offene. null: keine offen.
+  function edVorschauPhase(s) {
+    if (edVorschauOrt() !== 'phase' || !s) return null;
+    const offen = (s.phasen || []).filter((p) => p && edPhaseOffen(p.id));
+    return (offen.find((p) => p.id === ed.folPhase) || offen[0] || {}).id || null;
+  }
+  function edStundeVorschau(s, fachDoc, anPhase) {
+    const karten = ed.vorschau === 'karten', ort = edVorschauOrt();
+    return el('aside', { class: 'ed-vorschau' + (anPhase ? ' an-phase' : ''), id: 'ed-vorschau', 'aria-label': 'Vorschau' },
       el('div', { class: 'ed-vkopf' }, el('h3', {}, 'Vorschau'),
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Ort der Vorschau' },
+          el('button', { type: 'button', id: 'ed-vo-rechts', 'aria-pressed': ort === 'rechts' ? 'true' : 'false', onclick: () => edVorschauOrtSetzen('rechts') }, 'Rechts'),
+          el('button', { type: 'button', id: 'ed-vo-phase', 'aria-pressed': ort === 'phase' ? 'true' : 'false', title: 'Die Vorschau steht neben der offenen Phase', onclick: () => edVorschauOrtSetzen('phase') }, 'An der Phase')),
         el('div', { class: 'seg', role: 'group', 'aria-label': 'Art der Vorschau' },
           el('button', { type: 'button', id: 'ed-v-folie', 'aria-pressed': karten ? 'false' : 'true', onclick: () => { ed.vorschau = 'folie'; render(); } }, 'Tafelfolie'),
           el('button', { type: 'button', id: 'ed-v-karten', 'aria-pressed': karten ? 'true' : 'false', onclick: () => { ed.vorschau = 'karten'; render(); } }, 'Stundenkarten'))),
-      el('p', { class: 'klein' }, karten ? 'So erscheint die Stunde im Dashboard.' : 'So steht die Phase an der Tafel. Wer in einer Phase tippt, sieht hier ihre Folie. Balken und Ring: frühere Stunden gelten als erledigt.'),
+      el('p', { class: 'klein' }, karten ? 'So erscheint die Stunde im Dashboard.' : 'So steht die Phase an der Tafel. Wer in einer Phase tippt, sieht hier ihre Folie. Balken und Ring: frühere Stunden gelten als erledigt.'
+        + (ort === 'phase' && !anPhase ? ' Öffne eine Phase, dann steht die Vorschau neben ihr.' : '')),
       el('div', { id: 'ed-karten', class: karten ? 'ed-karten' : 'ed-folien' }, ...edVorschauInhalt(s)));
   }
   function summeText(s) {
@@ -1652,6 +1779,10 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fid); if (f) { f.inhalt = f.inhalt || {}; f.inhalt.assetId = r.id; if (!f.inhalt.alt) f.inhalt.alt = file.name.replace(/\.[^.]+$/, ''); } ed.folFolie = fid; }, true);
     } catch (e) { const s = document.getElementById(status.id) || status; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); }
   }
+  // Kurzbeschreibung je Folienart für die Kacheln (Paket 26, Teil B).
+  const FOLIEN_KURZ = { aufgaben: 'Die Aufträge der Phase', titel: 'Titel und Untertitel', merk: 'Merksatz mit Punkten', tabelle: 'Zum Ausfüllen oder Vergleichen',
+    mindmap: 'Mitte und bis zu 8 Äste', exit: '3-2-1 oder eigene Zeilen', ao: 'Überblick über die Reihe', stufen: 'Basis, Standard, Experte', box: 'Ein bis drei Kästen',
+    leer: 'Freie Fläche', bild: 'Bild hochladen', tps: 'Think, Pair, Share mit Sprachhilfen' };
   function edFolienBlock(p, i) {
     const folge = UO.folienFolge(p, { alle: true });
     const pre = 'ed-' + p.id + '-fo-';
@@ -1668,7 +1799,8 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const felder = (f) => {
       const inh = f.inhalt || {}, id = pre + f.id;
       if (f.typ === 'aufgaben') return [el('p', { class: 'klein' }, hatAuf ? 'Zeigt die Aufträge dieser Phase (oben).' : 'Diese Phase hat noch keine Aufträge. Die Folie zeigt dann einen Hinweis.')];
-      if (f.typ === 'ao') return [el('p', { class: 'klein' }, 'Zeigt den Advance Organizer der Reihe: Leitfrage, Stationen, Ziele. Bearbeiten kommt mit Paket 8.')];
+      if (f.typ === 'ao') return [el('p', { class: 'klein' }, 'Zeigt den Advance Organizer der Reihe: Leitfrage, Stationen, Ziele, Kompetenzen. Die Station dieser Stunde ist markiert. Mit "nacheinander aufdecken" oben kommt an der Tafel eine Station nach der anderen.'),
+        el('button', { type: 'button', class: 'knopf hell', id: id + '-ao-bearbeiten', onclick: () => { ed.modus = 'ao'; ed.meld = []; render(); } }, 'Advance Organizer bearbeiten')];
       const titel = feld('Überschrift', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true }));
       if (f.typ === 'titel') return [feld('Titel (leer: Titel der Stunde)', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true })),
         feld('Untertitel (leer: Titel der Reihe)', id + '-unter', inh.untertitel, feldI(f.id, 'untertitel', '', { leerWeg: true }))];
@@ -1739,7 +1871,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       return [];
     };
     const typen = UO.FOLIENTYPEN.filter((x) => x.id !== 'aufgaben' || !folge.some((f) => f.typ === 'aufgaben'));
-    const wahl = el('select', { id: pre + 'neu', 'aria-label': 'Art der neuen Folie' }, typen.map((x) => el('option', { value: x.id }, x.text)));
+    const kachelnAuf = ed.folKacheln === p.id;
     // Startfolie (Paket 13): fest vorn in der ersten Phase, Inhalt aus Stunde und Reihe, nicht verschiebbar.
     const start = i === 0 ? el('li', { class: 'ed-fol-item ed-fol-start', 'data-folie-id': UO.START_ID },
       el('div', { class: 'ed-fol-kopf' }, el('strong', {}, '0. ' + UO.folienTypText(UO.START_ID)),
@@ -1751,7 +1883,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const schalter = el('div', { class: 'ed-fol-schalter' },
       el('label', { class: 'ed-check' }, el('input', { type: 'checkbox', id: pre + 'an', checked: ohne ? null : true,
         onchange: (e) => pSetzen((ph) => { if (e.target.checked) delete ph.ohneFolie; else ph.ohneFolie = true; }) }), ' Folie an der Tafel'),
-      ohne ? null : feld('Aufträge an der Tafel', pre + 'schritte', p.schrittweise || '', (v) => pSetzen((ph) => { if (v) ph.schrittweise = v; else delete ph.schrittweise; }),
+      ohne ? null : feld(folge.some((f) => f.typ === 'ao') ? 'Aufträge und Stationen an der Tafel' : 'Aufträge an der Tafel', pre + 'schritte', p.schrittweise || '', (v) => pSetzen((ph) => { if (v) ph.schrittweise = v; else delete ph.schrittweise; }),
         { auswahl: [['', 'alle auf einmal'], ['aufdecken', 'nacheinander aufdecken'], ['hervorheben', 'alle zeigen, aktuellen hervorheben']] }));
     if (ohne) return el('div', { class: 'ed-fol ed-fol-aus', 'aria-label': 'Folien der Phase ' + (i + 1), role: 'group' }, schalter,
       el('p', { class: 'klein' }, 'Diese Phase hat keine Folie. Im Unterricht zeigt die Tafel weiter die letzte Folie, du kannst dort auch die Startfolie zeigen oder die Tafel dunkel schalten.' +
@@ -1769,12 +1901,14 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
           el('button', { type: 'button', class: 'knopf hell', id: pre + f.id + '-aus', 'aria-pressed': String(!!f.aus), onclick: () => ausSetzen(f.id, !f.aus) }, f.aus ? 'Einblenden' : 'Ausblenden'),
           f.typ === 'aufgaben' ? null : el('button', { type: 'button', class: 'ed-weg', id: pre + f.id + '-weg', 'aria-label': 'Folie ' + (k + 1) + ' entfernen', onclick: () => folgeAendern((l) => { const j = l.findIndex((z) => z.id === f.id); if (j >= 0) l.splice(j, 1); ed.folPhase = p.id; ed.folFolie = (l[Math.max(0, j - 1)] || {}).id || null; }) }, 'Entfernen')),
         ...(f.aus ? [el('p', { class: 'klein' }, 'Bleibt gespeichert, die Tafel zeigt sie nicht.')] : felder(f))))),
+      // Paket 26, Teil B: "+ Folie" klappt die Folienarten als Kacheln auf, ein Klick legt die Folie an.
       el('div', { class: 'ed-fol-neu' },
-        el('label', { class: 'ed-feld inline' }, el('span', {}, 'Neue Folie'), wahl),
-        el('button', { type: 'button', class: 'knopf hell ed-plus', id: pre + 'plus', onclick: () => {
-          const typ = wahl.value;
-          folgeAendern((l, x) => { const n = UO.neueFolie(x, typ, (S.faecher[ed.fach] || {}).sprache); l.push(Object.assign({ inhalt: {} }, n)); ed.folPhase = p.id; ed.folFolie = n.id; });
-        } }, '+ Folie')));
+        el('button', { type: 'button', class: 'knopf hell ed-plus', id: pre + 'plus', 'aria-expanded': String(kachelnAuf), onclick: () => { ed.folKacheln = kachelnAuf ? null : p.id; render(); } }, kachelnAuf ? 'Folienarten schließen' : '+ Folie'),
+        kachelnAuf ? el('div', { class: 'ed-kacheln', id: pre + 'kacheln', role: 'group', 'aria-label': 'Art der neuen Folie' }, typen.map((x) =>
+          el('button', { type: 'button', class: 'ed-kachel', id: pre + 'neu-' + x.id, onclick: () => {
+            ed.folKacheln = null;
+            folgeAendern((l, st) => { const n = UO.neueFolie(st, x.id, (S.faecher[ed.fach] || {}).sprache); l.push(Object.assign({ inhalt: {} }, n)); ed.folPhase = p.id; ed.folFolie = n.id; });
+          } }, el('b', {}, x.text), el('span', {}, FOLIEN_KURZ[x.id] || '')))) : null));
   }
 
   // Paket 24, Teil 2: Phasen sind zu, bis man sie öffnet. Tests setzen window.__UO_ALLE_AUF, damit alle Felder da sind.
@@ -1819,7 +1953,9 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     // Links: Stunden nach Unterthemen
     const nav = el('nav', { class: 'ed-liste', 'aria-label': 'Stunden der Reihe' },
       el('button', { type: 'button', class: 'ed-modus', id: 'ed-uts', 'aria-pressed': ed.modus === 'unterthemen' ? 'true' : 'false', onclick: () => { ed.modus = ed.modus === 'unterthemen' ? 'stunde' : 'unterthemen'; ed.meld = []; render(); } },
-        ed.modus === 'unterthemen' ? 'Zurück zur Stunde' : 'Unterthemen und Leitfragen bearbeiten'));
+        ed.modus === 'unterthemen' ? 'Zurück zur Stunde' : 'Unterthemen und Leitfragen bearbeiten'),
+      el('button', { type: 'button', class: 'ed-modus', id: 'ed-ao', 'aria-pressed': ed.modus === 'ao' ? 'true' : 'false', onclick: () => { ed.modus = ed.modus === 'ao' ? 'stunde' : 'ao'; ed.meld = []; render(); } },
+        ed.modus === 'ao' ? 'Zurück zur Stunde' : 'Advance Organizer bearbeiten'));
     if (!listen.length) nav.append(el('p', { class: 'klein' }, 'Noch keine Unterthemen. Lege sie über den Knopf oben an.'));
     let nr = 0;
     listen.forEach((l) => {
@@ -1848,6 +1984,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const form = el('section', { class: 'ed-form', 'aria-label': 'Stunde bearbeiten' });
     const s = ed.sid ? edStunde(ed.sid) : null;
     if (ed.modus === 'unterthemen') edUnterthemenForm(form, listen);
+    else if (ed.modus === 'ao') edAoForm(form);
     else if (!s) form.append(el('div', { class: 'leer' }, ed.sid ? 'Das Dokument dieser Stunde fehlt in der Datenbank.' : 'Diese Reihe hat noch keine Stunden. Stunden legt bisher das Fachprojekt an.'));
     else {
       const setze = (k) => (v) => edAendern((x) => { x[k] = v; });
@@ -1880,6 +2017,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       form.append(el('div', { class: 'ed-verlauf-kopf' }, el('h3', {}, 'Verlauf'),
         el('span', { class: 'klein' }, phasen.length + (phasen.length === 1 ? ' Phase' : ' Phasen') + ', ' + phasen.reduce((t, p) => t + (Number(p.minuten) || 0), 0) + ' min'),
         phasen.length ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-alle-auf', onclick: () => { ed.auf = {}; phasen.forEach((p) => { ed.auf[p.id] = !alleOffen; }); render(); } }, alleOffen ? 'Alle zuklappen' : 'Alle aufklappen') : null));
+      const miniKontext = edMiniKontext();
       phasen.forEach((p, i) => {
         const setzeP = (k) => (v) => edAendern((x) => { x.phasen[i][k] = v; });
         const aListe = el('ol', { class: 'ed-auftraege', 'data-ablage': 'auftrag', 'data-phase': p.id });
@@ -1939,7 +2077,11 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
             el('button', { type: 'button', class: 'ed-phase-kurz', id: 'ed-' + p.id + '-kurz', 'aria-label': 'Phase ' + (i + 1) + ' bearbeiten', onclick: umschalten },
               !UO.phasenTyp(p) && p.sozialform ? el('span', { class: 'ed-k-titel' }, p.sozialform) : null,
               auf.length ? el('ol', { class: 'ed-k-auf' }, auf.map((a) => el('li', {}, String(a.text).trim()))) : el('span', { class: 'ed-k-leer' }, 'Noch keine Aufträge'),
-              el('span', { class: 'ed-k-folien' }, p.ohneFolie === true ? 'Keine Folie an der Tafel' : fol.length ? 'Folien: ' + fol.map((f, k) => (k + 1) + '. ' + UO.folienTypText(f.typ)).join(' · ') + (p.schrittweise === 'aufdecken' ? ' · Aufträge nacheinander' : p.schrittweise === 'hervorheben' ? ' · aktueller Auftrag hervorgehoben' : '') : 'Keine Folie'))));
+              // Paket 26, Teil B: Folien als kleine Bilder rechts neben den Aufträgen. Der Text bleibt für Vorlesehilfen.
+              p.ohneFolie === true || !fol.length ? el('span', { class: 'ed-k-folien' }, p.ohneFolie === true ? 'Keine Folie an der Tafel' : 'Keine Folie')
+                : el('span', { class: 'ed-k-bilder', id: 'ed-' + p.id + '-bilder', title: 'Folien: ' + fol.map((f, k) => (k + 1) + '. ' + UO.folienTypText(f.typ)).join(' · ') + (p.schrittweise === 'aufdecken' ? ' · Aufträge nacheinander' : p.schrittweise === 'hervorheben' ? ' · aktueller Auftrag hervorgehoben' : '') },
+                  el('span', { class: 'sr' }, 'Folien: ' + fol.map((f, k) => (k + 1) + '. ' + UO.folienTypText(f.typ)).join(', ')),
+                  fol.map((f) => el('span', { class: 'ed-mini', 'aria-hidden': 'true', 'data-folie': f.id }, edMiniFolie(s, p.id, f.id, miniKontext)))))));
           return;
         }
         pListe.append(el('li', { class: 'ed-phase ' + szKlasse(p.sozialform), 'data-zieh': 'phase', 'data-phase-id': p.id },
@@ -1986,7 +2128,9 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       form.append(el('div', { class: 'ed-plusleiste', role: 'group', 'aria-label': 'Phase hinzufügen' },
         el('span', { class: 'lab' }, '+ Phase'),
         UO.PHASENTYPEN.map((t) => el('button', { type: 'button', class: 'chip', id: 'ed-phase-plus-' + t.id, onclick: () => neuP(t.id) }, t.text)),
-        el('button', { type: 'button', class: 'chip', id: 'ed-phase-plus', onclick: () => neuP(null) }, 'ohne Art')));
+        el('button', { type: 'button', class: 'chip', id: 'ed-phase-plus', onclick: () => neuP(null) }, 'ohne Art'),
+        el('button', { type: 'button', class: 'chip', id: 'ed-phase-holen', 'aria-expanded': ed.phHolen ? 'true' : 'false', onclick: () => { ed.phHolen = !ed.phHolen; render(); } }, 'aus anderer Stunde ...')));
+      if (ed.phHolen) form.append(edPhaseHolenBlock(s));
       const pArchiv = Array.isArray(s.phasenArchiv) ? s.phasenArchiv : [];
       if (pArchiv.length) form.append(el('details', { class: 'ed-fassungen', id: 'ed-parchiv' },
         el('summary', {}, 'Archivierte Phasen (' + pArchiv.length + ')'),
@@ -1998,7 +2142,12 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     }
 
     // Rechts: Vorschau als Stundenkarten
-    const vorschau = ed.modus === 'unterthemen' ? edUtVorschau(listen, fachDoc) : edStundeVorschau(s, fachDoc);
+    const vPhase = ed.modus === 'stunde' && s ? edVorschauPhase(s) : null;
+    const vorschau = ed.modus === 'unterthemen' ? edUtVorschau(listen, fachDoc) : ed.modus === 'ao' ? edAoVorschau(fachDoc) : edStundeVorschau(s, fachDoc, !!vPhase);
+    if (vPhase) {
+      const li = form.querySelector('li.ed-phase[data-phase-id="' + vPhase + '"]');
+      if (li) { li.classList.add('mit-vorschau'); li.append(vorschau); }
+    }
     // Wer in einer Phase tippt, sieht rechts deren Folie.
     form.addEventListener('focusin', (e) => {
       const li = e.target.closest && e.target.closest('[data-phase-id]');
@@ -2009,7 +2158,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       const fid = fo ? fo.dataset.folieId : aufgabenFolieId(ph) || ed.folFolie;
       if (ed.folPhase !== li.dataset.phaseId || ed.folFolie !== fid) { ed.folPhase = li.dataset.phaseId; ed.folFolie = fid; edVorschauPlanen(); }
     });
-    wurzel.append(el('div', { class: 'ed-raster' }, nav, form, vorschau));
+    wurzel.append(el('div', { class: 'ed-raster' + (vorschau.parentNode ? ' ohne-rechts' : '') }, nav, form, vorschau.parentNode ? null : vorschau));
     setTimeout(() => { edZustandZeigen(); edVollPruefen(); }, 0);
     return wurzel;
   }
@@ -2059,6 +2208,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
   function edUtVorschauPlanen() {
     clearTimeout(edVorschauTimer);
     edVorschauTimer = setTimeout(() => {
+      const ao = document.getElementById('ed-ao-folie'); if (ao && ed) ao.replaceChildren(edAoFolie(S.faecher[ed.fach] || {}));
       const box = document.getElementById('ed-ut-folie'); if (!box || !ed) return;
       box.replaceChildren(edUtFolie(S.faecher[ed.fach] || {}));
       (edRD().unterthemen || []).forEach((u) => ['.ed-liste h3[data-ut="' + u.id + '"]', '#ed-utname-' + u.id].forEach((q) => { const h = document.querySelector(q); if (h) h.textContent = UO.utName(u); }));
@@ -2108,6 +2258,78 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       archiv.length ? el('ul', {}, archiv.map((u, j) => el('li', {}, el('span', {}, UO.utName(u) || u.id),
         el('button', { type: 'button', class: 'knopf hell', id: 'ed-ut-zurueck-' + u.id, onclick: () => edUtAendern((rr) => { const [x] = rr.unterthemenArchiv.splice(j, 1); if (!rr.unterthemenArchiv.length) delete rr.unterthemenArchiv; rr.unterthemen = (rr.unterthemen || []).concat([x]); }, true) }, 'Zurückholen'))))
         : el('p', { class: 'klein' }, 'Leer. Ein Unterthema ohne Stunden kannst du ins Archiv legen. Gelöscht wird nichts.')));
+  }
+
+
+  // ---- Advance Organizer bearbeiten (Paket 26, Teil C) --------------------------------
+  // Ändert reihe.advanceOrganizer im Entwurf der Reihe. Legt ihn erst beim ersten Ändern an.
+  function edAoAendern(fn, strukturell) {
+    edUtAendern((rr) => { if (!rr.advanceOrganizer || typeof rr.advanceOrganizer !== 'object') rr.advanceOrganizer = { stationen: [], ziele: [] };
+      const a = rr.advanceOrganizer; if (!Array.isArray(a.stationen)) a.stationen = []; fn(a, rr); }, strukturell);
+  }
+  function edAoForm(form) {
+    const r = edRD();
+    const ao = r.advanceOrganizer && typeof r.advanceOrganizer === 'object' ? r.advanceOrganizer : {};
+    const roh = Array.isArray(ao.stationen) ? ao.stationen : [];
+    // Je Station einzeln, damit leere Stationen (gerade angelegt) ihren Platz behalten.
+    const eff = roh.map((x) => UO.aoStationen(Object.assign({}, r, { advanceOrganizer: { stationen: [typeof x === 'string' ? (x.trim() || '?') : x && typeof x === 'object' ? Object.assign({}, x, { text: String(x.text || '').trim() || '?' }) : '?'] } }))[0]);
+    const uts = r.unterthemen || [];
+    const utText = (id) => { const u = uts.find((x) => x.id === id); return u ? (u.kurzname || UO.utName(u)) : ''; };
+    form.append(el('div', { class: 'ed-block' },
+      el('h3', { style: 'margin:0' }, 'Advance Organizer'),
+      el('p', { class: 'klein', style: 'margin:0' }, 'Der Überblick über die Reihe am Anfang. Auf der Folie "Advance Organizer" ist die Station der jeweiligen Stunde markiert, dafür ordnest du jede Station einem Unterthema zu. Ohne Zuordnung sucht die App ein Unterthema mit gleichem Kurznamen.'),
+      feld('Leitfrage (leer: Leitfrage der Reihe' + (r.leitfrage ? ', "' + r.leitfrage + '"' : '') + ')', 'ed-ao-lf', ao.leitfrage, (v) => edAoAendern((a) => { a.leitfrage = v; }))));
+    const ol = el('ol', { class: 'ed-ao-stationen', id: 'ed-ao-stationen' });
+    roh.forEach((x, i) => {
+      const obj = x && typeof x === 'object';
+      const text = obj ? x.text : x;
+      const e = eff[i] || { unterthemaId: '', automatisch: !obj };
+      const verschiebe = (d) => edAoAendern((a) => { const j = i + d; if (j < 0 || j >= a.stationen.length) return; a.stationen.splice(j, 0, a.stationen.splice(i, 1)[0]); }, true);
+      ol.append(el('li', { class: 'ed-ao-station', id: 'ed-ao-st-' + i },
+        el('span', { class: 'pk-nr' }, String(i + 1)),
+        feld('Station', 'ed-ao-st-' + i + '-text', text, (v) => edAoAendern((a) => { const s0 = a.stationen[i]; if (s0 && typeof s0 === 'object') s0.text = v; else a.stationen[i] = v; })),
+        feld('Unterthema', 'ed-ao-st-' + i + '-ut', e.unterthemaId, (v) => edAoAendern((a) => { const s0 = a.stationen[i]; a.stationen[i] = { text: s0 && typeof s0 === 'object' ? s0.text : String(s0 || ''), unterthemaId: v }; }, true),
+          { auswahl: [['', 'keinem Unterthema']].concat(uts.map((u) => [u.id, u.kurzname || UO.utName(u)])) }),
+        el('span', { class: 'klein ed-ao-auto' }, e.automatisch && e.unterthemaId ? 'über den Namen' : ''),
+        el('div', { class: 'ed-ao-knoepfe' },
+          el('button', { type: 'button', class: 'ed-pfeil', id: 'ed-ao-st-' + i + '-hoch', 'aria-label': 'Station ' + (i + 1) + ' nach vorn', disabled: i === 0 ? true : null, onclick: () => verschiebe(-1) }, '▲'),
+          el('button', { type: 'button', class: 'ed-pfeil', id: 'ed-ao-st-' + i + '-runter', 'aria-label': 'Station ' + (i + 1) + ' nach hinten', disabled: i === roh.length - 1 ? true : null, onclick: () => verschiebe(1) }, '▼'),
+          el('button', { type: 'button', class: 'ed-weg', id: 'ed-ao-st-' + i + '-weg', 'aria-label': 'Station ' + (i + 1) + ' entfernen', onclick: () => edAoAendern((a) => { a.stationen.splice(i, 1); }, true) }, 'Entfernen'))));
+    });
+    form.append(el('div', { class: 'ed-block' }, el('strong', {}, 'Stationen (Reihenfolge an der Tafel)'),
+      roh.length ? ol : el('p', { class: 'klein' }, 'Noch keine Stationen.'),
+      el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+        el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-ao-plus', onclick: () => edAoAendern((a) => { a.stationen.push({ text: '', unterthemaId: '' }); }, true) }, '+ Station'),
+        !roh.length && uts.length ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-ao-aus-ut', onclick: () => edAoAendern((a, rr) => { const n = UO.aoAusUnterthemen(rr); a.stationen = n.stationen; if (!a.leitfrage && !rr.leitfrage) a.leitfrage = n.leitfrage; }, true) }, 'Je Unterthema eine Station anlegen') : null),
+      uts.length && roh.length ? el('p', { class: 'klein', id: 'ed-ao-ohne' }, (() => {
+        const frei = uts.filter((u) => !eff.some((x) => x.unterthemaId === u.id));
+        return frei.length ? 'Ohne Station: ' + frei.map((u) => utText(u.id)).join(', ') + '. Stunden dieser Unterthemen markieren auf der Folie keine Station.' : 'Jedes Unterthema hat eine Station.';
+      })()) : null));
+    form.append(el('div', { class: 'ed-block' },
+      feld('Ziele (eine Zeile je Ziel)', 'ed-ao-ziele', (Array.isArray(ao.ziele) ? ao.ziele : []).join('\n'), (v) => edAoAendern((a) => { a.ziele = v.split('\n'); }), { mehrzeilig: true, zeilen: 3 }),
+      feld('Kompetenzen (eine Zeile je Kompetenz, stehen neben den Zielen)', 'ed-ao-komp', (Array.isArray(ao.kompetenzen) ? ao.kompetenzen : []).join('\n'), (v) => edAoAendern((a) => { a.kompetenzen = v.split('\n'); }), { mehrzeilig: true, zeilen: 3 })));
+  }
+  // Vorschau: die Folie, wie sie in einer gewählten Stunde der Reihe aussieht (dort ist deren Station markiert).
+  function edAoFolie(fachDoc) {
+    const r = normReihe(edRD()), stunden = {};
+    (r.stunden || []).forEach((sid) => { const x = edStunde(sid); if (x) stunden[sid] = UO.bereinigeStunde(x); });
+    const sid = ed.aoSid && stunden[ed.aoSid] ? ed.aoSid : ed.sid;
+    const basis = stunden[sid] || {};
+    const stunde = Object.assign({}, basis, { phasen: [{ id: '__ao', titel: '', folien: [{ id: 'ao', typ: 'ao', inhalt: {} }] }] });
+    const d = UO.tafelDaten({ stunde, sid, phaseId: '__ao', folieId: 'ao', reihe: r, stunden, sprache: fachDoc.sprache, heute: HEUTE() });
+    return tafelFolie(d, ed.fach);
+  }
+  function edAoVorschau(fachDoc) {
+    const r = edRD();
+    const ids = edReiheStunden();
+    return el('aside', { class: 'ed-vorschau', 'aria-label': 'Vorschau' },
+      el('h3', {}, 'Vorschau: Advance Organizer'),
+      el('label', { class: 'ed-feld', style: 'margin:0 16px 10px' }, el('span', {}, 'So sieht die Folie in dieser Stunde aus'),
+        el('select', { id: 'ed-ao-stunde', onchange: (e) => { ed.aoSid = e.target.value; edUtVorschauPlanen(); } },
+          ids.map((sid, i) => el('option', { value: sid, selected: sid === (ed.aoSid || ed.sid) }, (i + 1) + '. ' + ((edStunde(sid) || {}).titel || sid))))),
+      el('div', { id: 'ed-ao-folie', class: 'ed-folie', style: 'padding:0 12px 12px' }, edAoFolie(fachDoc)),
+      el('button', { type: 'button', class: 'knopf hell', id: 'ed-ao-gross', style: 'margin:0 16px 12px', onclick: () => tafelGross(edAoFolie(S.faecher[ed.fach] || {})) }, 'Groß zeigen'),
+      r && !r.advanceOrganizer ? el('p', { class: 'klein' }, 'Diese Reihe hat noch keinen Advance Organizer. Er entsteht, sobald du etwas einträgst.') : null);
   }
 
   // Frühere Fassungen der Stunde (vom Editor gesichert), zum Zurückholen in den Entwurf.
@@ -2521,7 +2743,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
   // Hat die Phase keine Folie, merkt sich un.halt, was die Tafel weiter zeigt.
   function unPhase(pid, fid, schritt) {
     const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw), sp = (S.faecher[un.f] || {}).sprache;
-    const h = UO.halte(s, sp).filter((x) => x.phaseId === pid);
+    const h = UO.halte(s, sp, unReihe(un)).filter((x) => x.phaseId === pid);
     const ziel = h.find((x) => x.folieId === (fid || null) && (typeof schritt !== 'number' || x.schritt === schritt)) || h.find((x) => !fid || x.folieId === fid) || h[0] || { phaseId: pid, folieId: null };
     un.phaseId = pid; un.folieId = ziel.folieId || null; un.schritt = typeof ziel.schritt === 'number' ? ziel.schritt : null;
     if (un.folieId) un.halt = { phaseId: pid, folieId: un.folieId, schritt: un.schritt };
@@ -2532,7 +2754,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
   function unNachbar(richtung) {
     const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw), sp = (S.faecher[un.f] || {}).sprache;
     const akt = un.folieId || (UO.folienDerPhase(s, un.phaseId)[0] || {}).id || null;
-    return UO.folienSchritt(s, un.phaseId, akt, richtung, typeof un.schritt === 'number' ? un.schritt : undefined, sp);
+    return UO.folienSchritt(s, un.phaseId, akt, richtung, typeof un.schritt === 'number' ? un.schritt : undefined, sp, unReihe(un));
   }
   function unSchritt(richtung) {
     const z = unNachbar(richtung);
@@ -2607,7 +2829,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const folge = phase ? UO.folienDerPhase(s, phase.id) : [];
     if (u.folieId && !folge.some((f) => f.id === u.folieId)) u.folieId = null;
     // Paket 24: ohne gewählte Folie der erste Halt der Phase (bei schrittweisen Folien Schritt 1).
-    const halteAlle = UO.halte(s, sp), haltePhase = halteAlle.filter((x) => phase && x.phaseId === phase.id);
+    const halteAlle = UO.halte(s, sp, reihe), haltePhase = halteAlle.filter((x) => phase && x.phaseId === phase.id);
     if (!u.folieId && folge.length && haltePhase[0]) { u.folieId = haltePhase[0].folieId; u.schritt = typeof haltePhase[0].schritt === 'number' ? haltePhase[0].schritt : null; }
     if (u.folieId) u.halt = { phaseId: phase.id, folieId: u.folieId, schritt: u.schritt };
     const fAkt = folge.find((f) => f.id === u.folieId) || null;
@@ -2662,8 +2884,8 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       : u.tafel.ansicht === 'start' ? tx('die Startfolie', 'the start slide') : u.tafel.ansicht === 'dunkel' ? tx('nichts (dunkel)', 'nothing (dark)')
       : !fAkt ? tx('weiter die letzte Folie', 'the last slide') : '"' + UO.folieName(fAkt, sp) + '"'
         + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '')
-        + (typeof u.schritt === 'number' ? tx(', Schritt ', ', step ') + (u.schritt + 1) + tx(' von ', ' of ') + UO.schrittZahl(phase, fAkt, sp) : '');
-    const schrittZahl = fAkt && phase ? UO.schrittZahl(phase, fAkt, sp) : 0;
+        + (typeof u.schritt === 'number' ? tx(', Schritt ', ', step ') + (u.schritt + 1) + tx(' von ', ' of ') + UO.schrittZahl(phase, fAkt, sp, reihe) : '');
+    const schrittZahl = fAkt && phase ? UO.schrittZahl(phase, fAkt, sp, reihe) : 0;
     const steuerung = el('div', { class: 'un-steuer' },
       el('button', { type: 'button', class: 'knopf hell un-zurueck-knopf', id: 'un-zurueckphase', 'aria-label': tx('Zurück', 'Back'), disabled: vor ? null : true, onclick: () => unSchritt(-1) }, '‹ ' + tx('Zurück', 'Back')),
       el('button', { type: 'button', class: 'knopf un-weiter-knopf', id: 'un-weiter', disabled: nach ? null : true, onclick: () => unSchritt(1) },

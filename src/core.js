@@ -150,7 +150,20 @@
     if (d.advanceOrganizer !== undefined) {
       const a = d.advanceOrganizer;
       if (!isO(a)) m.f('advanceOrganizer', 'muss ein Objekt sein');
-      else { strings(a.stationen, 'advanceOrganizer.stationen', m, true); strings(a.ziele, 'advanceOrganizer.ziele', m); }
+      else {
+        // Paket 26, Teil C: Station als Text oder als { text, unterthemaId } (Zuordnung zu einem Unterthema).
+        if (a.stationen === undefined) m.f('advanceOrganizer.stationen', 'fehlt');
+        else if (!isA(a.stationen)) m.f('advanceOrganizer.stationen', 'muss eine Liste sein');
+        else a.stationen.forEach((x, i) => {
+          const sp = 'advanceOrganizer.stationen[' + i + ']';
+          if (isS(x)) return;
+          if (!isO(x) || !isS(x.text)) { m.f(sp, 'muss Text sein oder { text, unterthemaId }'); return; }
+          if (x.unterthemaId !== undefined && typeof x.unterthemaId !== 'string') m.f(sp + '.unterthemaId', 'muss Text sein');
+          else if (isS(x.unterthemaId) && !utIds.includes(x.unterthemaId)) m.w(sp + '.unterthemaId', 'Unterthema "' + x.unterthemaId + '" gibt es in der Reihe nicht');
+        });
+        strings(a.ziele, 'advanceOrganizer.ziele', m); strings(a.kompetenzen, 'advanceOrganizer.kompetenzen', m);
+        if (a.leitfrage !== undefined && typeof a.leitfrage !== 'string') m.f('advanceOrganizer.leitfrage', 'muss Text sein');
+      }
     }
     unsicher(d.unsicher, 'unsicher', m);
     if (!isS(d.quelle)) m.w('quelle', 'fehlt (woher kommt der Plan?)');
@@ -848,6 +861,96 @@
       return n;
     });
   }
+  // ---- Advance Organizer (Paket 26, Teil C) ------------------------------------------
+  // reihe.advanceOrganizer = { leitfrage?, stationen: [ "Text" | { text, unterthemaId } ], ziele[], kompetenzen?[] }
+  // Station als Text: die App sucht das Unterthema über Kurzname, Titel oder Leitfrage (gleicher Text, Groß- und
+  // Kleinschreibung egal). Als Objekt gilt unterthemaId, auch leer ("" heißt: bewusst keinem Unterthema zugeordnet).
+  const normName = (v) => txt(v).toLowerCase();
+  function aoStationen(reihe) {
+    const r = isO(reihe) ? reihe : {}, ao = isO(r.advanceOrganizer) ? r.advanceOrganizer : {};
+    const uts = (isA(r.unterthemen) ? r.unterthemen : []).filter((u) => isO(u) && isS(u.id));
+    return (isA(ao.stationen) ? ao.stationen : []).map((x) => {
+      if (typeof x === 'string') {
+        const n = normName(x);
+        const u = n ? uts.find((z) => [z.kurzname, z.titel, z.leitfrage].some((v) => normName(v) === n)) : null;
+        return { text: txt(x), unterthemaId: u ? u.id : '', automatisch: true };
+      }
+      if (isO(x)) return { text: txt(x.text), unterthemaId: isS(x.unterthemaId) && uts.some((u) => u.id === x.unterthemaId) ? x.unterthemaId : '', automatisch: false };
+      return null;
+    }).filter((x) => x && x.text);
+  }
+  // Aus Formularfeldern: Leerzeichen weg, leere Stationen, Ziele und Kompetenzen fallen weg. Eine Station ohne
+  // Feld unterthemaId bleibt (oder wird) Text, damit Fachprojekte die gewohnte Form lesen.
+  function bereinigeAo(ao) {
+    if (!isO(ao)) return ao;
+    const n = kopie(ao);
+    if (typeof n.leitfrage === 'string') { n.leitfrage = n.leitfrage.trim(); if (!n.leitfrage) delete n.leitfrage; }
+    if (isA(n.stationen)) n.stationen = n.stationen.map((x) => {
+      if (typeof x === 'string') return x.trim();
+      if (!isO(x)) return x;
+      const t = typeof x.text === 'string' ? x.text.trim() : x.text;
+      if (!('unterthemaId' in x) && Object.keys(x).every((k) => k === 'text')) return t;
+      return Object.assign({}, x, { text: t, unterthemaId: typeof x.unterthemaId === 'string' ? x.unterthemaId.trim() : '' });
+    }).filter((x) => (typeof x === 'string' ? x !== '' : !isO(x) || x.text !== ''));
+    ['ziele', 'kompetenzen'].forEach((k) => { if (isA(n[k])) n[k] = n[k].map((x) => (typeof x === 'string' ? x.trim() : x)).filter((x) => x !== ''); });
+    if (isA(n.kompetenzen) && !n.kompetenzen.length) delete n.kompetenzen;
+    return n;
+  }
+  // Reihe aus dem Editor: Unterthemen und Advance Organizer bereinigt (Vergleich und Speichern).
+  function bereinigeReihe(d) {
+    const n = Object.assign({}, d, { unterthemen: bereinigeUnterthemen(d.unterthemen) });
+    if (n.advanceOrganizer !== undefined) n.advanceOrganizer = bereinigeAo(n.advanceOrganizer);
+    return n;
+  }
+  // Neuer Advance Organizer: Leitfrage der Reihe, je Unterthema eine Station (Kurzname) mit Zuordnung.
+  function aoAusUnterthemen(reihe) {
+    const r = isO(reihe) ? reihe : {};
+    return { leitfrage: txt(r.leitfrage), stationen: (isA(r.unterthemen) ? r.unterthemen : []).filter((u) => isO(u) && isS(u.id))
+      .map((u) => ({ text: txt(u.kurzname) || utName(u), unterthemaId: u.id })), ziele: isA(r.ziele) ? r.ziele.filter(isS) : [] };
+  }
+
+  // ---- Phase holen (Paket 26, Teil B) ------------------------------------------------
+  // Kopie einer Phase aus einer anderen Stunde (auch einer anderen Reihe desselben Fachs) in die Stunde s.
+  // Neue IDs für Phase, Aufträge und Folien (die Aufgabenfolie behält "aufgaben"). Variante, Archiv-Spuren und
+  // ein Unterthema, das es in der Zielreihe nicht gibt, fallen weg. o = { extraPhasenIds, extraAuftragIds, utIds, index }
+  function phaseHolen(s, phase, o) {
+    const opt = o || {}, n = kopie(s || {});
+    n.phasen = isA(n.phasen) ? n.phasen : [];
+    const p = phaseInhalt(phase);
+    const pBelegt = phasenIds(n); (opt.extraPhasenIds || []).forEach((id) => pBelegt.add(id));
+    p.id = neueId('p', pBelegt);
+    const aBelegt = auftragIds(n, opt.extraAuftragIds);
+    p.auftraege = (isA(p.auftraege) ? p.auftraege : []).filter(isO).map((a) => { const id = neueId('a', aBelegt); aBelegt.add(id); return Object.assign(a, { id }); });
+    const fBelegt = new Set(n.phasen.flatMap((x) => (isO(x) && isA(x.folien) ? x.folien : []).map((f) => f && f.id)));
+    if (isA(p.folien)) p.folien = p.folien.filter(isO).map((f) => { if (f.id === AUFGABEN_ID) return f; const id = neueId('f', fBelegt); fBelegt.add(id); return Object.assign(f, { id }); });
+    if (p.unterthemaId !== undefined && !(opt.utIds || []).includes(p.unterthemaId)) delete p.unterthemaId;
+    const i = isN(opt.index) && opt.index >= 0 && opt.index <= n.phasen.length ? opt.index : n.phasen.length;
+    n.phasen.splice(i, 0, p);
+    return { stunde: n, phaseId: p.id };
+  }
+  // Phasen, die sich holen lassen: alle Stunden aller Reihen des Fachs außer der Stunde selbst, Reihe für Reihe.
+  // o = { reihen: { reiheId: reihe }, stunden: { reiheId: { sid: stunde } }, reiheId, sid, sprache }
+  function phasenQuellen(o) {
+    const out = [];
+    const ids = Object.keys(o.reihen || {});
+    ids.sort((a, b) => (a === o.reiheId ? -1 : b === o.reiheId ? 1 : txt((o.reihen[a] || {}).titel).localeCompare(txt((o.reihen[b] || {}).titel))));
+    ids.forEach((rid) => {
+      const r = o.reihen[rid] || {}, st = (o.stunden || {})[rid] || {};
+      const reihenfolge = (isA(r.stunden) ? r.stunden : []).concat(Object.keys(st).filter((k) => !(r.stunden || []).includes(k)));
+      const stunden = reihenfolge.map((sid, i) => {
+        if (rid === o.reiheId && sid === o.sid) return null;
+        const s = st[sid]; if (!isO(s)) return null;
+        const phasen = (isA(s.phasen) ? s.phasen : []).filter((p) => isO(p) && isS(p.id)).map((p, k) => ({ nr: k + 1, phase: p,
+          name: phasenTyp(p, o.sprache) || txt(p.titel) || p.id, titel: txt(p.titel), minuten: isN(p.minuten) ? p.minuten : null,
+          auftraege: (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a) => txt(a.text)),
+          folien: folienFolge(p).map((f) => folienTypText(f.typ, 'de')) }));
+        return phasen.length ? { sid, nr: i + 1, titel: txt(s.titel) || sid, phasen } : null;
+      }).filter(Boolean);
+      if (stunden.length) out.push({ reiheId: rid, titel: txt(r.titel) || rid, stunden });
+    });
+    return out;
+  }
+
   // Aktive und archivierte Phasen zählen als vergeben, bei Aufträgen auch die aus Varianten (extra).
   const allePhasen = (s) => [...(s.phasen || []), ...(isA(s.phasenArchiv) ? s.phasenArchiv : [])];
   function phasenIds(s) { return new Set(allePhasen(s).map((p) => p && p.id).filter(Boolean)); }
@@ -1176,7 +1279,7 @@
       unterthemen: ein.unterthemen, aktuell: ein.aktuell, stunde: ein.stundeNr ? T.stunde(ein.stundeNr, ein.stundenGesamt) : '' });
     const frage = txt(s.frage);
     // Paket 24: schrittweise Folie. nr ist der aktuelle Schritt (ab 0); ohne Angabe sind alle Schritte da.
-    const nSchritte = phase ? schrittZahl(phase, fol, o.sprache) : 0;
+    const nSchritte = phase ? schrittZahl(phase, fol, o.sprache, o.reihe) : 0;
     const schritt = nSchritte && isN(o.schritt) ? { modus: phase.schrittweise, nr: Math.max(0, Math.min(nSchritte - 1, o.schritt)), von: nSchritte } : null;
     return {
       schritt,
@@ -1217,7 +1320,8 @@
   //   tabelle  { titel?, kopf[], zeilen[[]] }      leere Zellen sind erlaubt (zum Ausfüllen)
   //   mindmap  { titel?, mitte, aeste: [ { text, punkte?[] } ] }   höchstens MINDMAP_MAX Äste
   //   exit     { titel?, zeilen?: [ { zahl?, text } ] }            ohne zeilen: 3-2-1
-  //   ao       { }                                 Inhalt aus reihe.advanceOrganizer
+  //   ao       { }                                 Inhalt aus reihe.advanceOrganizer (Paket 26, Teil C: Station der Stunde hervorgehoben,
+  //                                                schrittweise Station für Station)
   //   stufen   { titel?, karten: [ { name?, text, punkte?[] } ] }  drei Karten, ohne name Basis/Standard/Experte
   //   box      { titel?, boxen: [ { art, titel?, text, punkte?[] } ] }  ein bis drei Kästen, art aus BOXARTEN
   //   leer     { titel? }                          freie Fläche, Kopf und Fußzeile bleiben
@@ -1251,9 +1355,9 @@
   const MINDMAP_MAX = 8;
   const AUFGABEN_ID = 'aufgaben';
   const FOLIEN_TEXTE = {
-    de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele', stufen: ['Basis', 'Standard', 'Experte'],
+    de: { merk: 'Merken', exit: 'Exit Ticket', ao: 'Unser Weg', aoFrage: 'Leitfrage der Reihe', aoZiele: 'Ziele', aoKompetenzen: 'Kompetenzen', aoHier: 'Hier sind wir', stufen: ['Basis', 'Standard', 'Experte'],
       box: { beispiel: 'Beispiel', hilfe: 'Hilfe', referenz: 'Referenz', info: 'Info', experte: 'Experte' }, ohneBild: 'Noch kein Bild', sprachhilfen: 'Sprachhilfen' },
-    en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals', stufen: ['Basic', 'Standard', 'Expert'],
+    en: { merk: 'Remember', exit: 'Exit Ticket', ao: 'Our route', aoFrage: 'Our big question', aoZiele: 'Goals', aoKompetenzen: 'Skills', aoHier: 'We are here', stufen: ['Basic', 'Standard', 'Expert'],
       box: { beispiel: 'Example', hilfe: 'Help', referenz: 'Reference', info: 'Info', experte: 'Expert' }, ohneBild: 'No picture yet', sprachhilfen: 'Language help' },
   };
   const EXIT_STANDARD = {
@@ -1285,11 +1389,12 @@
   // Schritte einer Phase (Paket 24): phase.schrittweise = 'aufdecken' (Schritt für Schritt zeigen) oder
   // 'hervorheben' (alle sichtbar, der aktuelle markiert). Gilt für die Aufgabenfolie und Think-Pair-Share.
   const SCHRITTWEISE = ['aufdecken', 'hervorheben'];
-  function schrittZahl(phase, folie, sprache) {
+  function schrittZahl(phase, folie, sprache, reihe) {
     const p = isO(phase) ? phase : {};
     if (!SCHRITTWEISE.includes(p.schrittweise) || !isO(folie)) return 0;
     if (folie.typ === 'aufgaben') return (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).length;
     if (folie.typ === 'tps') return folieInhalt(folie, { sprache, phase: p }).schritte.length;
+    if (folie.typ === 'ao') return aoStationen(reihe).length;   // Paket 26, Teil C: Station für Station
     return 0;
   }
   // Folien einer Phase, wie die Tafel sie zeigt: in der ersten Phase vorn die Startfolie.
@@ -1331,7 +1436,12 @@
     }
     if (f.typ === 'ao') {
       const ao = isO(r.advanceOrganizer) ? r.advanceOrganizer : {};
-      return { titel: txt(i.titel) || txt(r.titel), leitfrage: txt(ao.leitfrage) || txt(r.leitfrage), stationen: textListe(ao.stationen), ziele: textListe(ao.ziele) };
+      // Paket 26, Teil C: die Station der aktuellen Stunde (über ihr Unterthema) ist "hier", die davor "vor".
+      const st = aoStationen(r), ut = txt(s.unterthemaId);
+      const hier = ut ? st.findIndex((x) => x.unterthemaId === ut) : -1;
+      return { titel: txt(i.titel) || txt(r.titel), leitfrage: txt(ao.leitfrage) || txt(r.leitfrage),
+        stationen: st.map((x, k) => ({ text: x.text, hier: k === hier, vor: hier >= 0 && k < hier })), hier,
+        ziele: textListe(ao.ziele), kompetenzen: textListe(ao.kompetenzen) };
     }
     if (f.typ === 'stufen') {
       const k = isA(i.karten) ? i.karten : [];
@@ -1361,20 +1471,20 @@
   // Nächste oder vorige Folie über Phasengrenzen hinweg. Liefert { phaseId, folieId } oder null.
   // Alle Halte einer Stunde der Reihe nach: je Folie einer, bei schrittweisen Folien je Schritt einer,
   // eine Phase ohne Folie hat einen Halt ohne Folie (folieId null, die Tafel zeigt dann weiter, was sie zeigte).
-  function halte(stunde, sprache) {
+  function halte(stunde, sprache, reihe) {
     const phasen = ((stunde || {}).phasen || []).filter((p) => isO(p) && isS(p.id));
     return phasen.flatMap((p) => {
       const fl = folienDerPhase(stunde, p.id);
       if (!fl.length) return [{ phaseId: p.id, folieId: null }];
       return fl.flatMap((f) => {
-        const n = schrittZahl(p, f, sprache);
+        const n = schrittZahl(p, f, sprache, reihe);
         return n ? Array.from({ length: n }, (_, k) => ({ phaseId: p.id, folieId: f.id, schritt: k })) : [{ phaseId: p.id, folieId: f.id }];
       });
     });
   }
   // Weiter und zurück. Ohne schritt (oder bei Folien ohne Schritte) wie bisher von Folie zu Folie.
-  function folienSchritt(stunde, phaseId, folieId, richtung, schritt, sprache) {
-    const flach = halte(stunde, sprache);
+  function folienSchritt(stunde, phaseId, folieId, richtung, schritt, sprache, reihe) {
+    const flach = halte(stunde, sprache, reihe);
     const gleich = (x) => x.phaseId === phaseId && x.folieId === (folieId || null) && (x.schritt === undefined || !isN(schritt) || x.schritt === schritt);
     let i = flach.findIndex(gleich);
     if (i < 0) i = flach.findIndex((x) => x.phaseId === phaseId);
@@ -1810,7 +1920,7 @@
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
-    utName, neuesUnterthema, bereinigeUnterthemen,
+    utName, neuesUnterthema, bereinigeUnterthemen, aoStationen, bereinigeAo, bereinigeReihe, aoAusUnterthemen, phaseHolen, phasenQuellen,
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
     pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
