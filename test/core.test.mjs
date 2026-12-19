@@ -1088,3 +1088,45 @@ test('Paket 24: Folie ausblenden, Phase ohne Folie, Schritte aufdecken', () => {
   const b = UO.bereinigeStunde(s).phasen[1];
   assert.equal('schrittweise' in b, false); assert.equal('ohneFolie' in b, false); assert.equal('aus' in b.folien[0], false);
 });
+
+// ---- Paket 26, Teil A: Prüfung beim Speichern (nur Warnungen) ----
+test('Prüfung: Phasenminuten außerhalb der 5er-Schritte warnen', () => {
+  const s = klon(fx.stunden[Object.keys(fx.stunden)[0]]);
+  s.phasen[0].minuten = 12;
+  const m = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.ok(m.some((x) => x.level === 'warnung' && x.pfad === 'phasen[0].minuten' && /5er/.test(x.text)));
+  assert.equal(fehler(m).length, 0);
+});
+
+test('Prüfung: mehrzeiliger Erwartungshorizont warnt nur in Englisch', () => {
+  const s = klon(fx.stunden[Object.keys(fx.stunden)[0]]);
+  s.phasen[0].auftraege[0].erwartungshorizont = 'Zeile eins\nZeile zwei';
+  const en = UO.pruefeStunde(s, { reihe: fx.reihe, sprache: 'en' });
+  assert.ok(en.some((x) => x.level === 'warnung' && /erwartungshorizont$/.test(x.pfad)));
+  assert.ok(!UO.pruefeStunde(s, { reihe: fx.reihe, sprache: 'de' }).some((x) => /erwartungshorizont$/.test(x.pfad)));
+  s.phasen[0].auftraege[0].erwartungshorizont = 'Eine Zeile\n';
+  assert.ok(!UO.pruefeStunde(s, { reihe: fx.reihe, sprache: 'en' }).some((x) => /erwartungshorizont$/.test(x.pfad)));
+});
+
+test('Prüfung: Auftrags-ID doppelt über Archiv und Varianten, gleiche Platz-Varianten sind erlaubt', () => {
+  const s = klon(fx.stunden[Object.keys(fx.stunden)[0]]);
+  const p0 = s.phasen[0], a0 = p0.auftraege[0];
+  const ph = (id, aid) => ({ id, titel: 'x', minuten: 5, auftraege: [{ id: aid, text: 't', ebene: 1, erwartungshorizont: 'e' }] });
+  // Variante derselben Phase mit gleicher Auftrags-ID: in Ordnung
+  let m = UO.pruefeStunde(s, { reihe: fx.reihe, varianten: [{ phaseId: p0.id, variante: 'v1', phase: klon(p0) }] });
+  assert.ok(!m.some((x) => x.pfad === 'varianten'));
+  // Archiv nutzt die Auftrags-ID einer aktiven Phase
+  s.phasenArchiv = [ph('pa', a0.id)];
+  m = UO.pruefeStunde(s, { reihe: fx.reihe });
+  assert.ok(m.some((x) => x.level === 'warnung' && x.pfad === 'varianten' && x.text.includes('"' + a0.id + '"')));
+  // Variante einer anderen Phase nutzt sie ebenfalls, zwei Archivphasen mit gleicher ID, zwei Dokumente derselben Variante
+  delete s.phasenArchiv;
+  const andere = s.phasen[1];
+  m = UO.pruefeStunde(s, { reihe: fx.reihe, varianten: [{ phaseId: andere.id, variante: 'v2', phase: ph(andere.id, a0.id) }] });
+  assert.ok(m.some((x) => x.pfad === 'varianten' && x.level === 'warnung'));
+  s.phasenArchiv = [ph('pz', 'q1'), ph('pz', 'q2')];
+  assert.ok(UO.pruefeStunde(s, { reihe: fx.reihe }).some((x) => x.pfad === 'phasenArchiv'));
+  delete s.phasenArchiv;
+  m = UO.pruefeStunde(s, { reihe: fx.reihe, varianten: [{ phaseId: p0.id, variante: 'v1', phase: klon(p0) }, { phaseId: p0.id, variante: 'v1', phase: klon(p0) }] });
+  assert.ok(m.some((x) => x.pfad === 'varianten' && /Variante/.test(x.text)));
+});

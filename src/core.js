@@ -289,8 +289,40 @@
       });
     }
     pruefeStundePlanung(d, m, ctx);
+    pruefeSpeichern(d, m, ctx);
     if (isN(d.minuten) && d.phasen.length && summe !== d.minuten) m.w('minuten', 'Phasen ergeben ' + summe + ' min, Stunde nennt ' + d.minuten + ' min');
     return m.liste;
+  }
+
+  // Paket 26, Teil A: Prüfung beim Speichern. Nur Warnungen, nie Fehler.
+  // ctx.sprache: 'en' schaltet die Regel zum Erwartungshorizont ein. ctx.varianten: Variantendokumente der Stunde (optional).
+  function pruefeSpeichern(d, m, ctx) {
+    (d.phasen || []).forEach((p, i) => {
+      if (isO(p) && isN(p.minuten) && p.minuten > 0 && p.minuten % 5 !== 0) m.w('phasen[' + i + '].minuten', p.minuten + ' min liegen nicht in 5er-Schritten');
+    });
+    if (ctx && ctx.sprache === 'en') {
+      (d.phasen || []).forEach((p, i) => { if (isO(p) && isA(p.auftraege)) p.auftraege.forEach((a, j) => {
+        if (isO(a) && typeof a.erwartungshorizont === 'string' && /\n/.test(a.erwartungshorizont.trim())) m.w('phasen[' + i + '].auftraege[' + j + '].erwartungshorizont', 'ist mehrzeilig, im Englisch-Unterricht besser ein Absatz');
+      }); });
+    }
+    // IDs über Plätze hinweg: aktive Phasen, Archiv und Varianten. Varianten desselben Platzes teilen ihre Auftrags-IDs mit Absicht.
+    const aktiv = new Set((d.phasen || []).filter(isO).map((p) => p.id));
+    const plaetze = new Map();                       // Auftrags-ID -> Set der Phasen-IDs
+    const extern = new Set();                          // Auftrags-IDs, die auch in Archiv oder Varianten stehen
+    const merke = (pid, ph, ex) => { if (isO(ph) && isA(ph.auftraege)) ph.auftraege.forEach((a) => { if (isO(a) && isS(a.id)) { if (!plaetze.has(a.id)) plaetze.set(a.id, new Set()); plaetze.get(a.id).add(pid); if (ex) extern.add(a.id); } }); };
+    (d.phasen || []).forEach((p) => { if (isO(p)) merke(p.id, p); });
+    const archivIds = [];
+    (isA(d.phasenArchiv) ? d.phasenArchiv : []).forEach((p) => { if (isO(p) && isS(p.id)) { archivIds.push(p.id); merke(p.id, p, true); } });
+    eindeutig(archivIds, 'phasenArchiv', m, 'Phasen-ID');
+    const vDocs = ctx && isA(ctx.varianten) ? ctx.varianten.filter((v) => isO(v) && isS(v.phaseId) && isO(v.phase)) : [];
+    const vSchluessel = [];
+    vDocs.forEach((v) => { vSchluessel.push(v.phaseId + '/' + v.variante); merke(v.phaseId, v.phase, true); });
+    eindeutig(vSchluessel, 'varianten', m, 'Variante');
+    plaetze.forEach((ids, aid) => {
+      if (ids.size < 2 || !extern.has(aid)) return;   // nur aktive Phasen: meldet schon der Fehler oben
+      m.w('varianten', 'Auftrags-ID "' + aid + '" steht in den Phasen ' + [...ids].join(', ') + ' (Archiv oder Varianten eingerechnet)');
+    });
+    if (vDocs.length) vDocs.forEach((v) => { if (isO(v.phase) && isS(v.phase.id) && v.phase.id !== v.phaseId) m.w('varianten', 'Variante ' + v.variante + ' gehört zu "' + v.phaseId + '", enthält aber die Phase "' + v.phase.id + '"'); });
   }
 
   function pruefeLauf(d, ctx) {
@@ -931,7 +963,7 @@
   }
   // Meldungspfad aus pruefeStunde in Worte: phasen[1].auftraege[0].text -> Phase 2, Auftrag 1, Text
   function pfadText(pfad) {
-    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', kurzname: 'Kurzname', leitfrage: 'Leitfrage', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material', inhalt: 'Inhalt', kopf: 'Kopfzeile', zeilen: 'Zeilen', aeste: 'Äste', mitte: 'Mitte', punkte: 'Punkte' };
+    const namen = { titel: 'Titel', text: 'Text', minuten: 'Minuten', sozialform: 'Sozialform', erwartungshorizont: 'Erwartungshorizont', tagesziel: 'Tagesziel', unterthemaId: 'Unterthema', kurzname: 'Kurzname', leitfrage: 'Leitfrage', id: 'Kennung', ebene: 'Ebene', phasentyp: 'Phasenart', material: 'Material', inhalt: 'Inhalt', kopf: 'Kopfzeile', zeilen: 'Zeilen', aeste: 'Äste', mitte: 'Mitte', punkte: 'Punkte', varianten: 'Varianten', phasenArchiv: 'Archiv' };
     return String(pfad).split('.').map((teil) => {
       const m = /^(phasen|auftraege|unterthemen|folien)\[(\d+)\]$/.exec(teil);
       if (m) return ({ phasen: 'Phase ', auftraege: 'Auftrag ', unterthemen: 'Unterthema ', folien: 'Folie ' })[m[1]] + (Number(m[2]) + 1);

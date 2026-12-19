@@ -1277,6 +1277,12 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
 
   // ---- Baukasten (Paket 4b): Varianten je Phase ----------------------------------------
   // Variantendokumente einer Stunde. null, solange das Abo noch nichts geliefert hat.
+  // Paket 26, Teil A: Variantendokumente für die Prüfung (Editor und Prüfansicht). Abo einmal je Stunde, null bis es liefert.
+  function varDocsPruefung(fach, reihe, sid) {
+    const pfad = varPfad(fach, reihe, sid);
+    if (db) sub('va/' + pfad, db.collection(pfad), (snap) => { S.varianten[pfad] = snap.docs.map((d) => ohneId(daten(d))); if (ansicht === 'editor' || ansicht === 'pruefung') planRender(); });
+    return S.varianten[pfad] || null;
+  }
   function edVarDocs(sid) {
     const pfad = varPfad(ed.fach, ed.reihe, sid);
     if (db) sub('va/' + pfad, db.collection(pfad), (snap) => { S.varianten[pfad] = snap.docs.map((d) => ohneId(daten(d))); if (ansicht === 'editor') planRender(); });
@@ -1850,7 +1856,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
         [...new Set(altFehler.map((m) => (m.pfad === 'phasen' ? '' : UO.pfadText(m.pfad) + ' ') + m.text))].join('; '),
         '. Speichern geht trotzdem. Beheben sollte das das Fachprojekt.'));
       // Paket 24, Teil 2: Prüfung als Hinweis an der Stunde, nach dem Stand im Editor.
-      const hinweise = UO.pruefeStunde(UO.bereinigeStunde(s), { fach: ed.fach, reihe: r });
+      const hinweise = UO.pruefeStunde(UO.bereinigeStunde(s), { fach: ed.fach, reihe: r, sprache: (S.faecher[ed.fach] || {}).sprache, varianten: varDocsPruefung(ed.fach, ed.reihe, ed.sid) });
       if (hinweise.length) {
         const nF = hinweise.filter((m) => m.level === 'fehler').length;
         form.append(el('details', { class: 'ed-hinweise' + (nF ? ' fehler' : ''), id: 'ed-hinweise' },
@@ -3582,7 +3588,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
         const norm = String(d.titel || '').trim().toLowerCase();
         if (norm) { (titel[norm] = titel[norm] || []).push(id); }
         add('faecher/' + f + '/reihen/' + id, l);
-        Object.entries(st).forEach(([sid, sd]) => add('faecher/' + f + '/reihen/' + id + '/stunden/' + sid, UO.pruefeStunde(sd, { fach: f, reihe: d })));
+        Object.entries(st).forEach(([sid, sd]) => add('faecher/' + f + '/reihen/' + id + '/stunden/' + sid, UO.pruefeStunde(sd, { fach: f, reihe: d, sprache: (S.faecher[f] || {}).sprache, varianten: varDocsPruefung(f, id, sid) })));
       });
       Object.entries(titel).forEach(([t, ids]) => { if (ids.length > 1) add('faecher/' + f + '/reihen', [{ level: 'fehler', pfad: '', text: 'Mögliche Dublette: Reihen ' + ids.join(', ') + ' tragen denselben Titel' }]); });
     });
