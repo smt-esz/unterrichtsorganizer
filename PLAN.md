@@ -4,7 +4,7 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 18.12.2026. Vor dem Feldtest wird die App neu geordnet (Paket 24). Teil 1 ist gebaut: Folien ausblenden, Phasen ohne Folie, Aufträge nacheinander aufdecken, ein Weiter-Knopf, Tafel dunkel und Startfolie, andere Folie zeigen. Teil 2 ordnet das Planen und das Menü. Gebaut sind Dashboard, Katalog, Editor, Tafelfolien mit zwölf Folientypen, Unterrichten mit Tafel, Baukasten mit Varianten und die Planung mit Terminen und Fristen. Vieles davon ist in der echten App noch nicht von dir abgenommen, dafür gibt es die Liste "Zum Ausprobieren". In Paket 14 fehlt noch das Material, es steht jetzt in der Paketliste.
+Stand: 18.12.2026. Vor dem Feldtest wird die App neu geordnet (Paket 24). Teil 1 ist gebaut: Folien ausblenden, Phasen ohne Folie, Aufträge nacheinander aufdecken, ein Weiter-Knopf, Tafel dunkel und Startfolie, andere Folie zeigen. Seit dem 19.12. hat die App einen ruhigeren Look: Schrift Manrope, dünner, feine Linien, helle Kopfleiste. Teil 2 ordnet das Planen und das Menü. Gebaut sind Dashboard, Katalog, Editor, Tafelfolien mit zwölf Folientypen, Unterrichten mit Tafel, Baukasten mit Varianten und die Planung mit Terminen und Fristen. Vieles davon ist in der echten App noch nicht von dir abgenommen, dafür gibt es die Liste "Zum Ausprobieren". In Paket 14 fehlt noch das Material, es steht jetzt in der Paketliste.
 
 ## Als Nächstes
 
@@ -22,6 +22,7 @@ Punkte:
 - Menü: Heute, Planen, Unterrichten, Kalender, Mehr (Prüfung, Prompts). "Planen" fasst Katalog, Reihen und Editor zusammen: links Reihe mit Unterthemen und Stunden (Auswahl der Reihe oben, Filter aus dem Katalog), in der Mitte die Stunde. "Unterrichten" ohne laufende Stunde zeigt die Lerngruppen wie jetzt. Alte Adressen (#katalog, #reihen, #editor) leiten nach #planen um.
 - Stunde planen als kompakter Verlauf: je Phase eine Zeile mit Zeit, Phasenart, Titel, Sozialform, den Aufträgen in je einer Zeile und kleinen Folienbildern. Ein Klick öffnet die Phase zum Bearbeiten, im Auftrag öffnen erst auf Klick Erwartung, Unterpunkte, Kasten, Minuten, Sozialform. Die Vorschau steht neben der offenen Phase, nicht oben rechts.
 - Plus-Leiste: "+ Phase" fragt zuerst die Phasenart (Einstieg, Erarbeitung, Diskussion, Sicherung, Vertiefung, Transfer, Abschluss) und legt die Phase mit passendem Titel an. In der Phase "+ Aufgabe", "+ Think-Pair-Share" (legt drei Aufträge mit Sozialform an oder die TPS-Folie, je nachdem, was in Teil 2 sauberer wird; vorher klären, ob `tps` als Folienart bleibt), "+ Folie" mit den Folienarten als Kacheln.
+- Look aus dem 19.12.2026 weiterführen: neue Teile mit `var(--ui)`, Gewicht 400 bis 500, Ränder 1 px, Akzentbalken 4 px (siehe `handoff.md`, Abschnitt "Look").
 - Prüfung als Hinweise an der Stunde (Zahl im Kopf, aufklappbar) statt nur in der eigenen Ansicht.
 - Datenmodell: möglichst keine neuen Felder. `handoff.md` und `prompts/00` nachziehen, wenn doch.
 Abnahme:
@@ -204,6 +205,7 @@ Reihenfolge von oben nach unten. Vor allem anderen kommt Paket 24 (unter "Als N�
 - [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
 
 ### Folien gestalten (klärt sich zum Teil mit Paket 18a)
+- [ ] Tafelfolien behalten Source Serif 4 für Titel und Frage (Entscheidung Paket 5a). Sollen sie zum neuen Look der App passen und auch serifenlos werden? Gehört dann zu Paket 18a.
 - [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
 - [ ] Fußzeile: Reicht links Einheit und Unterthema plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
 - [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
@@ -243,6 +245,8 @@ Reihenfolge von oben nach unten. Vor allem anderen kommt Paket 24 (unter "Als N�
 
 In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
 
+### Look (19.12.2026)
+- [ ] Ganze App am eigenen Bildschirm: Ist das die Richtung (dünner, serifenlos, feine Linien)? Ist dir die Schrift zu dünn oder zu klein?
 ### Paket 24, Teil 1: Tafel und Unterrichten
 - [ ] Editor, Englisch s08, Phase 1: "Aufträge an der Tafel" auf "nacheinander aufdecken", zwei der drei Bilder ausblenden, speichern. Dann Unterricht: Weiter deckt THINK, PAIR, SHARE nacheinander auf. Fühlt sich das Durchklicken jetzt stabil an?
 - [ ] Editor, eine Phase ohne Folie (Haken "Folie an der Tafel" weg). Unterricht: bleibt die letzte Folie stehen, und sind "Startfolie zeigen" und "Tafel dunkel" da, wo du sie suchst?
@@ -274,6 +278,7 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
+- 19.12.2026 · Look der App: Manrope statt Source Sans und Georgia, keine Kapitälchen, weniger Fett, feine Linien statt dicker Ränder, helle Kopfleiste, ruhigere Knöpfe. Tafelfolien unverändert. Auftrag von Leonart im Chat
 - 18.12.2026 · Paket 24, Teil 1: Tafel und Unterrichten neu geordnet. Folien ausblenden, Phase ohne Folie, Aufträge nacheinander aufdecken oder hervorheben, ein Weiter-Knopf mit Vorschau auf den nächsten Halt, Startfolie und Tafel dunkel, andere Folie zeigen aus jeder Stunde des Fachs. Auftrag von Leonart im Chat (Redesign vor dem Feldtest)
 - 18.12.2026 · Paket 14, Teil 1: Think-Pair-Share als Folientyp mit Sprachhilfen, Minuten und Sozialform je Auftrag, Timer-Knöpfe aus diesen Minuten, keine Minuten mehr auf der Schülerfolie (Leonart). Material vertagt.
 - 18.12.2026 · Paket 15: Planung. Termine mit Zeitraum, Leistungsart (Klausur, große Note, kleine Note) und Halbjahr, Fristen Korrektur zurück (zwei Wochen oder "Rückgabe bis"), Noten eintragen und Notenschluss im Dashboard (auch überfällig, mit "Erledigt"), große und kleine Noten je Halbjahr mit Soll, Aufgaben vor der Stunde mit Haken im Lauf, Aufbau aus Vorlagen als Skizze, Abhängigkeiten zwischen Stunden, Änderungshistorie im Stundendialog, Stelle im Lauf korrigierbar. Kein Bewertungsbogen (Leonart). Auf Leonarts Wunsch vor Paket 14

@@ -707,3 +707,16 @@ Geprüft:
 * Kontrast mit `.daten/store-p24.json` (Kopie von store-p14 mit p1 hervorheben, p7 aufdecken, p2 ohne Folie), Fälle Lehreransicht p1, p7 nach zwei Schritten, p2, Suchdialog: 0 unter AA, alles ab 7:1.
 * Nicht geprüft: echtes Gerät, Fernbedienung, zweites Gerät über die Datenbank (nur die Attrappe), Touch.
 * Befund: s08 p1 mit beiden Kästen ragt der Hilfe-Kasten in die Fußzeile. Lag schon vorher so, gehört zu 18a.
+
+## Look der App (19.12.2026)
+
+Auftrag von Leonart im Chat: Die App soll ansehnlicher werden, nicht super modern, aber clean und nicht wie eine Baustelle. Weg von fetten Schriften, eher dünn, serifenlos, feine Striche.
+
+* Schrift: Manrope (Google Fonts, 300 bis 600) als `--ui` in `:root`. Ersetzt Source Sans 3 und Georgia in allen Regeln außerhalb der Tafelfolien. Tauschen geht an einer Stelle (`--ui` und der `<link>` im Kopf). Die Wahl ist meine, Leonart hat nur die Richtung vorgegeben.
+* Keine Kapitälchen mehr. Überschriften Gewicht 500, Seitentitel 300 in 1,75rem. `font-weight:700` ist überall außerhalb der Tafel 600, Knöpfe 500.
+* Ränder: 2 px wurden 1 px, Akzentbalken links und oben 4 px statt 6 bis 12 px. Eingabefelder haben einen Rand in #8a838e (über 3:1 gegen Weiß). Hintergrund #f5f4f6, Linien #d9d5dc.
+* Kopfleiste hell mit feiner Linie, aktiver Menüpunkt als graue Fläche statt Unterstrich.
+* Umsetzung: Die alten Regeln sind direkt angepasst (Schrift, Gewicht, Randbreiten per Skript, Regeln mit `.tf` ausgenommen), dazu ein Block "Look" am Ende des `<style>` mit den Überschreibungen. Neue Oberfläche sollte gleich so gebaut werden.
+* Tafelfolien unverändert (Source Serif 4 und Source Sans 3, Entscheidung Paket 5a). Frage an Leonart steht in PLAN.md.
+* In der Lehreransicht zeigen die Knöpfe der Folien einer Phase nur Nummer und Art ("3. Bild"), der volle Name steht im Tooltip. Vorher waren es lange Titel, die drei Zeilen füllten.
+* Geprüft: alle Tests wie in Paket 24, Teil 1, Kontrast mit `.daten/store-p24.json`: 0 unter AA, alles ab 7:1. Bildschirmfotos in Chromium bei 1280 px (Heute, Stundendialog, Katalog, Editor s08, Unterricht). Die Schrift lädt von fonts.googleapis.com; ob das im claude.ai-Rahmen auf Leonarts Geräten lädt, ist nicht geprüft (vorher kamen Source Sans und Source Serif von dort, also wahrscheinlich ja). Fällt sie aus, greift Segoe UI oder die Systemschrift.
