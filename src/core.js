@@ -752,7 +752,7 @@
 
   // Phasenarten für die Stundenkarten. Das Feld phasentyp setzt das Fachprojekt, die App rät nicht.
   const PHASENTYPEN = [
-    { id: 'einstieg', text: 'Einstieg', en: 'Lead-in' }, { id: 'erarbeitung', text: 'Erarbeitung', en: 'Work phase' }, { id: 'sicherung', text: 'Sicherung', en: 'Consolidation' },
+    { id: 'einstieg', text: 'Einstieg', en: 'Lead-in' }, { id: 'erarbeitung', text: 'Erarbeitung', en: 'Work phase' }, { id: 'diskussion', text: 'Diskussion', en: 'Discussion' }, { id: 'sicherung', text: 'Sicherung', en: 'Consolidation' },
     { id: 'vertiefung', text: 'Vertiefung', en: 'Extension' }, { id: 'transfer', text: 'Transfer', en: 'Transfer' }, { id: 'abschluss', text: 'Abschluss', en: 'Closing' },
   ];
   // Unterpunkte eines Auftrags: Zählweise je Auftrag. Ohne Angabe gilt abc.

@@ -5,6 +5,8 @@
 const {chromium}=require('playwright');const fs=require('fs');
 const store=JSON.parse(fs.readFileSync(process.argv[2]));
 const faelle=[['heute-woche','heute',null],['heute-tag','heute','#dash-tag'],['heute-tag-fr','heute','#dash-tag|#dash-vor'],['dialog','heute',process.env.DIALOG||'#std-religion-gk11-2026-27-2026-12-11'],['katalog','katalog',null],['katalog-filter','katalog','#kf-'+(process.env.KFACH||'test')],['katalog-neu','katalog','#kat-neu'],['logbuch','heute','.zuletzt button.std'],['reihen','reihen',null],['kalender','kalender',null],['pruefung','pruefung',null],['prompts','prompts',null],['editor','editor',null],['editor-entwurf','editor','.ed-plus|#ed-speichern'],['editor-extra','editor','.ed-extra summary|#ed-fassungen summary'],['editor-unterthemen','editor','#ed-uts'],['editor-ut-neu','editor','#ed-uts|#ed-ut-plus|#ed-speichern'],['editor-tafel-gross','editor','#ed-gross'],['editor-tafel-phase2','editor','#ed-fol-'+(process.env.KPHASE||'p2')+'|#ed-gross'],['editor-varianten','editor','#ed-var-'+(process.env.KPHASE||'p2')+' > summary|#ed-'+(process.env.KPHASE||'p2')+'-holen'],['editor-varwahl','editor','#ed-'+(process.env.KPHASE||'p2')+'-holen|#ed-holen-0-0|#ed-speichern'],['unterricht-wahl','unterricht',null],['unterricht',process.env.KUNT_HASH||'unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los|#un-a-a1-erledigt')+'|#un-timer-3|'+(process.env.KOFFEN||'#un-a-a1-offen')],['unterricht-abschluss','unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los|#un-a-a1-erledigt')+'|#un-abschluss'],['tafel','unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los|#un-a-a1-erledigt')+'|#un-timer-3|=tafel'],['tafel-menue','unterricht',(process.env.KUNT||'#un-start-test-g1|#un-los')+'|=tafel|.tf-menue summary']];
+// Paket 24, Teil 2: Editor mit zugeklappten Phasen
+faelle.push(['editor-zu','editor',null]);
 // Paket 15: Termine, Termin bearbeiten, Stundendialog mit Planung (KTERMINE: Lerngruppe als fach-id, KTERMIN: Termin-ID)
 if(process.env.KTERMINE){faelle.push(['termine','heute','#termine-'+process.env.KTERMINE]);faelle.push(['termin','heute','#termine-'+process.env.KTERMINE+'|#tl-'+process.env.KTERMIN]);faelle.push(['dialog-planung','heute',(process.env.DIALOG||'button.std.haupt')+'|#pl-historie > summary|#pl-position > summary']);faelle.push(['editor-planung','editor','#ed-planung > summary']);faelle.push(['unterricht-planung','unterricht',(process.env.KUNT||'#un-start-test-g1').split('|')[0]]);}
 // Paket 5b: mit KFOLIEN=1 auch die festen Folien (die Stunde im Editor braucht in Phase p1 die Folien f1 bis f9, siehe handoff.md, Paket 5c).
@@ -15,9 +17,9 @@ if(process.env.KFOLIEN)faelle.push(['unterricht-folien','unterricht',(process.en
 (async()=>{const b=await chromium.launch();let schlecht=0;
 for(const [name,hash,klick] of faelle){
 const p=await b.newPage({viewport:{width:1280,height:900}});
-await p.addInitScript(([d,h])=>{window.__UO_HEUTE=h;const store=d;
+await p.addInitScript(([d,h,zu])=>{window.__UO_HEUTE=h;window.__UO_ALLE_AUF=!zu;const store=d;
 const kinder=c=>Object.keys(store).filter(x=>x.startsWith(c+'/')&&!x.slice(c.length+1).includes('/'));
-window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot:cb=>{setTimeout(()=>cb({docs:kinder(c).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))}),5);return()=>{}}}),doc:x=>({get:async()=>({exists:x in store,data:()=>store[x]}),set:async v=>{store[x]=v}})}};},[store,'2026-12-11']);
+window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot:cb=>{setTimeout(()=>cb({docs:kinder(c).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))}),5);return()=>{}}}),doc:x=>({get:async()=>({exists:x in store,data:()=>store[x]}),set:async v=>{store[x]=v}})}};},[store,'2026-12-11',name.endsWith('-zu')]);
 await p.goto('file://'+process.cwd()+'/dist/index.html#'+hash);await p.waitForTimeout(600);
 if(klick)for(const k of klick.split('|')){if(k.startsWith('='))await p.evaluate(h=>{location.hash=h},k.slice(1));else await p.click(k);await p.waitForTimeout(250);}
 await p.emulateMedia({reducedMotion:'reduce'});await p.waitForTimeout(100);

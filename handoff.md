@@ -722,3 +722,29 @@ Auftrag von Leonart im Chat: Die App soll ansehnlicher werden, nicht super moder
 * Geprüft: alle Tests wie in Paket 24, Teil 1, Kontrast mit `.daten/store-p24.json`: 0 unter AA, alles ab 7:1. Bildschirmfotos in Chromium bei 1280 px (Heute, Stundendialog, Katalog, Editor s08, Unterricht). Die Schrift lädt von fonts.googleapis.com; ob das im claude.ai-Rahmen auf Leonarts Geräten lädt, ist nicht geprüft (vorher kamen Source Sans und Source Serif von dort, also wahrscheinlich ja). Fällt sie aus, greift Segoe UI oder die Systemschrift.
 
 Rückmeldung Leonart (19.12.2026): Die neue Schrift gefällt ihm besser. Die Tafelfolien bleiben vorerst, wie sie sind (Source Serif 4, Paket 5a). Paar-Challenge (Paket 25) im Hinterkopf behalten, nach hinten geschoben.
+
+## Paket 24, Teil 2: Planen und Menü (19.12.2026)
+
+Auftrag von Leonart im Chat ("Mach weiter mit Teil 2"), nach den Entscheidungen vom 18.12.2026 (siehe Teil 1).
+
+Entscheidungen beim Bau:
+* Menü: Heute, Planen (`#planen`), Unterrichten, Kalender, dazu `<details id="nav-mehr">` mit Prüfung, Prompts und Reihen im Überblick. `#planen` zeigt die bisherige Katalogansicht. `#katalog`, `#reihen` und `#editor` bleiben als Adressen und markieren "Planen" als aktiv. Eine Umleitung aller drei auf eine Ansicht wurde nicht gebaut: Reihenübersicht und Editor sind zu verschieden, und die Tests und Links zeigen auf sie.
+* Ein Klick auf eine Karte in Planen öffnet die Reihe im Editor (`edOeffnen`), nicht mehr den Überblick.
+* Phasen im Editor sind zugeklappt, bis man sie öffnet. Der Zustand steht nur im Speicher (`ed.auf`, je Phase), nicht in der Datenbank. `window.__UO_ALLE_AUF = true` öffnet für Tests alle Phasen und alle Auftragsdetails; alle Testseiten setzen es, außer `test/echt-editor.mjs` und dem Kontrastfall `editor-zu`.
+* Zugeklappte Phase: Kopf mit Nummer, Phasenart, Titel und Sozialform (bricht um, wird nicht abgeschnitten), Zeit von bis. Darunter je Auftrag eine Zeile (mit Auslassungspunkten) und die Folien als Text. Kleine Folienbilder wären zu teuer gewesen (je Folie ein ganzer Tafelknoten); steht als "24 (Rest)" in `PLAN.md`.
+* Auftrag offen: Text und "Erwartung in einer Zeile" sichtbar, alles andere unter `<details id="ed-<pid>-<aid>-mehr">`. Offen gehaltene Details merkt sich `ed.aMehr`.
+* Neue Phasenart `diskussion` (Diskussion, Discussion) in `UO.PHASENTYPEN`, nach `erarbeitung`. Steht in `prompts/00-projektanweisung.md`. Kein neues Feld.
+* Plus-Leiste legt die Phase mit `phasentyp` an und setzt den Titel auf den Namen der Art in der Sprache des Fachs. Ohne Titel sperrt die Prüfung das Speichern ("Titel fehlt"), deshalb der Vorschlag.
+* "+ Think-Pair-Share" in der Phase legt drei Aufträge aus `UO.TPS_STANDARD` an, Text mit "THINK: ", "PAIR: ", "SHARE: " davor, Sozialform je Schritt, und setzt `schrittweise: 'aufdecken'`, wenn noch nichts gesetzt ist. Die Folienart `tps` bleibt; ob sie gebraucht wird, steht als Frage in `PLAN.md`.
+* Hinweise der Prüfung (`pruefeStunde` auf der bereinigten Stunde) stehen als `<details id="ed-hinweise">` oben an der Stunde, rot bei Fehlern.
+
+Befunde:
+* `edVorschauPlanen` setzte nach dem Tippen `li.className` neu und warf dabei `zu` weg, alle Phasen sprangen auf. Behoben, `echt-editor` prüft es.
+* Bei 390 px ragte die Auswahl "Reihe wechseln" 16 px über den Rand (Flex-Kind ohne `min-width:0`). Behoben.
+
+Geprüft:
+* Chromium, echte Daten (Kopie aus `.daten/store.json`), Englisch s08: `test/echt-editor.mjs` (neu: Menü, Planen öffnet Editor, Phasen zu, Breite der Kurzfassung, auf und zu ohne Schreiben, Plus-Leiste mit Diskussion, Titel auf Englisch, Think-Pair-Share, Speichern). Höhe zugeklappt: Verlauf 1.051 px, Seite 2.174 px bei 1280 px; aufgeklappt Verlauf 15.022 px.
+* `core` (100), `ui`, `echt-englisch`, `echt-planung`, `echt-tps`, `echt-p24`, Kontrast mit `.daten/store-p24.json` (neu mit Fall `editor-zu`): alles mindestens 7:1.
+* Breiten 1280, 768, 390 px ohne waagrechtes Scrollen im Editor.
+
+Nicht geprüft: echte App im Browser von Leonart, Touch, andere Browser als Chromium, Religion im Editor mit zugeklappten Phasen (nur über die Tests mit Fixtures).

@@ -24,7 +24,7 @@ async function seite(hash, heute) {
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   await page.addInitScript(([d, h]) => {
-    window.__UO_HEUTE = h; const store = d; window.__writes = []; const hoerer = {};
+    window.__UO_HEUTE = h; window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snap = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p] });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snap) }));

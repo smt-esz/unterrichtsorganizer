@@ -26,7 +26,7 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280) 
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
   if (heute) await page.addInitScript((h) => { window.__UO_HEUTE = h; }, heute);
   await page.addInitScript((d) => {
-    const store = d; window.__writes = []; const hoerer = {};
+    window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
@@ -172,7 +172,7 @@ const store3 = { ...store2,
   assert.equal(await page.locator('.kk:not(.neu)').count(), 3);
   assert.match(await page.textContent('#kat-test-neue-uebung'), /Skizze/);
   await page.click('#kat-andere-r9'); await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => location.hash), '#reihen');
+  assert.equal(await page.evaluate(() => location.hash), '#editor');
   assert.match(await page.textContent('main'), /Skizze Neun/);
   assert.deepEqual(fehler, []); await page.close();
   const leer = await seite({}, 'katalog-leer', 'katalog');
@@ -224,7 +224,8 @@ const store3 = { ...store2,
 // Prompt-Seite: versteckt, Gruppe wählen, Karte kopiert den ausgefüllten Prompt
 {
   const p = await seite(store2, 'prompts', 'prompts', '2026-12-10');
-  assert.equal(await p.page.locator('nav a[href="#prompts"]').count(), 0, 'kein Menüpunkt');
+  assert.equal(await p.page.locator('#hauptnav > a[href="#prompts"]').count(), 0, 'nicht in der Hauptleiste');
+  assert.equal(await p.page.locator('#nav-mehr a[href="#prompts"]').count(), 1, 'unter Mehr');
   assert.match(await p.page.textContent('main'), /Einheit planen[\s\S]*Verlauf abgleichen[\s\S]*Phasen ergänzen/);
   await p.page.evaluate(() => { window.__kopie = null; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__kopie = t; } }, configurable: true }); });
   await p.page.click('#pr-abgleichen'); await p.page.waitForTimeout(200);
