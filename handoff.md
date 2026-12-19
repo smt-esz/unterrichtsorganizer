@@ -731,7 +731,7 @@ Entscheidungen beim Bau:
 * Menü: Heute, Planen (`#planen`), Unterrichten, Kalender, dazu `<details id="nav-mehr">` mit Prüfung, Prompts und Reihen im Überblick. `#planen` zeigt die bisherige Katalogansicht. `#katalog`, `#reihen` und `#editor` bleiben als Adressen und markieren "Planen" als aktiv. Eine Umleitung aller drei auf eine Ansicht wurde nicht gebaut: Reihenübersicht und Editor sind zu verschieden, und die Tests und Links zeigen auf sie.
 * Ein Klick auf eine Karte in Planen öffnet die Reihe im Editor (`edOeffnen`), nicht mehr den Überblick.
 * Phasen im Editor sind zugeklappt, bis man sie öffnet. Der Zustand steht nur im Speicher (`ed.auf`, je Phase), nicht in der Datenbank. `window.__UO_ALLE_AUF = true` öffnet für Tests alle Phasen und alle Auftragsdetails; alle Testseiten setzen es, außer `test/echt-editor.mjs` und dem Kontrastfall `editor-zu`.
-* Zugeklappte Phase: Kopf mit Nummer, Phasenart, Titel und Sozialform (bricht um, wird nicht abgeschnitten), Zeit von bis. Darunter je Auftrag eine Zeile (mit Auslassungspunkten) und die Folien als Text. Kleine Folienbilder wären zu teuer gewesen (je Folie ein ganzer Tafelknoten); steht als "24 (Rest)" in `PLAN.md`.
+* Zugeklappte Phase: Kopf mit Nummer, Phasenart, Titel und Sozialform (bricht um, wird nicht abgeschnitten), Zeit von bis. Darunter je Auftrag eine Zeile (mit Auslassungspunkten) und die Folien als Text. Kleine Folienbilder wären zu teuer gewesen (je Folie ein ganzer Tafelknoten); steht jetzt in Paket 26, Teil B (`PLAN.md`).
 * Auftrag offen: Text und "Erwartung in einer Zeile" sichtbar, alles andere unter `<details id="ed-<pid>-<aid>-mehr">`. Offen gehaltene Details merkt sich `ed.aMehr`.
 * Neue Phasenart `diskussion` (Diskussion, Discussion) in `UO.PHASENTYPEN`, nach `erarbeitung`. Steht in `prompts/00-projektanweisung.md`. Kein neues Feld.
 * Plus-Leiste legt die Phase mit `phasentyp` an und setzt den Titel auf den Namen der Art in der Sprache des Fachs. Ohne Titel sperrt die Prüfung das Speichern ("Titel fehlt"), deshalb der Vorschlag.
@@ -748,3 +748,7 @@ Geprüft:
 * Breiten 1280, 768, 390 px ohne waagrechtes Scrollen im Editor.
 
 Nicht geprüft: echte App im Browser von Leonart, Touch, andere Browser als Chromium, Religion im Editor mit zugeklappten Phasen (nur über die Tests mit Fixtures).
+
+## Hintergrundpaket 26 angelegt (19.12.2026)
+
+Leonart wollte ein Paket für alles, was ohne seinen fachlichen Input gebaut werden kann. Paket 26 hat fünf Teile, je eine Sitzung: A Prüfung (früher 17, nur Warnungen), B Planen (früher 24 Rest, dazu Phase aus einer anderen Stunde holen aus 19), C Advance Organizer (früher 8), D Varianten vergleichen (Teil von 20), E Zufallsgruppen und Timer (Teil von 9). Die Reste von 9, 19 und 20 bleiben als eigene Zeilen, weil sie Inhalte oder Entscheidungen von Leonart brauchen. Teile nie gleichzeitig bauen, alle ändern `src/app.html`.
