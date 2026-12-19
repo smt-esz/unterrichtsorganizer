@@ -720,3 +720,5 @@ Auftrag von Leonart im Chat: Die App soll ansehnlicher werden, nicht super moder
 * Tafelfolien unverändert (Source Serif 4 und Source Sans 3, Entscheidung Paket 5a). Frage an Leonart steht in PLAN.md.
 * In der Lehreransicht zeigen die Knöpfe der Folien einer Phase nur Nummer und Art ("3. Bild"), der volle Name steht im Tooltip. Vorher waren es lange Titel, die drei Zeilen füllten.
 * Geprüft: alle Tests wie in Paket 24, Teil 1, Kontrast mit `.daten/store-p24.json`: 0 unter AA, alles ab 7:1. Bildschirmfotos in Chromium bei 1280 px (Heute, Stundendialog, Katalog, Editor s08, Unterricht). Die Schrift lädt von fonts.googleapis.com; ob das im claude.ai-Rahmen auf Leonarts Geräten lädt, ist nicht geprüft (vorher kamen Source Sans und Source Serif von dort, also wahrscheinlich ja). Fällt sie aus, greift Segoe UI oder die Systemschrift.
+
+Rückmeldung Leonart (19.12.2026): Die neue Schrift gefällt ihm besser. Die Tafelfolien bleiben vorerst, wie sie sind (Source Serif 4, Paket 5a). Paar-Challenge (Paket 25) im Hinterkopf behalten, nach hinten geschoben.
