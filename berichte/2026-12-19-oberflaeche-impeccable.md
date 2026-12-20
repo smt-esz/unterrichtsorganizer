@@ -99,3 +99,7 @@ Detektor (`impeccable detect --json src/app.html`): ein Treffer, "Side-tab accen
 | F10 | P3 | 8 | Stundendialog | Schließen-Knopf zu groß | kleiner, beim Titel |
 | F11 | P3 | 8 | Planen | leere Kartenflächen | Höhe nach Inhalt |
 | F12 | P3 | 8 | Prüfung | Fehler zwischen "in Ordnung" | Filter "nur Probleme" |
+
+## Nachtrag 20.12.2026: umgesetzt in Paket 27, Teil B
+
+F1 bis F5 und F7 bis F12 sind gebaut, F6 wartet auf Leonarts Wortwahl (`PLAN.md`, "Oberfläche"). Gegenprüfung von Hand, ohne die Engine (sie ließ sich in der Sitzung nicht starten): Nielsen 30 von 40, Technik 14 von 16 ohne Leistung. Einzelheiten in `handoff.md`, Abschnitt "Paket 27, Teil B".

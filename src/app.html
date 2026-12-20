@@ -8,22 +8,28 @@
 <meta name="claude:search" content="Planungsseite für Unterricht mit Dashboard je Lerngruppe (Unterrichtstage, nächste Stunde, Stand in der Reihe, Fristen), Reihen mit Lernweg und Advance Organizer, einem Editor für Stunden, Phasen, Aufträge und Tafelfolien mit kleinen Folienbildern, Lehreransicht mit Tafel, Schulkalender und Prüfansicht. Inhalte kommen aus Fachprojekten und stehen in der Datenbank der Seite. Heller Hintergrund, Fachfarben Gelb und Lila.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
-:root { --ui:"Manrope","Segoe UI",system-ui,sans-serif; --f:#5E3144; --fd:#5E3144; --text:#141215; --muted:#3f3b42; --line:#c4bec7; --bg:#efedf0; --ok:#14572e; --warn:#734a00; --err:#8f1a19; }
+/* Alle Farbwerte der Oberfläche an einer Stelle (Paket 27, F8). Tafelfolien (.tf) haben eigene Werte und bleiben unberührt. */
+:root { --ui:"Manrope","Segoe UI",system-ui,sans-serif; --f:#5E3144; --fd:#5E3144;
+  --text:#141215; --muted:#3f3b42; --dunkel:#1d1b1e; --feldrand:#8a838e;
+  --bg:#f5f4f6; --flaeche:#fff; --grund:#f6f5f7; --grund-hell:#fcfbfc; --grau:#e6e3e8; --hover:#efedf1; --gewaehlt:#ebe8ee;
+  --line:#d9d5dc; --line-stark:#b9b3bd; --radius:12px;
+  --ok:#14572e; --warn:#734a00; --warn-text:#4f3500; --err:#8f1a19; }
 /* Immer hell: Ist das Gerät auf dunkles Design gestellt, würden Dialoge und Knöpfe sonst dunkle Systemfarben bekommen. */
 html:root { color-scheme: light only !important; }
 dialog { background:#fff; color:var(--text); }
 button, input, select, textarea { color:var(--text); }
 * { box-sizing: border-box; }
-body { margin:0; font-family:var(--ui); color:var(--text); background:var(--bg); letter-spacing:-0.005em; font-size:17px; line-height:1.4; }
-h1,h2,h3 { font-family:var(--ui); font-variant:normal; font-weight:500; margin:0 0 .4em; }
-header { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding:6px 20px; background:#1d1b1e; color:#fff; }
-header h1 { font-size:1.2rem; margin:0; }
-nav { display:flex; flex-wrap:wrap; gap:2px 18px; }
-nav a { min-height:44px; display:flex; align-items:center; color:#d6d2d9; text-decoration:none; }
-nav a[aria-current="page"] { color:#fff; font-weight:600; text-decoration:underline; text-underline-offset:6px; }
-nav a:focus-visible { outline:3px solid #F2C230; outline-offset:2px; }
+body { margin:0; font-family:var(--ui); color:var(--text); background:var(--bg); font-size:16px; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; }
+h1,h2,h3 { font-family:var(--ui); font-variant:normal; font-weight:500; margin:0 0 .4em; letter-spacing:-0.01em; line-height:1.25; }
+body > header { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding:4px 24px; background:#fff; color:var(--text); border-bottom:1px solid var(--line); }
+body > header h1 { font-size:1rem; font-weight:600; letter-spacing:.02em; margin:0; }
+#hauptnav { display:flex; flex-wrap:wrap; gap:2px 6px; }
+#hauptnav a { min-height:44px; display:flex; align-items:center; color:var(--muted); text-decoration:none; padding:0 12px; border-radius:8px; font-weight:400; }
+#hauptnav a:hover { background:var(--hover); color:var(--text); }
+#hauptnav a[aria-current="page"] { color:var(--text); font-weight:500; background:var(--gewaehlt); }
 select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline:3px solid var(--f); outline-offset:2px; }
-#status { margin-left:auto; font-size:.9rem; color:#d6d2d9; }
+#hauptnav a:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+#status { margin-left:auto; font-size:.9rem; color:var(--muted); }
 main { max-width:1100px; margin:0 auto; padding:20px; }
 .leer { padding:28px; border:1px dashed var(--line); border-radius:8px; background:#fff; color:var(--muted); }
 .reihe-kopf { border-left:4px solid var(--f); padding:4px 0 4px 16px; margin-bottom:20px; }
@@ -249,9 +255,9 @@ details.eh1 > p { margin:4px 0 0; }
 .un-kopf-knoepfe { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
 .un-tafelleiste { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:0 0 12px; }
 .un-phasen { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin:0 0 14px; }
-.un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:4px solid var(--sz); border-radius:10px; background:#fff; color:#141215; cursor:pointer; text-align:left; }
+.un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:4px solid var(--sz); border-radius:10px; background:#fff; color:var(--text); cursor:pointer; text-align:left; }
 .un-ph small { color:var(--muted); }
-.un-ph[aria-current="step"] { background:var(--sz-hell); border-color:var(--sz); outline:2px solid #141215; outline-offset:1px; }
+.un-ph[aria-current="step"] { background:var(--sz-hell); border-color:var(--sz); outline:2px solid var(--text); outline-offset:1px; }
 .ed-fol-schalter { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:end; margin:0 0 10px; padding:0 0 10px; border-bottom:1px solid var(--line); }
 .ed-fol-aus .ed-fol-schalter { border-bottom:0; margin:0; }
 .ed-fol-versteckt > .ed-fol-kopf strong { color:#4a454e; }
@@ -261,19 +267,19 @@ details.eh1 > p { margin:4px 0 0; }
 .un-zurueck-knopf { min-height:64px; padding:4px 18px; }
 .un-folien .un-schritt { min-width:44px; padding:4px 10px; }
 .un-tafelstatus { margin:-6px 0 12px; }
-.un-werkzeug .knopf[aria-pressed="true"] { background:#1d1b1e; color:#fff; border-color:#1d1b1e; }
+.un-werkzeug .knopf[aria-pressed="true"] { background:var(--dunkel); color:#fff; border-color:var(--dunkel); }
 dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .su-in { padding:16px 20px 20px; display:grid; gap:12px; }
 .su-kopf { display:flex; justify-content:space-between; align-items:center; gap:12px; } .su-kopf h2 { margin:0; }
 .su-wahl { display:flex; flex-wrap:wrap; gap:12px; } .su-wahl label { display:grid; gap:4px; font-size:.95rem; } .su-wahl select { font:inherit; padding:6px 8px; min-height:44px; max-width:min(480px,90vw); }
 .su-raster { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; max-height:60vh; overflow:auto; padding:2px; }
-.su-folie { font:inherit; display:grid; gap:6px; text-align:left; padding:6px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#141215; cursor:pointer; }
-.su-folie:hover, .su-folie:focus-visible { border-color:#141215; }
+.su-folie { font:inherit; display:grid; gap:6px; text-align:left; padding:6px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--text); cursor:pointer; }
+.su-folie:hover, .su-folie:focus-visible { border-color:var(--text); }
 .su-bild { display:block; pointer-events:none; }
 .un-folien { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; margin:-4px 0 14px; }
 .un-folien .knopf { min-height:40px; padding:4px 12px; }
-.un-folien .knopf[aria-current="step"] { outline:3px solid #141215; outline-offset:1px; font-weight:600; }
-.pfeil:disabled { cursor:not-allowed; color:#3f3b42; background:#e6e3e8; }
+.un-folien .knopf[aria-current="step"] { outline:3px solid var(--text); outline-offset:1px; font-weight:600; }
+.pfeil:disabled { cursor:not-allowed; color:var(--muted); background:var(--grau); }
 .un-raster { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start; }
 @media (max-width:900px) { .un-raster { grid-template-columns:1fr; } }
 .un-links h3, .un-rechts h3 { margin:0 0 8px; }
@@ -283,20 +289,20 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .un-naechste { max-width:360px; }
 .un-offen { background:#fff8e6; border:1px solid #b07a00; border-radius:10px; padding:10px 12px; margin:0 0 16px; }
 .un-offen-kopf { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
-.un-phasekopf { background:var(--sz-hell); border-left:4px solid var(--sz); border-radius:10px; padding:8px 12px; margin:0 0 10px; color:#141215; }
-.un-phasekopf h3 { margin:0; } .un-phasekopf small { display:block; font-family:var(--ui); font-variant:normal; font-size:.95rem; color:#3f3b42; }
+.un-phasekopf { background:var(--sz-hell); border-left:4px solid var(--sz); border-radius:10px; padding:8px 12px; margin:0 0 10px; color:var(--text); }
+.un-phasekopf h3 { margin:0; } .un-phasekopf small { display:block; font-family:var(--ui); font-variant:normal; font-size:.95rem; color:var(--muted); }
 .un-auftrag { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:0 0 10px; display:grid; gap:8px; }
 .un-auftrag.erledigt { border-left:4px solid #14572e; } .un-auftrag.offen { border-left:4px solid #b07a00; } .un-auftrag.ausgelassen { border-left:4px solid #6b6570; }
 .un-a-text { font-size:1.08rem; } .un-a-text .nr { font-weight:600; margin-right:6px; } .un-a-text small { display:block; color:var(--muted); font-size:.9rem; }
 .un-geaendert { display:block; color:#734a00 !important; }
-.un-eh { background:#f6f5f7; border-left:4px solid var(--line); padding:6px 10px; border-radius:6px; }
+.un-eh { background:var(--grund); border-left:4px solid var(--line); padding:6px 10px; border-radius:6px; }
 .un-eh .tag { display:block; font-size:.88rem; font-weight:600; color:var(--muted); }
 .un-a-fuss { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
 .un-status { display:inline-flex; flex-wrap:wrap; gap:6px; }
-.un-status button { font:inherit; min-height:44px; padding:4px 12px; border:1px solid #6b6570; border-radius:10px; background:#fff; color:#141215; cursor:pointer; }
+.un-status button { font:inherit; min-height:44px; padding:4px 12px; border:1px solid #6b6570; border-radius:10px; background:#fff; color:var(--text); cursor:pointer; }
 .un-status button[aria-pressed="true"].st-erledigt { background:#14572e; border-color:#14572e; color:#fff; font-weight:600; }
 .un-status button[aria-pressed="true"].st-offen { background:#5a3d00; border-color:#5a3d00; color:#fff; font-weight:600; }
-.un-status button[aria-pressed="true"].st-ausgelassen { background:#3f3b42; border-color:#3f3b42; color:#fff; font-weight:600; }
+.un-status button[aria-pressed="true"].st-ausgelassen { background:var(--muted); border-color:var(--muted); color:#fff; font-weight:600; }
 .un-abw textarea, .un-notiz textarea, .ab-inhalt textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
 .un-abw .zeile { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .un-notiz { display:grid; gap:4px; margin-top:12px; font-size:.95rem; }
@@ -315,7 +321,7 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.6cqw; min-height:3.6cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
 .tf .timer.um .timer-knoepfe button { border-color:#fff; }
 .klein-timer { font-weight:600; font-variant-numeric:tabular-nums; border:1px solid var(--fachdunkel); border-radius:8px; padding:2px 8px; }
-body.tafelmodus { background:#141215; }
+body.tafelmodus { background:var(--text); }
 body.tafelmodus > header { display:none; }
 body.tafelmodus main { max-width:none; padding:0; }
 .tafel { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; }
@@ -330,9 +336,9 @@ body.tafelmodus main { max-width:none; padding:0; }
 .tf-menue .knopf { min-height:44px; }
 .tabelle { width:100%; border-collapse:collapse; background:#fff; font-size:.95rem; }
 .tabelle th,.tabelle td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-.tabelle tr.vorbei td { color:var(--muted); background:#f6f5f7; }
-.tabelle th { background:#e6e3e8; position:sticky; top:0; }
-.art { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.88rem; color:var(--text); background:#e6e3e8; white-space:nowrap; }
+.tabelle tr.vorbei td { color:var(--muted); background:var(--grund); }
+.tabelle th { background:var(--grau); position:sticky; top:0; }
+.art { display:inline-block; padding:1px 8px; border-radius:10px; font-size:.88rem; color:var(--text); background:var(--grau); white-space:nowrap; }
 .art.ferien { background:#d6e8fb; } .art.frei { background:#fbe0b8; } .art.feiertag { background:#f6c9d0; }
 .art.projektwoche { background:#d8f0d2; } .art.klausur { background:#e5d5f3; } .art.verkuerzt { background:#fff1a8; }
 .werkzeug { display:flex; gap:14px; flex-wrap:wrap; align-items:center; margin:0 0 12px; }
@@ -345,7 +351,7 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 .klein { color:var(--muted); font-size:.9rem; }
 .lg { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin:0 0 26px; }
 .zahlen { display:flex; flex-wrap:wrap; gap:10px; margin:10px 0 14px; padding:0; list-style:none; }
-.zahlen li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; min-width:110px; background:#fcfbfc; }
+.zahlen li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; min-width:110px; background:var(--grund-hell); }
 .zahlen b { display:block; font-family:var(--ui); font-size:1.5rem; line-height:1.1; }
 .zahlen .offen b { color:var(--warn); } .zahlen .aus b { color:var(--err); }
 .frage { border:1px solid var(--line); border-left:6px solid #e0a82e; border-radius:6px; padding:10px 12px; margin:8px 0; background:#fffdf7; }
@@ -365,22 +371,22 @@ main.breit { max-width:1320px; }
 .d-steuer { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
 .seg button { font:inherit; min-height:44px; padding:6px 16px; border:0; background:transparent; cursor:pointer; }
-.seg button[aria-pressed="true"] { background:#1d1b1e; color:#fff; font-weight:600; }
+.seg button[aria-pressed="true"] { background:var(--dunkel); color:#fff; font-weight:600; }
 .pfeil { font:inherit; min-height:44px; min-width:44px; padding:6px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; cursor:pointer; }
 .d-raster { display:grid; grid-template-columns:minmax(0,1fr) minmax(260px,340px); gap:20px; align-items:start; }
 .d-spalten { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; align-items:start; }
 .sp { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
-.sp > header { display:block; background:var(--fach); color:var(--fachtext); padding:12px 16px; }
+.sp > header { display:block; background:var(--fach); color:var(--fachtext); padding:12px 16px; border-bottom:1px solid var(--line); }
 .sp > header h3 { font-size:1.35rem; margin:0; }
 .sp > header small { font-size:.92rem; }
-.sp .badge { display:inline-block; margin-top:6px; font-size:.88rem; font-weight:600; padding:2px 10px; border-radius:99px; background:#fff; color:#1d1b1e; }
+.sp .badge { display:inline-block; margin-top:6px; font-size:.88rem; font-weight:600; padding:2px 10px; border-radius:99px; background:#fff; color:var(--dunkel); }
 .sp section { padding:10px 16px; border-bottom:1px solid var(--line); }
 .sp section:last-of-type { border-bottom:0; }
 .sp .lab { display:block; font-size:.88rem; font-weight:600; color:var(--muted); margin-bottom:2px; }
 .sp .gross { font-family:var(--ui); font-weight:600; font-size:1.12rem; }
 .sp footer { margin-top:auto; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; }
 .sp.jetzt { border-color:var(--fach); box-shadow:0 0 0 3px var(--fach), 0 0 26px color-mix(in srgb,var(--fach) 55%,transparent); }
-.sp.still > header { background:#e6e3e8; color:var(--text); box-shadow:inset 10px 0 0 var(--fach); padding-left:24px; }
+.sp.still > header { background:var(--grau); color:var(--text); box-shadow:inset 10px 0 0 var(--fach); padding-left:24px; }
 .sp.still > header::after { content:'An diesem Tag kein Unterricht'; display:block; margin-top:4px; font-size:.92rem; }
 .sp .warnung { color:var(--warn); font-size:.92rem; }
 .sp .liste { margin-top:8px; }
@@ -394,7 +400,7 @@ button.std { cursor:pointer; } button.std:hover { background:color-mix(in srgb,v
 .std .ziel { font-size:.95rem; color:var(--text); margin-top:2px; }
 .std.haupt.heute { background:color-mix(in srgb,var(--fach) 9%,white); box-shadow:inset 4px 0 0 var(--fach); }
 .zuletzt .std .thema { color:var(--muted); }
-.sp .reihe { background:#fcfbfc; }
+.sp .reihe { background:var(--grund-hell); }
 .reihe-zeile { display:flex; justify-content:space-between; gap:10px; align-items:baseline; }
 .link { font:inherit; font-weight:600; color:inherit; background:none; border:0; padding:0; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; min-height:32px; }
 .reihe-zeile .zahl { font-family:var(--ui); font-weight:600; color:var(--fachdunkel); white-space:nowrap; }
@@ -415,20 +421,20 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .sd-ziel { margin:14px 20px; padding:10px 14px; border-radius:8px; background:color-mix(in srgb,var(--fach) 14%,white); }
 .sd-ueber { margin:0 20px 14px; display:grid; gap:10px; }
 .zeitband { display:flex; gap:3px; height:34px; border-radius:8px; overflow:hidden; }
-.zeitband > span { display:flex; align-items:center; padding:0 8px; min-width:0; font-size:.88rem; font-weight:600; color:#141215; background:var(--sz-hell); border-bottom:6px solid var(--sz); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.zeitband > span { display:flex; align-items:center; padding:0 8px; min-width:0; font-size:.88rem; font-weight:600; color:var(--text); background:var(--sz-hell); border-bottom:6px solid var(--sz); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sz-summe { display:flex; flex-wrap:wrap; gap:6px 10px; margin:0; padding:0; list-style:none; }
-.sz-summe li, .soz { display:inline-flex; align-items:center; gap:6px; font-size:.92rem; font-weight:600; color:#141215; background:#fff; border:1px solid var(--sz); border-radius:99px; padding:1px 10px; white-space:nowrap; }
+.sz-summe li, .soz { display:inline-flex; align-items:center; gap:6px; font-size:.92rem; font-weight:600; color:var(--text); background:#fff; border:1px solid var(--sz); border-radius:99px; padding:1px 10px; white-space:nowrap; }
 .sz-summe li::before, .soz::before { content:""; width:11px; height:11px; border-radius:3px; background:var(--sz); }
 .sz-plenum { --sz:#1f5aa6; --sz-hell:#dbe8f8; } .sz-einzelarbeit { --sz:#2b7a47; --sz-hell:#d9efe0; }
-.sz-partnerarbeit { --sz:#b45309; --sz-hell:#fbe6cf; } .sz-gruppenarbeit { --sz:#0f766e; --sz-hell:#d2eeea; } .sz-ohne { --sz:#6b6570; --sz-hell:#e6e3e8; }
+.sz-partnerarbeit { --sz:#b45309; --sz-hell:#fbe6cf; } .sz-gruppenarbeit { --sz:#0f766e; --sz-hell:#d2eeea; } .sz-ohne { --sz:#6b6570; --sz-hell:var(--grau); }
 .sd-material { margin:0 20px 12px; font-size:.95rem; } .sd-material b { margin-right:6px; }
 .pk { margin:0 20px 14px; border:1px solid var(--line); border-left:4px solid var(--sz); border-radius:10px; background:#fff; overflow:hidden; }
-.pk > header { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:10px 14px; background:var(--sz-hell); color:#141215; }
+.pk > header { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; padding:10px 14px; background:var(--sz-hell); color:var(--text); border-bottom:1px solid var(--line); }
 .pk .pk-nr { font-family:var(--ui); font-weight:600; font-size:1.5rem; line-height:1; }
 .pk h3 { font-size:1.15rem; margin:0; flex:1 1 12em; } .pk h3 small { display:block; font-family:var(--ui); font-variant:normal; font-weight:400; font-size:.95rem; color:var(--muted); }
 .pk .pk-zeit { font-family:var(--ui); font-weight:600; white-space:nowrap; }
 .pk-zeile { display:grid; grid-template-columns:minmax(0,1fr); border-top:1px solid var(--line); }
-.pk-zeile > div { padding:10px 14px; } .pk-zeile > div + div { border-left:1px dashed var(--line); background:#fcfbfc; }
+.pk-zeile > div { padding:10px 14px; } .pk-zeile > div + div { border-left:1px dashed var(--line); background:var(--grund-hell); }
 .pk-zeile .nr { font-weight:600; margin-right:6px; } .pk-zeile .tag { display:block; font-size:.88rem; font-weight:600; color:var(--muted); margin-bottom:2px; }
 .a-meta { display:block; font-size:.88rem; color:var(--muted); margin-top:2px; }
 .pk-zeile .v2 { display:inline-block; font-size:.88rem; font-weight:600; border:1px solid var(--line); border-radius:6px; padding:0 6px; margin-left:6px; }
@@ -445,16 +451,15 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .pr-karte { border:1px solid var(--line); border-top:4px solid var(--fachdunkel); border-radius:12px; background:#fff; padding:10px 14px 14px; display:flex; flex-direction:column; gap:6px; }
 .pr-karte h3 { font-size:1.12rem; margin:0; } .pr-karte p { margin:0; font-size:.95rem; color:var(--muted); }
 .pr-karte details { font-size:.92rem; } .pr-karte summary { cursor:pointer; min-height:32px; }
-.pr-karte pre { white-space:pre-wrap; max-height:260px; overflow:auto; background:#f6f5f7; border-radius:6px; padding:8px; font-size:.88rem; margin:4px 0 0; }
+.pr-karte pre { white-space:pre-wrap; max-height:260px; overflow:auto; background:var(--grund); border-radius:6px; padding:8px; font-size:.88rem; margin:4px 0 0; }
 .pr-karte .knopf { margin-top:auto; justify-content:center; }
-.knopf { font:inherit; display:inline-flex; align-items:center; min-height:44px; padding:6px 16px; border-radius:10px; border:1px solid var(--fachdunkel,#1d1b1e); background:var(--fachdunkel,#1d1b1e); color:#fff; font-weight:600; cursor:pointer; text-decoration:none; }
-.knopf:hover { filter:brightness(1.18); }
+.knopf { font:inherit; display:inline-flex; align-items:center; min-height:44px; padding:6px 16px; border-radius:8px; border:1px solid var(--fachdunkel,var(--dunkel)); background:var(--fachdunkel,var(--dunkel)); color:#fff; font-weight:500; letter-spacing:0; cursor:pointer; text-decoration:none; }
 .fr { border:1px solid var(--line); border-radius:12px; background:#fff; }
 .fr h3 { font-size:1.2rem; margin:0; padding:12px 16px; border-bottom:1px solid var(--line); }
 .fr ul { list-style:none; margin:0; padding:0; }
 .fr li { display:grid; grid-template-columns:3.4em minmax(0,1fr); gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); }
 .fr li:last-child { border-bottom:0; }
-.fr .zahl { font-family:var(--ui); font-weight:600; font-size:1.6rem; text-align:right; line-height:1; color:var(--fachdunkel,#1d1b1e); }
+.fr .zahl { font-family:var(--ui); font-weight:600; font-size:1.6rem; text-align:right; line-height:1; color:var(--fachdunkel,var(--dunkel)); }
 .fr .zahl small { display:block; font-family:var(--ui); font-weight:400; font-size:.88rem; color:var(--muted); }
 .fr .was small { display:block; color:var(--muted); font-size:.92rem; }
 .fr .leer { margin:12px 16px; padding:14px; }
@@ -463,7 +468,7 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .k-filter .gruppe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .k-filter .lab { font-size:.92rem; font-weight:600; color:var(--muted); margin-right:2px; }
 .chip { font:inherit; min-height:44px; padding:4px 16px; border:1px solid var(--line); border-radius:99px; background:#fff; color:var(--text); cursor:pointer; }
-.chip[aria-pressed="true"] { background:#1d1b1e; border-color:#1d1b1e; color:#fff; font-weight:600; }
+.chip[aria-pressed="true"] { background:var(--dunkel); border-color:var(--dunkel); color:#fff; font-weight:600; }
 .k-zahl { margin:0 0 12px; color:var(--muted); font-size:.95rem; }
 .k-karten { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
 .kk { font:inherit; text-align:left; color:var(--text); border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; padding:0; display:flex; flex-direction:column; cursor:pointer; }
@@ -474,20 +479,19 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .kk .info { padding:10px 14px 12px; display:flex; flex-direction:column; gap:6px; font-size:.95rem; color:var(--muted); }
 .kk .info .zeile { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; }
 .kk .lauf { color:var(--text); }
-.reife { display:inline-block; font-size:.88rem; font-weight:600; border-radius:6px; padding:1px 9px; border:1px solid #1d1b1e; background:#fff; color:#141215; white-space:nowrap; }
+.reife { display:inline-block; font-size:.88rem; font-weight:600; border-radius:6px; padding:1px 9px; border:1px solid var(--dunkel); background:#fff; color:var(--text); white-space:nowrap; }
 .reife.r-skizze { border-style:dashed; }
 .reife.r-rahmen { border-color:var(--ok); color:var(--ok); }
 .reife.r-voll { border-color:var(--ok); background:var(--ok); color:#fff; }
 .kk.neu { border:2px dashed var(--line); background:transparent; align-items:center; justify-content:center; min-height:200px; color:var(--text); font-weight:600; }
 .kk.neu:disabled { cursor:not-allowed; }
-dialog.neu-dlg { width:min(520px,calc(100vw - 24px)); border:0; border-top:4px solid #1d1b1e; border-radius:12px; padding:0; color:var(--text); }
+dialog.neu-dlg { width:min(520px,calc(100vw - 24px)); border:0; border-top:4px solid var(--dunkel); border-radius:12px; padding:0; color:var(--text); }
 dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .neu-dlg form, .neu-dlg .neu-inhalt { padding:16px 20px 20px; display:grid; gap:12px; }
 .neu-dlg h2 { font-size:1.5rem; margin:0; }
 .neu-dlg label { display:grid; gap:4px; font-weight:600; }
 .neu-dlg input, .neu-dlg select, .sd-log select, .sd-log textarea { font:inherit; min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); width:100%; }
 .neu-dlg .zeile, .sd-log .zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-.knopf.hell { background:#fff; color:var(--fachdunkel,#1d1b1e); }
 .meldung { margin:0; color:var(--err); font-weight:600; min-height:1.4em; }
 /* Paket 15: Planung rund um die Stunde */
 .pl { display:grid; gap:12px; padding:12px 20px; border-top:1px solid var(--line); }
@@ -498,32 +502,32 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .pl-block summary { cursor:pointer; font-weight:600; min-height:36px; display:flex; align-items:center; }
 .pl-haken, .pl-liste { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
 .pl-haken label { display:flex; gap:10px; align-items:center; min-height:40px; cursor:pointer; }
-.pl-haken input { width:22px; height:22px; accent-color:var(--fachdunkel,#1d1b1e); }
+.pl-haken input { width:22px; height:22px; accent-color:var(--fachdunkel,var(--dunkel)); }
 .pl-liste li { padding:4px 0; }
 .pl-warn { color:var(--err); font-weight:600; }
 .pl-aufbau-inhalt { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
 .pl-aufbau-inhalt p { margin:0; flex:1 1 200px; }
-.aufbau-svg { width:240px; max-width:100%; height:auto; background:#fcfbfc; border:1px solid var(--line); border-radius:8px; }
-.aufbau-svg .ab-tafel { fill:#1d1b1e; }
-.aufbau-svg .ab-tisch { fill:#fff; stroke:#3f3b42; stroke-width:1.4; }
-.aufbau-svg .ab-stuhl { fill:var(--fachdunkel,#3f3b42); }
-.aufbau-svg .ab-nr { font:600 12px var(--ui); fill:#141215; }
+.aufbau-svg { width:240px; max-width:100%; height:auto; background:var(--grund-hell); border:1px solid var(--line); border-radius:8px; }
+.aufbau-svg .ab-tafel { fill:var(--dunkel); }
+.aufbau-svg .ab-tisch { fill:#fff; stroke:var(--muted); stroke-width:1.4; }
+.aufbau-svg .ab-stuhl { fill:var(--fachdunkel,var(--muted)); }
+.aufbau-svg .ab-nr { font:600 12px var(--ui); fill:var(--text); }
 .pl-hist ol { margin:6px 0 0; padding-left:1.2em; display:grid; gap:8px; }
 .pl-hist small { color:var(--muted); }
 .pl-pos .zeile { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .pl-pos select { min-height:44px; }
 .fr li.ueber .zahl { color:var(--err); }
 .fr li.mit-ok { grid-template-columns:3.4em minmax(0,1fr) auto; }
-.fr-ok { min-height:40px; padding:4px 10px; }
+.fr-ok { min-height:40px; padding:6px 16px; }
 .fr-knopf { display:contents; font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer; }
-.fr li:has(.fr-knopf) { cursor:pointer; } .fr li:has(.fr-knopf):hover { background:#f6f5f7; }
+.fr li:has(.fr-knopf) { cursor:pointer; } .fr li:has(.fr-knopf):hover { background:var(--grund); }
 .sp section.sp-leist { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px 12px; align-items:center; }
 .sp-fehlt { color:var(--warn); font-weight:600; }
 .sp-bis { display:block; color:var(--muted); font-size:.92rem; }
 .std .vb { font-size:.92rem; color:var(--ok); font-weight:600; margin-top:2px; }
 .std .vb.offen { color:var(--warn); }
 .tl-stand { margin:12px 20px 0; padding:0; list-style:none; display:flex; gap:10px; flex-wrap:wrap; }
-.tl-stand li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; background:#fcfbfc; }
+.tl-stand li { border:1px solid var(--line); border-radius:8px; padding:6px 12px; background:var(--grund-hell); }
 .tl-soll { margin:10px 20px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
 .tl-soll input { font:inherit; width:5em; min-height:44px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; }
 .tl-liste { list-style:none; margin:12px 20px; padding:0; display:grid; gap:8px; }
@@ -533,7 +537,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .neu-dlg .td-haken input { width:22px; height:22px; min-height:0; }
 .ed-planung > summary { cursor:pointer; font-weight:600; min-height:36px; line-height:36px; }
 .ed-planung:not([open]) { padding-block:4px; }
-.sd-log { padding:14px 20px; border-top:1px solid var(--line); display:grid; gap:10px; background:#fcfbfc; }
+.sd-log { padding:14px 20px; border-top:1px solid var(--line); display:grid; gap:10px; background:var(--grund-hell); }
 .sd-log h3 { font-size:1.08rem; margin:0; }
 .sd-log label { display:grid; gap:4px; font-weight:600; }
 .std .gelaufen { font-weight:600; }
@@ -543,45 +547,45 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-reihenwahl { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; max-width:100%; }
 .ed-kopf > div { min-width:0; max-width:100%; }
 .ed-reihenwahl select { min-height:44px; max-width:min(520px,100%); min-width:0; }
-.ed-reihenwahl select:disabled { color:#3f3b42; background:#e6e3e8; opacity:1; }
+.ed-reihenwahl select:disabled { color:var(--muted); background:var(--grau); opacity:1; }
 .ed-leiste { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
 .ed-zustand { margin:0 6px 0 0; font-size:.95rem; color:var(--text); }
-.ed-zustand.offen { font-weight:600; color:#4f3500; }
-.knopf:disabled { cursor:not-allowed; background:#e6e3e8; border-color:#e6e3e8; color:#3f3b42; filter:none; }
+.ed-zustand.offen { font-weight:600; color:var(--warn-text); }
+.knopf:disabled { cursor:not-allowed; background:var(--grau); border-color:var(--grau); color:var(--muted); filter:none; }
 .ed-raster { display:grid; grid-template-columns:240px minmax(0,1.25fr) minmax(0,1fr); gap:18px; align-items:start; }
 .ed-liste { display:block; position:sticky; top:10px; max-height:calc(100vh - 20px); overflow:auto; background:#fff; border:1px solid var(--line); border-top:4px solid var(--fach); border-radius:12px; padding:10px 10px 14px; }
 .ed-liste h3 { font-size:1rem; margin:12px 4px 4px; }
 .ed-modus { font:inherit; font-weight:600; width:100%; min-height:44px; padding:6px 10px; border:1px solid var(--fachdunkel); border-radius:10px; background:#fff; color:var(--text); cursor:pointer; text-align:left; }
 .ed-modus[aria-pressed="true"] { background:var(--fachdunkel); color:#fff; }
-.ed-weg:disabled { border-color:#8a838e; color:#3f3b42; background:#e6e3e8; cursor:not-allowed; }
+.ed-weg:disabled { border-color:var(--feldrand); color:var(--muted); background:var(--grau); cursor:not-allowed; }
 .ed-stunden { list-style:none; margin:0; padding:2px 0; min-height:36px; border-radius:8px; }
-.ed-stunden:empty { border:2px dashed #8a838e; padding:8px 10px; }
-.ed-stunden:empty::after { content:'Stunde hierher ziehen'; color:#3f3b42; font-size:.92rem; }
+.ed-stunden:empty { border:2px dashed var(--feldrand); padding:8px 10px; }
+.ed-stunden:empty::after { content:'Stunde hierher ziehen'; color:var(--muted); font-size:.92rem; }
 .ed-stunden > li { display:flex; align-items:stretch; gap:2px; border-radius:8px; }
 .ed-stunden > li[aria-current="true"] { background:color-mix(in srgb,var(--fach) 16%,white); box-shadow:inset 4px 0 0 var(--fachdunkel); }
 .ed-stunde { font:inherit; flex:1; text-align:left; background:none; border:0; color:var(--text); padding:6px 6px; cursor:pointer; min-height:44px; border-radius:8px; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:6px; align-content:center; }
 .ed-stunde .ed-geaendert { grid-column:2; }
 .ed-stunde:hover { background:color-mix(in srgb,var(--fach) 10%,white); }
-.ed-nr { font-weight:600; } .ed-geaendert { color:#4f3500; font-weight:600; font-size:.9rem; }
-.ed-griff { font:inherit; flex:0 0 auto; width:36px; min-height:44px; border:0; border-radius:8px; background:transparent; color:#3f3b42; cursor:grab; touch-action:none; font-size:1.2rem; line-height:1; }
-.ed-griff:hover { background:#e6e3e8; } .ed-griff:active { cursor:grabbing; }
+.ed-nr { font-weight:600; } .ed-geaendert { color:var(--warn-text); font-weight:600; font-size:.9rem; }
+.ed-griff { font:inherit; flex:0 0 auto; width:36px; min-height:44px; border:0; border-radius:8px; background:transparent; color:var(--muted); cursor:grab; touch-action:none; font-size:1.2rem; line-height:1; }
+.ed-griff:hover { background:var(--grau); } .ed-griff:active { cursor:grabbing; }
 .zieht { opacity:.45; }
-.ed-linie { position:fixed; height:4px; margin-top:-2px; border-radius:2px; background:var(--fachdunkel,#1d1b1e); pointer-events:none; z-index:50; box-shadow:0 0 0 2px #fff; }
+.ed-linie { position:fixed; height:4px; margin-top:-2px; border-radius:2px; background:var(--fachdunkel,var(--dunkel)); pointer-events:none; z-index:50; box-shadow:0 0 0 2px #fff; }
 .ed-form { display:grid; gap:14px; min-width:0; }
 .ed-block { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:10px; }
 .ed-feld { display:grid; gap:3px; font-weight:600; font-size:.95rem; min-width:0; }
 .ed-feld > span { color:var(--text); }
-.ed-feld input, .ed-feld select, .ed-feld textarea { font:inherit; font-weight:400; min-height:44px; padding:6px 10px; border:1px solid #8a838e; border-radius:8px; background:#fff; color:var(--text); width:100%; }
+.ed-feld input, .ed-feld select, .ed-feld textarea { font:inherit; font-weight:400; min-height:44px; padding:6px 10px; border:1px solid var(--feldrand); border-radius:8px; background:#fff; color:var(--text); width:100%; }
 .ed-feld textarea { resize:vertical; line-height:1.35; }
 .ed-feld.schmal { max-width:9em; }
 .ed-feld.inline { display:flex; align-items:center; gap:6px; font-weight:400; } .ed-feld.inline select { width:auto; min-height:36px; padding:2px 6px; }
 .ed-feld.inline input { width:5.5em; min-height:36px; padding:2px 6px; }
 .ed-reihe2 { display:grid; grid-template-columns:9em minmax(0,1fr); gap:10px; }
 .ed-reihe4 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:10px; padding:10px 14px; }
-.ed-warn { color:#4f3500; }
+.ed-warn { color:var(--warn-text); }
 .ed-phasen { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
 .ed-phase { background:#fff; border:1px solid var(--line); border-left:4px solid var(--sz); border-radius:12px; }
-.ed-phase-kopf { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--sz-hell); border-radius:0 12px 0 0; color:#141215; }
+.ed-phase-kopf { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--sz-hell); border-radius:0 12px 0 0; color:var(--text); }
 .ed-phase-kopf .pk-nr { font-family:var(--ui); font-weight:600; font-size:1.4rem; }
 .ed-phase-name { flex:1; min-width:0; font-size:1.05rem; line-height:1.35; padding:8px 0; }
 .ed-phase-name strong { font-weight:600; }
@@ -589,14 +593,14 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-anzahl { font-size:.95rem; white-space:nowrap; }
 .ed-weg { font:inherit; font-size:.92rem; min-height:40px; padding:2px 10px; border:1px solid var(--err); border-radius:8px; background:#fff; color:var(--err); cursor:pointer; }
 .ed-auftraege { list-style:none; margin:0; padding:2px 14px 6px; display:grid; gap:10px; min-height:44px; }
-.ed-auftraege:empty { margin:0 14px; border:2px dashed #8a838e; border-radius:8px; padding:10px; }
-.ed-auftraege:empty::after { content:'Noch kein Auftrag. Hinzufügen oder hierher ziehen.'; color:#3f3b42; font-size:.92rem; }
-.ed-auftrag { border:1px solid var(--line); border-radius:10px; padding:6px 10px 10px; background:#fcfbfc; }
+.ed-auftraege:empty { margin:0 14px; border:2px dashed var(--feldrand); border-radius:8px; padding:10px; }
+.ed-auftraege:empty::after { content:'Noch kein Auftrag. Hinzufügen oder hierher ziehen.'; color:var(--muted); font-size:.92rem; }
+.ed-auftrag { border:1px solid var(--line); border-radius:10px; padding:6px 10px 10px; background:var(--grund-hell); }
 .ed-auftrag-kopf { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
 .ed-auftrag-kopf strong { flex:1; white-space:nowrap; }
 .ed-zwei { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
 .ed-eh { display:grid; gap:6px; align-content:start; }
-.ed-fol-start { background:#f6f5f7; }
+.ed-fol-start { background:var(--grund); }
 .ed-plus { margin:2px 14px 8px; }
 .ed-phase > .ed-feld, .ed-phase > p.klein { padding:4px 14px 8px; }
 .ed-extra { padding:4px 14px 12px; } .ed-extra summary { cursor:pointer; font-weight:600; min-height:36px; } .ed-extra .ed-feld { margin-top:8px; }
@@ -607,7 +611,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-var li > div:first-child { flex:1 1 240px; }
 .ed-var .knopf, .ed-holen .knopf, .ed-varwahl .knopf { min-height:40px; padding:4px 12px; }
 .ed-var .knoepfe { display:flex; gap:6px; flex-wrap:wrap; }
-.ed-vmarke { font-size:.88rem; font-weight:600; border:1px solid #6b6470; border-radius:6px; padding:0 6px; background:#fff; color:#1d1b1e; }
+.ed-vmarke { font-size:.88rem; font-weight:600; border:1px solid #6b6470; border-radius:6px; padding:0 6px; background:#fff; color:var(--dunkel); }
 .ed-holen { margin:4px 14px 8px; border:1px solid #6b6470; border-radius:10px; padding:8px 12px; background:#fff; }
 .ed-holen h4 { margin:8px 0 2px; font-size:.95rem; }
 .ed-holen li { display:flex; gap:10px; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:6px; }
@@ -636,18 +640,18 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-verlauf-kopf h3 { margin:0; font-size:1.15rem; }
 .ed-verlauf-kopf .knopf { margin-left:auto; min-height:40px; }
 .ed-phase-auf { font:inherit; flex:1; min-width:0; display:flex; align-items:baseline; gap:10px; min-height:40px; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
-.ed-phase-zeit { font-size:.9rem; color:#3f3b42; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.ed-phase-pfeil { margin-left:auto; color:#3f3b42; }
+.ed-phase-zeit { font-size:.9rem; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ed-phase-pfeil { margin-left:auto; color:var(--muted); }
 .ed-phase.zu .ed-phase-kopf { border-radius:0 12px 0 0; }
-.ed-phase-kurz { font:inherit; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:2px; width:100%; padding:6px 14px 8px; border:0; background:#fff; color:#141215; text-align:left; cursor:pointer; border-radius:0 0 12px 0; }
+.ed-phase-kurz { font:inherit; display:grid; grid-template-columns:minmax(0,1fr); min-width:0; gap:2px; width:100%; padding:6px 14px 8px; border:0; background:#fff; color:var(--text); text-align:left; cursor:pointer; border-radius:0 0 12px 0; }
 .ed-phase-kurz:hover { background:#faf9fb; }
 .ed-k-titel { font-weight:500; }
 .ed-k-auf { margin:0; padding-left:1.3em; font-size:.95rem; min-width:0; }
 .ed-phasen, .ed-phase { min-width:0; }
 .ed-k-auf li { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ed-k-leer, .ed-k-folien { font-size:.9rem; color:#3f3b42; }
+.ed-k-leer, .ed-k-folien { font-size:.9rem; color:var(--muted); }
 .ed-a-mehr { margin-top:6px; }
-.ed-a-mehr > summary { cursor:pointer; min-height:36px; display:flex; align-items:center; font-size:.92rem; color:#3f3b42; }
+.ed-a-mehr > summary { cursor:pointer; min-height:36px; display:flex; align-items:center; font-size:.92rem; color:var(--muted); }
 .ed-a-mehr[open] > summary { margin-bottom:6px; }
 .ed-a-mehr > *:not(summary) { margin-bottom:8px; }
 .ed-reihe3 { display:grid; grid-template-columns:7em minmax(0,1fr) minmax(0,1fr); gap:10px; }
@@ -655,38 +659,26 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-plusleiste .lab { font-weight:500; margin-right:4px; }
 .ed-plusleiste .chip { min-height:36px; padding:2px 12px; }
 #hauptnav .mehr { position:relative; }
-#hauptnav .mehr > summary { list-style:none; min-height:44px; display:flex; align-items:center; padding:0 12px; border-radius:8px; color:#3f3b42; cursor:pointer; }
+#hauptnav .mehr > summary { list-style:none; min-height:44px; display:flex; align-items:center; padding:0 12px; border-radius:8px; color:var(--muted); cursor:pointer; }
 #hauptnav .mehr > summary::-webkit-details-marker { display:none; }
 #hauptnav .mehr > summary::after { content:"▾"; margin-left:6px; font-size:.8em; }
-#hauptnav .mehr.aktiv > summary { background:#ebe8ee; color:#141215; font-weight:500; }
-#hauptnav .mehr > summary:hover { background:#efedf1; color:#141215; }
+#hauptnav .mehr.aktiv > summary { background:var(--gewaehlt); color:var(--text); font-weight:500; }
+#hauptnav .mehr > summary:hover { background:var(--hover); color:var(--text); }
 #hauptnav .mehr-liste { position:absolute; z-index:20; top:calc(100% + 4px); left:0; min-width:260px; display:grid; padding:6px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px rgb(20 18 22/.14); }
 #hauptnav .mehr-liste a { min-height:40px; }
-.ed-zurueck-link { display:inline-flex; align-items:center; min-height:32px; color:#3f3b42; text-decoration:none; font-size:.95rem; }
-.ed-zurueck-link:hover { color:#141215; text-decoration:underline; }
-.ed-hinweise { border:1px solid #e8c46a; background:#fff8e6; border-radius:var(--radius); padding:6px 12px; color:#4f3500; }
+.ed-zurueck-link { display:inline-flex; align-items:center; min-height:32px; color:var(--muted); text-decoration:none; font-size:.95rem; }
+.ed-zurueck-link:hover { color:var(--text); text-decoration:underline; }
+.ed-hinweise { border:1px solid #e8c46a; background:#fff8e6; border-radius:var(--radius); padding:6px 12px; color:var(--warn-text); }
 .ed-hinweise.fehler { border-color:#e19a97; background:#fdf0ef; color:#7a1210; }
 .ed-hinweise > summary { cursor:pointer; min-height:36px; display:flex; align-items:center; font-weight:500; }
 .ed-hinweise ul { margin:4px 0 6px; padding-left:1.2em; font-size:.95rem; }
 /* ---- Look (Leonart, 19.12.2026): serifenlos, dünnere Schriften, feine Linien, ruhig. Tafelfolien (.tf) bleiben, wie in Paket 5a entschieden. ---- */
-:root { --bg:#f5f4f6; --line:#d9d5dc; --line-stark:#b9b3bd; --flaeche:#fff; --radius:12px; }
-body { font-family:var(--ui); font-size:16px; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; }
-h1,h2,h3 { font-family:var(--ui); font-variant:normal; font-weight:500; letter-spacing:-0.01em; line-height:1.25; }
 main > div > h2, main h2:first-child { font-size:1.75rem; font-weight:300; letter-spacing:-0.02em; }
 b, strong { font-weight:600; }
-header { background:#fff; color:var(--text); border-bottom:1px solid var(--line); padding:4px 24px; }
-header h1 { font-size:1rem; font-weight:600; letter-spacing:.02em; }
-nav { gap:2px 6px; }
-nav a { color:#3f3b42; padding:0 12px; border-radius:8px; font-weight:400; }
-nav a:hover { background:#efedf1; color:#141215; }
-nav a[aria-current="page"] { color:#141215; font-weight:500; text-decoration:none; background:#ebe8ee; }
-nav a:focus-visible { outline:2px solid #141215; }
-#status { color:#3f3b42; }
-.knopf { border-width:1px; border-radius:8px; font-weight:500; padding:6px 16px; letter-spacing:0; }
-.knopf:hover { filter:none; background:color-mix(in srgb,var(--fachdunkel,#1d1b1e) 88%,black); border-color:color-mix(in srgb,var(--fachdunkel,#1d1b1e) 88%,black); }
-.knopf.hell { border-color:var(--line-stark); color:#141215; background:#fff; }
+.knopf:hover { background:color-mix(in srgb,var(--fachdunkel,var(--dunkel)) 88%,black); border-color:color-mix(in srgb,var(--fachdunkel,var(--dunkel)) 88%,black); }
+.knopf.hell { border-color:var(--line-stark); color:var(--text); background:#fff; }
 .knopf.hell:hover { background:#f3f1f5; border-color:#8d8692; }
-.knopf.hell[aria-pressed="true"], .un-werkzeug .knopf[aria-pressed="true"] { background:#1d1b1e; color:#fff; border-color:#1d1b1e; }
+.knopf.hell[aria-pressed="true"], .un-werkzeug .knopf[aria-pressed="true"] { background:var(--dunkel); color:#fff; border-color:var(--dunkel); }
 .link { font-weight:500; }
 input, select, textarea { font-family:var(--ui); }
 .seg { border-radius:8px; border-color:var(--line-stark); }
@@ -700,8 +692,8 @@ input, select, textarea { font-family:var(--ui); }
 .un-gruppe { border-top-width:4px; }
 .un-ph { border-left-width:4px; border-radius:8px; }
 .un-ph b { font-weight:500; }
-.un-ph[aria-current="step"] { outline:1.5px solid #141215; outline-offset:0; }
-.un-folien .knopf[aria-current="step"] { outline:1.5px solid #141215; outline-offset:0; font-weight:600; background:#f3f1f5; }
+.un-ph[aria-current="step"] { outline:1.5px solid var(--text); outline-offset:0; }
+.un-folien .knopf[aria-current="step"] { outline:1.5px solid var(--text); outline-offset:0; font-weight:600; background:#f3f1f5; }
 .un-phasekopf { border-left-width:4px; }
 .un-phasekopf h3 { font-weight:500; }
 .un-auftrag.erledigt, .un-auftrag.offen, .un-auftrag.ausgelassen { border-left-width:4px; }
@@ -714,17 +706,17 @@ input, select, textarea { font-family:var(--ui); }
 .zeitband > span { font-weight:500; border-bottom-width:4px; }
 dialog.sd, dialog.neu-dlg { border-top-width:4px; border-radius:14px; box-shadow:0 20px 60px rgb(20 18 22/.25); }
 .hinweis { border-radius:8px; }
-input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wahl input, .tl-soll input { border-color:#8a838e; border-radius:8px; }
+input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wahl input, .tl-soll input { border-color:var(--feldrand); border-radius:8px; }
 .ed-modus { border-width:1px; font-weight:500; }
 .chip { border-color:var(--line-stark); }
 .ed-phase { border-radius:var(--radius); }
 /* Paket 26, Teil B und C */
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .ed-kacheln { flex-basis:100%; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px; }
-.ed-kachel { font:inherit; display:grid; gap:2px; align-content:start; min-height:60px; padding:8px 10px; text-align:left; background:#fff; color:#141215; border:1px solid var(--line-stark); border-radius:var(--radius); cursor:pointer; }
+.ed-kachel { font:inherit; display:grid; gap:2px; align-content:start; min-height:60px; padding:8px 10px; text-align:left; background:#fff; color:var(--text); border:1px solid var(--line-stark); border-radius:var(--radius); cursor:pointer; }
 .ed-kachel:hover, .ed-kachel:focus-visible { background:var(--sz-hell,#f5f4f6); }
 .ed-kachel b { font-weight:600; }
-.ed-kachel span { font-size:.85rem; color:#3f3b42; line-height:1.3; }
+.ed-kachel span { font-size:.85rem; color:var(--muted); line-height:1.3; }
 .ed-phase.zu .ed-phase-kurz { grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
 .ed-phase.zu .ed-phase-kurz > * { grid-column:1; }
 .ed-phase.zu .ed-phase-kurz > .ed-k-bilder { grid-column:2; grid-row:1 / span 3; align-self:start; }
@@ -746,6 +738,61 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
 @media (max-width:1180px) { .ed-raster.ohne-rechts { grid-template-columns:220px minmax(0,1fr); } }
 @media (max-width:900px) { .ed-phase.mit-vorschau { display:block; } .ed-phase.mit-vorschau > .ed-vorschau { margin:8px; } }
 @media (max-width:760px) { .ed-raster.ohne-rechts { grid-template-columns:1fr; } .ed-ao-station { grid-template-columns:auto minmax(0,1fr); } .ed-ao-station > * { grid-column:2; } .ed-ao-station .pk-nr { grid-column:1; grid-row:1 / span 4; } .ed-ao-auto { grid-row:auto; margin:0; } }
+/* Paket 27, Teil B: Befunde aus dem Impeccable-Bericht vom 19.12.2026 */
+/* F1, F9: nichts läuft bei 390 px seitlich über. Tabellen haben einen eigenen Rahmen und werden unter 600 px zur Liste. */
+.tab-rahmen { max-width:100%; overflow-x:auto; }
+.werkzeug select, #reihenwahl { max-width:100%; min-width:0; }
+.dok code { overflow-wrap:anywhere; }
+.meld li { overflow-wrap:anywhere; }
+@media (max-width:600px) {
+  .tabelle.stapel, .tabelle.stapel tbody, .tabelle.stapel tr, .tabelle.stapel td { display:block; }
+  .tabelle.stapel thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .tabelle.stapel tr { padding:8px 12px; border-bottom:1px solid var(--line); }
+  .tabelle.stapel td { display:grid; grid-template-columns:7.5em minmax(0,1fr); gap:8px; padding:1px 0; border:0; }
+  .tabelle.stapel td::before { content:attr(data-l); color:var(--muted); font-size:.88rem; }
+  .tabelle.stapel td:empty { display:none; }
+  .tabelle.stapel tr.vorbei { background:var(--grund); }
+  .tabelle.stapel td.st-titel { font-weight:600; }
+  .tabelle.stapel td.st-titel::before { font-weight:400; }
+  .tabelle.stapel td > .art { justify-self:start; }
+}
+/* F2: Tafel-Werkzeuge und Vorschau eingeklappt unter der Folie */
+.un-fach { margin:10px 0 0; border:1px solid var(--line); border-radius:var(--radius); background:#fff; }
+.un-fach > summary { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:2px 12px; min-height:44px; padding:6px 12px; cursor:pointer; font-weight:500; }
+.un-fach > summary::-webkit-details-marker { display:none; }
+.un-fach > summary::after { content:"▾"; margin-left:auto; color:var(--muted); }
+.un-fach[open] > summary::after { content:"▴"; }
+.un-fach > summary:hover { background:var(--grund); border-radius:var(--radius); }
+.un-fach-was { font-weight:400; }
+.un-fach[open] > summary .un-fach-was { display:none; }
+.un-fach > .un-werkzeug, .un-fach > .un-naechste, .un-fach > p { margin:0 12px 12px; }
+.un-fach > .un-werkzeug + .un-werkzeug { padding-top:10px; border-top:1px solid var(--line); }
+/* F3: Editor-Kopf. Links Titel und Wege, rechts die Speichern-Gruppe mit Status darüber. */
+.ed-kopf { align-items:flex-end; }
+.ed-wege { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; }
+.ed-wege .ed-reihenwahl { margin-right:6px; }
+.klein-knopf { min-height:44px; padding:4px 12px; font-size:.95rem; }
+.ed-leiste { display:grid; justify-items:end; gap:4px; margin-left:auto; }
+.ed-leiste .ed-zustand { margin:0; min-height:1.5em; text-align:right; }
+.ed-leiste-knoepfe { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; }
+@media (max-width:600px) { .ed-leiste { justify-items:stretch; width:100%; } .ed-leiste .ed-zustand { text-align:left; } .ed-leiste-knoepfe { justify-content:flex-start; } .ed-leiste-knoepfe #ed-speichern { flex:1 1 auto; justify-content:center; } }
+/* F4: Karten auf Unterrichten wie auf Heute: Kopf in Fachfarbe, Inhalt weiß. Hauptknopf in Fachfarbe, sobald die Ansicht zu einem Fach gehört. */
+.un-gruppe { padding:0; gap:0; overflow:hidden; border-top-width:1px; align-items:stretch; }
+.un-gruppe > header { display:block; background:var(--fach); color:var(--fachtext); padding:12px 16px; }
+.un-gruppe > header small { color:inherit; font-size:.92rem; }
+.un-gruppe > header h3 { font-size:1.35rem; font-weight:500; }
+.un-gruppe-info { padding:10px 16px 14px; display:flex; flex-direction:column; gap:6px; align-items:flex-start; flex:1; }
+.un-gruppe-info .knopf { margin-top:auto; }
+/* F7: Schalter mindestens 24 px, die ganze Zeile (44 px) ist klickbar. Aufklappzeilen mindestens 24 px hoch. */
+.ed-check input, .pl-haken input, .neu-dlg .td-haken input { width:24px; height:24px; flex:none; margin:0; }
+summary { min-height:24px; }
+details.eh1 > summary { min-height:24px; align-items:center; }
+/* F10: Schließen-Knopf im Kopf der Dialoge oben rechts, 44 x 44, nicht über die ganze Kopfhöhe gestreckt. */
+.sd-kopf { align-items:flex-start; }
+.sd-kopf > .pfeil { flex:none; width:44px; height:44px; padding:0; display:grid; place-items:center; border-color:var(--line-stark); border-radius:8px; }
+/* F11: Karten auf Planen so hoch wie ihr Inhalt. */
+.k-karten { align-items:start; }
+.kk .feld { min-height:96px; }
 </style>
 </head>
 <body>
@@ -773,7 +820,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
   const UO = window.UO;
   const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
+  let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -1036,6 +1083,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const fFarbe = /^#[0-9A-Fa-f]{6}$/.test(fachDoc.farbe || '') ? fachDoc.farbe : '#5E3144';
     document.documentElement.style.setProperty('--f', fFarbe);
     document.documentElement.style.setProperty('--fd', /--fachdunkel:([^;]+)/.exec(fachStil(akt.fach))[1]);
+    wurzel.setAttribute('style', fachStil(akt.fach));
 
     const auswahl = el('select', { id: 'reihenwahl', 'aria-label': 'Reihe wählen', onchange: (e) => {
       const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
@@ -1912,6 +1960,7 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
   }
 
   // Paket 24, Teil 2: Phasen sind zu, bis man sie öffnet. Tests setzen window.__UO_ALLE_AUF, damit alle Felder da sind.
+  // Paket 27: Derselbe Schalter öffnet in der Lehreransicht die Fächer "Tafel-Werkzeuge" und "Danach".
   const edAllesAuf = () => !!window.__UO_ALLE_AUF;
   const edPhaseOffen = (pid) => edAllesAuf() || !!(ed && ed.auf && ed.auf[pid]);
   function ansichtEditor() {
@@ -1932,16 +1981,19 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       el('div', {},
         el('a', { href: '#planen', class: 'ed-zurueck-link', id: 'ed-alle-reihen' }, '‹ Alle Reihen'),
         el('h2', {}, (r && r.titel) || ed.reihe),
-        el('label', { class: 'ed-reihenwahl' }, el('span', { class: 'klein' }, 'Reihe wechseln'),
-          el('select', { id: 'ed-reihe', disabled: schmutzig, title: schmutzig ? 'Erst speichern oder verwerfen' : null, onchange: (e) => { const [f, rr] = e.target.value.split('|'); ed = null; edOeffnen(f, rr); } },
-            liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x.fach === ed.fach && x.id === ed.reihe }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id)))))),
-      el('div', { class: 'ed-leiste' },
-        el('button', { type: 'button', class: 'knopf hell', id: 'ed-ueberblick', onclick: () => { sel = { fach: ed.fach, reihe: ed.reihe }; location.hash = 'reihen'; } }, 'Überblick'),
-        el('button', { type: 'button', class: 'knopf hell', id: 'ed-unterrichten', onclick: () => unterrichtenDialog(ed.fach, ed.reihe) }, 'Unterrichten ...'),
+        // Paket 27, F3: Wege beim Titel, Speichern-Befehle als eigene Gruppe rechts.
+        el('div', { class: 'ed-wege' },
+          el('label', { class: 'ed-reihenwahl' }, el('span', { class: 'klein' }, 'Reihe wechseln'),
+            el('select', { id: 'ed-reihe', disabled: schmutzig, title: schmutzig ? 'Erst speichern oder verwerfen' : null, onchange: (e) => { const [f, rr] = e.target.value.split('|'); ed = null; edOeffnen(f, rr); } },
+              liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x.fach === ed.fach && x.id === ed.reihe }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id))))),
+          el('button', { type: 'button', class: 'knopf hell klein-knopf', id: 'ed-ueberblick', onclick: () => { sel = { fach: ed.fach, reihe: ed.reihe }; location.hash = 'reihen'; } }, 'Überblick'),
+          el('button', { type: 'button', class: 'knopf hell klein-knopf', id: 'ed-unterrichten', onclick: () => unterrichtenDialog(ed.fach, ed.reihe) }, 'Unterrichten ...'))),
+      el('div', { class: 'ed-leiste', role: 'group', 'aria-label': 'Speichern' },
         el('p', { id: 'ed-zustand', class: 'ed-zustand', role: 'status' }),
+        el('div', { class: 'ed-leiste-knoepfe' },
         el('button', { type: 'button', class: 'knopf hell', id: 'ed-zurueck', onclick: edRueckgaengig }, 'Rückgängig'),
         el('button', { type: 'button', class: 'knopf hell', id: 'ed-verwerfen', onclick: () => { ed.st = {}; ed.rd = null; ed.verlauf = []; ed.meld = []; ed.konflikt = []; ed.varFragen = null; ed.holen = null; render(); } }, 'Verwerfen'),
-        el('button', { type: 'button', class: 'knopf', id: 'ed-speichern', onclick: () => edSpeichern(false) }, 'Speichern'))));
+        el('button', { type: 'button', class: 'knopf', id: 'ed-speichern', onclick: () => edSpeichern(false) }, 'Speichern')))));
     if (ed.varFragen && ed.varFragen.length) wurzel.append(edVarWahlBlock());
     if (ed.meld.length) wurzel.append(el('div', { class: 'hinweis err', id: 'ed-meld' }, el('strong', {}, 'Nicht gespeichert. Bitte zuerst ergänzen:'), el('ul', { class: 'meld' }, ed.meld.map((m) => el('li', {}, m)))));
     if (ed.konflikt.length) wurzel.append(el('div', { class: 'hinweis warn', id: 'ed-konflikt' },
@@ -2702,18 +2754,20 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     return l.map((g) => ({ g, lauf: laufDerGruppe(g) }));
   }
   function ansichtUnterrichtWahl() {
-    const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterricht'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der der Lauf steht. Eine neue Reihe beginnst du in der Ansicht Reihen mit "Diese Einheit unterrichten".'));
+    const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterrichten'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der die Gruppe in ihrer Reihe steht. Eine neue Reihe beginnst du unter Planen: Reihe öffnen, dann "Unterrichten ...".'));
     const liste = gruppenMitLauf();
     if (!liste.length) { wurzel.append(el('div', { class: 'leer' }, 'Für dieses Schuljahr gibt es noch keine Lerngruppe.')); return wurzel; }
     wurzel.append(el('div', { class: 'un-gruppen' }, liste.map(({ g, lauf }) => {
       const reihe = lauf && (S.reihen[g.f] || {})[lauf.d.reiheId];
       const st = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
+      // Paket 27, F4: dasselbe Kartenmuster wie auf Heute, Kopf in Fachfarbe.
       return el('article', { class: 'un-gruppe', style: fachStil(g.f) },
-        el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id),
+        el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id)),
+        el('div', { class: 'un-gruppe-info' },
         reihe ? el('p', {}, (lauf.d.status === 'geplant' ? 'Geplant: ' : '') + (reihe.titel || lauf.d.reiheId)) : el('p', { class: 'klein' }, 'Keine Reihe geplant'),
         st && st.stunde ? el('p', { class: 'klein' }, 'Stunde ' + st.nr + ' von ' + st.gesamt + ': ' + (st.stunde.titel || st.stunde.id)) : null,
         lauf && reihe && st && st.liste.length ? el('button', { type: 'button', class: 'knopf', id: 'un-start-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, lauf.id) }, 'Unterrichten')
-          : lauf && reihe ? el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden. Das Fachprojekt plant sie (Prompt "Einheit planen").') : null);
+          : lauf && reihe ? el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden. Das Fachprojekt plant sie (Prompt "Einheit planen").') : null));
     })));
     return wurzel;
   }
@@ -2912,6 +2966,12 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
       jetzt || el('div', { class: 'leer' }, tx('Keine Folie', 'No slide')),
       steuerung, halteLeiste,
+      // Paket 27 (Entscheidung Leonart 19.12.2026): unter der Folie nur Zurück, Weiter und Folienknöpfe.
+      // Die übrigen Tafelwerkzeuge liegen eingeklappt in einem Fach. Auf oder zu bleibt, solange die Seite offen ist.
+      el('details', { class: 'un-fach', id: 'un-werkzeuge', open: (unFach.werkzeuge === null ? edAllesAuf() : unFach.werkzeuge) || null, ontoggle: (e) => { unFach.werkzeuge = e.target.open; } },
+        el('summary', {}, el('span', {}, tx('Tafel-Werkzeuge', 'Board tools')),
+          el('span', { class: 'klein un-fach-was' }, tx('Startfolie, dunkel, Wo sind wir, andere Folie, Fußzeile, Timer', 'Start slide, dark, where are we, other slide, footer, timer')),
+          timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null),
       el('div', { class: 'un-werkzeug', role: 'group', 'aria-label': tx('Tafel', 'Board') },
         tafelKnopf('un-start-folie', 'start', tx('Startfolie zeigen', 'Show start slide')),
         tafelKnopf('un-dunkel', 'dunkel', tx('Tafel dunkel', 'Board dark')),
@@ -2930,9 +2990,10 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
         // Paket 14: Zeiten der Schritte (Think-Pair-Share) und der Aufträge, ein Klick startet den Timer mit genau dieser Zeit.
         unTimerZeiten(phase, fAkt, sp).map((z) => el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + z.id, onclick: () => { timerStart(z.min); render(); } }, z.name + ' · ' + z.min + ' min')),
         timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: () => { liveTimer.rest ? timerWeiter() : timerPause(); render(); } }, liveTimer.rest ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : null,
-        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, tx('Beenden', 'Stop')) : null),
-      el('h3', { class: 'un-klein-h' }, tx('Danach', 'Next')),
-      naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, tx('Letzte Folie der Stunde.', 'Last slide of the lesson.')));
+        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, tx('Beenden', 'Stop')) : null)),
+      el('details', { class: 'un-fach', id: 'un-danach', open: (unFach.danach === null ? edAllesAuf() : unFach.danach) || null, ontoggle: (e) => { unFach.danach = e.target.open; } },
+        el('summary', {}, el('span', {}, tx('Danach', 'Coming up')), el('span', { class: 'klein un-fach-was' }, nach ? tx('Vorschau der nächsten Folie', 'Preview of the next slide') : tx('Letzte Folie der Stunde', 'Last slide of the lesson'))),
+        naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, tx('Letzte Folie der Stunde.', 'Last slide of the lesson.'))));
 
     // Rechts: offene Aufträge von früher, Aufträge der Phase mit Erwartungshorizont
     const rechts = el('section', { class: 'un-rechts', 'aria-label': tx('Aufträge', 'Tasks') });
@@ -3758,19 +3819,19 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
     const frei = ['ferien', 'frei', 'feiertag'];
     const ev = (k.ereignisse || []).filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter));
     const heute = new Date().toISOString().slice(0, 10);
-    const t = el('table', { class: 'tabelle' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
+    const t = el('table', { class: 'tabelle stapel', id: 'kal-ereignisse' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
       el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { class: 'vorbei' } : {},
-        el('td', {}, UO.bereichDe(e)), el('td', {}, String(UO.tageZwischen(e.von, e.bis) + 1)),
-        el('td', {}, el('span', { class: 'art ' + e.art }, e.art)), el('td', {}, e.titel), el('td', {}, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
-    wurzel.append(t);
+        el('td', { 'data-l': 'Zeitraum' }, UO.bereichDe(e)), el('td', { 'data-l': 'Kalendertage' }, String(UO.tageZwischen(e.von, e.bis) + 1)),
+        el('td', { 'data-l': 'Art' }, el('span', { class: 'art ' + e.art }, e.art)), el('td', { 'data-l': 'Ereignis', class: 'st-titel' }, e.titel), el('td', { 'data-l': 'Jahrgänge' }, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
+    wurzel.append(el('div', { class: 'tab-rahmen' }, t));
     const tl = [];
     Object.keys(S.termine).sort().forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => { if (d.datum && UO.schuljahrVon(d.datum) === kalJahr) tl.push({ f, id, d }); }));
     if (tl.length) {
       tl.sort((x, y) => String(x.d.datum).localeCompare(String(y.d.datum)));
       wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Termine aus den Projekten'),
-        el('table', { class: 'tabelle' }, el('thead', {}, el('tr', {}, ['Datum', 'Gruppe', 'Art', 'Titel', 'Dauer'].map((h) => el('th', {}, h)))),
-          el('tbody', {}, tl.map((x) => el('tr', {}, el('td', {}, UO.datumDe(x.d.datum)), el('td', {}, ((S.lerngruppen[x.f] || {})[x.d.lerngruppeId] || {}).name || x.d.lerngruppeId),
-            el('td', {}, el('span', { class: 'art klausur' }, x.d.typ)), el('td', {}, x.d.titel), el('td', {}, x.d.dauerMinuten ? x.d.dauerMinuten + ' min' : '?'))))));
+        el('div', { class: 'tab-rahmen' }, el('table', { class: 'tabelle stapel', id: 'kal-termine' }, el('thead', {}, el('tr', {}, ['Datum', 'Gruppe', 'Art', 'Titel', 'Dauer'].map((h) => el('th', {}, h)))),
+          el('tbody', {}, tl.map((x) => el('tr', {}, el('td', { 'data-l': 'Datum' }, UO.datumDe(x.d.datum)), el('td', { 'data-l': 'Gruppe' }, ((S.lerngruppen[x.f] || {})[x.d.lerngruppeId] || {}).name || x.d.lerngruppeId),
+            el('td', { 'data-l': 'Art' }, el('span', { class: 'art klausur' }, x.d.typ)), el('td', { 'data-l': 'Titel', class: 'st-titel' }, x.d.titel), el('td', { 'data-l': 'Dauer' }, x.d.dauerMinuten ? x.d.dauerMinuten + ' min' : '?')))))));
     }
     const fk = Object.keys(S.feiertage).sort();
     if (fk.length) {
@@ -3823,7 +3884,13 @@ input, select, textarea, .ed-feld input, .ed-feld select, .ed-feld textarea, .wa
       el('div', { class: 'hinweis ' + (nF ? 'err' : nW ? 'warn' : 'ok') }, zeilen.length + ' Dokumente geprüft: ' + nF + ' Fehler, ' + nW + ' Warnungen.'));
     if (S.fehler.length) wurzel.append(el('div', { class: 'hinweis err' }, 'Lesefehler: ' + S.fehler.join('; ')));
     if (!zeilen.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Dokumente. Fachdokument faecher/<fach> zuerst schreiben, sonst sieht die App die darunter liegenden Reihen nicht.'));
-    zeilen.forEach((z) => {
+    const nOk = zeilen.filter((z) => !z.liste.length).length;
+    if (zeilen.length) wurzel.append(el('div', { class: 'werkzeug' }, el('div', { class: 'seg', role: 'group', 'aria-label': 'Welche Dokumente' },
+      el('button', { type: 'button', id: 'pr-nur', 'aria-pressed': String(nurProbleme), onclick: () => { nurProbleme = true; render(); } }, 'Nur Probleme (' + (zeilen.length - nOk) + ')'),
+      el('button', { type: 'button', id: 'pr-alle', 'aria-pressed': String(!nurProbleme), onclick: () => { nurProbleme = false; render(); } }, 'Alle (' + zeilen.length + ')'))));
+    // Fehler zuerst, dann Warnungen, dann der Rest, sonst in der Reihenfolge der Datenbank
+    const rang = (z) => z.liste.some((m) => m.level === 'fehler') ? 0 : z.liste.length ? 1 : 2;
+    zeilen.map((z, i) => ({ z, i })).sort((a, b) => rang(a.z) - rang(b.z) || a.i - b.i).map((x) => x.z).filter((z) => !nurProbleme || z.liste.length).forEach((z) => {
       const f = z.liste.filter((m) => m.level === 'fehler').length, w = z.liste.length - f;
       wurzel.append(el('div', { class: 'dok ' + (f ? 'f' : w ? 'w' : 'ok') },
         el('code', {}, z.pfad), ' ', el('span', { class: 'klein' }, f ? f + ' Fehler' : w ? w + ' Warnungen' : 'in Ordnung'),
