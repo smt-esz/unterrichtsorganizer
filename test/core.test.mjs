@@ -1226,8 +1226,10 @@ test('Paket 29: Minuten aus dem Stundenplan', () => {
   const lk = { wochenraster: [{ wochentag: 'Mo', turnus: 'A', stunde: 3, minuten: 40 }, { wochentag: 'Mo', turnus: 'A', stunde: 4, minuten: 40 }, { wochentag: 'Mi', stunde: 3, minuten: 40 }, { wochentag: 'Mi', stunde: 4, minuten: 40 }, { wochentag: 'Do', stunde: 3, minuten: 40 }] };
   assert.equal(UO.standardMinuten({ gruppe: lk }), 80, 'Mi 80 und Mo (halb) 80 schlagen Do 40');
   const gk = { wochenraster: [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Fr', stunde: 2 }] };
-  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk] }), 80, 'zwei Schulstunden zu 40');
-  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk], stunden: [{ minuten: 90 }, { minuten: 90 }, { minuten: 55 }] }), 90, 'die Reihe geht vor');
+  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk] }), 90, 'erster Block des Tages, auch ohne Minuten im Plan (Leonart, 22.12.2026)');
+  assert.equal(UO.standardMinuten({ gruppe: { wochenraster: [{ wochentag: 'Do', stunde: 7 }, { wochentag: 'Do', stunde: 8 }] } }), 80, 'spätere Blöcke 80');
+  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk], stunden: [{ minuten: 80 }] }), 90, 'der Plan geht vor');
+  assert.equal(UO.standardMinuten({ gruppe: { wochenraster: [{ wochentag: 'Fr' }] }, stunden: [{ minuten: 90 }, { minuten: 90 }, { minuten: 55 }] }), 90, 'ohne Stundennummer zählt die Reihe');
   assert.equal(UO.standardMinuten({}), 45);
 });
 test('Paket 29: Grundphasen ergeben genau die Minuten der Stunde und sind gültig', () => {
@@ -1279,4 +1281,43 @@ test('Paket 29: Positionen rücken weiter, Prüfung meldet eine Position im Arch
 test('Paket 29: Eine gelaufene, archivierte Stunde bleibt im Logbuch lesbar', () => {
   const [t] = UO.zuordnen([{ datum: '2026-12-01' }], '2026-12-10', null, { '2026-12-01': { stundeId: 's02' } }, [{ id: 's01' }], [{ id: 's02', titel: 'zwei' }]);
   assert.equal(t.log, 'gelaufen'); assert.equal(t.archiviert, true); assert.equal(t.stunde.titel, 'zwei');
+});
+
+// Paket 30: Klassen und Stundenplan
+const LG30 = () => ({ schemaVersion: 2, name: 'Leistungskurs Englisch 11', jahrgang: 11, schuljahr: '2026-27', grosseNotenSoll: 2, turnusAnker: '2026-11-02', unsicher: [],
+  wochenraster: [{ wochentag: 'Mo', stunde: 3, minuten: 40, turnus: 'A' }, { wochentag: 'Mi', stunde: 3, minuten: 40 }, { wochentag: 'Mi', stunde: 4, minuten: 40 }] });
+test('Paket 30: ein neuer Plan ab Datum lässt die Tage davor unverändert', () => {
+  const alt = LG30(), neu = UO.planSetzen(alt, '2027-02-01', [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Di', stunde: 5, turnus: 'B' }], '2027-02-01');
+  assert.deepEqual(alt, LG30(), 'das Original bleibt');
+  assert.deepEqual(UO.pruefeLerngruppe(neu, {}), []);
+  assert.deepEqual(UO.bloecke(neu, '2026-08-01', '2027-01-31'), UO.bloecke(alt, '2026-08-01', '2027-01-31'));
+  assert.deepEqual(UO.bloecke(neu, '2027-02-01', '2027-02-14').map((b) => [b.datum, b.minuten]), [['2027-02-05', 45], ['2027-02-09', 40], ['2027-02-12', 45]]);
+  assert.deepEqual(UO.planListe(neu).map((x) => [x.ab, x.bis]), [[null, '2027-01-31'], ['2027-02-01', null]]);
+  assert.deepEqual(UO.planSetzen(neu, '2027-02-01', null), alt, 'Plan wieder herausgenommen');
+  const dritter = UO.planSetzen(neu, '2027-01-04', [{ wochentag: 'Mo', stunde: 1 }]);
+  assert.deepEqual(dritter.stundenplaene.map((x) => x.ab), ['2027-01-04', '2027-02-01']);
+  assert.equal(UO.planListe(UO.planSetzen({ schuljahr: '2026-27' }, '2027-02-01', [{ wochentag: 'Mo', stunde: 1 }])).length, 1);
+  const alterAnker = UO.planSetzen(alt, null, [{ wochentag: 'Mi', stunde: 3 }]);
+  assert.equal(alterAnker.turnusAnker, '2026-11-02', 'spätere Pläne könnten am Anker hängen');
+});
+test('Paket 30: Prüfung der Stundenpläne', () => {
+  const f = (d) => UO.pruefeLerngruppe(d, {}).filter((m) => m.level === 'fehler').map((m) => m.pfad);
+  assert.deepEqual(f(Object.assign(LG30(), { stundenplaene: [{ ab: '2027-02-01', wochenraster: [] }, { ab: '2027-02-01', wochenraster: [{ wochentag: 'Sa' }] }, { wochenraster: [] }] })),
+    ['stundenplaene[1].ab', 'stundenplaene[1].wochenraster[0].wochentag', 'stundenplaene[2].ab']);
+  const ohne = LG30(); delete ohne.turnusAnker; assert.deepEqual(f(ohne), ['turnusAnker']); assert.ok(UO.ankerFehlt(ohne)); assert.ok(!UO.ankerFehlt(LG30()));
+  assert.ok(UO.pruefeLerngruppe(Object.assign(LG30(), { stundenplaene: [{ ab: '2027-09-01', wochenraster: [] }] }), {}).some((m) => m.level === 'warnung' && /Schuljahr/.test(m.text)));
+});
+test('Paket 30: A- und B-Woche, Anker und Kurztext', () => {
+  assert.equal(UO.wochenTyp('2026-12-16', '2026-11-02'), 'A'); assert.equal(UO.wochenTyp('2026-12-21', '2026-11-02'), 'B'); assert.equal(UO.wochenTyp('2026-10-26', '2026-11-02'), 'B');
+  ['A', 'B'].forEach((x) => assert.equal(UO.wochenTyp('2026-12-23', UO.ankerAus('2026-12-23', x)), x));
+  assert.deepEqual(UO.rasterText(LG30().wochenraster), ['Mo (A-Woche) 3. Stunde', 'Mi 3./4. Stunde']);
+  assert.deepEqual(UO.rasterText([{ wochentag: 'Do' }]), ['Do']);
+});
+test('Paket 30: Gruppe ins nächste Schuljahr', () => {
+  const g = UO.planSetzen(LG30(), '2027-02-01', [{ wochentag: 'Fr', stunde: 1 }]);
+  const n = UO.gruppeWeiter(g, 'lk11', false);
+  assert.deepEqual([n.name, n.jahrgang, n.schuljahr, n.vorgaenger, n.grosseNotenSoll, n.wochenraster], ['Leistungskurs Englisch 12', 12, '2027-28', 'lk11', 2, undefined]);
+  assert.deepEqual(UO.gruppeWeiter(g, 'lk11', true).wochenraster, [{ wochentag: 'Fr', stunde: 1 }], 'der zuletzt gültige Plan');
+  assert.equal(UO.gruppeWeiter({ name: 'Klasse 7a', jahrgang: 7, schuljahr: '2099-00' }, 'x').name, 'Klasse 8a');
+  assert.equal(UO.gruppeWeiter({ name: 'AG 5/6', jahrgang: '5/6', schuljahr: '2026-27' }, 'x').name, 'AG 5/6');
 });

@@ -114,7 +114,9 @@ Alles JSON. Jedes Dokument trägt `schemaVersion: 2`. IDs sind kurz, stabil und 
 faecher/<fach>                                  { name, sprache: "en"|"de", farbe }
 faecher/<fach>/lerngruppen/<id>                 { name, jahrgang, schuljahr: "2026-27",
                                                   wochenraster: [ { wochentag, stunde?, minuten?, turnus?: "jede"|"A"|"B" } ],  // aus dem Projekt
-                                                  turnusAnker?, unsicher[] }                            // Montag einer A-Woche
+                                                  turnusAnker?,                                         // Montag einer A-Woche
+                                                  stundenplaene?: [ { ab, wochenraster, turnusAnker? } ],   // Paket 30: gilt ab diesem Tag, davor wochenraster
+                                                  vorgaenger?, unsicher[] }                             // vorgaenger: Gruppe aus dem Vorjahr
 faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, ziele[],
                                                   unterthemen: [ { id, titel, kurzname, ziele[] } ],   // Reihenfolge = Listenreihenfolge
                                                   stunden: [ stundeId, ... ],                          // Reihenfolge = Listenreihenfolge
@@ -889,3 +891,30 @@ Auftrag Leonart, 22.12.2026: "Menü und Daten bleiben. Alles andere darf angefas
 **Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (acht neue Tests), `test/ui.mjs` (neuer Teil), neu `test/echt-p29.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px. Darin bekommt "The Kite Runner" drei Stunden, eine mit Folien, und wird unterrichtet, dazu Archivieren und Zurückholen samt Position und Logbuch. Die übrigen `test/echt-*.mjs` liefen ebenfalls durch. Kontrast: neue Ansichten mit Fixture und echten Daten, kein Text unter 7:1. Die Fälle von `test/kontrast.cjs` liefen in mehreren Teilen. Ob dabei jeder alte Fall mit echten Daten drankam, ist nicht belegt.
 
 **Nicht geprüft:** Anlegen und Archivieren gegen die echte Datenbank, echtes Handy, Safari und Firefox, Tafel-Laptop, gleichzeitiges Schreiben mit einem Fachprojekt. In die echte Datenbank hat die Sitzung nichts geschrieben.
+
+## Paket 30: Klassen und Stundenplan (22.12.2026)
+
+Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
+
+**Entscheidungen**
+
+- Leonart, 22.12.2026: "Immer der erste Block des Tages sind 90 Minuten, danach 80 Minuten." Umgesetzt als 45 Minuten je Schulstunde in der 1. und 2. Stunde, danach 40 (`UO.schulstunde`). Die Vorgabe greift nur, wo im Stundenplan keine Minuten stehen, und wird nicht in die Dokumente geschrieben. Annahme: Eine einzelne Stunde dauert die Hälfte des Blocks. Dass Religion Klasse 7 (7./8. Stunde) damit 80 Minuten hat, folgt aus der Regel, Leonart hat es nicht einzeln bestätigt.
+- Neues Feld an der Lerngruppe: `stundenplaene: [{ ab, wochenraster, turnusAnker? }]`. `wochenraster` bleibt der erste Plan. An einem Tag gilt der letzte Eintrag mit `ab` <= Tag (`UO.planAm`). Alte Dokumente ohne das Feld verhalten sich wie vorher. Alle Stellen, die Unterrichtstage rechnen, gehen über `UO.bloecke`.
+- Fehlt der Anker an einem späteren Plan, gilt der der Gruppe. Deshalb löscht die App ihn auch dann nicht, wenn der erste Plan keine A- und B-Wochen mehr hat.
+- Neue Ansicht `#klassen` unter "Mehr", weil das Menü oben nach Leonarts Wort (Paket 28) bleibt. Dort: Wochenübersicht aller Klassen zu einem wählbaren Tag, Karten je Klasse, Fächer.
+- Zwei Wege am Stundenplan: "Neuer Stundenplan ab ..." für einen Wechsel, "Korrigieren" für einen Fehler im vorhandenen Plan. Doppelt belegte Stunden werden gemeldet, sperren aber nicht.
+- Neues Schuljahr: neue Lerngruppe mit `vorgaenger`, Jahrgang und Zahl im Namen plus eins, Noten-Soll übernommen, Stundenplan nur auf Wunsch. Läufe, Termine und Logbuch bleiben bei der alten Gruppe und stehen auf ihrer Karte unter "Reihen und Logbuch".
+- Entfernen geht nur bei Klassen ohne Lauf, Termin und Kalenderentscheidung, mit zwei Klicks. Fächer lassen sich nicht entfernen.
+- Fachfarben sind eine feste Auswahl von zwölf. `test/ui.mjs` misst je Farbe mindestens 7:1 für die Schrift darauf und für die dunkle Variante auf Weiß. Eine freie Farbwahl könnte das nicht garantieren.
+- Jede Änderung an Fach oder Klasse legt die alte Fassung unter `.../fassungen/<zeit>` ab. Eine Oberfläche zum Zurückholen gibt es dafür nicht.
+- "In drei Schritten zur ersten Stunde" steht auf Heute, solange Fach, Klasse oder Reihe fehlen, auch zu Beginn eines neuen Schuljahrs.
+
+**Befunde**
+
+- Englisch und Religion sind in der App nirgends fest eingebaut. Das angelegte Fach Geschichte lief ohne Anpassung durch.
+- Kalender und Feiertage lassen sich weiter nicht in der App anlegen. Ohne `kalender/<schuljahr>` rechnet sie ohne Ferien. Das betrifft auch das Schuljahr 2027/28 (gehört zu Paket 16).
+- Zu Beginn eines neuen Schuljahrs stehen auf Heute noch alle unerledigten Fristen des alten.
+
+**Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (vier neue Tests), `test/ui.mjs`, neu `test/echt-p30.mjs` bei 1280 und 390 px. Teil 1 geht von der leeren Datenbank bis zur unterrichteten Stunde, Teil 2 prüft an einer Kopie der echten Daten, dass ein Plan ab 01.02.2027 alle Tage davor unverändert lässt. Alle übrigen `test/echt-*.mjs` bestanden. Kontrast der neuen Ansichten: kein Text unter 7:1.
+
+**Nicht geprüft:** Schreiben in die echte Datenbank, echtes Handy, Safari und Firefox (dort besonders die Datumsfelder), gleichzeitiges Schreiben mit einem Fachprojekt.

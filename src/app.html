@@ -483,6 +483,35 @@ dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .kk.neu { border:2px dashed var(--line); background:transparent; align-items:center; justify-content:center; min-height:200px; color:var(--text); font-weight:600; }
 .kk.neu:disabled { cursor:not-allowed; }
 dialog.neu-dlg { width:min(520px,calc(100vw - 24px)); border:0; border-top:4px solid var(--dunkel); border-radius:12px; padding:0; color:var(--text); }
+/* Paket 30: Klassen und Stundenplan */
+dialog.kl-breit { width:min(640px,calc(100vw - 16px)); }
+.kl-zwei label { flex:1 1 130px; }
+.kl-farben { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:4px 12px; margin-top:4px; }
+.neu-dlg .kl-farben label { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; min-height:44px; font-weight:400; cursor:pointer; }
+.neu-dlg .kl-farben input { width:22px; height:22px; min-height:0; padding:0; accent-color:var(--dunkel); }
+.kl-farbe { background:var(--fach); color:var(--fachtext); border-radius:6px; padding:4px 10px; }
+.kl-farben small { color:var(--muted); flex-basis:100%; }
+.kl-gitter { border-collapse:separate; border-spacing:4px; width:100%; table-layout:fixed; }
+.kl-gitter th { font-weight:500; font-size:.95rem; padding:0; text-align:center; } .kl-gitter th:first-child { width:3.4em; } .kl-gitter th:last-child { width:4.4em; } .kl-gitter td { padding:0; vertical-align:middle; }
+.kl-zelle { display:block; font:inherit; font-weight:600; width:100%; min-height:44px; border:1px solid var(--feldrand); border-radius:8px; background:#fff; color:var(--text); cursor:pointer; padding:0; }
+.kl-zelle.an { background:var(--dunkel); border-color:var(--dunkel); color:#fff; } .kl-zelle.fremd { background:var(--grau); }
+.neu-dlg .kl-gitter input { padding:4px; text-align:center; }
+.kl-woche { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-bottom:18px; }
+.kl .zeile { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; } .kl h3 { margin:0; }
+.kl input[type="date"], .kl .d-steuer select { font:inherit; min-height:44px; padding:4px 10px; border:1px solid var(--feldrand); border-radius:8px; background:#fff; }
+.kl-wt { width:100%; border-collapse:separate; border-spacing:4px; table-layout:fixed; margin-top:8px; } .kl-wt th { font-weight:500; text-align:center; padding:2px; } .kl-wt th:first-child { width:4em; }
+.kl-wt td { background:var(--grund); border-radius:6px; height:40px; padding:0; vertical-align:top; }
+.kl-std { display:block; background:var(--fach); color:var(--fachtext); border-radius:6px; padding:6px 8px; min-height:40px; line-height:1.25; overflow-wrap:anywhere; hyphens:auto; } .kl-std + .kl-std { margin-top:2px; } .kl-std small { display:block; font-size:.88rem; }
+.kl-gruppen { grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); align-items:start; } .kl-gruppen .un-gruppe-info .knopf { margin-top:0; } .kl-gruppen .un-gruppe-info > .zeile { margin-top:6px; }
+.kl-plaene { list-style:none; margin:0; padding:0; display:grid; gap:8px; width:100%; } .kl-plaene b, .kl-plaene span { display:block; } .kl-plaene b { font-weight:600; } .kl-plaene .link { min-height:32px; }
+.kl-lauf { padding:4px 0; } .kl-lauf ul { margin:2px 0 6px; padding-left:1.2em; }
+.kl-faecher { margin-top:22px; } .kl-faecher .zeile { margin-top:8px; }
+.kl-fach { font:inherit; min-height:44px; padding:6px 16px; border-radius:8px; border:1px solid var(--fachdunkel); background:var(--fach); color:var(--fachtext); cursor:pointer; }
+.kl-start { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:18px; } .kl-start h2 { font-size:1.4rem; }
+.kl-start ol { list-style:none; margin:12px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; } .kl-start li { display:flex; gap:12px; } .kl-start h3 { margin:0; } .kl-start p { margin:2px 0 8px; color:var(--muted); }
+.kl-start .nr { flex:none; width:36px; height:36px; border-radius:50%; border:1px solid var(--feldrand); display:grid; place-items:center; font-weight:600; } .kl-start .dran .nr { background:var(--dunkel); color:#fff; border-color:var(--dunkel); } .kl-start .fertig .nr { background:var(--ok); color:#fff; border-color:var(--ok); }
+.kl-start .zeile { display:flex; flex-wrap:wrap; gap:8px; }
+@media(max-width:600px) { .kl-woche { padding:12px 8px; } .kl-wt { border-spacing:2px; } .kl-wt th:first-child { width:1.9em; } .kl-lang { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .kl-std { padding:4px; font-size:.82rem; } .kl-std small { font-size:.82rem; } .kl-gitter { border-spacing:2px; } .kl-gitter th:first-child { width:2.9em; } .kl-gitter th:last-child { width:3.4em; } }
 dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .neu-dlg form, .neu-dlg .neu-inhalt { padding:16px 20px 20px; display:grid; gap:12px; }
 .neu-dlg h2 { font-size:1.5rem; margin:0; }
@@ -891,7 +920,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     <a href="#unterricht" data-v="unterricht">Unterrichten</a>
     <a href="#kalender" data-v="kalender">Kalender</a>
     <details class="mehr" id="nav-mehr"><summary data-v="mehr">Mehr</summary>
-      <div class="mehr-liste"><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a></div>
+      <div class="mehr-liste"><a href="#klassen" data-v="klassen">Klassen und Stundenplan</a><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a></div>
     </details>
   </nav>
   <div id="status" role="status" aria-live="polite">Verbinde mit der Datenbank ...</div>
@@ -1056,17 +1085,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function render() {
     const hash = location.hash.replace('#', '');
     // Paket 24, Teil 2: vier Bereiche. #planen ist die Übersicht der Reihen (früher Katalog), #katalog bleibt als Adresse.
-    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'pruefung', 'prompts'].includes(hash) ? hash : 'heute';
+    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'klassen', 'pruefung', 'prompts'].includes(hash) ? hash : 'heute';
     document.body.classList.toggle('tafelmodus', ansicht === 'tafel');
     const bereich = ['katalog', 'reihen', 'editor'].includes(ansicht) ? 'planen' : ansicht;
     document.querySelectorAll('#hauptnav a').forEach((a) => { if (a.dataset.v === bereich) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['pruefung', 'prompts'].includes(ansicht)); }
+    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['klassen', 'pruefung', 'prompts'].includes(ansicht)); }
     const main = document.getElementById('main');
     const aktiv = document.activeElement;
     const fokusId = aktiv && aktiv.id;
     let auswahl = null; try { if (aktiv && typeof aktiv.selectionStart === 'number') auswahl = [aktiv.selectionStart, aktiv.selectionEnd]; } catch (x) { auswahl = null; }
     main.classList.toggle('breit', ansicht === 'heute' || ansicht === 'editor' || ansicht === 'unterricht');
-    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansichtPruefung();
+    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
     const banner = ansicht === 'tafel' ? null : laufendeStundeHinweis();
     main.replaceChildren(...[banner, inhalt].filter(Boolean));
     if (fokusId) { const n = document.getElementById(fokusId); if (n) { n.focus({ preventScroll: true }); if (auswahl && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(auswahl[0], auswahl[1]); } catch (x) { /* Feldtyp ohne Auswahl */ } } } }
@@ -1104,14 +1133,15 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         e.lauf.length ? el('span', { class: 'zeile' }, e.lauf.map((l) => el('span', { class: 'lauf' }, l))) : el('span', { class: 'zeile' }, 'Noch in keiner Lerngruppe')));
   }
 
-  function neueReiheDialog() {
+  // danach(fach, id): was nach dem Anlegen kommt. vorgabe: Klasse, aus der Fach und Jahrgang stammen.
+  function neueReiheDialog(danach, vorgabe) {
     const alt = document.getElementById('neu-dialog'); if (alt) alt.remove();
     const faecher = Object.keys(S.faecher).sort();
     const zu = () => { d.close(); d.remove(); };
     const meldung = el('p', { class: 'meldung', id: 'neu-meld', role: 'alert' });
-    const fachWahl = el('select', { id: 'neu-fach' }, faecher.map((f) => el('option', { value: f, selected: f === katFach }, S.faecher[f].name || f)));
+    const fachWahl = el('select', { id: 'neu-fach' }, faecher.map((f) => el('option', { value: f, selected: f === (vorgabe ? vorgabe.f : katFach) }, S.faecher[f].name || f)));
     const titel = el('input', { id: 'neu-titel', type: 'text', autocomplete: 'off' });
-    const jg = el('input', { id: 'neu-jg', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: katJg || '' });
+    const jg = el('input', { id: 'neu-jg', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: vorgabe ? String(vorgabe.d.jahrgang) : katJg || '' });
     const speichern = el('button', { type: 'submit', class: 'knopf', id: 'neu-ok' }, 'Reihe anlegen');
     const form = el('form', { onsubmit: async (ev) => {
       ev.preventDefault();
@@ -1123,7 +1153,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       speichern.disabled = false;
       if (r.fehler) { meldung.textContent = r.fehler; return; }
       if ((katFach && katFach !== fachWahl.value) || (katJg && katJg !== j)) { katFach = null; katJg = null; }
+      const f = fachWahl.value;
       zu(); render();
+      if (danach) klWarte(() => (S.reihen[f] || {})[r.id], () => danach(f, r.id));
     } },
       el('h2', { id: 'neu-titel-h' }, 'Neue Reihe anlegen'),
       el('p', { class: 'klein' }, 'Die Reihe entsteht als Skizze ohne Unterthemen. Öffne sie danach unter Planen und leg Stunden und Unterthemen an, oder lass beides vom Fachprojekt schreiben.'),
@@ -1159,7 +1191,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (!alle.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Reihe in der Datenbank. Mit der Karte unten legst du eine Skizze an, oder ein Fachprojekt schreibt sie unter faecher/<fach>/reihen/<reiheId>.'));
     else if (!liste.length) wurzel.append(el('div', { class: 'leer' }, 'Keine Reihe passt zu diesem Filter. Setze Fach oder Jahrgang auf "Alle".'));
     wurzel.append(el('div', { class: 'k-karten' }, liste.map(karteiKarte),
-      el('button', { type: 'button', class: 'kk neu', id: 'kat-neu', disabled: !faecher.length, onclick: neueReiheDialog }, faecher.length ? '+ Neue Reihe' : 'Erst ein Fach anlegen (Fachprojekt)')));
+      el('button', { type: 'button', class: 'kk neu', id: 'kat-neu', onclick: () => (faecher.length ? neueReiheDialog() : fachDialog(null)) }, faecher.length ? '+ Neue Reihe' : '+ Erstes Fach anlegen')));
     return wurzel;
   }
 
@@ -2553,7 +2585,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const lg = S.lerngruppen[ed.fach] || {}, rang = { laufend: 0, geplant: 1 };
     const l = Object.values(S.laeufe[ed.fach] || {}).filter((x) => x.reiheId === ed.reihe && lg[x.lerngruppeId]).sort((a, b) => (rang[a.status] ?? 2) - (rang[b.status] ?? 2))[0];
     const gruppe = l ? lg[l.lerngruppeId] : Object.values(lg).find((g) => String(g.jahrgang) === String((edReihe() || {}).jahrgang));
-    return UO.standardMinuten({ gruppe, gruppen: Object.values(S.lerngruppen).flatMap((x) => Object.values(x)), stunden: Object.values(S.stunden[ed.fach + '/' + ed.reihe] || {}) });
+    return UO.standardMinuten({ gruppe, gruppen: Object.values(S.lerngruppen).flatMap((x) => Object.values(x)), stunden: Object.values(S.stunden[ed.fach + '/' + ed.reihe] || {}), heute: HEUTE() });
   }
   async function edStundenAnlegen(titel, utId, minuten, mitPhasen) {
     const sp = (S.faecher[ed.fach] || {}).sprache, neu = [], k = ed.fach + '/' + ed.reihe;
@@ -3241,7 +3273,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function ansichtUnterrichtWahl() {
     const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterrichten'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der die Gruppe in ihrer Reihe steht. Eine neue Reihe beginnst du unter Planen: Reihe öffnen, dann "Unterrichten ...".'));
     const liste = gruppenMitLauf();
-    if (!liste.length) { wurzel.append(el('div', { class: 'leer' }, 'Für dieses Schuljahr gibt es noch keine Lerngruppe.')); return wurzel; }
+    if (!liste.length) { wurzel.append(el('div', { class: 'leer' }, 'Für dieses Schuljahr gibt es noch keine Klasse. ', el('a', { href: '#klassen' }, 'Klassen und Stundenplan öffnen'))); return wurzel; }
     wurzel.append(el('div', { class: 'un-gruppen' }, liste.map(({ g, lauf }) => {
       const reihe = lauf && (S.reihen[g.f] || {})[lauf.d.reiheId];
       const st = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
@@ -3608,7 +3640,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     wahl.addEventListener('change', pruefe);
     const d = el('dialog', { id: 'unterrichten-dialog', class: 'neu-dlg', 'aria-labelledby': 'ud-titel', onclose: () => d.remove() },
       el('div', { class: 'neu-inhalt' }, el('h2', { id: 'ud-titel' }, 'Diese Einheit unterrichten'),
-        gruppen.length ? el('label', {}, 'Lerngruppe', wahl) : el('p', {}, 'Im Fach gibt es für dieses Schuljahr keine Lerngruppe.'), andere, beendenZeile, meld,
+        gruppen.length ? el('label', {}, 'Lerngruppe', wahl) : el('p', {}, 'Im Fach gibt es für dieses Schuljahr noch keine Klasse. ', el('a', { href: '#klassen', onclick: () => d.close() }, 'Klassen und Stundenplan öffnen')), andere, beendenZeile, meld,
         el('div', { class: 'zeile' },
           el('button', { type: 'button', class: 'knopf hell', id: 'ud-abbrechen', onclick: () => d.close() }, 'Abbrechen'),
           gruppen.length ? el('button', { type: 'button', class: 'knopf', id: 'ud-ok', onclick: async () => {
@@ -3672,8 +3704,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const langDatum = (d, opt) => new Date(d + 'T00:00:00Z').toLocaleDateString('de-DE', Object.assign({ timeZone: 'UTC' }, opt));
   const resttage = (n) => n === 0 ? 'heute' : n === 1 ? 'morgen' : 'in ' + n + ' Tagen';
 
-  function fachStil(f) {
-    const roh = (S.faecher[f] || {}).farbe;
+  function fachStil(f, farbe) {
+    const roh = farbe || (S.faecher[f] || {}).farbe;
     const c = /^#[0-9A-Fa-f]{6}$/.test(roh || '') ? roh : '#5E3144';
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     const hell = 0.299 * r + 0.587 * g + 0.114 * b > 150;
@@ -3702,7 +3734,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Alles, was eine Karte braucht. Kalenderereignisse (Jahresplan) erscheinen hier bewusst nicht:
   // Nur Ausfälle (Ferien, Feiertage, beantwortete Fragen mit Ausfall) nehmen Tage heraus.
   function kartenDaten(g, heute, ref, woche) {
-    const raster = Array.isArray(g.d.wochenraster) && g.d.wochenraster.length > 0;
+    const raster = UO.hatRaster(g.d);
     const lauf = laufDerGruppe(g);
     const reihe = lauf && (S.reihen[g.f] || {})[lauf.d.reiheId];
     const stand = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
@@ -3747,7 +3779,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       k.am ? el('span', { class: 'badge' }, (jetzt ? 'Heute' : 'Am ' + k.am.wochentag + ' ' + kurz(k.am.datum)) + (k.am.stunden.length ? ' · ' + UO.stundenText(k.am.stunden) : '')) : null));
 
     if (!k.raster) {
-      sp.append(el('section', {}, el('span', { class: 'warnung' }, 'Wochenraster fehlt. Ohne es kennt die App die Unterrichtstage nicht.')));
+      sp.append(el('section', {}, el('span', { class: 'warnung' }, 'Noch kein Stundenplan. Ohne ihn kennt die App die Unterrichtstage nicht.'), el('button', { type: 'button', class: 'knopf', id: 'plan-' + g.f + '-' + g.id, onclick: () => planDialog(g.f, g.id, null) }, 'Stundenplan eintragen')));
     } else {
       const haupt = el('section', {}, k.am ? null : el('span', { class: 'lab' }, 'Als Nächstes'));
       haupt.append(k.naechst ? stundeKnopf(k, k.naechst, true, heute) : el('span', {}, 'Kein Unterricht mehr bis zu den nächsten Ferien geplant'));
@@ -4176,7 +4208,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
   function fristenSpalte(fl) {
     const box = el('aside', { class: 'fr', 'aria-labelledby': 'fr-titel' }, el('h3', { id: 'fr-titel' }, 'Fristen'));
-    if (!fl.length) { box.append(el('div', { class: 'leer' }, 'Keine Fristen. Klausuren und Rückgaben trägt das Fachprojekt als Termine ein, oder du legst sie über "Termine" an einer Lerngruppe an.')); return box; }
+    if (!fl.length) { box.append(el('div', { class: 'leer' }, 'Keine Fristen. Klausuren und Rückgaben legst du auf der Karte der Klasse unter "Termine und Leistungen" an, oder das Fachprojekt trägt sie ein.')); return box; }
     box.append(el('ul', {}, fl.map((x, i) => {
       const lg = x.lerngruppeId ? UO.kursName((S.lerngruppen[x.fach] || {})[x.lerngruppeId] || {}) || x.lerngruppeId
         : x.gruppen ? x.gruppen.map((g) => UO.kursName((S.lerngruppen[g.fach] || {})[g.id] || {}) || g.id).join(', ') : null;
@@ -4242,9 +4274,279 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
     // Reihenfolge: wer als Nächstes dran ist, steht vorne.
     const karten = gruppen.map((g) => kartenDaten(g, heute, ref, woche)).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-    const links = karten.length ? el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)))
-      : el('div', { class: 'leer' }, 'Für das Schuljahr ' + jahr.replace('-', '/') + ' gibt es noch keine Lerngruppe. Das Fachprojekt legt sie unter faecher/<fach>/lerngruppen an.');
+    const start = ersteSchritte();
+    if (start) wurzel.append(start);
+    if (!karten.length) { if (fl.length) wurzel.append(fristenSpalte(fl)); return wurzel; }
+    const links = el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)));
     wurzel.append(el('div', { class: 'd-raster' }, links, fristenSpalte(fl)));
+    return wurzel;
+  }
+
+  // ---- Klassen und Stundenplan (Paket 30) --------------------------------------------------
+  // Fach, Lerngruppe und Stundenplan in der App anlegen und ändern. Jede Änderung legt die alte Fassung unter .../fassungen/<zeit> ab.
+  // Alle Farben tragen Schrift mit mindestens 7:1 (geprüft in test/ui.mjs), deshalb eine feste Auswahl statt freier Farben.
+  const FACHFARBEN = [['Gelb', '#F2C230'], ['Pflaume', '#5E3144'], ['Blau', '#1F4E79'], ['Grün', '#14572E'], ['Rot', '#8A1C1C'], ['Violett', '#4A2C7A'], ['Petrol', '#0B5560'], ['Braun', '#6B3A12'], ['Orange', '#F5A04C'], ['Hellblau', '#8CCBEB'], ['Hellgrün', '#A5D48F'], ['Grau', '#45434D']];
+  window.__UO_FARBEN = () => FACHFARBEN.map(([n, c]) => [n, c, fachStil(null, c)]);
+  let klJahr = null, klDatum = null;
+  const lgPfad = (f, id) => 'faecher/' + f + '/lerngruppen/' + id;
+  // Liest frisch, prüft und schreibt. fn(alt) liefert das neue Dokument oder { abbruch: Text }. Ergebnis: Fehlertext oder null.
+  function klSchreiben(pfad, fn, pruefe, meldung) {
+    let ergebnis = null;
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc(pfad), snap = await ref.get(), alt = snap.exists ? kopie(snap.data()) : null, neu = fn(alt ? kopie(alt) : null);
+        if (neu.abbruch) { ergebnis = neu.abbruch; return; }
+        delete neu.id;
+        const fehler = pruefe(neu).filter((m) => m.level === 'fehler');
+        const vorher = new Set((alt ? pruefe(alt) : []).map((m) => m.pfad + m.text)), dazu = fehler.filter((m) => !vorher.has(m.pfad + m.text));
+        if (dazu.length) { ergebnis = dazu.map((m) => m.pfad + ' ' + m.text).join('; '); return; }
+        if (alt) { const zeit = new Date(); await db.doc(pfad + '/fassungen/' + UO.fassungsId(zeit)).set(UO.fassung(alt, 'Klassen und Stundenplan', zeit)); }
+        await ref.set(neu); status(meldung);
+      } catch (e) { ergebnis = 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'; status(ergebnis); }
+    });
+    return schreibKette.then(() => ergebnis);
+  }
+  // Ein Dialog mit Formular. o: { id, titel, text, felder, ok, speichern(meldung) -> Fehlertext oder null, danach, extra }
+  function klDialog(o) {
+    const alt = document.getElementById(o.id); if (alt) alt.remove();
+    const meld = el('p', { class: 'meldung', id: o.id + '-meld', role: 'alert' });
+    const ok = el('button', { type: 'submit', class: 'knopf', id: o.id + '-ok' }, o.ok);
+    const zu = () => { d.close(); d.remove(); };
+    const form = el('form', { novalidate: true, onsubmit: async (ev) => {
+      ev.preventDefault(); ok.disabled = true; meld.textContent = '';
+      const fehler = await o.speichern(); ok.disabled = false;
+      if (fehler) { meld.textContent = fehler; return; }
+      zu(); render(); if (o.danach) o.danach();
+    }, oninput: () => { meld.textContent = ''; } }, el('h2', { id: o.id + '-h' }, o.titel), o.text ? el('p', { class: 'klein' }, o.text) : null, o.felder, meld,
+      el('div', { class: 'zeile' }, ok, el('button', { type: 'button', class: 'knopf hell', id: o.id + '-zu', onclick: zu }, 'Abbrechen'), o.weg ? klWeg(o.weg, meld, zu) : null));
+    const d = el('dialog', { id: o.id, class: 'neu-dlg' + (o.breit ? ' kl-breit' : ''), 'aria-labelledby': o.id + '-h', onclose: () => d.remove() }, form);
+    document.body.append(d);
+    if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+    return d;
+  }
+  // Zwei Klicks, damit nichts aus Versehen verschwindet.
+  function klWeg(w, meld, zu) {
+    let sicher = false;
+    const k = el('button', { type: 'button', class: 'knopf hell', id: w.id, onclick: async () => {
+      if (!sicher) { sicher = true; k.textContent = w.sicher; return; }
+      const fehler = await w.tun(); if (fehler) { meld.textContent = fehler; return; }
+      zu(); render();
+    } }, w.text);
+    return k;
+  }
+
+  function fachDialog(f, danach) {
+    const alt = f ? S.faecher[f] : null, benutzt = new Map(Object.entries(S.faecher).filter(([id]) => id !== f).map(([, d]) => [String(d.farbe).toUpperCase(), d.name]));
+    const farben = FACHFARBEN.slice();
+    if (alt && alt.farbe && !farben.some(([, c]) => c.toUpperCase() === alt.farbe.toUpperCase())) farben.unshift(['Bisherige Farbe', alt.farbe]);
+    let farbe = alt ? alt.farbe : (farben.find(([, c]) => !benutzt.has(c.toUpperCase())) || farben[0])[1];
+    const name = el('input', { id: 'kfa-name', type: 'text', autocomplete: 'off', value: alt ? alt.name || '' : '' });
+    const sprache = el('select', { id: 'kfa-sprache' }, [['de', 'Deutsch'], ['en', 'Englisch']].map(([v, t]) => el('option', { value: v, selected: (alt ? alt.sprache : 'de') === v }, t)));
+    const wahl = el('div', { class: 'kl-farben', role: 'radiogroup', 'aria-label': 'Farbe des Fachs' }, farben.map(([n, c], i) => el('label', {},
+      el('input', { type: 'radio', name: 'kfa-farbe', id: 'kfa-farbe-' + i, value: c, checked: String(farbe).toUpperCase() === c.toUpperCase(), onchange: () => { farbe = c; } }),
+      el('span', { class: 'kl-farbe', style: fachStil(null, c) }, n), benutzt.has(c.toUpperCase()) ? el('small', {}, 'schon ' + benutzt.get(c.toUpperCase())) : null)));
+    klDialog({ id: 'fach-dialog', titel: f ? 'Fach ändern' : 'Neues Fach', ok: f ? 'Speichern' : 'Fach anlegen', danach,
+      felder: [el('label', {}, 'Name', name), el('label', {}, 'Sprache an der Tafel und in der Unterrichtsansicht', sprache), el('div', {}, el('b', {}, 'Farbe'), wahl)],
+      speichern: async () => {
+        const n = name.value.trim(); if (!n) { name.focus(); return 'Bitte einen Namen eingeben, zum Beispiel Geschichte.'; }
+        const doppelt = Object.entries(S.faecher).find(([id, d]) => id !== f && String(d.name || '').trim().toLowerCase() === n.toLowerCase());
+        if (doppelt) return 'Das Fach ' + doppelt[1].name + ' gibt es schon.';
+        const id = f || UO.reiheId(n, new Set(Object.keys(S.faecher)));
+        return klSchreiben('faecher/' + id, (a) => !f && a ? { abbruch: 'Die Kennung "' + id + '" ist schon vergeben. Bitte den Namen leicht ändern.' } : Object.assign(a || {}, { schemaVersion: 2, name: n, sprache: sprache.value, farbe }), (d) => UO.pruefeFach(d, { fach: id }), f ? 'Fach gespeichert' : 'Fach angelegt');
+      } });
+    name.focus();
+  }
+
+  const klJahre = () => { const h = UO.schuljahrVon(HEUTE()); return [...new Set([h, UO.naechstesSchuljahr(h), ...Object.values(S.lerngruppen).flatMap((x) => Object.values(x).map((d) => d.schuljahr))])].filter((x) => /^\d{4}-\d{2}$/.test(x || '')).sort(); };
+  // o: { f, id } ändert, { f, von } übernimmt eine Gruppe ins nächste Schuljahr, { f, jahr } legt neu an.
+  function gruppeDialog(o) {
+    o = o || {};
+    const faecher = Object.keys(S.faecher).sort();
+    if (!faecher.length) { fachDialog(null, () => setTimeout(() => gruppeDialog(o), 200)); return; }
+    const alt = o.id ? (S.lerngruppen[o.f] || {})[o.id] : null, quelle = o.von ? (S.lerngruppen[o.f] || {})[o.von] : null;
+    const vor = alt || (quelle ? UO.gruppeWeiter(quelle, o.von, false) : { schuljahr: o.jahr || UO.schuljahrVon(HEUTE()) });
+    const fach = el('select', { id: 'kg-fach', disabled: !!(alt || quelle) }, faecher.map((f) => el('option', { value: f, selected: f === o.f }, S.faecher[f].name || f)));
+    const name = el('input', { id: 'kg-name', type: 'text', autocomplete: 'off', value: vor.name || '' });
+    const jg = el('input', { id: 'kg-jg', type: 'text', inputmode: 'numeric', autocomplete: 'off', value: vor.jahrgang === undefined ? '' : String(vor.jahrgang) });
+    const jahr = el('select', { id: 'kg-jahr', disabled: !!(alt || quelle) }, [...new Set([...klJahre(), vor.schuljahr])].sort().map((j) => el('option', { value: j, selected: j === vor.schuljahr }, j.replace('-', '/'))));
+    const plan = el('input', { id: 'kg-plan', type: 'checkbox' });
+    let neueId = null;
+    klDialog({ id: 'gruppe-dialog', titel: alt ? 'Klasse ändern' : quelle ? 'Ins nächste Schuljahr' : 'Neue Klasse', ok: alt ? 'Speichern' : 'Klasse anlegen',
+      text: quelle ? 'Es entsteht eine neue Klasse für ' + vor.schuljahr.replace('-', '/') + '. Die bisherige bleibt mit Reihen, Terminen und Logbuch, wie sie ist. Reihen, die weiterlaufen, startest du mit der neuen Klasse neu.' : 'Name der Klasse oder des Kurses, zum Beispiel "Klasse 7a" oder "Leistungskurs Englisch 11". Keine Schülernamen.',
+      felder: [el('label', {}, 'Fach', fach), el('label', {}, 'Name', name), el('div', { class: 'zeile kl-zwei' }, el('label', {}, 'Jahrgang', jg), el('label', {}, 'Schuljahr', jahr)),
+        quelle && UO.hatRaster(quelle) ? el('label', { class: 'td-haken' }, plan, el('span', {}, 'Stundenplan übernehmen, ich ändere ihn danach')) : null],
+      speichern: async () => {
+        const n = name.value.trim(), j = jg.value.trim(), f = fach.value;
+        if (!n) { name.focus(); return 'Bitte einen Namen eingeben.'; }
+        if (!j) { jg.focus(); return 'Bitte den Jahrgang eingeben, zum Beispiel 7.'; }
+        if (Object.entries(S.lerngruppen[f] || {}).some(([id, d]) => id !== o.id && d.schuljahr === jahr.value && String(d.name || '').trim().toLowerCase() === n.toLowerCase())) return 'Diese Klasse gibt es in dem Schuljahr schon.';
+        const id = o.id || UO.reiheId(n.slice(0, 32) + '-' + jahr.value, new Set(Object.keys(S.lerngruppen[f] || {})));
+        const werte = { name: n, jahrgang: /^\d+$/.test(j) ? Number(j) : j };
+        const fehler = await klSchreiben(lgPfad(f, id), (a) => {
+          if (o.id) return a ? Object.assign(a, werte) : { abbruch: 'Die Klasse steht nicht mehr in der Datenbank.' };
+          if (a) return { abbruch: 'Die Kennung "' + id + '" ist schon vergeben. Bitte den Namen leicht ändern.' };
+          return Object.assign(quelle ? UO.gruppeWeiter(quelle, o.von, plan.checked) : { schemaVersion: 2, unsicher: [] }, werte, { schuljahr: jahr.value });
+        }, (d) => UO.pruefeLerngruppe(d, { fach: f }), alt ? 'Klasse gespeichert' : 'Klasse angelegt');
+        if (!fehler && !o.id) { neueId = id; klJahr = jahr.value; }
+        return fehler;
+      },
+      // Neue Klasse: der Stundenplan ist der nächste Schritt.
+      danach: () => { if (neueId && !(quelle && plan.checked)) { const f = fach.value; klWarte(() => (S.lerngruppen[f] || {})[neueId], () => planDialog(f, neueId, null)); } },
+      weg: alt && klFrei(o.f, o.id) ? { id: 'kg-weg', text: 'Klasse entfernen', sicher: 'Wirklich entfernen', tun: async () => {
+        if (!klFrei(o.f, o.id)) return 'An der Klasse hängt inzwischen etwas. Sie bleibt.';
+        let fehler = null;
+        schreibKette = schreibKette.then(async () => { try { await db.doc(lgPfad(o.f, o.id)).delete(); status('Klasse entfernt'); } catch (e) { fehler = 'Entfernen fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'; } });
+        await schreibKette; return fehler;
+      } } : null });
+    (vor.name ? jg : name).focus();
+  }
+  // Entfernen geht nur, solange nichts an der Klasse hängt.
+  const klFrei = (f, id) => ![S.laeufe[f], S.termine[f]].some((x) => Object.values(x || {}).some((d) => d.lerngruppeId === id)) && !(S.entscheidungen[f] || {})[id];
+  function klWarte(da, dann, n) { if (da()) dann(); else if ((n || 0) < 40) setTimeout(() => klWarte(da, dann, (n || 0) + 1), 50); }
+
+  // Der Stundenplan einer Klasse zum Antippen. ab: undefined = neuer Plan ab einem Datum, null = der erste Plan, sonst der Plan ab diesem Tag.
+  function planDialog(f, id, ab) {
+    const lg = (S.lerngruppen[f] || {})[id]; if (!lg) return;
+    const neu = ab === undefined, j0 = Number(lg.schuljahr.slice(0, 4)), heute = HEUTE();
+    const naechsterMontag = UO.plusTage(UO.wocheVon(heute)[0], UO.wocheVon(heute)[0] > heute ? 0 : 7);
+    const start = UO.schuljahrVon(naechsterMontag) === lg.schuljahr ? naechsterMontag : j0 + '-08-01';
+    const datum = neu ? el('input', { type: 'date', id: 'kp-ab', value: start, min: j0 + '-08-01', max: (j0 + 1) + '-07-31' }) : null;
+    const tag = () => (neu ? datum.value || start : ab || j0 + '-08-01');
+    const basis = UO.planAm(lg, neu ? start : ab || '0000-00-00');
+    const zellen = new Map(), lose = [];
+    basis.raster.forEach((e) => {
+      if (!Number.isInteger(e.stunde)) { lose.push(e); return; }
+      const k = e.wochentag + e.stunde, da = zellen.get(k);
+      // Steht dieselbe Stunde als A und als B im Plan, ist es jede Woche.
+      zellen.set(k, da ? Object.assign({}, da, { turnus: 'jede' }) : Object.assign({}, e));
+    });
+    let zeilen = Math.max(8, ...[...zellen.values()].map((e) => e.stunde));
+    const WT = { Mo: 'Montag', Di: 'Dienstag', Mi: 'Mittwoch', Do: 'Donnerstag', Fr: 'Freitag' };
+    const minuten = new Map();
+    // Andere Klassen am selben Tag und in derselben Stunde: nur ein Hinweis, manche Stunden sind wirklich gekoppelt.
+    const belegt = (wt, st, turnus) => Object.entries(S.lerngruppen).flatMap(([ff, x]) => Object.entries(x).filter(([gid, g]) => (ff !== f || gid !== id) && g.schuljahr === lg.schuljahr).flatMap(([, g]) => {
+      const p = UO.planAm(g, tag());
+      return p.raster.some((e) => e.wochentag === wt && e.stunde === st && !(['A', 'B'].includes(e.turnus) && ['A', 'B'].includes(turnus) && e.turnus !== turnus)) ? [UO.kursName(g) || 'andere Klasse'] : [];
+    }));
+    const gitter = el('div', { class: 'kl-gitter-rahmen' }), info = el('p', { class: 'klein', id: 'kp-info', role: 'status' }), ankerBox = el('div', { id: 'kp-anker-box' });
+    const fremderAnker = () => Object.values(S.lerngruppen).flatMap((x) => Object.values(x)).filter((g) => g !== lg && g.schuljahr === lg.schuljahr).map((g) => UO.planAm(g, tag()).anker).find((x) => /^\d{4}-\d{2}-\d{2}$/.test(x || ''));
+    let anker = basis.anker || null;
+    const zeigeInfo = () => {
+      const l = [...zellen.values()], doppelt = l.flatMap((e) => belegt(e.wochentag, e.stunde, e.turnus).map((g) => e.wochentag + ' ' + e.stunde + '. Stunde: ' + g));
+      info.textContent = (l.length + lose.length ? UO.rasterText(l.concat(lose)).join(', ') + '. ' : 'Noch keine Stunde gewählt. ') + (doppelt.length ? 'Schon belegt: ' + doppelt.join(', ') + '. Speichern geht trotzdem.' : '');
+      const turnus = l.concat(lose).some((e) => e.turnus === 'A' || e.turnus === 'B');
+      if (!turnus) { ankerBox.replaceChildren(); return; }
+      if (!anker) anker = fremderAnker() || null;
+      const woche = neu || !ab ? (UO.schuljahrVon(heute) === lg.schuljahr && tag() <= heute ? heute : tag()) : tag(), montag = UO.wocheVon(woche)[0], typ = UO.wochenTyp(montag, anker);
+      ankerBox.replaceChildren(el('label', {}, 'Die Woche ab Montag, ' + UO.datumDe(montag) + ', ist eine', el('select', { id: 'kp-anker', onchange: (e) => { anker = e.target.value ? UO.ankerAus(montag, e.target.value) : null; } },
+        [['', 'bitte wählen'], ['A', 'A-Woche'], ['B', 'B-Woche']].map(([v, t]) => el('option', { value: v, selected: (typ || '') === v }, t)))));
+    };
+    const tippe = (wt, st) => {
+      const k = wt + st, e = zellen.get(k), folge = { jede: 'A', A: 'B' }, t = e && (e.turnus || 'jede');
+      if (!e) zellen.set(k, Object.assign({ wochentag: wt, stunde: st }, minuten.has(st) ? { minuten: minuten.get(st) } : zeilenMinuten(st) ? { minuten: zeilenMinuten(st) } : {}));
+      else if (folge[t]) zellen.set(k, Object.assign({}, e, { turnus: folge[t] })); else zellen.delete(k);
+      zeichne(k); zeigeInfo();
+    };
+    const zeilenMinuten = (st) => { const m = [...new Set([...zellen.values()].filter((e) => e.stunde === st && e.minuten).map((e) => e.minuten))]; return m.length === 1 ? m[0] : null; };
+    function zeichne(fokus) {
+      const tage = UO.WOCHENTAGE;
+      gitter.replaceChildren(el('table', { class: 'kl-gitter' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Stunde'), tage.map((t) => el('th', { scope: 'col' }, t)), el('th', { scope: 'col' }, 'min'))),
+        el('tbody', {}, Array.from({ length: zeilen }, (_, i) => i + 1).map((st) => el('tr', {}, el('th', { scope: 'row' }, st + '.'), tage.map((wt) => {
+          const e = zellen.get(wt + st), t = e ? e.turnus || 'jede' : null, fremd = belegt(wt, st, t || 'jede');
+          return el('td', {}, el('button', { type: 'button', id: 'kp-' + wt + st, class: 'kl-zelle' + (t ? ' an' : fremd.length ? ' fremd' : ''), 'aria-label': WT[wt] + ', ' + st + '. Stunde: ' + (t ? (t === 'jede' ? 'jede Woche' : 'nur ' + t + '-Woche') : 'frei') + (fremd.length ? ', schon ' + fremd.join(', ') : ''), onclick: () => tippe(wt, st) }, t ? (t === 'jede' ? '✓' : t) : fremd.length ? '•' : ''));
+        }), el('td', {}, el('input', { type: 'number', min: 5, max: 200, id: 'kp-min-' + st, 'aria-label': 'Minuten der ' + st + '. Stunde', value: zeilenMinuten(st) || minuten.get(st) || (new Set([...zellen.values()].filter((e) => e.stunde === st).map((e) => e.minuten)).size > 1 ? '' : UO.schulstunde(st)),
+          onchange: (ev) => { const m = Number(ev.target.value); if (!(m > 0)) return; minuten.set(st, m); zellen.forEach((e, k) => { if (e.stunde === st) zellen.set(k, Object.assign({}, e, { minuten: m })); }); } })))))));
+      if (fokus) { const n = document.getElementById('kp-' + fokus); if (n) n.focus({ preventScroll: true }); }
+      if (zeilen < 12) gitter.append(el('button', { type: 'button', class: 'link', id: 'kp-mehr', onclick: () => { zeilen += 1; zeichne(); } }, (zeilen + 1) + '. Stunde zeigen'));
+      if (lose.length) gitter.append(el('p', { class: 'klein' }, 'Ohne Stundennummer im Plan: ' + UO.rasterText(lose).join(', ') + '. ', el('button', { type: 'button', class: 'link', id: 'kp-lose', onclick: () => { lose.length = 0; zeichne(); zeigeInfo(); } }, 'Herausnehmen')));
+    }
+    zeichne(); zeigeInfo();
+    if (datum) datum.addEventListener('change', () => { zeichne(); zeigeInfo(); });
+    const raster = () => [...zellen.values(), ...lose].map((e) => { const x = Object.assign({}, e); if (x.turnus === 'jede') delete x.turnus; return x; });
+    klDialog({ id: 'plan-dialog', breit: true, titel: neu ? 'Neuer Stundenplan' : 'Stundenplan', ok: 'Speichern',
+      text: (UO.kursName(lg) || id) + '. Tippen schaltet um: jede Woche (✓), nur A-Woche, nur B-Woche, frei. ' + (Object.values(S.lerngruppen).reduce((n, x) => n + Object.keys(x).length, 0) > 1 ? 'Ein Punkt heißt: da hast du schon eine andere Klasse.' : ''),
+      felder: [neu ? el('label', {}, 'Gilt ab', datum) : ab ? el('p', {}, 'Gilt ab ' + UO.datumDe(ab) + '.') : UO.hatRaster(lg) ? el('p', { class: 'hinweis warn' }, 'Du korrigierst den Plan vom Anfang des Schuljahrs. Das ändert auch vergangene Wochen. Hat sich der Plan geändert, nimm "Neuer Stundenplan".') : null,
+        gitter, ankerBox, info, el('p', { class: 'klein' }, 'Minuten je Schulstunde. Vorgabe: 45 in der 1. und 2. Stunde, danach 40.')],
+      speichern: async () => {
+        const r = raster(), a = neu ? datum.value : ab;
+        if (neu && !/^\d{4}-\d{2}-\d{2}$/.test(a)) return 'Bitte ein Datum wählen.';
+        if (neu && UO.schuljahrVon(a) !== lg.schuljahr) return 'Das Datum liegt nicht im Schuljahr ' + lg.schuljahr.replace('-', '/') + '.';
+        if (r.some((e) => e.turnus === 'A' || e.turnus === 'B') && !anker) return 'Bitte noch sagen, ob es eine A- oder B-Woche ist.';
+        if (!neu && !ab && !r.length) return 'Bitte mindestens eine Stunde antippen.';
+        return klSchreiben(lgPfad(f, id), (alt) => {
+          if (!alt) return { abbruch: 'Die Klasse steht nicht mehr in der Datenbank.' };
+          if (neu && UO.stundenplaene(alt).some((x) => x.ab === a)) return { abbruch: 'Ab ' + UO.datumDe(a) + ' gibt es schon einen Plan. Öffne ihn über "Korrigieren".' };
+          return UO.planSetzen(alt, a || null, r, anker);
+        }, (d) => UO.pruefeLerngruppe(d, { fach: f }), 'Stundenplan gespeichert');
+      },
+      weg: ab ? { id: 'kp-weg', text: 'Diesen Plan entfernen', sicher: 'Wirklich entfernen', tun: () => klSchreiben(lgPfad(f, id), (alt) => alt ? UO.planSetzen(alt, ab, null) : { abbruch: 'Die Klasse steht nicht mehr in der Datenbank.' }, (d) => UO.pruefeLerngruppe(d, { fach: f }), 'Stundenplan entfernt') } : null });
+  }
+
+  // Drei Schritte zur ersten Stunde, solange es keine Klasse oder keine Reihe gibt.
+  function ersteSchritte() {
+    const jahr = UO.schuljahrVon(HEUTE()), faecher = Object.keys(S.faecher), gruppen = Object.entries(S.lerngruppen).flatMap(([f, x]) => Object.entries(x).filter(([, d]) => d.schuljahr === jahr).map(([id, d]) => ({ f, id, d }))), reihen = alleReihen();
+    const alte = Object.values(S.lerngruppen).some((x) => Object.values(x).some((d) => d.schuljahr < jahr));
+    if (faecher.length && gruppen.length && reihen.length) return null;
+    const schritt = (nr, fertig, dran, titel, text, knopf) => el('li', { class: fertig ? 'fertig' : dran ? 'dran' : '' }, el('span', { class: 'nr', 'aria-hidden': 'true' }, fertig ? '✓' : String(nr)), el('div', {}, el('h3', {}, titel), el('p', {}, text), dran ? knopf : null));
+    const f0 = faecher.length > 0, g0 = gruppen.length > 0, r0 = reihen.length > 0;
+    return el('section', { class: 'kl-start', 'aria-labelledby': 'kl-start-h' }, el('h2', { id: 'kl-start-h' }, alte ? 'Neues Schuljahr ' + jahr.replace('-', '/') : 'In drei Schritten zur ersten Stunde'), el('ol', {},
+      schritt(1, f0, !f0, 'Fach', f0 ? faecher.map((f) => S.faecher[f].name || f).join(', ') : 'Name, Farbe und Sprache.', el('button', { type: 'button', class: 'knopf', id: 'start-fach', onclick: () => fachDialog(null) }, 'Fach anlegen')),
+      schritt(2, g0, f0 && !g0, 'Klasse mit Stundenplan', g0 ? gruppen.map((g) => UO.kursName(g.d) || g.id).join(', ') : alte ? 'Übernimm deine Klassen aus dem letzten Schuljahr oder leg neue an.' : 'Danach kennt die App deine Unterrichtstage.',
+        el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf', id: 'start-klasse', onclick: () => gruppeDialog({}) }, 'Klasse anlegen'), alte ? el('button', { type: 'button', class: 'knopf hell', id: 'start-alte', onclick: () => { klJahr = Object.values(S.lerngruppen).flatMap((x) => Object.values(x).map((d) => d.schuljahr)).filter((x) => x < jahr).sort().pop(); location.hash = 'klassen'; } }, 'Klassen übernehmen') : null)),
+      schritt(3, r0, g0 && !r0, 'Reihe mit der ersten Stunde', r0 ? 'Unter Planen findest du deine Reihen.' : 'Danach legst du unter Planen die Stunden an.', el('button', { type: 'button', class: 'knopf', id: 'start-reihe', onclick: () => neueReiheDialog((f, id) => edOeffnen(f, id), gruppen[0]) }, 'Reihe anlegen'))));
+  }
+
+  // Alles, was mit einer Klasse lief: Reihen mit Zeitraum, darunter das Logbuch. Auch für vergangene Schuljahre.
+  function klVerlauf(g) {
+    const l = Object.entries(S.laeufe[g.f] || {}).filter(([, d]) => d.lerngruppeId === g.id).sort((a, b) => String(a[1].start || '9').localeCompare(String(b[1].start || '9')));
+    if (!l.length) return null;
+    const STAND = { laufend: 'läuft', geplant: 'geplant', abgeschlossen: 'abgeschlossen', abgebrochen: 'abgebrochen' };
+    return el('details', { class: 'erledigt', id: 'kl-verlauf-' + g.f + '-' + g.id }, el('summary', {}, 'Reihen und Logbuch (' + l.length + ')'), l.map(([lid, d]) => {
+      const reihe = (S.reihen[g.f] || {})[d.reiheId], log = Object.entries((S.logbuch[g.f] || {})[lid] || {}).sort(), st = S.stunden[g.f + '/' + d.reiheId] || {};
+      return el('div', { class: 'kl-lauf' }, el('button', { type: 'button', class: 'link', id: 'kl-lauf-' + g.f + '-' + lid, disabled: !reihe, onclick: () => { sel = { fach: g.f, reihe: d.reiheId }; vorschauPos = 0; location.hash = 'reihen'; } }, reihe ? reihe.titel || d.reiheId : d.reiheId),
+        el('span', { class: 'klein' }, ' ' + (STAND[d.status] || d.status) + (d.start ? ', seit ' + UO.datumDe(d.start) : '') + (d.ende ? ', bis ' + UO.datumDe(d.ende) : '')),
+        log.length ? el('ul', {}, log.map(([t, x]) => el('li', {}, UO.datumDe(t) + ': ' + (x.ausgefallen ? 'ausgefallen' : (st[x.stundeId] || {}).titel || x.stundeId || 'ohne Stunde') + (x.notiz ? ' (' + x.notiz + ')' : '')))) : null);
+    }));
+  }
+
+  function ansichtKlassen() {
+    if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
+    const heute = HEUTE(), aktuell = UO.schuljahrVon(heute), jahre = klJahre();
+    if (!klJahr || !jahre.includes(klJahr)) klJahr = aktuell;
+    const j0 = Number(klJahr.slice(0, 4)), grenze = [j0 + '-08-01', (j0 + 1) + '-07-31'];
+    if (!klDatum || UO.schuljahrVon(klDatum) !== klJahr) klDatum = klJahr === aktuell ? heute : klJahr < aktuell ? grenze[1] : grenze[0];
+    const gruppen = Object.keys(S.lerngruppen).sort().flatMap((f) => Object.entries(S.lerngruppen[f]).filter(([, d]) => d.schuljahr === klJahr).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => ({ f, id, d })));
+    const wurzel = el('div', { class: 'kl' });
+    wurzel.append(el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Klassen und Stundenplan'), el('span', { class: 'klein' }, 'Schuljahr ' + klJahr.replace('-', '/'))),
+      el('div', { class: 'd-steuer' }, el('select', { id: 'kl-jahr', 'aria-label': 'Schuljahr wählen', onchange: (e) => { klJahr = e.target.value; klDatum = null; render(); } }, jahre.map((j) => el('option', { value: j, selected: j === klJahr }, j.replace('-', '/')))),
+        el('button', { type: 'button', class: 'knopf', id: 'kl-neu', onclick: () => gruppeDialog({ jahr: klJahr }) }, '+ Klasse'))));
+    // Mein Stundenplan: alle Klassen in einer Woche, zu einem wählbaren Tag.
+    const plaene = gruppen.map((g) => ({ g, p: UO.planAm(g.d, klDatum) })), eintraege = plaene.flatMap(({ g, p }) => p.raster.map((e) => ({ g, e })));
+    if (gruppen.some((g) => UO.hatRaster(g.d))) {
+      const max = Math.max(0, ...eintraege.map((x) => x.e.stunde || 0)), turnus = eintraege.some((x) => ['A', 'B'].includes(x.e.turnus)), typ = turnus ? UO.wochenTyp(klDatum, (plaene.find((x) => x.p.anker) || { p: {} }).p.anker) : null;
+      const zelle = (wt, st) => eintraege.filter((x) => x.e.wochentag === wt && (x.e.stunde || 0) === st).map(({ g, e }) => el('span', { class: 'kl-std', style: fachStil(g.f), title: g.d.name || g.id }, (UO.kursName(g.d) || g.id).replace(/^Leistungskurs /, 'LK ').replace(/^Grundkurs /, 'GK '), ['A', 'B'].includes(e.turnus) ? el('small', {}, e.turnus + '-Woche') : null));
+      const zeilen = Array.from({ length: max }, (_, i) => i + 1).concat(eintraege.some((x) => !x.e.stunde) ? [0] : []);
+      wurzel.append(el('section', { class: 'kl-woche', 'aria-labelledby': 'kl-woche-h' }, el('div', { class: 'zeile' }, el('h3', { id: 'kl-woche-h' }, 'Mein Stundenplan'),
+        el('label', { class: 'klein' }, 'am ', el('input', { type: 'date', id: 'kl-datum', value: klDatum, min: grenze[0], max: grenze[1], onchange: (e) => { if (e.target.value) { klDatum = e.target.value; render(); } } })), typ ? el('span', { class: 'klein' }, typ + '-Woche') : null),
+        zeilen.length ? el('div', { class: 'tab-rahmen' }, el('table', { class: 'kl-wt' }, el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, el('span', { class: 'kl-lang' }, 'Stunde')), UO.WOCHENTAGE.map((t) => el('th', { scope: 'col' }, t)))),
+          el('tbody', {}, zeilen.map((st) => el('tr', {}, el('th', { scope: 'row' }, st ? st + '.' : 'offen'), UO.WOCHENTAGE.map((wt) => el('td', {}, zelle(wt, st)))))))) : el('p', { class: 'klein' }, 'An diesem Tag gilt noch kein Stundenplan.')));
+    }
+    if (!gruppen.length) wurzel.append(el('div', { class: 'leer' }, 'Für ' + klJahr.replace('-', '/') + ' gibt es noch keine Klasse. Leg eine neue an, oder wähle oben das letzte Schuljahr und übernimm eine.'));
+    wurzel.append(el('div', { class: 'un-gruppen kl-gruppen' }, gruppen.map((g) => {
+      const l = UO.planListe(g.d), k = g.f + '-' + g.id, weiter = Object.values(S.lerngruppen[g.f] || {}).some((x) => x.vorgaenger === g.id);
+      return el('article', { class: 'un-gruppe', style: fachStil(g.f), 'aria-label': g.d.name || g.id }, el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, g.d.name || g.id)),
+        el('div', { class: 'un-gruppe-info' }, el('p', { class: 'klein' }, 'Jahrgang ' + g.d.jahrgang),
+          l.length ? el('ul', { class: 'kl-plaene' }, l.map((x) => el('li', {}, l.length > 1 || x.ab ? el('b', {}, x.ab ? 'Ab ' + UO.datumDe(x.ab) + (x.bis ? ' bis ' + UO.datumDe(x.bis) : '') : 'Bis ' + UO.datumDe(x.bis)) : null, el('span', {}, UO.rasterText(x.raster).join(', ') || 'kein Unterricht'),
+            el('button', { type: 'button', class: 'link', id: 'kl-korr-' + k + (x.ab ? '-' + x.ab : ''), 'aria-label': 'Stundenplan ' + (x.ab ? 'ab ' + UO.datumDe(x.ab) + ' ' : '') + 'korrigieren', onclick: () => planDialog(g.f, g.id, x.ab) }, 'Korrigieren')))) : el('p', {}, 'Noch kein Stundenplan.'),
+          UO.ankerFehlt(g.d) ? el('p', { class: 'hinweis err' }, 'Es fehlt, welche Woche die A-Woche ist. Öffne "Korrigieren".') : null,
+          klVerlauf(g),
+          el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (l.length ? ' hell' : ''), id: 'kl-plan-' + k, onclick: () => planDialog(g.f, g.id, l.length ? undefined : null) }, l.length ? 'Neuer Stundenplan ab ...' : 'Stundenplan eintragen'),
+            el('button', { type: 'button', class: 'knopf hell', id: 'kl-aendern-' + k, onclick: () => gruppeDialog({ f: g.f, id: g.id }) }, 'Name ändern'),
+            weiter ? el('span', { class: 'klein' }, 'Ins nächste Schuljahr übernommen') : el('button', { type: 'button', class: 'knopf hell', id: 'kl-weiter-' + k, onclick: () => gruppeDialog({ f: g.f, von: g.id }) }, 'Ins nächste Schuljahr'))));
+    })));
+    wurzel.append(el('section', { class: 'kl-faecher', 'aria-labelledby': 'kl-faecher-h' }, el('h3', { id: 'kl-faecher-h' }, 'Fächer'), el('div', { class: 'zeile' },
+      Object.keys(S.faecher).sort().map((f) => el('button', { type: 'button', class: 'kl-fach', id: 'kl-fach-' + f, style: fachStil(f), 'aria-label': (S.faecher[f].name || f) + ' ändern', onclick: () => fachDialog(f) }, S.faecher[f].name || f)),
+      el('button', { type: 'button', class: 'knopf hell', id: 'kl-fach-neu', onclick: () => fachDialog(null) }, '+ Fach'))));
     return wurzel;
   }
 
@@ -4258,7 +4560,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const box = el('section', { class: 'lg', 'aria-labelledby': 'lg-titel' });
     box.append(el('h3', { id: 'lg-titel' }, 'Was der Kalender für meine Gruppe bedeutet'));
     const liste = lerngruppenListe();
-    if (!liste.length) { box.append(el('div', { class: 'hinweis warn' }, 'Für dieses Schuljahr gibt es noch keine Lerngruppe in der Datenbank.')); return box; }
+    if (!liste.length) { box.append(el('div', { class: 'hinweis warn' }, 'Für dieses Schuljahr gibt es noch keine Klasse. ', el('a', { href: '#klassen' }, 'Klassen und Stundenplan öffnen'))); return box; }
     const akt = liste.find((x) => x.f + '|' + x.id === kalLG) || liste[0];
     kalLG = akt.f + '|' + akt.id;
     const lg = akt.d;
@@ -4267,12 +4569,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         liste.map((x) => el('option', { value: x.f + '|' + x.id, selected: x === akt }, ((S.faecher[x.f] || {}).name || x.f) + ': ' + (x.d.name || x.id)))),
       el('select', { id: 'zeitwahl', 'aria-label': 'Zeitraum', onchange: (e) => { kalZeitraum = e.target.value; render(); } },
         [['heute', 'ab heute'], ['jahr', 'ganzes Schuljahr']].map(([v, t]) => el('option', { value: v, selected: v === kalZeitraum }, t)))));
-    if (!Array.isArray(lg.wochenraster) || !lg.wochenraster.length) {
-      box.append(el('div', { class: 'hinweis warn' }, 'Für diese Gruppe fehlt das Wochenraster. Ohne es lässt sich nicht sagen, welche Termine auf einen Unterrichtstag fallen. Das Fachprojekt schreibt es ins Dokument der Lerngruppe.'));
+    if (!UO.hatRaster(lg)) {
+      box.append(el('div', { class: 'hinweis warn' }, 'Für diese Klasse fehlt der Stundenplan. Ohne ihn lässt sich nicht sagen, welche Termine auf einen Unterrichtstag fallen. ', el('a', { href: '#klassen' }, 'Stundenplan eintragen')));
       return box;
     }
-    if (lg.wochenraster.some((e) => e.turnus === 'A' || e.turnus === 'B') && !/^\d{4}-\d{2}-\d{2}$/.test(lg.turnusAnker || '')) {
-      box.append(el('div', { class: 'hinweis err' }, 'Das Raster hat einen Zweiwochenrhythmus, aber keinen turnusAnker. Die Montage fehlen in der Rechnung.'));
+    if (UO.ankerFehlt(lg)) {
+      box.append(el('div', { class: 'hinweis err' }, 'Im Stundenplan gibt es A- und B-Wochen, aber es fehlt, welche Woche die A-Woche ist. Diese Stunden fehlen in der Rechnung. ', el('a', { href: '#klassen' }, 'Stundenplan öffnen')));
     }
     const heute = new Date().toISOString().slice(0, 10);
     const j0 = Number(kalJahr.slice(0, 4));

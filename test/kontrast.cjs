@@ -17,6 +17,8 @@ faelle.push(['editor-mehr-zu','editor','.ed-phase-mehr > summary|#ed-stunde-mehr
 // Paket 15: Termine, Termin bearbeiten, Stundendialog mit Planung (KTERMINE: Lerngruppe als fach-id, KTERMIN: Termin-ID)
 // Paket 29: Stunden anlegen, kopieren, archivieren. KLEER: Kennung einer Reihe ohne Stunden, zum Beispiel englisch-the-kite-runner
 faelle.push(['editor-stunde-neu','editor','#ed-stunde-neu|#ed-neu-ok'],['editor-stunden-neu','editor','#ed-stunden-neu'],['editor-archiviert','editor','#ed-stunde-archiv|=~Warten|#ed-starchiv > summary']);
+// Paket 30: Klassen und Stundenplan. KKLASSE: Lerngruppe als fach-id
+faelle.push(['klassen','klassen','']);if(process.env.KKLASSE)faelle.push(['klassen-plan','klassen','#kl-plan-'+process.env.KKLASSE],['klassen-aendern','klassen','#kl-aendern-'+process.env.KKLASSE],['klassen-weiter','klassen','#kl-weiter-'+process.env.KKLASSE],['klassen-verlauf','klassen','#kl-verlauf-'+process.env.KKLASSE+' > summary'],['klassen-fach','klassen','#kl-fach-neu']);
 if(process.env.KLEER)faelle.push(['editor-leere-reihe','katalog','#kat-'+process.env.KLEER]);
 if(process.env.KTERMINE){faelle.push(['termine','heute','#termine-'+process.env.KTERMINE]);faelle.push(['termin','heute','#termine-'+process.env.KTERMINE+'|#tl-'+process.env.KTERMIN]);faelle.push(['dialog-planung','heute',(process.env.DIALOG||'button.std.haupt')+'|#pl-historie > summary|#pl-position > summary']);faelle.push(['editor-planung','editor','#ed-planung > summary']);faelle.push(['unterricht-planung','unterricht',(process.env.KUNT||'#un-start-test-g1').split('|')[0]]);}
 // Paket 5b: mit KFOLIEN=1 auch die festen Folien (die Stunde im Editor braucht in Phase p1 die Folien f1 bis f9, siehe handoff.md, Paket 5c).

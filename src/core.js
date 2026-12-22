@@ -73,28 +73,44 @@
     return m.liste;
   }
 
+  function pruefeRaster(r, pfad, anker, ankerPfad, m) {
+    if (!isA(r)) { m.f(pfad, 'muss eine Liste sein'); return; }
+    let ab = false;
+    r.forEach((e, i) => {
+      const p = pfad + '[' + i + ']';
+      if (!isO(e) || !WOCHENTAGE.includes(e.wochentag)) m.f(p + '.wochentag', 'muss Mo, Di, Mi, Do oder Fr sein');
+      if (isO(e) && e.stunde !== undefined && (!Number.isInteger(e.stunde) || e.stunde < 1 || e.stunde > 12)) m.f(p + '.stunde', 'muss ganze Zahl von 1 bis 12 sein');
+      else if (isO(e) && e.stunde === undefined) m.w(p + '.stunde', 'Stundennummer fehlt (nur Wochentag bekannt)');
+      if (isO(e) && e.minuten !== undefined && (!isN(e.minuten) || e.minuten <= 0)) m.f(p + '.minuten', 'muss positive Zahl sein (Dauer des Blocks, zum Beispiel 80)');
+      if (isO(e) && e.turnus !== undefined) {
+        if (!['jede', 'A', 'B'].includes(e.turnus)) m.f(p + '.turnus', 'muss jede, A oder B sein');
+        else if (e.turnus !== 'jede') ab = true;
+      }
+    });
+    if (ab && !isDatum(anker)) m.f(ankerPfad, 'fehlt: Montag einer A-Woche als YYYY-MM-DD, nötig bei turnus A oder B');
+  }
+
   function pruefeLerngruppe(d, ctx) {
     const m = Meldungen();
     if (!grund(d, m, ctx)) return m.liste;
     if (!isS(d.name)) m.f('name', 'fehlt');
     if (!isS(String(d.jahrgang === undefined ? '' : d.jahrgang))) m.f('jahrgang', 'fehlt');
     if (!SCHULJAHR_RE.test(d.schuljahr || '')) m.f('schuljahr', 'fehlt oder hat nicht die Form 2026-27 (eine Lerngruppe gilt für ein Schuljahr)');
-    if (d.wochenraster === undefined) m.w('wochenraster', 'fehlt noch (kommt aus dem Fachprojekt)');
-    else if (!isA(d.wochenraster)) m.f('wochenraster', 'muss eine Liste sein');
-    else {
-      let ab = false;
-      d.wochenraster.forEach((e, i) => {
-        const p = 'wochenraster[' + i + ']';
-        if (!isO(e) || !WOCHENTAGE.includes(e.wochentag)) m.f(p + '.wochentag', 'muss Mo, Di, Mi, Do oder Fr sein');
-        if (isO(e) && e.stunde !== undefined && (!Number.isInteger(e.stunde) || e.stunde < 1 || e.stunde > 12)) m.f(p + '.stunde', 'muss ganze Zahl von 1 bis 12 sein');
-        else if (isO(e) && e.stunde === undefined) m.w(p + '.stunde', 'Stundennummer fehlt (nur Wochentag bekannt)');
-        if (isO(e) && e.minuten !== undefined && (!isN(e.minuten) || e.minuten <= 0)) m.f(p + '.minuten', 'muss positive Zahl sein (Dauer des Blocks, zum Beispiel 80)');
-        if (isO(e) && e.turnus !== undefined) {
-          if (!['jede', 'A', 'B'].includes(e.turnus)) m.f(p + '.turnus', 'muss jede, A oder B sein');
-          else if (e.turnus !== 'jede') ab = true;
-        }
-      });
-      if (ab && !isDatum(d.turnusAnker)) m.f('turnusAnker', 'fehlt: Montag einer A-Woche als YYYY-MM-DD, nötig bei turnus A oder B');
+    if (d.wochenraster === undefined && !stundenplaene(d).length) m.w('wochenraster', 'fehlt noch (unter "Klassen und Stundenplan" eintragen)');
+    else if (d.wochenraster !== undefined) pruefeRaster(d.wochenraster, 'wochenraster', d.turnusAnker, 'turnusAnker', m);
+    if (d.stundenplaene !== undefined) {
+      if (!isA(d.stundenplaene)) m.f('stundenplaene', 'muss eine Liste sein');
+      else {
+        const abs = new Set();
+        d.stundenplaene.forEach((x, i) => {
+          const p = 'stundenplaene[' + i + ']';
+          if (!isO(x) || !isDatum(x.ab)) { m.f(p + '.ab', 'fehlt oder ist kein Datum (YYYY-MM-DD)'); return; }
+          if (abs.has(x.ab)) m.f(p + '.ab', 'zwei Stundenpläne gelten ab ' + x.ab);
+          abs.add(x.ab);
+          if (SCHULJAHR_RE.test(d.schuljahr || '') && schuljahrVon(x.ab) !== d.schuljahr) m.w(p + '.ab', 'liegt nicht im Schuljahr der Gruppe');
+          pruefeRaster(x.wochenraster, p + '.wochenraster', x.turnusAnker || d.turnusAnker, p + '.turnusAnker', m);
+        });
+      }
     }
     ['kleineNotenSoll', 'grosseNotenSoll'].forEach((k) => { if (d[k] !== undefined && (!Number.isInteger(d[k]) || d[k] < 0)) m.f(k, 'muss eine ganze Zahl ab 0 sein'); });
     unsicher(d.unsicher, 'unsicher', m);
@@ -536,22 +552,87 @@
   const wochentagIdx = (t) => (t.getUTCDay() + 6) % 7;
   const montagVon = (t) => new Date(t.getTime() - wochentagIdx(t) * TAG);
 
-  // Alle Unterrichtsblöcke einer Lerngruppe zwischen von und bis (inklusive), aus wochenraster.
+  // Stundenplan (Paket 30). wochenraster gilt von Anfang an, jeder Eintrag in stundenplaene ({ ab, wochenraster, turnusAnker? })
+  // ersetzt ihn ab seinem Datum. So bleibt für die Wochen davor stehen, was damals galt.
+  function stundenplaene(lg) {
+    return (lg && isA(lg.stundenplaene) ? lg.stundenplaene : []).filter((x) => isO(x) && isDatum(x.ab)).slice().sort((a, b) => a.ab.localeCompare(b.ab));
+  }
+  // Der Plan, der an einem Tag gilt. ab ist null, solange der erste Plan gilt.
+  function planAm(lg, datum) {
+    const x = stundenplaene(lg).filter((p) => p.ab <= datum).pop();
+    return x ? { ab: x.ab, raster: isA(x.wochenraster) ? x.wochenraster.filter(isO) : [], anker: x.turnusAnker || (lg && lg.turnusAnker) }
+      : { ab: null, raster: lg && isA(lg.wochenraster) ? lg.wochenraster.filter(isO) : [], anker: lg && lg.turnusAnker };
+  }
+  // Alle Pläne mit Zeitraum, der erste zuerst. Ein leerer erster Plan fehlt, wenn es spätere gibt.
+  function planListe(lg) {
+    const sp = stundenplaene(lg), l = [null, ...sp.map((x) => x.ab)].map((ab, i) => Object.assign(planAm(lg, ab || '0000-00-00'), { bis: sp[i] ? iso(new Date(utc(sp[i].ab).getTime() - TAG)) : null }));
+    return l.filter((x) => x.ab || x.raster.length);
+  }
+  const hatRaster = (lg) => planListe(lg).some((x) => x.raster.length);
+  const imTurnus = (e) => e.turnus === 'A' || e.turnus === 'B';
+  const ankerFehlt = (lg) => planListe(lg).some((x) => x.raster.some(imTurnus) && !isDatum(x.anker));
+  // Leonart, 22.12.2026: Der erste Block des Tages dauert 90 Minuten, alle danach 80. Gilt nur, wo der Plan keine Minuten nennt.
+  const schulstunde = (nr) => (Number.isInteger(nr) ? (nr <= 2 ? 45 : 40) : null);
+  const blockMinuten = (e) => (isN(e.minuten) && e.minuten > 0 ? e.minuten : schulstunde(e.stunde));
+  // Ist die Woche von datum eine A- oder B-Woche? Gerader Abstand zum Montag des Ankers ist A.
+  function wochenTyp(datum, anker) {
+    if (!isDatum(anker)) return null;
+    const w = Math.round((montagVon(utc(datum)) - montagVon(utc(anker))) / (7 * TAG));
+    return ((w % 2) + 2) % 2 === 0 ? 'A' : 'B';
+  }
+  // Montag der Woche von datum, wenn sie A sein soll, sonst der Montag danach.
+  function ankerAus(datum, typ) {
+    const mo = montagVon(utc(datum));
+    return iso(typ === 'B' ? new Date(mo.getTime() + 7 * TAG) : mo);
+  }
+  // Schreibt einen Plan in die Lerngruppe. ab null: der erste Plan, sonst der Plan ab diesem Tag (neu oder ersetzt). raster null nimmt ihn heraus.
+  function planSetzen(lg, ab, raster, anker) {
+    const g = kopie(lg);
+    const l = (raster || []).slice().sort((a, b) => WOCHENTAGE.indexOf(a.wochentag) - WOCHENTAGE.indexOf(b.wochentag) || (a.stunde || 0) - (b.stunde || 0));
+    if (ab) {
+      const rest = stundenplaene(g).filter((x) => x.ab !== ab);
+      if (raster) rest.push(Object.assign({ ab, wochenraster: l }, l.some(imTurnus) && anker ? { turnusAnker: anker } : {}));
+      if (rest.length) g.stundenplaene = rest.sort((a, b) => a.ab.localeCompare(b.ab)); else delete g.stundenplaene;
+    } else {
+      g.wochenraster = l;
+      // Spätere Pläne ohne eigenen Anker hängen an dem der Gruppe, deshalb wird er nie entfernt.
+      if (l.some(imTurnus) && anker) g.turnusAnker = anker;
+    }
+    return g;
+  }
+  // Kurzform je Tag: "Mo (A) 3./4. Stunde".
+  function rasterText(raster) {
+    const m = new Map();
+    (raster || []).forEach((e) => { const k = e.wochentag + '|' + (imTurnus(e) ? e.turnus : ''); if (!m.has(k)) m.set(k, []); if (e.stunde) m.get(k).push(e.stunde); });
+    return [...m].sort((a, b) => WOCHENTAGE.indexOf(a[0].slice(0, 2)) - WOCHENTAGE.indexOf(b[0].slice(0, 2)) || a[0].localeCompare(b[0]))
+      .map(([k, st]) => { const [t, w] = k.split('|'); return t + (w ? ' (' + w + '-Woche)' : '') + (st.length ? ' ' + stundenText([...new Set(st)].sort((a, b) => a - b)) : ''); });
+  }
+  const naechstesSchuljahr = (j) => { const a = Number(String(j).slice(0, 4)) + 1; return a + '-' + String((a + 1) % 100).padStart(2, '0'); };
+  // Dieselbe Gruppe ein Jahr später. Läufe, Termine und Logbuch bleiben bei der alten, der Stundenplan nur auf Wunsch.
+  function gruppeWeiter(lg, id, mitPlan) {
+    const jg = Number(lg.jahrgang), ok = Number.isInteger(jg);   // "5/6" lässt sich nicht hochzählen
+    const neu = { schemaVersion: 2, name: ok ? String(lg.name || '').replace(new RegExp('(^|\\D)' + jg + '(?!\\d)', 'g'), (x, v) => v + (jg + 1)) : String(lg.name || ''), jahrgang: ok ? jg + 1 : lg.jahrgang, schuljahr: naechstesSchuljahr(lg.schuljahr), vorgaenger: id, unsicher: [] };
+    ['kleineNotenSoll', 'grosseNotenSoll'].forEach((k) => { if (lg[k] !== undefined) neu[k] = lg[k]; });
+    if (mitPlan) {
+      const p = planListe(lg).pop();
+      if (p) { neu.wochenraster = kopie(p.raster); if (p.raster.some(imTurnus) && p.anker) neu.turnusAnker = p.anker; }
+    }
+    return neu;
+  }
+
+  // Alle Unterrichtsblöcke einer Lerngruppe zwischen von und bis (inklusive), je Tag aus dem Plan, der dann gilt.
   // turnus A gilt in Wochen mit geradem Abstand zum Montag turnusAnker, B in ungeraden. Der Rhythmus läuft kalendergenau.
   function bloecke(lg, von, bis) {
     const res = [];
-    if (!lg || !isA(lg.wochenraster)) return res;
+    if (!hatRaster(lg)) return res;
     for (let t = utc(von); t <= utc(bis); t = new Date(t.getTime() + TAG)) {
-      const wd = wochentagIdx(t);
-      lg.wochenraster.forEach((e) => {
-        if (!isO(e) || WT_IDX[e.wochentag] !== wd) return;
-        const turnus = e.turnus || 'jede';
-        if (turnus !== 'jede') {
-          if (!isDatum(lg.turnusAnker)) return;
-          const w = Math.round((montagVon(t) - montagVon(utc(lg.turnusAnker))) / (7 * TAG));
-          if ((turnus === 'A') !== (((w % 2) + 2) % 2 === 0)) return;
-        }
-        res.push({ datum: iso(t), wochentag: e.wochentag, minuten: e.minuten || null, stunde: e.stunde || null });
+      const wd = wochentagIdx(t), tag = iso(t);
+      if (wd > 4) continue;
+      const plan = planAm(lg, tag);
+      plan.raster.forEach((e) => {
+        if (WT_IDX[e.wochentag] !== wd) return;
+        if (e.turnus && e.turnus !== 'jede' && wochenTyp(tag, plan.anker) !== e.turnus) return;
+        res.push({ datum: tag, wochentag: e.wochentag, minuten: blockMinuten(e), stunde: e.stunde || null });
       });
     }
     return res;
@@ -1941,9 +2022,13 @@
   }
   // Wie lang ist eine Stunde dieser Gruppe? Einträge desselben Wochentags zählen zusammen (3. und 4. Stunde = ein Block),
   // A- und B-Woche je halb. Ohne Minuten im Raster: die übliche Länge in der Reihe, dann Stundenzahl mal Schulstunde.
-  // o = { gruppe, gruppen (alle, für die Länge einer Schulstunde), stunden (Dokumente der Reihe) }
+  // Wo der Plan keine Minuten nennt, gilt die Blocklänge der Schule (schulstunde). heute wählt den Plan, der gerade gilt.
+  // o = { gruppe, gruppen (alle, für die Länge einer Schulstunde), stunden (Dokumente der Reihe), heute }
   function standardMinuten(o) {
-    const raster = (g) => (g && isA(g.wochenraster) ? g.wochenraster : []).filter(isO);
+    const raster = (g) => {
+      const l = planListe(g), p = (o.heute && l.filter((x) => !x.ab || x.ab <= o.heute).pop()) || l[0];
+      return p ? p.raster.map((e) => Object.assign({}, e, { minuten: blockMinuten(e) || undefined })) : [];
+    };
     const jeSchulstunde = haeufigster((o.gruppen || []).flatMap(raster).filter((b) => b.stunde !== undefined).map((b) => [b.minuten, 1]));
     const tage = new Map();
     raster(o.gruppe).forEach((b) => { const k = b.wochentag + '|' + (b.turnus || 'jede'); if (!tage.has(k)) tage.set(k, { bs: [], gewicht: b.turnus === 'A' || b.turnus === 'B' ? 0.5 : 1 }); tage.get(k).bs.push(b); });
@@ -2036,6 +2121,7 @@
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
+    stundenplaene, planAm, planListe, planSetzen, hatRaster, ankerFehlt, ankerAus, wochenTyp, rasterText, schulstunde, blockMinuten, naechstesSchuljahr, gruppeWeiter, WOCHENTAGE,
     heuteIso, plusTage, wocheVon, kw, tagGruppen, naechsterTag, stundenText, standImLauf, zuordnen, kursName, fristen,
     utName, neuesUnterthema, bereinigeUnterthemen, aoStationen, bereinigeAo, bereinigeReihe, aoAusUnterthemen, phaseHolen, phasenQuellen,
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,

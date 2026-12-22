@@ -52,6 +52,15 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
 teile.push(async () => {
   const { page, fehler } = await seite({}, 'leer');
   assert.match(await page.textContent('main'), /Noch keine Reihe/);
+  // Paket 30: jede wählbare Fachfarbe trägt ihre Schrift mit 7:1, auch als dunkle Variante auf Weiß
+  const farben = await page.evaluate(() => window.__UO_FARBEN().map(([n, c, stil]) => {
+    const e = document.createElement('i'); e.style.cssText = stil + ';color:var(--fachtext);background:var(--fach);border:1px solid var(--fachdunkel)'; document.body.append(e);
+    const cs = getComputedStyle(e), z = (x) => { const k = document.createElement('canvas').getContext('2d'); k.fillStyle = x; k.fillRect(0, 0, 1, 1); return [...k.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const l = (x) => { const [r, g, b] = z(x).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const k = (a, b) => { const [h, d] = [l(a), l(b)].sort((x, y) => y - x); return (h + .05) / (d + .05); };
+    const r = [n, k(cs.color, cs.backgroundColor), k(cs.borderTopColor, '#fff')]; e.remove(); return r;
+  }));
+  assert.ok(farben.length >= 10); farben.forEach(([n, a, b]) => assert.ok(a >= 7 && b >= 7, n + ': ' + a.toFixed(1) + ' und ' + b.toFixed(1)));
   await page.screenshot({ path: out + '/ui-leer.png' });
   assert.deepEqual(fehler, []); await page.close();
 });
@@ -135,8 +144,8 @@ teile.push(async () => {
   await page.screenshot({ path: out + '/ui-dashboard-schmal.png', fullPage: true });
   assert.deepEqual(fehler, []); await page.close();
   const leer = await seite({}, 'dash-leer', 'heute', '2026-12-10');
-  assert.match(await leer.page.textContent('main'), /noch keine Lerngruppe/);
-  assert.match(await leer.page.textContent('main'), /Keine Fristen/);
+  assert.match(await leer.page.textContent('main'), /In drei Schritten zur ersten Stunde/);
+  assert.equal(await leer.page.locator('.fr').count(), 0, 'ohne Klassen und Fristen keine leere Spalte');
   assert.deepEqual(leer.fehler, []); await leer.page.close();
 });
 // 5) Katalog: Karteikarten, Filter, Reife, Einheit anlegen
@@ -184,7 +193,7 @@ teile.push(async () => {
   assert.deepEqual(fehler, []); await page.close();
   const leer = await seite({}, 'katalog-leer', 'katalog');
   assert.match(await leer.page.textContent('main'), /Noch keine Reihe/);
-  assert.equal(await leer.page.locator('#kat-neu').isDisabled(), true);
+  await leer.page.click('#kat-neu'); assert.equal(await leer.page.locator('#fach-dialog').count(), 1, 'ohne Fach öffnet der Knopf das Anlegen eines Fachs (Paket 30)');
   assert.deepEqual(leer.fehler, []); await leer.page.close();
   const schmal = await seite(store3, 'katalog-schmal', 'katalog', '2026-12-10', 400);
   assert.equal(await schmal.page.evaluate(() => document.documentElement.scrollWidth), 400, 'kein seitliches Scrollen');

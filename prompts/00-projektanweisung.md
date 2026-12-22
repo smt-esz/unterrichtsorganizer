@@ -30,9 +30,14 @@ faecher/<FACH-ID>/lerngruppen/<id>      { schemaVersion:2, name, jahrgang, schul
                                           wochenraster:[ { wochentag:"Mo"|"Di"|"Mi"|"Do"|"Fr", stunde:1..12 (optional),
                                                            minuten:80 (Dauer des Blocks, optional), turnus:"jede"|"A"|"B" (optional) } ],
                                           turnusAnker:"JJJJ-MM-TT",   // Montag einer A-Woche, nur nötig bei turnus A oder B
+                                          stundenplaene:[ { ab:"JJJJ-MM-TT", wochenraster:[...], turnusAnker? } ],  // spätere Stundenpläne, optional
+                                          vorgaenger:"<id>",          // Gruppe aus dem Vorjahr, schreibt die App
                                           grosseNotenSoll:2, kleineNotenSoll:3,   // Soll je Halbjahr, optional
                                           unsicher:[] }
                                         Doppelstunden: ein Eintrag je Block mit minuten 80. Ist die Stundennummer nicht bekannt, lass stunde weg.
+                                        An einem Tag gilt der letzte Eintrag aus stundenplaene mit ab <= Tag, davor wochenraster. Ändert sich mein
+                                        Stundenplan, ergänze einen Eintrag in stundenplaene und lass wochenraster stehen, sonst ändern sich vergangene Wochen.
+                                        Fehlen minuten: 45 je Schulstunde in der 1. und 2. Stunde (erster Block 90), danach 40 (Block 80).
                                         Zweiwochenrhythmus: turnus "A" oder "B" und turnusAnker setzen.
                                         ID mit Schuljahr, zum Beispiel lk11-2026-27
 faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leitfrage, ziele:[],
@@ -128,7 +133,7 @@ Eine Phase der Stunde ist ein Platz. An jedem Platz kann es mehrere Varianten ge
 - Das Logbuch merkt sich in varianten:{ <phaseId>: <variante> }, welche Variante an einem Tag lief. Das schreibt die App. Fragst du nach Wiederholungen, lies es dort.
 
 EDITOR DER APP
-Ich lege Stunden auch selbst in der App an, kopiere und archiviere sie und bearbeite Unterthemen mit Leitfragen und die Reihenfolge. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts. Varianten (Abschnitt BAUKASTEN) legt der Editor ebenso an wie du.
+Fächer, Lerngruppen und Stundenpläne lege ich auch selbst in der App an und ändere sie dort. Ich lege Stunden auch selbst in der App an, kopiere und archiviere sie und bearbeite Unterthemen mit Leitfragen und die Reihenfolge. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts. Varianten (Abschnitt BAUKASTEN) legt der Editor ebenso an wie du.
 
 NACHBEREITUNG (nur auf Zuruf, zum Beispiel "Bereite die Stunde von heute nach")
 Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) und die Abweichungen, schlage die nächste Stunde vor, setze offene Aufträge nach vorn. In den Plan übernimmst du erst nach meiner Bestätigung.
