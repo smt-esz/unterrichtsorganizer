@@ -68,16 +68,17 @@ input[type=range] { flex:1 1 260px; accent-color:var(--f); }
 .tf-titel::after { content:""; display:block; width:9cqw; height:.7cqw; border-radius:.4cqw; background:var(--tf-f); margin-top:.8cqw; }
 .tf-meta { display:flex; align-items:center; gap:.8cqw; margin:.9cqw 0 0; font-size:1.6cqw; color:var(--tf-mut); min-height:2.2cqw; }
 .tf-meta svg.ic { width:2.2cqw; height:2.2cqw; color:var(--tf-fd); }
-.tf-aufgaben { margin-top:1cqw !important; display:grid; gap:.9cqw; align-content:start; overflow:hidden; }
-.tf-aufgaben > li { display:grid; grid-template-columns:8.4cqw 4cqw 1fr; align-items:start; column-gap:.6cqw; }
-.tf-syms { display:flex; gap:.6cqw; align-items:center; color:var(--tf-fd); margin-top:.3cqw; }
-.tf-nr { font:400 3cqw/1.12 "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
-.tf-txt { font-size:2.2cqw; line-height:1.25; }
+/* Symbol, Nummer und Text: Spalten so breit wie ihr Inhalt, für alle Aufträge der Folie gleich. Symbol und Nummer mittig zur ersten Textzeile (3,6cqw hoch). Ein Symbol je Auftrag, mehrere stehen untereinander (Leonart, 22.12.2026). */
+.tf-aufgaben { margin-top:1cqw !important; display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:.9cqw; align-content:start; overflow:hidden; }
+.tf-aufgaben > li { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:start; column-gap:1cqw; }
+.tf-syms { display:flex; flex-direction:column; gap:.3cqw; align-items:center; color:var(--tf-fd); }
+.tf-nr { font:400 3cqw/3.6cqw "Source Serif 4",Georgia,serif; color:var(--tf-fd); }
+.tf-txt { font-size:2.2cqw; line-height:1.25; padding-top:.42cqw; min-width:0; }
 .tf-unter { margin-top:.4cqw !important; display:grid; gap:.1cqw; font-size:1.9cqw; color:var(--tf-mut); counter-reset:u; }
-.tf-unter li { counter-increment:u; display:flex; gap:1cqw; }
+.tf-unter li { counter-increment:u; display:flex; gap:.5cqw; }
 .tf-unter li::before { content:counter(u,lower-alpha) ")"; color:var(--tf-fd); font-weight:600; min-width:2.2cqw; }
 .tf-unter.num li::before { content:counter(u) "."; }
-.tf-unter.punkt li::before { content:""; width:.7cqw; height:.7cqw; min-width:.7cqw; border-radius:50%; background:var(--tf-fd); margin:1.1cqw .75cqw 0 .7cqw; }
+.tf-unter.punkt li::before { content:""; width:.7cqw; height:.7cqw; min-width:.7cqw; border-radius:50%; background:var(--tf-fd); margin:.85cqw .3cqw 0 .2cqw; }
 .tf-leer { font-size:2cqw; color:var(--tf-mut); }
 .tf-ziel { margin:0 0 1cqw; padding:.4cqw 0 .4cqw 1.8cqw; border-left:.8cqw solid var(--tf-f); border-radius:.4cqw; display:flex; flex-direction:column; gap:.2cqw; font-size:2.1cqw; line-height:1.3; }
 .tf-ziel b { font:600 1.4cqw "Source Sans 3","Segoe UI",sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--tf-fd); }

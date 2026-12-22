@@ -844,3 +844,12 @@ Auftrag Leonart, 22.12.2026: "Menü und Daten bleiben. Alles andere darf angefas
 **Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs`, `test/ui.mjs` (neu: Schreiben auf der Folie, Autospeichern, Rückgängig über das Speichern hinweg, Rückfrage, Direktstart zurücknehmen), alle `test/echt-*.mjs` mit einer Kopie der echten Daten, neu `test/echt-p28.mjs` als Rundgang bei 1280 und 390 px. `test/echt-p27.mjs` misst dieselben Breiten: kein waagrechtes Scrollen, kein Ziel unter 24 px. `test/kontrast.cjs` bei 1280 px: kein Text unter 7:1.
 
 **Nicht geprüft:** echtes Handy mit offener Tastatur, Safari und Firefox (dort besonders das Schreiben auf der Folie, `contenteditable="plaintext-only"`), Tafel-Laptop, gleichzeitiges Schreiben mit einem Fachprojekt im Autospeichern, hochgeladene Bilder (in den Tests nur Platzhalter).
+
+**Nachtrag 22.12.2026, Symbole auf der Aufgabenfolie** (Rückmeldung Leonart zu den Screenshots)
+
+- Entscheidung Leonart: Immer nur ein Symbol je Auftrag. Sind es mehr, stehen sie untereinander.
+- Ursache der Lücke: `.tf-aufgaben > li` hatte eine feste Spalte für zwei Symbole (8,4cqw), ein einzelnes stand links darin. Jetzt richten sich die Spalten nach dem Inhalt und gelten für alle Aufträge der Folie (`subgrid`), Symbol, Nummer und erste Textzeile sind auf gleicher Höhe zentriert. Die Symboldateien selbst sitzen richtig (Mitte je Symbol gemessen).
+- Der Abstand zwischen Aufzählungspunkt und Text der Unterpunkte ist ebenfalls kürzer (aus der Kurzfassung von Paket 18a). Die Originalpunkte 32 bis 37 in claude/organizer-folienmaster.md liegen weiter nicht im Repo und sind nicht abgeglichen.
+- Projektanweisung (`prompts/00`): höchstens ein Symbol je Auftrag, das für die Haupttätigkeit. Vorhandene Aufträge mit zwei Symbolen sind in der Datenbank nicht geändert.
+- Geprüft in Chromium: neuer Test in `test/ui.mjs` misst Höhe und Abstände, alle 24 Aufgabenfolien aus "Individual and Society" passen in den Platz. Safari und Firefox nicht geprüft.
+- `test/ui.mjs` lässt seine Teile jetzt zu viert gleichzeitig laufen (45 Sekunden statt über 100).

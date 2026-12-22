@@ -19,6 +19,7 @@ if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 
 if (process.env.STORE_OUT) writeFileSync(process.env.STORE_OUT, JSON.stringify(store));
 const browser = await chromium.launch();
+const teile = [];   // Jeder Teil hat seine eigene Seite und eigene Daten, deshalb laufen vier gleichzeitig.
 async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto) {
   const page = await browser.newPage({ viewport: { width: breite, height: 900 } });
   const fehler = [];
@@ -48,14 +49,14 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
 }
 
 // 1) Leere Datenbank
-{
+teile.push(async () => {
   const { page, fehler } = await seite({}, 'leer');
   assert.match(await page.textContent('main'), /Noch keine Reihe/);
   await page.screenshot({ path: out + '/ui-leer.png' });
   assert.deepEqual(fehler, []); await page.close();
-}
+});
 // 2) Fixture
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'voll');
   const text = await page.textContent('main');
   assert.match(text, /TESTREIHE/); assert.match(text, /Lernweg \(4 Unterthemen\)/);
@@ -91,10 +92,10 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
     await page.selectOption('#artwahl', 'unterrichtsfrei'); await page.waitForTimeout(300);
     await page.screenshot({ path: out + '/ui-kalender.png', fullPage: true }); }
   assert.deepEqual(fehler, []); await page.close();
-}
+});
 // 3) Dashboard mit festem Datum: Donnerstag 10.12.2026, die Testgruppe hat Unterricht
 const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, name: 'Grundkurs Test 11', jahrgang: 11, schuljahr: '2026-27', wochenraster: [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Fr', stunde: 2 }] } };
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store2, 'dash', 'heute', '2026-12-10');
   assert.equal(await page.locator('.sp.jetzt').count(), 1, 'Spalte leuchtet');
   const namen = await page.locator('.sp h3').allTextContents();
@@ -126,9 +127,9 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   assert.match(await page.textContent('main'), /TESTREIHE/);
   assert.equal(await page.inputValue('#pos'), '1', 'Vorschau steht auf Stunde 2');
   assert.deepEqual(fehler, []); await page.close();
-}
+});
 // 4) Dashboard schmal und leer
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'dash-schmal', 'heute', '2026-12-10', 400);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 400, 'kein seitliches Scrollen');
   await page.screenshot({ path: out + '/ui-dashboard-schmal.png', fullPage: true });
@@ -137,12 +138,12 @@ const store2 = { ...store, 'faecher/test/lerngruppen/g0': { schemaVersion: 2, na
   assert.match(await leer.page.textContent('main'), /noch keine Lerngruppe/);
   assert.match(await leer.page.textContent('main'), /Keine Fristen/);
   assert.deepEqual(leer.fehler, []); await leer.page.close();
-}
+});
 // 5) Katalog: Karteikarten, Filter, Reife, Einheit anlegen
 const store3 = { ...store2,
   'faecher/andere': { schemaVersion: 2, name: 'Andere', sprache: 'de', farbe: '#F2C230' },
   'faecher/andere/reihen/r9': { schemaVersion: 2, titel: 'Skizze Neun', jahrgang: 7, ziele: [], unterthemen: [], stunden: [], reife: 'skizze' } };
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store3, 'katalog', 'katalog', '2026-12-10');
   assert.equal(await page.locator('.kk:not(.neu)').count(), 2);
   const t = await page.textContent('main');
@@ -189,9 +190,9 @@ const store3 = { ...store2,
   assert.equal(await schmal.page.evaluate(() => document.documentElement.scrollWidth), 400, 'kein seitliches Scrollen');
   await schmal.page.screenshot({ path: out + '/ui-katalog-schmal.png', fullPage: true });
   assert.deepEqual(schmal.fehler, []); await schmal.page.close();
-}
+});
 // 6) Logbuch: eintragen, ändern, Ausfall, löschen. "Zuletzt" folgt dem Logbuch.
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store2, 'logbuch', 'heute', '2026-12-10');
   await page.click('#std-test-g1-2026-12-09'); await page.waitForTimeout(200);
   assert.match(await page.textContent('#stunden-dialog'), /Logbuch: Was lief tatsächlich\?/);
@@ -226,9 +227,9 @@ const store3 = { ...store2,
   await f2.page.goto(f2.page.url().split('#')[0] + '#pruefung'); await f2.page.waitForTimeout(300);
   assert.match(await f2.page.textContent('main'), /laeufe\/l1\/stunden\/2026-12-09[\s\S]*kommt in der Reihe des Laufs nicht vor/);
   assert.deepEqual(f2.fehler, []); await f2.page.close();
-}
+});
 // Prompt-Seite: versteckt, Gruppe wählen, Karte kopiert den ausgefüllten Prompt
-{
+teile.push(async () => {
   const p = await seite(store2, 'prompts', 'prompts', '2026-12-10');
   assert.equal(await p.page.locator('#hauptnav > a[href="#prompts"]').count(), 0, 'nicht in der Hauptleiste');
   assert.equal(await p.page.locator('#nav-mehr a[href="#prompts"]').count(), 1, 'unter Mehr');
@@ -245,9 +246,9 @@ const store3 = { ...store2,
   await klick.page.dblclick('#titel'); await klick.page.waitForTimeout(200);
   assert.match(klick.page.url(), /#prompts$/);
   assert.deepEqual([...p.fehler, ...klick.fehler], []); await p.page.close(); await klick.page.close();
-}
+});
 // Editor (Paket 6): Felder, Ziehen mit der Maus, Pfeiltasten, Speichern mit Sicherung, Konflikt, Pflichtfelder
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'editor', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 3400 }); await page.waitForTimeout(100);
   assert.match(await page.textContent('.ed-liste'), /Frage eins\?[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Frage zwei\?[\s\S]*Stunde 3/);
@@ -334,9 +335,9 @@ const store3 = { ...store2,
   await d.page.click('#sd-bearbeiten'); await d.page.waitForTimeout(300); assert.match(d.page.url(), /#editor$/);
   assert.equal(await d.page.locator('.ed-stunden li[aria-current="true"]').count(), 1);
   assert.deepEqual(d.fehler, []); await d.page.close();
-}
+});
 // Paket 4a: Leitfragen überall sichtbar, Unterthemen im Editor bearbeiten
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'leitfragen', 'reihen', '2026-12-10');
   assert.match(await page.innerText('.pfad'), /Frage eins\?\s*Erstes Unterthema/);
   assert.match(await page.innerText('.tf-paar .tf'), /Wo sind wir\?[^]*Frage eins\?[^]*Frage zwei\?/);
@@ -387,9 +388,9 @@ const store3 = { ...store2,
   // Die Prüfung der App kennt das Archiv und meldet keinen Fehler
   assert.deepEqual((await page.evaluate(() => UO.pruefeReihe(window.__writes[1][1], { fach: 'test' }))).filter((m) => m.level === 'fehler'), []);
   assert.deepEqual(fehler, []); await page.close();
-}
+});
 // Tippen und sofort klicken: Der Klick darf nicht verloren gehen (Fehler aus Paket 6, behoben in 4a)
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'klick', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
   await page.fill('#ed-titel', 'Stunde eins neu'); await page.click('#ed-phase-plus'); await page.waitForTimeout(150);
@@ -401,9 +402,9 @@ const store3 = { ...store2,
   await page.click('#ed-uts'); await page.fill('#ed-ut-u1-lf', 'Erste Frage?'); await page.click('#ed-ut-plus'); await page.waitForTimeout(150);
   assert.equal(await page.locator('.ed-ut').count(), 5);
   assert.deepEqual(fehler, []); await page.close();
-}
+});
 // Paket 5: Tafelfolie im Editor, neue Felder frage, unterpunkte, stil, nur Schülerdaten, Englisch
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'tafel', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 2000 }); await page.waitForTimeout(100);
   assert.equal(await page.locator('#ed-karten .ed-folie .tf').count(), 1);
@@ -461,9 +462,9 @@ const store3 = { ...store2,
   assert.match(await e.page.textContent('#ed-karten .ed-folie .tf-st-einheit small'), /Unit/);
   await e.page.screenshot({ path: out + '/ui-tafel-en.png' });
   assert.deepEqual(e.fehler, []); await e.page.close();
-}
+});
 // Paket 4b: Baukasten, Varianten je Phase, Wechsel, Archiv, Auftrag holen, Phasenarchiv, Nutzung aus dem Logbuch
-{
+teile.push(async () => {
   const mitLog = { ...store, 'faecher/test/laeufe/l1/stunden/2026-12-01': { schemaVersion: 2, datum: '2026-12-01', stundeId: 's01' } };
   const { page, fehler } = await seite(mitLog, 'baukasten', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 2400 }); await page.waitForTimeout(100);
@@ -553,11 +554,11 @@ const store3 = { ...store2,
     assert.match(t, /Variante v2/); assert.match(t, /lief schon mit .*01\.12\.2026 \(vermutlich\)/);
   } else console.log('Hinweis: Stunde 1 im Dashboard nicht sichtbar, Dialogprüfung übersprungen');
   assert.deepEqual(d.fehler, []); await d.page.close();
-}
+});
 
 // Paket 7: Diese Einheit unterrichten. Lehreransicht, Abhaken, Phase, Abweichung, Timer, frühere Folie, Abschluss,
 // Tafel aus live/tafel (nur Schülerdaten), Hinweis im zweiten Fenster, offene Aufträge in der nächsten Stunde.
-{
+teile.push(async () => {
   const warte = (ms) => new Promise((r) => setTimeout(r, ms));
   const anwenden = (basis, writes) => { const s = { ...basis }; for (const [pp, v] of writes) { if (v === null) delete s[pp]; else s[pp] = v; } return s; };
   const u = await seite(store2, 'unterricht', 'heute', '2026-12-10');
@@ -676,10 +677,10 @@ const store3 = { ...store2,
   assert.ok(neu, 'Lauf angelegt'); assert.equal(neu[1].status, 'laufend'); assert.deepEqual(neu[1].position, { stundeId: 's01', phaseId: 'p1' });
   assert.match(r.page.url(), /#unterricht$/); assert.match(await r.page.textContent('.un-kopf h2'), /Stunde 1/);
   assert.deepEqual(r.fehler, []); await r.page.close();
-}
+});
 // Paket 5b: feste Folien je Phase. Editor (anlegen, füllen, sortieren, entfernen, Exit-Erinnerung, speichern),
 // Lehreransicht (Weiter durch die Folien der Phase, live/tafel mit folieId), Tafel zeigt die Folie.
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'folien', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 3200 }); await page.waitForTimeout(100);
   const folgeVon = (pid) => page.evaluate((pid) => [...document.querySelectorAll('[data-phase-id="' + pid + '"] .ed-fol-item')].map((x) => x.dataset.folieId).filter((x) => x !== 'start'), pid);
@@ -745,8 +746,8 @@ const store3 = { ...store2,
   assert.deepEqual(p2.folien[2].inhalt.aeste[0], { text: 'Familie', punkte: ['Eltern', 'Geschwister'] });
   assert.deepEqual(p2.folien[3].inhalt.zeilen, [{ zahl: 2, text: 'Dinge, die ich mitnehme' }, { zahl: 1, text: 'Frage' }]);
   assert.deepEqual(fehler, []); await page.close();
-}
-{
+});
+teile.push(async () => {
   const s02 = JSON.parse(JSON.stringify(store['faecher/test/reihen/r1/stunden/s02']));
   s02.phasen[0].folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'merk', inhalt: { text: 'Merksatz eins' } }];
   s02.phasen[1].folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f2', typ: 'exit' }];
@@ -791,9 +792,9 @@ const store3 = { ...store2,
   assert.match(await ta.page.textContent('#tafel .tf-merk'), /Merksatz eins/);
   await ta.page.screenshot({ path: out + '/ui-tafel-merk.png' });
   assert.deepEqual(ta.fehler, []); await ta.page.close();
-}
+});
 // Paket 5c: Drei Stufen, Boxen als Folie und als Kasten am Auftrag, leere Folie, Bild mit Hochladen und Vollbild
-{
+teile.push(async () => {
   const { page, fehler } = await seite(store, 'folien5c', 'editor', '2026-12-10');
   await page.setViewportSize({ width: 1280, height: 3600 }); await page.waitForTimeout(100);
   const neu = async (typ) => { await page.click('#ed-p1-fo-plus'); await page.click('#ed-p1-fo-neu-' + typ); await page.waitForTimeout(200); };
@@ -841,9 +842,9 @@ const store3 = { ...store2,
   assert.deepEqual(p1.folien[4].inhalt, { assetId: 'asset_t1', alt: 'baum2', vollbild: true });
   assert.deepEqual(p1.auftraege[0].kasten, { art: 'hilfe', text: 'Lies zuerst den Titel.' });
   assert.deepEqual(fehler.filter((x) => !/_blob|ERR_FILE_NOT_FOUND|Failed to load resource/.test(x)), []); await page.close();
-}
+});
 // Paket 28: Auf der Folie schreiben, von selbst speichern, Rückgängig nach dem Speichern, Rückfrage nur bei schon gelaufenen Phasen
-{
+teile.push(async () => {
   const S1 = 'faecher/test/reihen/r1/stunden/s01';
   const { page, fehler } = await seite(store, 'folie-schreiben', 'editor', '2026-12-10', 1280, true);
   const w = async (re) => (await page.evaluate(() => window.__writes)).filter(([p]) => re.test(p));
@@ -914,6 +915,23 @@ const store3 = { ...store2,
   await p.page.click('#un-wechsel > summary'); await p.page.click('#un-start-weg'); await p.page.waitForTimeout(400);
   assert.equal((await p.page.evaluate(() => window.__writes)).filter(([x]) => /laeufe\/l1\/stunden\/2026-12-10$/.test(x)).at(-1)[1], null);
   assert.deepEqual(p.fehler, []); await p.page.close();
-}
+});
+// Folien: Symbol, Nummer und erste Textzeile auf einer Höhe, ohne Loch dazwischen, mehrere Symbole stehen untereinander
+for (const [name, symbole] of [['eins', [['edit'], ['search']]], ['mehrere', [['edit', 'search'], ['menu_book']]]]) teile.push(async () => {
+  const st = JSON.parse(JSON.stringify(store)), ph = st['faecher/test/reihen/r1/stunden/s01'].phasen[1];
+  ph.auftraege.forEach((a, i) => { a.symbole = symbole[i % 2]; a.unterpunkte = ['erstens', 'zweitens']; a.unterpunkteStil = 'punkt'; });
+  const { page, fehler } = await seite(st, 'symbole-' + name, 'editor', '2026-12-10', 1280, true);
+  await page.click('#ed-fol-p2'); await page.waitForTimeout(200);
+  const m = await page.evaluate(() => { const tf = document.querySelector('.ed-folie .tf'), w = tf.getBoundingClientRect().width / 100;
+    return [...tf.querySelectorAll('.tf-aufgaben > li')].map((li) => { const s = [...li.querySelectorAll('.tf-syms svg')].map((x) => x.getBoundingClientRect()), n = li.querySelector('.tf-nr').getBoundingClientRect(), sp = li.querySelector('.tf-txt > span').getClientRects()[0];
+      const y = (r) => (r.top + r.bottom) / 2 / w; return { n: s.length, unter: s.every((r, i) => !i || (r.top >= s[i - 1].bottom && Math.abs(r.left - s[0].left) < 1)),  luecke: (n.left - s.at(-1).right) / w, text: (sp.left - n.right) / w, nr: n.left / w, dy: [y(n) - y(s[0]), y(sp) - y(s[0])] }; }); });
+  assert.ok(m.length >= 2);
+  assert.deepEqual(m.slice(0, 2).map((x) => x.n), symbole.map((x) => x.length));
+  for (const x of m) { assert.ok(x.unter, 'Symbole untereinander'); x.dy.forEach((d) => assert.ok(Math.abs(d) < 0.25, name + ': mittig, Abweichung ' + d)); assert.ok(Math.abs(x.nr - m[0].nr) < 0.05, 'Nummern untereinander'); assert.ok(x.text < 1.6, 'Text nah an der Nummer, ist ' + x.text); }
+  assert.ok(m[0].luecke < 1.3, name + ': keine Lücke, ist ' + m[0].luecke);
+  await page.locator('.ed-folie').first().screenshot({ path: out + '/symbole-' + name + '.png' });
+  assert.deepEqual(fehler, []); await page.close();
+});
+await Promise.all([1, 2, 3, 4].map(async () => { while (teile.length) await teile.shift()(); }));
 await browser.close();
 console.log('UI-Test bestanden');
