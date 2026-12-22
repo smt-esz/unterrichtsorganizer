@@ -486,6 +486,33 @@
     return m.liste;
   }
 
+  // Eigene Termine (Paket 16): kalendereigen/<schuljahr>. Getrennt vom Schulkalender, den ein Chat neu schreibt.
+  // { schemaVersion, schuljahr, ereignisse: [ { uid, von, bis, titel, art, minuten?, hinweis?, gruppen? } ], notizen: { <uid im Schulkalender>: text } }
+  // gruppen: [ "<fach>/<lerngruppeId>" ], fehlt es, gilt der Termin für alle Klassen.
+  const EIGENE_ARTEN = ['frei', 'verkuerzt', 'sonstiges', 'ferien'];
+  function pruefeEigenKalender(d, ctx) {
+    const m = Meldungen();
+    if (!grund(d, m, ctx)) return m.liste;
+    if (!/^\d{4}-\d{2}$/.test(d.schuljahr || '')) m.f('schuljahr', 'muss Form 2026-27 haben');
+    if (d.notizen !== undefined && !isO(d.notizen)) m.f('notizen', 'muss ein Objekt { uid: text } sein');
+    if (d.ereignisse === undefined) return m.liste;
+    if (!isA(d.ereignisse)) { m.f('ereignisse', 'ist keine Liste'); return m.liste; }
+    d.ereignisse.forEach((e, i) => {
+      const p = 'ereignisse[' + i + ']';
+      if (!isO(e)) { m.f(p, 'muss ein Objekt sein'); return; }
+      if (!isS(e.uid)) m.f(p + '.uid', 'fehlt');
+      if (!isDatum(e.von)) m.f(p + '.von', 'muss YYYY-MM-DD sein');
+      if (!isDatum(e.bis)) m.f(p + '.bis', 'muss YYYY-MM-DD sein');
+      if (isDatum(e.von) && isDatum(e.bis) && e.bis < e.von) m.f(p + '.bis', 'liegt vor "von"');
+      if (!isS(e.titel)) m.f(p + '.titel', 'fehlt');
+      if (!EIGENE_ARTEN.includes(e.art)) m.f(p + '.art', 'muss eine von ' + EIGENE_ARTEN.join(', ') + ' sein');
+      if (e.minuten !== undefined && !(isN(e.minuten) && e.minuten > 0)) m.f(p + '.minuten', 'muss positive Zahl sein');
+      if (e.gruppen !== undefined && !(isA(e.gruppen) && e.gruppen.every(isS))) m.f(p + '.gruppen', 'muss eine Liste aus fach/lerngruppe sein');
+    });
+    eindeutig(d.ereignisse.map((e) => e && e.uid).filter(isS), 'ereignisse', m, 'UID');
+    return m.liste;
+  }
+
   function pruefeFeiertage(d, ctx) {
     const m = Meldungen();
     if (!grund(d, m, ctx)) return m.liste;
@@ -652,7 +679,7 @@
   // ctx: { ereignisse, feiertage: Map datum->name, jahrgang: Zahl, entscheidungen: { uid: { wirkung, minuten } } }
   function bewerte(bl, ctx) {
     const jg = Number.isFinite(ctx.jahrgang) ? ctx.jahrgang : null;
-    const relevant = (e) => !isA(e.jahrgaenge) || (jg !== null && e.jahrgaenge.includes(jg));
+    const relevant = (e) => (!isA(e.jahrgaenge) || (jg !== null && e.jahrgaenge.includes(jg))) && (!isA(e.gruppen) || !e.gruppen.length || e.gruppen.includes(ctx.gruppe));
     const ents = ctx.entscheidungen || {};
     return bl.map((b) => {
       const am = (ctx.ereignisse || []).filter((e) => e.von <= b.datum && b.datum <= e.bis && relevant(e));
@@ -665,6 +692,8 @@
       let status = 'normal', minuten = b.minuten;
       const gruende = [], offen = [];
       weich.forEach((e) => {
+        // Paket 16: eigene Termine sagen selbst, was sie bewirken. Sie fragen nicht nach.
+        if (e.eigen) { if (e.art === 'verkuerzt' && status !== 'ausfall') { status = 'verkuerzt'; minuten = e.minuten || minuten; gruende.push(e.titel); } return; }
         const d = ents[e.uid];
         if (!d) { offen.push(e); return; }
         if (d.wirkung === 'ausfall') { status = 'ausfall'; gruende.push(e.titel); }
@@ -687,6 +716,7 @@
     tage.forEach((t) => {
       if (t.hart) return;
       t.ereignisse.forEach((e) => {
+        if (e.eigen) return;
         if (!m.has(e.uid)) m.set(e.uid, { e, daten: [], entscheidung: (entscheidungen || {})[e.uid] || null });
         m.get(e.uid).daten.push({ datum: t.datum, wochentag: t.wochentag });
       });
@@ -810,6 +840,42 @@
       const s = k >= 0 && stand.liste[k] ? stand.liste[k] : null;
       return { ...t, stunde: s, nr: s ? k + 1 : null, log: null };
     });
+  }
+
+  // ---- Verlaufsplan (Paket 16) --------------------------------------------------------
+  // Legt alle Läufe einer Lerngruppe auf ihre Unterrichtstage.
+  // o = { tage (aus tagGruppen, mit Ausfällen, sortiert), heute, laeufe: [ { id, status, start, ende, titel, liste, pos, geplant, logs } ] }
+  //   liste: Stunden in Reihenfolge, pos: nächste Stunde (ab 0), geplant: Zahl der Stunden, falls liste leer ist, logs: { datum: Logbuch }
+  // Vergangenes kommt aus dem Logbuch, sonst aus start und ende des Laufs. Ab heute rücken die Stunden der Reihe nach auf:
+  // erst laufende, dann geplante Reihen nach Start. Eine geplante Reihe beginnt nicht vor ihrem Start.
+  // Ergebnis: { tage: [ { ...tag, laufId, stunde, nr, log } ], laeufe: { id: { erster, letzter, tage, ohneTag, fertig, zuSpaet } } }
+  function verlaufsplan(o) {
+    const l = (o.laeufe || []).map((x) => Object.assign({ liste: [], logs: {} }, x)), info = {};
+    l.forEach((x) => { info[x.id] = { erster: null, letzter: null, tage: 0, ohneTag: 0, fertig: null, zuSpaet: 0 }; });
+    const nachStart = (a, b) => String(a.start || '9').localeCompare(String(b.start || '9'));
+    const schlange = l.filter((x) => x.status === 'laufend').sort(nachStart).concat(l.filter((x) => x.status === 'geplant').sort(nachStart))
+      .map((x) => ({ x, i: Math.max(0, x.pos || 0), rest: x.liste.length ? null : (x.geplant || 0) }));
+    const fertig = (q, tag) => (q.x.liste.length ? q.i >= q.x.liste.length : q.x.ende ? tag > q.x.ende : q.rest <= 0);
+    const tage = (o.tage || []).map((t) => {
+      const mitLog = l.find((x) => x.logs[t.datum] && x.logs[t.datum].ausgefallen !== true) || l.find((x) => x.logs[t.datum]);
+      const e = mitLog && mitLog.logs[t.datum];
+      if (e && e.ausgefallen === true) return { ...t, status: 'ausfall', gruende: [isS(e.notiz) ? e.notiz : 'laut Logbuch ausgefallen'], laufId: null, stunde: null, nr: null, log: 'ausgefallen' };
+      if (e) { const k = mitLog.liste.findIndex((s) => s.id === e.stundeId); return { ...t, laufId: mitLog.id, stunde: k >= 0 ? mitLog.liste[k] : { id: e.stundeId, titel: null }, nr: k >= 0 ? k + 1 : null, log: 'gelaufen' }; }
+      if (t.status === 'ausfall') return { ...t, laufId: null, stunde: null, nr: null, log: null };
+      if (t.datum < o.heute) {
+        const x = l.filter((y) => y.status !== 'geplant' && y.start && y.start <= t.datum && (!y.ende || t.datum <= y.ende)).sort((a, b) => b.start.localeCompare(a.start))[0];
+        return { ...t, laufId: x ? x.id : null, stunde: null, nr: null, log: null };
+      }
+      while (schlange.length && fertig(schlange[0], t.datum)) schlange.shift();
+      const q = schlange[0];
+      if (!q || (q.x.status === 'geplant' && q.x.start && q.x.start > t.datum)) return { ...t, laufId: null, stunde: null, nr: null, log: null };
+      if (q.x.liste.length) { const s = q.x.liste[q.i]; q.i += 1; if (q.i === q.x.liste.length) info[q.x.id].fertig = t.datum; return { ...t, laufId: q.x.id, stunde: s, nr: q.i, log: null }; }
+      q.rest -= 1; if (q.rest === 0 && !q.x.ende) info[q.x.id].fertig = t.datum;
+      return { ...t, laufId: q.x.id, stunde: null, nr: null, log: null };
+    });
+    tage.forEach((t) => { const x = t.laufId && info[t.laufId]; if (!x) return; x.tage += 1; x.erster = x.erster || t.datum; x.letzter = t.datum; const y = l.find((z) => z.id === t.laufId); if (y.ende && t.datum > y.ende) x.zuSpaet += 1; });
+    schlange.forEach((q) => { info[q.x.id].ohneTag = q.x.liste.length ? q.x.liste.length - q.i : 0; });
+    return { tage, laeufe: info };
   }
 
   // ---- Hausaufgabe und Merkzettel (Paket 31) -----------------------------------------
@@ -2189,6 +2255,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
+    verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     stundenArchivIds, neueStundenId, standardMinuten, grundPhasen, neueStunde, stundenTitel, mitUnterthema, stundenEinfuegen, stundeKopieren, stundeArchivieren, stundeZurueck, ersatzPosition,

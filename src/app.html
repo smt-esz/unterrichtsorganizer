@@ -303,6 +303,21 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .un-status button[aria-pressed="true"].st-ausgelassen { background:var(--muted); border-color:var(--muted); color:#fff; font-weight:600; }
 .un-abw textarea, .un-notiz textarea, .ab-inhalt textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
 .un-abw .zeile { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.fr-hinweis { display:block; color:var(--text); }
+.kal-block { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:0 0 16px; } .kal-block > h3 { margin:0 0 10px; } .kal .d-steuer select { font:inherit; min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
+.kal-bald { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:8px; }
+.kal-bald button { font:inherit; color:inherit; text-align:left; width:100%; height:100%; min-height:44px; display:grid; align-content:start; gap:1px; background:var(--grund-hell); border:1px solid var(--line); border-radius:8px; padding:8px 12px; cursor:pointer; } .kal-bald button:hover { background:var(--grund); } .kb-wann { font-size:.92rem; }
+.kl-leisten { min-width:760px; display:grid; gap:6px; } .kl-zeile { display:grid; grid-template-columns:150px minmax(0,1fr); align-items:center; gap:10px; } .kl-name { font-weight:600; line-height:1.2; } .kl-name small { display:block; font-weight:400; }
+.kl-bahn { position:relative; height:44px; background:var(--grund); border-radius:6px; overflow:hidden; } .kl-monate .kl-bahn { height:24px; background:none; } .kl-monate span { position:absolute; font-size:.9rem; }
+.kl-ferien { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg,#c9c6cf 0 3px,transparent 3px 8px); } .kl-heute { position:absolute; top:0; bottom:0; width:2px; background:var(--text); }
+.kl-balken { position:absolute; top:4px; bottom:4px; border:1px solid var(--fachdunkel); border-radius:5px; background:var(--fach); color:var(--fachtext); font:inherit; font-size:.9rem; font-weight:600; text-align:left; padding:0 6px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; } .kl-balken.plan { background:#fff; color:var(--text); border-style:dashed; border-width:2px; }
+.kv { display:grid; gap:6px; } .kv-woche { display:grid; grid-template-columns:62px minmax(0,1fr); gap:8px; align-items:start; } .kv-kw { padding-top:9px; font-size:.92rem; } .kv-tage { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:6px; }
+.kv-tag { font:inherit; color:var(--text); text-align:left; display:grid; align-content:start; gap:1px; min-height:58px; padding:7px 10px; border:1px solid var(--line); border-left:5px solid var(--fach); border-radius:8px; background:#fff; } button.kv-tag { cursor:pointer; } button.kv-tag:hover { background:var(--grund-hell); }
+.kv-tag.frei { border-left-color:var(--line); border-style:dashed; } .kv-tag.aus { border-left-color:#8d8896; background:var(--grund); } .kv-tag.heute { outline:2px solid var(--fachdunkel); } .kv-tag.spaet { border-left-color:#b07a00; background:#fff8e6; }
+.kv-reihe { font-weight:600; } .kv-termin { font-weight:600; } .kv-termin::before { content:"● "; } .kv-hinweis::before { content:"→ "; } .kv-pause { padding:8px 12px; border-radius:8px; background:repeating-linear-gradient(135deg,#eceaf0 0 10px,#f6f5f8 10px 20px); }
+.kv-lage { margin:0 0 12px; padding-left:1.2em; } .kv-warn { display:inline; } .kv-da { list-style:none; margin:0; padding:0; display:grid; gap:8px; } .kv-da li { display:flex; gap:10px; justify-content:space-between; align-items:center; } .kv-da small { display:block; }
+.ke-gruppen { border:1px solid var(--line); border-radius:8px; padding:6px 12px 10px; margin:0; } .ke-gruppen legend { font-weight:600; padding:0 4px; } .neu-dlg textarea { font:inherit; width:100%; padding:6px 10px; border:1px solid var(--line); border-radius:8px; } .neu-dlg label[hidden] { display:none; } .ke-vorschau p { margin:0 0 4px; }
+@media (max-width:600px) { .kv-woche { grid-template-columns:minmax(0,1fr); gap:2px; } .kv-kw { padding-top:4px; } .kal-block { padding:12px; } }
 .mit { display:grid; gap:6px; margin:0 0 14px; } .sp .mit { margin:8px 0; } .sd-mit { padding:10px 20px 0; }
 .mit-zeile { display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
 .mit-zeile > span:first-child { flex:1 1 180px; min-width:0; } .mit-text { display:block; white-space:pre-line; overflow-wrap:anywhere; }
@@ -944,7 +959,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, eigen: {}, feiertage: {}, fehler: [], geladen: false };
   const subs = new Map();
   let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
@@ -975,6 +990,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       status('Verbunden'); planRender();
     });
     sub('kalender', db.collection('kalender'), (snap) => { S.kalender = {}; snap.docs.forEach((d) => { S.kalender[d.id] = daten(d); }); planRender(); });
+    sub('kalendereigen', db.collection('kalendereigen'), (snap) => { S.eigen = {}; snap.docs.forEach((d) => { S.eigen[d.id] = daten(d); }); planRender(); });
     sub('live', db.collection('live'), (snap) => {
       snap.docs.forEach((d) => {
         const x = d.data() || {};
@@ -3802,11 +3818,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     Object.values(S.feiertage).forEach((d) => (d.tage || []).forEach((t) => fe.set(t.datum, t.name)));
     return fe;
   }
-  function tageDerGruppe(g, von, bis) {
+  // Paket 16: Schulkalender (kalender/<jahr>) und eigene Termine (kalendereigen/<jahr>) zusammen.
+  const eigene = (k) => ((k || {}).ereignisse || []).map((e) => Object.assign({}, e, { eigen: true }));
+  const ereignisseJahr = (jahr) => ((S.kalender[jahr] || {}).ereignisse || []).concat(eigene(S.eigen[jahr]));
+  const alleEreignisse = () => Object.values(S.kalender).flatMap((k) => k.ereignisse || []).concat(Object.values(S.eigen).flatMap(eigene));
+  // tausch: { ohne: uid, dazu: ereignis } für die Vorschau im Termindialog
+  function tageDerGruppe(g, von, bis, tausch) {
     // Alle Kalender zusammen, damit Zeiträume über den Schuljahreswechsel stimmen.
-    const ereignisse = Object.values(S.kalender).flatMap((k) => k.ereignisse || []);
+    let ereignisse = alleEreignisse();
+    if (tausch) ereignisse = ereignisse.filter((e) => !tausch.ohne || e.uid !== tausch.ohne).concat(tausch.dazu ? [Object.assign({}, tausch.dazu, { eigen: true })] : []);
     const ents = (((S.entscheidungen[g.f] || {})[g.id]) || {}).entscheidungen || {};
-    return UO.tagGruppen(UO.bewerte(UO.bloecke(g.d, von, bis), { ereignisse, feiertage: feiertagsMap(), jahrgang: Number(g.d.jahrgang), entscheidungen: ents }));
+    return UO.tagGruppen(UO.bewerte(UO.bloecke(g.d, von, bis), { ereignisse, feiertage: feiertagsMap(), jahrgang: Number(g.d.jahrgang), gruppe: g.f + '/' + g.id, entscheidungen: ents }));
   }
   function laufDerGruppe(g) {
     const l = Object.entries(S.laeufe[g.f] || {}).map(([id, d]) => ({ id, d })).filter((x) => x.d.lerngruppeId === g.id);
@@ -3903,7 +3925,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const fr = fristListe.find((x) => x.art === 'termin' && x.fach === g.f && x.lerngruppeId === g.id);
     if (fr) sp.append(el('section', {}, el('span', { class: 'lab' }, 'Nächste Frist'), el('span', {}, fr.titel + ' ' + resttage(fr.tage))));
     // Paket 15: Leistungen im laufenden Halbjahr und was bis zum Notenschluss noch fehlt
-    const ereig = (S.kalender[g.d.schuljahr] || {}).ereignisse || [];
+    const ereig = ereignisseJahr(g.d.schuljahr);
     const tl = Object.entries(S.termine[g.f] || {}).map(([id, d]) => ({ fach: g.f, id, d }));
     const hj = UO.halbjahrVon(ref, ereig, g.d.jahrgang);
     const ns = UO.notenStand(tl, g.id, g.d, hj, ereig, g.d.schuljahr);
@@ -4218,7 +4240,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const [lRb, iRb] = inp('Rückgabe bis (leer: zwei Wochen automatisch)', 'rueckgabeBis', 'date');
     const [lZur, iZur] = inp('Zurückgegeben am', 'zurueckgegeben', 'date');
     const noten = el('input', { type: 'checkbox', id: 'td-noten', checked: t.notenEingetragen ? true : null });
-    const ereig = ((S.kalender[UO.schuljahrVon(t.datum || HEUTE())] || {}).ereignisse) || [];
+    const ereig = ereignisseJahr(UO.schuljahrVon(t.datum || HEUTE()));
     const lg = (S.lerngruppen[f] || {})[t.lerngruppeId] || {};
     const infoBox = el('p', { class: 'klein', id: 'td-info' });
     const info = () => {
@@ -4265,7 +4287,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const zu = () => { d.close(); d.remove(); };
     const lg = (S.lerngruppen[f] || {})[lgId] || {};
     const jahr = lg.schuljahr || UO.schuljahrVon(HEUTE());
-    const ereig = (S.kalender[jahr] || {}).ereignisse || [];
+    const ereig = ereignisseJahr(jahr);
     const alle = Object.entries(S.termine[f] || {}).map(([id, d]) => ({ fach: f, id, d })).filter((x) => x.d.lerngruppeId === lgId).sort((a, b) => String(a.d.datum).localeCompare(String(b.d.datum)));
     const d = el('dialog', { id: 'termine-dialog', class: 'sd', style: fachStil(f), 'aria-labelledby': 'tl-titel', onclose: () => d.remove() });
     d.append(el('div', { class: 'sd-kopf' }, el('div', {}, el('small', {}, (S.faecher[f] || {}).name || f), el('h2', { id: 'tl-titel' }, 'Termine und Leistungen: ' + (UO.kursName(lg) || lgId))),
@@ -4309,7 +4331,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const ueber = x.tage < 0;
       const inhalt = [el('span', { class: 'zahl' }, String(Math.abs(x.tage)), el('small', {}, ueber ? 'überfällig' : x.tage === 1 ? 'Tag' : 'Tage')),
         el('span', { class: 'was' }, el('b', {}, x.titel),
-          el('small', {}, (lg ? lg + ' · ' : '') + wt + ' ' + kurz(x.datum) + (x.bis ? ' bis ' + kurz(x.bis) : '')))];
+          el('small', {}, (lg ? lg + ' · ' : '') + wt + ' ' + kurz(x.datum) + (x.bis ? ' bis ' + kurz(x.bis) : '')), x.hinweis ? el('small', { class: 'fr-hinweis' }, x.hinweis) : null)];
       // Korrektur und Noten lassen sich direkt abhaken. Rückgabe ohne Datum: heute, bei alten Fristen das Fristdatum.
       const erledigt = (x.art === 'korrektur' || x.art === 'noten') ? el('button', { type: 'button', class: 'knopf hell fr-ok', id: 'fr-ok-' + i, 'aria-label': x.titel + ': erledigt', onclick: async (e) => {
         e.target.disabled = true;
@@ -4361,9 +4383,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
     const termine = [];
     Object.keys(S.termine).forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => termine.push({ fach: f, id, d })));
-    const ereig = (S.kalender[jahr] || {}).ereignisse || [];
+    const ereig = ereignisseJahr(jahr);
     const fl = UO.fristen(termine, ereig, heute).concat(UO.leistungsFristListe(termine, ereig, heute),
-      UO.notenschlussFristen(ereig, gruppen.map((g) => ({ fach: g.f, id: g.id, jahrgang: g.d.jahrgang })), heute)).sort((a, b) => a.datum.localeCompare(b.datum));
+      UO.notenschlussFristen(ereig, gruppen.map((g) => ({ fach: g.f, id: g.id, jahrgang: g.d.jahrgang })), heute), kalenderHinweise(gruppen, heute, 21)).sort((a, b) => a.datum.localeCompare(b.datum));
 
     // Reihenfolge: wer als Nächstes dran ist, steht vorne.
     const karten = gruppen.map((g) => kartenDaten(g, heute, ref, woche)).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
@@ -4649,41 +4671,18 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return l;
   }
 
-  function sektionLerngruppe(k) {
-    const box = el('section', { class: 'lg', 'aria-labelledby': 'lg-titel' });
-    box.append(el('h3', { id: 'lg-titel' }, 'Was der Kalender für meine Gruppe bedeutet'));
-    const liste = lerngruppenListe();
-    if (!liste.length) { box.append(el('div', { class: 'hinweis warn' }, 'Für dieses Schuljahr gibt es noch keine Klasse. ', el('a', { href: '#klassen' }, 'Klassen und Stundenplan öffnen'))); return box; }
-    const akt = liste.find((x) => x.f + '|' + x.id === kalLG) || liste[0];
-    kalLG = akt.f + '|' + akt.id;
-    const lg = akt.d;
-    box.append(el('div', { class: 'werkzeug' },
-      el('select', { id: 'lgwahl', 'aria-label': 'Lerngruppe wählen', onchange: (e) => { kalLG = e.target.value; render(); } },
-        liste.map((x) => el('option', { value: x.f + '|' + x.id, selected: x === akt }, ((S.faecher[x.f] || {}).name || x.f) + ': ' + (x.d.name || x.id)))),
-      el('select', { id: 'zeitwahl', 'aria-label': 'Zeitraum', onchange: (e) => { kalZeitraum = e.target.value; render(); } },
-        [['heute', 'ab heute'], ['jahr', 'ganzes Schuljahr']].map(([v, t]) => el('option', { value: v, selected: v === kalZeitraum }, t)))));
-    if (!UO.hatRaster(lg)) {
-      box.append(el('div', { class: 'hinweis warn' }, 'Für diese Klasse fehlt der Stundenplan. Ohne ihn lässt sich nicht sagen, welche Termine auf einen Unterrichtstag fallen. ', el('a', { href: '#klassen' }, 'Stundenplan eintragen')));
-      return box;
-    }
-    if (UO.ankerFehlt(lg)) {
-      box.append(el('div', { class: 'hinweis err' }, 'Im Stundenplan gibt es A- und B-Wochen, aber es fehlt, welche Woche die A-Woche ist. Diese Stunden fehlen in der Rechnung. ', el('a', { href: '#klassen' }, 'Stundenplan öffnen')));
-    }
-    const heute = new Date().toISOString().slice(0, 10);
-    const j0 = Number(kalJahr.slice(0, 4));
-    const beginn = j0 + '-08-01';
-    const letzter = (k.ereignisse || []).find((e) => /letzter schultag/i.test(e.titel));
-    const ende = letzter ? letzter.bis : (j0 + 1) + '-07-31';
-    const von = kalZeitraum === 'heute' && heute > beginn && heute <= ende ? heute : beginn;
-    const bl = UO.bloecke(lg, von, ende);
-    const fe = new Map();
-    Object.values(S.feiertage).forEach((d) => (d.tage || []).forEach((t) => fe.set(t.datum, t.name)));
+  // Letzter Schultag: aus dem Schulkalender, sonst der Tag vor den Sommerferien, sonst geschätzt der 31. Juli.
+  function schuljahrEnde(jahr) {
+    const l = ereignisseJahr(jahr), j1 = Number(jahr.slice(0, 4)) + 1;
+    const letzter = l.find((e) => /letzter schultag/i.test(e.titel)); if (letzter) return { datum: letzter.bis, sicher: true };
+    const so = l.filter((e) => e.art === 'ferien' && e.von >= j1 + '-06-01').sort((a, b) => a.von.localeCompare(b.von))[0];
+    return so ? { datum: UO.plusTage(so.von, -1), sicher: true } : { datum: j1 + '-07-31', sicher: false };
+  }
+
+  // Termine aus dem Schulkalender, zu denen Leonart gefragt wird: Ausfall, kein Ausfall oder verkürzt.
+  function sektionFragen(akt, von, ende) {
     const ents = (((S.entscheidungen[akt.f] || {})[akt.id]) || {}).entscheidungen || {};
-    const tage = UO.bewerte(bl, { ereignisse: k.ereignisse || [], feiertage: fe, jahrgang: Number(lg.jahrgang), entscheidungen: ents });
-    const z = UO.zaehle(tage);
-    const kachel = (zahl, text, klasse) => el('li', klasse ? { class: klasse } : {}, el('b', {}, String(zahl)), text);
-    box.append(el('p', { class: 'klein' }, 'Von ' + UO.datumDe(von) + ' bis ' + UO.datumDe(ende) + (letzter ? ' (letzter Schultag laut Kalender)' : ' (Ende geschätzt, kein "letzter Schultag" im Kalender)') + '. Ein Block ist eine Unterrichtseinheit nach Wochenraster.'),
-      el('ul', { class: 'zahlen' }, kachel(z.nominal, 'Blöcke nominal'), kachel(z.ausfall, 'fallen aus', 'aus'), kachel(z.verkuerzt, 'verkürzt'), kachel(z.offen, 'mit offener Frage', 'offen'), kachel(z.normal, 'normal')));
+    const tage = UO.bewerte(UO.bloecke(akt.d, von, ende), { ereignisse: alleEreignisse(), feiertage: feiertagsMap(), jahrgang: Number(akt.d.jahrgang), gruppe: akt.f + '/' + akt.id, entscheidungen: ents });
     const fragen = UO.betroffeneEreignisse(tage, ents);
     const offen = fragen.filter((x) => !x.entscheidung), fertig = fragen.filter((x) => x.entscheidung);
     const karte = (x) => {
@@ -4694,60 +4693,290 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         const m = document.getElementById(id); entscheide(akt.f, akt.id, x.e.uid, w === v ? null : v, m ? Number(m.value) || 45 : 45); } }, text);
       return el('div', { class: 'frage' + (w ? ' fertig' : '') },
         el('h4', {}, x.e.titel),
-        el('p', { class: 'daten' }, UO.bereichDe(x.e) + ' · ' + x.e.art + ' · betrifft ' + x.daten.map((d) => d.wochentag + ' ' + UO.datumDe(d.datum).slice(0, 6)).join(', ')),
+        el('p', { class: 'daten' }, UO.bereichDe(x.e) + ' · betrifft ' + x.daten.map((d) => d.wochentag + ' ' + UO.datumDe(d.datum).slice(0, 6)).filter((d, i, a) => a.indexOf(d) === i).join(', ')),
         el('div', { class: 'wahl' }, knopf('ausfall', 'Ausfall'), knopf('keine', 'Kein Ausfall'), knopf('verkuerzt', 'Verkürzt'),
           el('label', { class: 'klein' }, 'auf ', el('input', { id, type: 'number', min: 5, max: 200, value: wert, 'aria-label': 'Minuten bei verkürztem Unterricht',
             onchange: () => { if (w === 'verkuerzt') entscheide(akt.f, akt.id, x.e.uid, 'verkuerzt', Number(document.getElementById(id).value) || 45); } }), ' Minuten')));
     };
-    box.append(el('h4', { style: 'margin:14px 0 4px' }, offen.length ? offen.length + ' Termine brauchen deine Antwort' : 'Alle Termine sind beantwortet'));
-    offen.forEach((x) => box.append(karte(x)));
-    if (fertig.length) box.append(el('details', { class: 'erledigt' }, el('summary', {}, fertig.length + ' beantwortet'), fertig.map(karte)));
-    return box;
+    if (!fragen.length) return null;
+    return kalKlapp('kal-fragen', offen.length ? offen.length + ' Schultermine an deinen Unterrichtstagen' : 'Schultermine: alles beantwortet', offen.length ? 'Zählen als normaler Unterricht, bis du etwas anderes sagst' : '',
+      [offen.map(karte), fertig.length ? el('details', { class: 'erledigt', open: edAllesAuf() || null }, el('summary', {}, fertig.length + ' beantwortet'), fertig.map(karte)) : null]);
+  }
+  const kalAuf = {};
+  function kalKlapp(id, titel, was, inhalt) {
+    return el('details', { class: 'ed-klapp kal-klapp', id, open: (kalAuf[id] === undefined ? edAllesAuf() : kalAuf[id]) || null, ontoggle: (e) => { kalAuf[id] = e.target.open; } },
+      el('summary', {}, titel, was ? el('span', { class: 'klein' }, was) : null), el('div', { class: 'ed-klapp-in' }, [inhalt].flat(3).filter(Boolean)));
+  }
+
+  // Verlaufsplan einer Gruppe: alle Reihen auf den Unterrichtstagen.
+  function verlaufDerGruppe(g, von, bis, tausch) {
+    const laeufe = Object.entries(S.laeufe[g.f] || {}).filter(([, d]) => d.lerngruppeId === g.id && d.status !== 'abgebrochen').map(([id, d]) => {
+      const reihe = (S.reihen[g.f] || {})[d.reiheId], st = UO.standImLauf(d, reihe, S.stunden[g.f + '/' + d.reiheId]);
+      return { id, status: d.status, start: d.start, ende: d.ende, titel: (reihe || {}).titel || d.reiheId, reiheId: d.reiheId, liste: st ? st.liste : [], pos: st ? st.pos : 0, geplant: Number((reihe || {}).geplanteStunden) || 0, logs: (S.logbuch[g.f] || {})[id] || {} };
+    });
+    const tage = tageDerGruppe(g, von, bis, tausch), da = new Set(tage.map((t) => t.datum));
+    // Stunden außer der Reihe stehen nur im Logbuch.
+    laeufe.forEach((l) => Object.values(l.logs).forEach((e) => { if (e.stundeId && !da.has(e.datum) && e.datum >= von && e.datum <= bis) { da.add(e.datum); tage.push({ datum: e.datum, wochentag: langDatum(e.datum, { weekday: 'short' }).replace('.', ''), stunden: [], minuten: 0, bloecke: [], status: 'normal' }); } }));
+    tage.sort((a, b) => a.datum.localeCompare(b.datum));
+    return Object.assign(UO.verlaufsplan({ tage, heute: HEUTE(), laeufe }), { liste: laeufe });
+  }
+  const gruendeVon = (t) => (t.gruende && t.gruende.length ? t.gruende : [...new Set((t.bloecke || []).flatMap((b) => b.gruende || []))]);
+  const notizZu = (uid) => Object.values(S.eigen).map((k) => (k.notizen || {})[uid]).find(Boolean) || '';
+  // Freie Tage und Termine mit Hinweis, die für den Unterricht zählen. Kein ganzer Schulkalender (Leonart, 18.12.2026).
+  function kalenderHinweise(gruppen, heute, tage) {
+    const bis = UO.plusTage(heute, tage);
+    return alleEreignisse().filter((e) => e.bis >= heute && e.von <= bis && (e.eigen || notizZu(e.uid) || ['frei', 'verkuerzt'].includes(e.art)) && e.art !== 'ferien').map((e) => {
+      const betr = gruppen.filter((g) => (!e.gruppen || !e.gruppen.length || e.gruppen.includes(g.f + '/' + g.id)) && (!Array.isArray(e.jahrgaenge) || e.jahrgaenge.includes(Number(g.d.jahrgang)))
+        && UO.bloecke(g.d, e.von, e.bis).length);
+      return { art: 'kalender', typ: e.art, titel: e.titel, datum: e.von < heute ? heute : e.von, bis: e.bis > e.von ? e.bis : null, tage: UO.tageZwischen(heute, e.von < heute ? heute : e.von), hinweis: [e.art === 'frei' ? 'Kein Unterricht' : e.art === 'verkuerzt' ? 'Verkürzt' : '', e.hinweis || notizZu(e.uid)].filter(Boolean).join('. '), gruppen: betr.map((g) => ({ fach: g.f, id: g.id })), uid: e.uid, eigen: !!e.eigen, von: e.von };
+    }).filter((x) => x.gruppen.length);
+  }
+
+  function eigenAendern(jahr, fn, meldung) {
+    let fehler = null;
+    return docAendern('kalendereigen/' + jahr, (alt) => {
+      const n = fn(alt ? ohneId(alt) : { schemaVersion: 2, schuljahr: jahr, ereignisse: [] });
+      if (!n) return null;
+      n.ereignisse = (n.ereignisse || []).slice().sort((a, b) => a.von.localeCompare(b.von));
+      const f = UO.pruefeEigenKalender(n, {}).filter((m) => m.level === 'fehler');
+      if (f.length) { fehler = f.map((m) => m.text).join('; '); return null; }
+      return n;
+    }, meldung).then(() => fehler);
+  }
+  const neueUid = () => 'eigen-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  // Was ein geänderter Termin mit den Reihen macht, in Worten.
+  function verschiebungText(g, tausch) {
+    const jahr = UO.schuljahrVon(HEUTE()), von = HEUTE(), bis = UO.plusTage(schuljahrEnde(g.d.schuljahr || jahr).datum, 0);
+    const a = verlaufDerGruppe(g, von, bis), b = verlaufDerGruppe(g, von, bis, tausch), name = UO.kursName(g.d) || g.id;
+    const ort = (v) => new Map(v.tage.filter((t) => t.stunde && !t.log).map((t) => [t.laufId + '/' + t.stunde.id, t.datum])), oa = ort(a), ob = ort(b);
+    const n = [...oa].filter(([k, d]) => ob.get(k) !== d).length;
+    const teile = a.liste.filter((l) => a.laeufe[l.id].fertig !== b.laeufe[l.id].fertig && a.laeufe[l.id].fertig).map((l) => '"' + l.titel + '" ist dann ' + (b.laeufe[l.id].fertig ? 'am ' + UO.datumDe(b.laeufe[l.id].fertig) : 'im Schuljahr nicht mehr') + ' fertig statt am ' + UO.datumDe(a.laeufe[l.id].fertig));
+    const verl = a.tage.filter((t) => t.status !== 'ausfall').length - b.tage.filter((t) => t.status !== 'ausfall').length;
+    if (!n && !verl) return name + ': kein Unterrichtstag betroffen.';
+    return name + ': ' + (verl > 0 ? verl + (verl === 1 ? ' Unterrichtstag fällt weg' : ' Unterrichtstage fallen weg') : verl < 0 ? -verl + (verl === -1 ? ' Unterrichtstag kommt dazu' : ' Unterrichtstage kommen dazu') : 'gleich viele Unterrichtstage') + (n ? ', ' + n + (n === 1 ? ' Stunde rückt' : ' Stunden rücken') : '') + '.' + (teile.length ? ' ' + teile.join('. ') + '.' : '');
+  }
+  function eigenDialog(uid, vor) {
+    const jahrAlt = uid ? Object.keys(S.eigen).find((j) => (S.eigen[j].ereignisse || []).some((e) => e.uid === uid)) : null;
+    const alt = jahrAlt ? S.eigen[jahrAlt].ereignisse.find((e) => e.uid === uid) : null, w = alt || Object.assign({ von: HEUTE(), bis: '', titel: '', art: 'frei' }, vor);
+    const titel = el('input', { id: 'ke-titel', type: 'text', autocomplete: 'off', value: w.titel || '', placeholder: 'zum Beispiel Exkursion, Prüfungstag' });
+    const von = el('input', { id: 'ke-von', type: 'date', value: w.von }), bis = el('input', { id: 'ke-bis', type: 'date', value: w.bis && w.bis !== w.von ? w.bis : '' });
+    const art = el('select', { id: 'ke-art' }, [['frei', 'Kein Unterricht'], ['verkuerzt', 'Verkürzter Unterricht'], ['sonstiges', 'Unterricht findet statt, nur ein Hinweis'], ['ferien', 'Ferien']].map(([v, x]) => el('option', { value: v, selected: v === w.art }, x)));
+    const min = el('input', { id: 'ke-min', type: 'number', min: 5, max: 200, value: w.minuten || 30 }), minZeile = el('label', {}, 'Minuten je Schulstunde', min);
+    const hinweis = el('textarea', { id: 'ke-hinweis', rows: 2 }); hinweis.value = w.hinweis || '';
+    const jahrG = UO.schuljahrVon(w.von), gr = [];
+    Object.keys(S.lerngruppen).sort().forEach((f) => Object.entries(S.lerngruppen[f]).forEach(([id, d]) => { if (d.schuljahr === jahrG) gr.push({ f, id, d }); }));
+    const haken = gr.map((g) => ({ g, k: el('input', { type: 'checkbox', id: 'ke-g-' + g.f + '-' + g.id, checked: !(w.gruppen || []).length || w.gruppen.includes(g.f + '/' + g.id) ? true : null }) }));
+    const vorschau = el('div', { class: 'klein ke-vorschau', id: 'ke-vorschau', role: 'status' });
+    const wert = () => {
+      const an = haken.filter((x) => x.k.checked).map((x) => x.g.f + '/' + x.g.id), e = Object.assign({}, alt || {}, { uid: uid || 'vorschau', titel: titel.value.trim(), von: von.value, bis: bis.value || von.value, art: art.value });
+      if (an.length && an.length < haken.length) e.gruppen = an; else delete e.gruppen;
+      if (art.value === 'verkuerzt') e.minuten = Number(min.value) || 30; else delete e.minuten;
+      if (hinweis.value.trim()) e.hinweis = hinweis.value.trim(); else delete e.hinweis;
+      return { e, keine: haken.length > 0 && !an.length };
+    };
+    const zeige = () => {
+      minZeile.hidden = art.value !== 'verkuerzt';
+      const { e, keine } = wert();
+      if (keine || !e.von || e.bis < e.von) { vorschau.replaceChildren(); return; }
+      vorschau.replaceChildren(...haken.filter((x) => x.k.checked && UO.hatRaster(x.g.d)).map((x) => el('p', {}, verschiebungText(x.g, { ohne: uid, dazu: e }))));
+    };
+    klDialog({ id: 'eigen-dialog', titel: alt ? 'Termin ändern' : 'Termin eintragen', ok: 'Speichern', text: 'Nur, was deinen Unterricht betrifft. Klausuren und Rückgaben stehen auf der Karte der Klasse.',
+      felder: [el('label', {}, 'Was ist los?', titel), el('div', { class: 'zeile kl-zwei' }, el('label', {}, 'Von', von), el('label', {}, 'Bis (leer: ein Tag)', bis)), el('label', {}, 'Folge für den Unterricht', art), minZeile,
+        haken.length ? el('fieldset', { class: 'ke-gruppen' }, el('legend', {}, 'Für wen?'), haken.map((x) => el('label', { class: 'td-haken' }, x.k, el('span', {}, ((S.faecher[x.g.f] || {}).name || x.g.f) + ', ' + (UO.kursName(x.g.d) || x.g.id))))) : null,
+        el('label', {}, 'Woran denken? (optional, zum Beispiel "Aufgaben bereitstellen")', hinweis), vorschau],
+      speichern: async () => {
+        const { e, keine } = wert();
+        if (!e.titel) { titel.focus(); return 'Bitte kurz sagen, was los ist.'; }
+        if (!e.von) { von.focus(); return 'Bitte ein Datum wählen.'; }
+        if (e.bis < e.von) { bis.focus(); return '"Bis" liegt vor "Von".'; }
+        if (keine) return 'Bitte mindestens eine Klasse wählen.';
+        e.uid = uid || neueUid();
+        const jahr = UO.schuljahrVon(e.von);
+        const fehler = await eigenAendern(jahr, (d) => { d.ereignisse = (d.ereignisse || []).filter((x) => x.uid !== e.uid).concat([e]); return d; }, 'Termin gespeichert');
+        if (!fehler && jahrAlt && jahrAlt !== jahr) await eigenAendern(jahrAlt, (d) => { d.ereignisse = d.ereignisse.filter((x) => x.uid !== e.uid); return d; }, 'Termin gespeichert');
+        return fehler;
+      },
+      weg: alt ? { id: 'ke-weg', text: 'Termin löschen', sicher: 'Wirklich löschen', tun: () => eigenAendern(jahrAlt, (d) => { d.ereignisse = d.ereignisse.filter((x) => x.uid !== uid); return d; }, 'Termin gelöscht') } : null });
+    [von, bis, art, min, ...haken.map((x) => x.k)].forEach((x) => x.addEventListener('change', zeige)); zeige();
+  }
+  // Hinweis an einem Termin aus dem Schulkalender, zum Beispiel am pädagogischen Tag.
+  function kalNotizDialog(e) {
+    const jahr = UO.schuljahrVon(e.von), feld = el('textarea', { id: 'kn-text', rows: 3 }); feld.value = notizZu(e.uid);
+    klDialog({ id: 'kalnotiz-dialog', titel: e.titel, ok: 'Speichern', text: UO.bereichDe(e) + '. Der Termin kommt aus dem Schulkalender. Dein Hinweis steht drei Wochen vorher auf Heute.', felder: [el('label', {}, 'Woran denken? (zum Beispiel "Aufgaben bereitstellen")', feld)],
+      speichern: () => eigenAendern(jahr, (d) => { d.notizen = Object.assign({}, d.notizen); if (feld.value.trim()) d.notizen[e.uid] = feld.value.trim(); else delete d.notizen[e.uid]; if (!Object.keys(d.notizen).length) delete d.notizen; return d; }, 'Hinweis gespeichert') });
+  }
+  function ferienDialog(jahr) {
+    const j0 = Number(jahr.slice(0, 4)), zeilen = ['Herbstferien', 'Weihnachtsferien', 'Winterferien', 'Osterferien', 'Sommerferien'].map((name, i) => ({ name,
+      von: el('input', { type: 'date', id: 'kf-von-' + i, 'aria-label': name + ' von', min: j0 + '-08-01', max: (j0 + 1) + '-08-31' }), bis: el('input', { type: 'date', id: 'kf-bis-' + i, 'aria-label': name + ' bis', min: j0 + '-08-01', max: (j0 + 1) + '-09-15' }) }));
+    klDialog({ id: 'ferien-dialog', titel: 'Ferien ' + jahr.replace('-', '/'), ok: 'Eintragen', text: 'Erster und letzter Ferientag laut Ferienkalender deines Landes. Die App kennt die Termine nicht und rät sie auch nicht. Was du noch nicht weißt, lässt du leer.',
+      felder: zeilen.map((z) => el('fieldset', { class: 'ke-gruppen' }, el('legend', {}, z.name), el('div', { class: 'zeile kl-zwei' }, el('label', {}, 'Von', z.von), el('label', {}, 'Bis', z.bis)))),
+      speichern: async () => {
+        const da = zeilen.filter((z) => z.von.value || z.bis.value);
+        if (!da.length) return 'Bitte mindestens einmal Ferien eintragen.';
+        for (const z of da) if (!z.von.value || !z.bis.value || z.bis.value < z.von.value) { z.von.focus(); return z.name + ': Bitte beide Tage eintragen, erst den ersten, dann den letzten.'; }
+        return eigenAendern(jahr, (d) => { d.ereignisse = (d.ereignisse || []).concat(da.map((z) => ({ uid: neueUid(), titel: z.name, art: 'ferien', von: z.von.value, bis: z.bis.value }))); return d; }, 'Ferien eingetragen');
+      } });
+  }
+  function zeitraumDialog(f, laufId) {
+    const l = (S.laeufe[f] || {})[laufId]; if (!l) return;
+    const start = el('input', { type: 'date', id: 'kz-start', value: l.start || '' }), ende = el('input', { type: 'date', id: 'kz-ende', value: l.ende || '' });
+    klDialog({ id: 'zeitraum-dialog', titel: ((S.reihen[f] || {})[l.reiheId] || {}).titel || l.reiheId, ok: 'Speichern', text: 'Von wann bis wann soll die Einheit laufen? Der Kalender zeigt dann, ob die Stunden hineinpassen.',
+      felder: [el('div', { class: 'zeile kl-zwei' }, el('label', {}, 'Beginn', start), el('label', {}, 'Ende', ende))],
+      speichern: async () => {
+        if (start.value && ende.value && ende.value < start.value) return 'Das Ende liegt vor dem Beginn.';
+        await docAendern(laufPfad(f, laufId), (d) => { if (!d) return null; if (start.value) d.start = start.value; else delete d.start; if (ende.value) d.ende = ende.value; else delete d.ende; return d; }, 'Zeitraum gespeichert');
+        return null;
+      } });
+  }
+
+  // Alle Klassen, alle Einheiten auf einer Zeitleiste des Schuljahrs.
+  function kalLeisten(gruppen, jahr, ende) {
+    const j0 = Number(jahr.slice(0, 4)), von = j0 + '-08-01', ges = UO.tageZwischen(von, ende) + 1, heute = HEUTE();
+    const x = (d) => Math.max(0, Math.min(100, UO.tageZwischen(von, d) / ges * 100)), b = (a, e) => 'left:' + x(a).toFixed(2) + '%;width:' + Math.max(.4, x(UO.plusTage(e, 1)) - x(a)).toFixed(2) + '%';
+    const ferien = ereignisseJahr(jahr).filter((e) => e.art === 'ferien' && e.von <= ende && e.bis >= von);
+    const monate = []; for (let m = 8; m < 20; m += 1) { const d = (m > 12 ? j0 + 1 : j0) + '-' + String((m - 1) % 12 + 1).padStart(2, '0') + '-01'; if (d <= ende) monate.push(d); }
+    const ohne = [];
+    const zeilen = gruppen.filter((g) => UO.hatRaster(g.d)).map((g) => {
+      const v = verlaufDerGruppe(g, von, ende), stuecke = [];
+      v.tage.forEach((t) => {
+        if (t.status === 'ausfall' || !t.laufId) return;
+        const l = stuecke[stuecke.length - 1];
+        // Neues Stück bei anderer Reihe oder wenn Ferien dazwischen liegen.
+        if (l && l.id === t.laufId && !ferien.some((e) => e.von > l.bis && e.bis < t.datum)) l.bis = t.datum; else stuecke.push({ id: t.laufId, von: t.datum, bis: t.datum });
+      });
+      v.liste.forEach((l) => { if (!v.laeufe[l.id].tage && l.status === 'geplant') ohne.push({ g, l }); });
+      const erst = new Set();
+      return el('div', { class: 'kl-zeile', style: fachStil(g.f) }, el('div', { class: 'kl-name' }, UO.kursName(g.d) || g.id, el('small', {}, (S.faecher[g.f] || {}).name || g.f)),
+        el('div', { class: 'kl-bahn' }, ferien.map((e) => el('i', { class: 'kl-ferien', style: b(e.von < von ? von : e.von, e.bis > ende ? ende : e.bis), title: e.titel })),
+          stuecke.map((s) => { const l = v.liste.find((y) => y.id === s.id), neu = !erst.has(s.id); erst.add(s.id); const plan = s.von >= heute;
+            return el('button', { type: 'button', class: 'kl-balken' + (plan ? ' plan' : ''), style: b(s.von, s.bis), title: l.titel + ', ' + UO.datumDe(s.von) + ' bis ' + UO.datumDe(s.bis), 'aria-label': (UO.kursName(g.d) || g.id) + ': ' + l.titel + ', ' + UO.datumDe(s.von) + ' bis ' + UO.datumDe(s.bis), onclick: () => zeitraumDialog(g.f, s.id) }, neu ? l.titel : ''); }),
+          heute >= von && heute <= ende ? el('i', { class: 'kl-heute', style: 'left:' + x(heute).toFixed(2) + '%' }) : null));
+    });
+    if (!zeilen.length) return null;
+    return el('section', { class: 'kal-block', 'aria-labelledby': 'kal-einheiten-h' }, el('h3', { id: 'kal-einheiten-h' }, 'Einheiten im Schuljahr'),
+      el('div', { class: 'tab-rahmen' }, el('div', { class: 'kl-leisten' }, el('div', { class: 'kl-zeile kl-monate' }, el('div', { class: 'kl-name' }), el('div', { class: 'kl-bahn' }, monate.map((d) => el('span', { style: 'left:' + x(d).toFixed(2) + '%' }, langDatum(d, { month: 'short' }))))), zeilen)),
+      el('p', { class: 'klein' }, 'Schraffiert: Ferien. Heller Balken: noch geplant. Antippen ändert den Zeitraum der Einheit.'),
+      ohne.length ? el('p', { class: 'kal-ohne' }, 'Noch ohne Zeitraum: ', ohne.flatMap((o, i) => [i ? ', ' : '', el('button', { type: 'button', class: 'link', id: 'kz-' + o.g.f + '-' + o.l.id, onclick: () => zeitraumDialog(o.g.f, o.l.id) }, o.l.titel + ' (' + (UO.kursName(o.g.d) || o.g.id) + ')')])) : null);
+  }
+
+  // Wochen einer Klasse: welche Stunde an welchem Tag, wo etwas ausfällt.
+  function kalWochen(g, von, ende) {
+    const v = verlaufDerGruppe(g, von, ende), box = el('div', { class: 'kv', style: fachStil(g.f) }), heute = HEUTE();
+    const termine = Object.values(S.termine[g.f] || {}).filter((t) => t.lerngruppeId === g.id && t.datum), hinweise = kalenderHinweise([g], von, UO.tageZwischen(von, ende));
+    const wochen = new Map(); v.tage.forEach((t) => { const w = UO.wocheVon(t.datum)[0]; if (!wochen.has(w)) wochen.set(w, []); wochen.get(w).push(t); });
+    let lauf = null, pause = null;
+    const pauseEnde = () => { if (!pause) return; box.append(el('div', { class: 'kv-pause' }, el('b', {}, [...pause.gr].join(', ') || 'Kein Unterricht'), ': ' + (pause.n === 1 ? '1 Unterrichtstag fällt aus (' + kurz(pause.von) + ')' : pause.n + ' Unterrichtstage fallen aus (' + kurz(pause.von) + ' bis ' + kurz(pause.bis) + ')'))); pause = null; };
+    // Hinter dem letzten geplanten Tag nur noch zählen, sonst folgen leere Wochen bis zum Sommer.
+    const letzter = v.tage.filter((t) => t.laufId).reduce((a, t) => (t.datum > a ? t.datum : a), ''), leer = v.tage.filter((t) => t.datum > letzter && t.datum >= heute && t.status !== 'ausfall').length;
+    [...wochen].forEach(([mo, tage]) => {
+      if (letzter && mo > letzter && mo > heute) return;
+      if (tage.every((t) => t.status === 'ausfall' && !t.log)) { if (!pause) pause = { gr: new Set(), von: tage[0].datum, bis: tage[0].datum, n: 0 }; tage.forEach((t) => { gruendeVon(t).forEach((x) => pause.gr.add(x)); pause.bis = t.datum; pause.n += 1; }); return; }
+      pauseEnde();
+      const zellen = tage.map((t) => {
+        const tm = termine.filter((x) => x.datum === t.datum), hw = hinweise.filter((x) => x.typ !== 'frei' && x.von <= t.datum && (x.bis || x.von) >= t.datum && (x.eigen || notizZu(x.uid)));
+        const neu = t.laufId && t.laufId !== lauf; if (t.laufId) lauf = t.laufId;
+        const l = t.laufId && v.liste.find((x) => x.id === t.laufId);
+        const text = t.status === 'ausfall' ? 'Kein Unterricht: ' + (gruendeVon(t).join(', ') || 'Ausfall') : t.stunde ? (t.nr ? t.nr + '. ' : '') + (t.stunde.titel || t.stunde.id) : l ? 'Thema offen' : t.datum < heute ? 'Nichts eingetragen' : 'Frei zum Planen';
+        const inhalt = [el('small', {}, t.wochentag + ' ' + kurz(t.datum) + (t.status === 'verkuerzt' ? ' · verkürzt, ' + t.minuten + ' min' : '') + (t.log === 'gelaufen' ? ' · gelaufen' : '')), neu ? el('b', { class: 'kv-reihe' }, l.titel) : null, el('span', {}, text),
+          tm.map((x) => el('span', { class: 'kv-termin' }, x.titel)), hw.map((x) => el('span', { class: 'kv-hinweis' }, x.titel + (x.hinweis ? ': ' + x.hinweis : '')))].flat();
+        const cls = 'kv-tag' + (t.status === 'ausfall' ? ' aus' : t.laufId ? ' voll' : ' frei') + (t.datum === heute ? ' heute' : '') + (l && l.ende && t.datum > l.ende && !t.log ? ' spaet' : '');
+        return t.datum < heute ? el('div', { class: cls }, inhalt) : el('button', { type: 'button', class: cls, id: 'kv-' + t.datum, onclick: () => tagDialog(g, t, l) }, inhalt);
+      });
+      box.append(el('div', { class: 'kv-woche' }, el('span', { class: 'kv-kw' }, 'KW ' + UO.kw(mo)), el('div', { class: 'kv-tage' }, zellen)));
+    });
+    pauseEnde();
+    if (leer && letzter) box.append(el('div', { class: 'kv-pause' }, el('b', {}, leer + (leer === 1 ? ' Unterrichtstag' : ' Unterrichtstage') + ' bis zum Schuljahresende noch frei')));
+    const lage = v.liste.filter((l) => l.status === 'laufend' || (l.status === 'geplant' && v.laeufe[l.id].tage)).map((l) => {
+      const i = v.laeufe[l.id], z = i.zuSpaet;
+      return el('li', {}, el('b', {}, l.titel), ': ', !l.liste.length ? (l.ende ? 'geplant bis ' + UO.datumDe(l.ende) + ', noch ohne Stunden' : 'noch ohne Stunden')
+        : i.fertig ? 'fertig am ' + UO.datumDe(i.fertig) + (l.ende ? ', geplant bis ' + UO.datumDe(l.ende) + (z ? '. ' : '') : '') : i.ohneTag ? i.ohneTag + ' Stunden passen nicht mehr ins Schuljahr' : 'keine Stunde mehr offen',
+        z && l.liste.length ? el('strong', { class: 'kv-warn' }, z + (z === 1 ? ' Stunde liegt' : ' Stunden liegen') + ' nach dem geplanten Ende') : null, ' ',
+        el('button', { type: 'button', class: 'link', id: 'kv-zeit-' + l.id, onclick: () => zeitraumDialog(g.f, l.id) }, 'Zeitraum ändern'));
+    });
+    return [lage.length ? el('ul', { class: 'kv-lage' }, lage) : null, box];
+  }
+  // Ein Tag im Verlauf: was los ist, und der Weg zu Ausfall oder Hinweis.
+  function tagDialog(g, t, l) {
+    const alt = document.getElementById('tag-dialog'); if (alt) alt.remove();
+    const zu = () => { d.close(); d.remove(); };
+    const da = alleEreignisse().filter((e) => e.von <= t.datum && e.bis >= t.datum && (!Array.isArray(e.gruppen) || !e.gruppen.length || e.gruppen.includes(g.f + '/' + g.id)) && (!Array.isArray(e.jahrgaenge) || e.jahrgaenge.includes(Number(g.d.jahrgang))));
+    const vor = (art) => () => { zu(); eigenDialog(null, { von: t.datum, bis: t.datum, art, gruppen: [g.f + '/' + g.id] }); };
+    const d = el('dialog', { id: 'tag-dialog', class: 'neu-dlg', 'aria-labelledby': 'tg-h', onclose: () => d.remove() }, el('div', { class: 'neu-inhalt' },
+      el('h2', { id: 'tg-h' }, langDatum(t.datum, { weekday: 'long', day: 'numeric', month: 'long' })),
+      el('p', {}, (UO.kursName(g.d) || g.id) + (t.stunden.length ? ', ' + UO.stundenText(t.stunden) : '') + (t.status === 'ausfall' ? '. Kein Unterricht: ' + (gruendeVon(t).join(', ') || 'Ausfall') : t.stunde ? '. Dran ist: ' + (t.stunde.titel || t.stunde.id) : '')),
+      da.length ? el('ul', { class: 'kv-da' }, da.map((e) => el('li', {}, el('span', {}, e.titel, (e.hinweis || notizZu(e.uid)) ? el('small', {}, e.hinweis || notizZu(e.uid)) : null),
+        el('button', { type: 'button', class: 'knopf hell', onclick: () => { zu(); if (e.eigen) eigenDialog(e.uid); else kalNotizDialog(e); } }, e.eigen ? 'Ändern' : notizZu(e.uid) ? 'Hinweis ändern' : 'Hinweis dazu')))) : null,
+      el('div', { class: 'zeile' }, t.status !== 'ausfall' ? el('button', { type: 'button', class: 'knopf', id: 'tg-aus', onclick: vor('frei') }, 'Fällt aus') : null,
+        t.status !== 'ausfall' ? el('button', { type: 'button', class: 'knopf hell', id: 'tg-kurz', onclick: vor('verkuerzt') }, 'Verkürzt') : null,
+        el('button', { type: 'button', class: 'knopf hell', id: 'tg-hinweis', onclick: vor('sonstiges') }, 'Hinweis eintragen'),
+        t.stunde && l ? el('button', { type: 'button', class: 'knopf hell', id: 'tg-stunde', onclick: () => { zu(); edOeffnen(g.f, l.reiheId, t.stunde.id); } }, 'Stunde bearbeiten') : null,
+        el('button', { type: 'button', class: 'knopf hell', id: 'tg-zu', onclick: zu }, 'Schließen'))));
+    document.body.append(d); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
 
   function ansichtKalender() {
-    const wurzel = el('div');
-    const ids = Object.keys(S.kalender).sort();
+    const wurzel = el('div', { class: 'kal' });
     if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
-    if (!ids.length) return el('div', { class: 'leer' }, 'Noch kein Kalender in der Datenbank (Dokument kalender/<schuljahr>).');
-    const aktuell = UO.schuljahrVon(new Date().toISOString().slice(0, 10));
-    if (!kalJahr || !S.kalender[kalJahr]) kalJahr = S.kalender[aktuell] ? aktuell : ids[ids.length - 1];
-    const k = S.kalender[kalJahr];
-    wurzel.append(el('div', { class: 'werkzeug' }, el('h2', { style: 'margin:0' }, 'Schuljahr '),
-      el('select', { id: 'jahrwahl', 'aria-label': 'Schuljahr wählen', onchange: (e) => { kalJahr = e.target.value; render(); } },
-        ids.map((i) => el('option', { value: i, selected: i === kalJahr }, i.replace('-', '/'))))),
-      el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.'));
+    const heute = HEUTE(), aktuell = UO.schuljahrVon(heute);
+    const ids = [...new Set(Object.keys(S.kalender).concat(Object.keys(S.eigen), [aktuell, UO.naechstesSchuljahr(aktuell)]))].sort();
+    if (!kalJahr || !ids.includes(kalJahr)) kalJahr = aktuell;
+    const k = S.kalender[kalJahr], ereig = ereignisseJahr(kalJahr), ende = schuljahrEnde(kalJahr), beginn = kalJahr.slice(0, 4) + '-08-01';
+    wurzel.append(el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Kalender')), el('div', { class: 'd-steuer' },
+      el('select', { id: 'jahrwahl', 'aria-label': 'Schuljahr wählen', onchange: (e) => { kalJahr = e.target.value; render(); } }, ids.map((i) => el('option', { value: i, selected: i === kalJahr }, 'Schuljahr ' + i.replace('-', '/')))),
+      el('button', { type: 'button', class: 'knopf', id: 'ke-neu', onclick: () => eigenDialog(null, { von: kalJahr === aktuell ? heute : beginn }) }, '+ Termin'))));
+    if (!ereig.some((e) => e.art === 'ferien')) wurzel.append(el('div', { class: 'hinweis warn' }, 'Für ' + kalJahr.replace('-', '/') + ' sind noch keine Ferien eingetragen. Bis dahin zählt die App jeden Unterrichtstag mit. ', el('button', { type: 'button', class: 'knopf hell', id: 'kf-neu', onclick: () => ferienDialog(kalJahr) }, 'Ferien eintragen')));
+    const gruppen = lerngruppenListe();
+    // Die nächsten Termine
+    if (kalJahr === aktuell) {
+      const bald = kalenderHinweise(gruppen, heute, 365).concat(ereig.filter((e) => e.art === 'ferien' && e.bis >= heute).map((e) => ({ titel: e.titel, datum: e.von, bis: e.bis, uid: e.uid, eigen: e.eigen, von: e.von, ferien: true, hinweis: '' })),
+        Object.entries(S.termine).flatMap(([f, x]) => Object.entries(x).filter(([, d]) => d.datum >= heute).map(([id, d]) => ({ titel: d.titel, datum: d.datum, bis: d.bis, termin: [f, id], hinweis: '', gruppen: [{ fach: f, id: d.lerngruppeId }] })))).sort((a, b) => a.datum.localeCompare(b.datum));
+      if (bald.length) wurzel.append(el('section', { class: 'kal-block', 'aria-labelledby': 'kal-bald-h' }, el('h3', { id: 'kal-bald-h' }, 'Die nächsten Termine'), el('ul', { class: 'kal-bald' }, bald.slice(0, 6).map((x, i) => {
+        const wer = x.ferien ? '' : (x.gruppen || []).map((g) => UO.kursName((S.lerngruppen[g.fach] || {})[g.id] || {}) || g.id).join(', ');
+        return el('li', {}, el('button', { type: 'button', id: 'kb-' + i, onclick: () => { if (x.termin) terminDialog(x.termin[0], x.termin[1]); else if (x.eigen) eigenDialog(x.uid); else kalNotizDialog(alleEreignisse().find((e) => e.uid === x.uid)); } },
+          el('span', { class: 'kb-wann' }, langDatum(x.datum, { weekday: 'short' }).replace('.', '') + ' ' + kurz(x.datum) + (x.bis && x.bis !== x.datum ? ' bis ' + kurz(x.bis) : '')), el('b', {}, x.titel), el('small', {}, [wer, x.hinweis].filter(Boolean).join(' · '))));
+      }))));
+    }
+    const leisten = kalLeisten(gruppen, kalJahr, ende.datum); if (leisten) wurzel.append(leisten);
+    // Verlauf einer Klasse
+    const box = el('section', { class: 'lg kal-block', 'aria-labelledby': 'lg-titel' }, el('h3', { id: 'lg-titel' }, 'Verlauf einer Klasse'));
+    if (!gruppen.length) box.append(el('div', { class: 'hinweis warn' }, 'Für dieses Schuljahr gibt es noch keine Klasse. ', el('a', { href: '#klassen' }, 'Klassen und Stundenplan öffnen')));
+    else {
+      const akt = gruppen.find((x) => x.f + '|' + x.id === kalLG) || gruppen.find((x) => laufDerGruppe(x)) || gruppen[0];
+      const mitte = heute > beginn && heute <= ende.datum;
+      box.append(el('div', { class: 'werkzeug' },
+        el('select', { id: 'lgwahl', 'aria-label': 'Klasse wählen', onchange: (e) => { kalLG = e.target.value; render(); } }, gruppen.map((x) => el('option', { value: x.f + '|' + x.id, selected: x === akt }, ((S.faecher[x.f] || {}).name || x.f) + ': ' + (UO.kursName(x.d) || x.id)))),
+        mitte ? el('select', { id: 'zeitwahl', 'aria-label': 'Zeitraum', onchange: (e) => { kalZeitraum = e.target.value; render(); } }, [['heute', 'ab heute'], ['jahr', 'ganzes Schuljahr']].map(([v, t]) => el('option', { value: v, selected: v === kalZeitraum }, t))) : null));
+      if (!UO.hatRaster(akt.d)) box.append(el('div', { class: 'hinweis warn' }, 'Für diese Klasse fehlt der Stundenplan. ', el('a', { href: '#klassen' }, 'Stundenplan eintragen')));
+      else {
+        if (UO.ankerFehlt(akt.d)) box.append(el('div', { class: 'hinweis err' }, 'Im Stundenplan gibt es A- und B-Wochen, aber es fehlt, welche Woche die A-Woche ist. Diese Stunden fehlen in der Rechnung. ', el('a', { href: '#klassen' }, 'Stundenplan öffnen')));
+        const von = mitte && kalZeitraum === 'heute' ? heute : beginn;
+        if (!ende.sicher) box.append(el('p', { class: 'klein' }, 'Ende des Schuljahrs geschätzt (31. Juli), bis die Sommerferien eingetragen sind.'));
+        box.append(...kalWochen(akt, von, ende.datum).filter(Boolean));
+        const fragen = sektionFragen(akt, von, ende.datum); if (fragen) box.append(fragen);
+      }
+    }
+    wurzel.append(box);
+    // Alles andere nur auf Wunsch
     const wahl = el('select', { id: 'artwahl', 'aria-label': 'Art filtern', onchange: (e) => { kalFilter = e.target.value; render(); } },
       ['alle', 'unterrichtsfrei'].concat(UO.ARTEN).map((a) => el('option', { value: a, selected: a === kalFilter }, a === 'unterrichtsfrei' ? 'unterrichtsfrei (Ferien, frei, Feiertag)' : a)));
-    wurzel.append(sektionLerngruppe(k));
-    wurzel.append(el('h3', {}, 'Alle Ereignisse'));
-    wurzel.append(el('div', { class: 'werkzeug' }, el('label', {}, 'Zeigen: ', wahl)));
     const frei = ['ferien', 'frei', 'feiertag'];
-    const ev = (k.ereignisse || []).filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter));
-    const heute = new Date().toISOString().slice(0, 10);
-    const t = el('table', { class: 'tabelle stapel', id: 'kal-ereignisse' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
-      el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { class: 'vorbei' } : {},
-        el('td', { 'data-l': 'Zeitraum' }, UO.bereichDe(e)), el('td', { 'data-l': 'Kalendertage' }, String(UO.tageZwischen(e.von, e.bis) + 1)),
-        el('td', { 'data-l': 'Art' }, el('span', { class: 'art ' + e.art }, e.art)), el('td', { 'data-l': 'Ereignis', class: 'st-titel' }, e.titel), el('td', { 'data-l': 'Jahrgänge' }, e.jahrgaenge ? e.jahrgaenge.join(', ') : '')))));
-    wurzel.append(el('div', { class: 'tab-rahmen' }, t));
+    const ev = ereig.filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter)).sort((a, b) => a.von.localeCompare(b.von));
+    if (ereig.length) wurzel.append(kalKlapp('kal-alle', 'Alle Einträge im Schulkalender', ereig.length + ' Einträge', [
+      k ? el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.') : null, el('div', { class: 'werkzeug' }, el('label', {}, 'Zeigen: ', wahl)),
+      el('div', { class: 'tab-rahmen' }, el('table', { class: 'tabelle stapel', id: 'kal-ereignisse' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { class: 'vorbei' } : {},
+          el('td', { 'data-l': 'Zeitraum' }, UO.bereichDe(e)), el('td', { 'data-l': 'Kalendertage' }, String(UO.tageZwischen(e.von, e.bis) + 1)),
+          el('td', { 'data-l': 'Art' }, el('span', { class: 'art ' + e.art }, e.art)), el('td', { 'data-l': 'Ereignis', class: 'st-titel' }, e.titel + (e.eigen ? ' (von dir)' : '')), el('td', { 'data-l': 'Jahrgänge' }, e.jahrgaenge ? e.jahrgaenge.join(', ') : ''))))))]));
     const tl = [];
     Object.keys(S.termine).sort().forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => { if (d.datum && UO.schuljahrVon(d.datum) === kalJahr) tl.push({ f, id, d }); }));
     if (tl.length) {
       tl.sort((x, y) => String(x.d.datum).localeCompare(String(y.d.datum)));
-      wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Termine aus den Projekten'),
-        el('div', { class: 'tab-rahmen' }, el('table', { class: 'tabelle stapel', id: 'kal-termine' }, el('thead', {}, el('tr', {}, ['Datum', 'Gruppe', 'Art', 'Titel', 'Dauer'].map((h) => el('th', {}, h)))),
-          el('tbody', {}, tl.map((x) => el('tr', {}, el('td', { 'data-l': 'Datum' }, UO.datumDe(x.d.datum)), el('td', { 'data-l': 'Gruppe' }, ((S.lerngruppen[x.f] || {})[x.d.lerngruppeId] || {}).name || x.d.lerngruppeId),
-            el('td', { 'data-l': 'Art' }, el('span', { class: 'art klausur' }, x.d.typ)), el('td', { 'data-l': 'Titel', class: 'st-titel' }, x.d.titel), el('td', { 'data-l': 'Dauer' }, x.d.dauerMinuten ? x.d.dauerMinuten + ' min' : '?')))))));
+      wurzel.append(kalKlapp('kal-klausuren', 'Klausuren, Abgaben, Rückgaben', tl.length + ' Termine', el('div', { class: 'tab-rahmen' }, el('table', { class: 'tabelle stapel', id: 'kal-termine' }, el('thead', {}, el('tr', {}, ['Datum', 'Gruppe', 'Art', 'Titel', 'Dauer'].map((h) => el('th', {}, h)))),
+        el('tbody', {}, tl.map((x) => el('tr', {}, el('td', { 'data-l': 'Datum' }, UO.datumDe(x.d.datum)), el('td', { 'data-l': 'Gruppe' }, ((S.lerngruppen[x.f] || {})[x.d.lerngruppeId] || {}).name || x.d.lerngruppeId),
+          el('td', { 'data-l': 'Art' }, el('span', { class: 'art klausur' }, x.d.typ)), el('td', { 'data-l': 'Titel', class: 'st-titel' }, x.d.titel), el('td', { 'data-l': 'Dauer' }, x.d.dauerMinuten ? x.d.dauerMinuten + ' min' : '?'))))))));
     }
-    const fk = Object.keys(S.feiertage).sort();
-    if (fk.length) {
-      wurzel.append(el('h3', { style: 'margin-top:24px' }, 'Gesetzliche Feiertage Sachsen'));
-      fk.forEach((j) => {
-        const d = S.feiertage[j];
-        if (!d.geprueft) wurzel.append(el('div', { class: 'hinweis warn' }, j + ': ' + (d.hinweis || 'ungeprüft')));
-        wurzel.append(el('p', {}, (d.tage || []).map((x) => UO.datumDe(x.datum) + ' ' + x.name).join(' · ')));
-      });
-    }
+    const fk = Object.keys(S.feiertage).filter((j) => [kalJahr.slice(0, 4), String(Number(kalJahr.slice(0, 4)) + 1)].includes(j)).sort();
+    if (fk.length) wurzel.append(kalKlapp('kal-feiertage', 'Gesetzliche Feiertage Sachsen', '', fk.map((j) => { const d = S.feiertage[j]; return [d.geprueft ? null : el('div', { class: 'hinweis warn' }, j + ': ' + (d.hinweis || 'ungeprüft')), el('p', {}, (d.tage || []).map((x) => UO.datumDe(x.datum) + ' ' + x.name).join(' · '))]; })));
     return wurzel;
   }
 
@@ -4784,6 +5013,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       Object.entries(titel).forEach(([t, ids]) => { if (ids.length > 1) add('faecher/' + f + '/reihen', [{ level: 'fehler', pfad: '', text: 'Mögliche Dublette: Reihen ' + ids.join(', ') + ' tragen denselben Titel' }]); });
     });
     Object.entries(S.kalender).forEach(([id, d]) => add('kalender/' + id, UO.pruefeKalender(d, {})));
+    Object.entries(S.eigen).forEach(([id, d]) => add('kalendereigen/' + id, UO.pruefeEigenKalender(d, {})));
     Object.entries(S.feiertage).forEach(([id, d]) => add('feiertage/' + id, UO.pruefeFeiertage(d, {})));
 
     const nF = zeilen.reduce((a, z) => a + z.liste.filter((m) => m.level === 'fehler').length, 0);
