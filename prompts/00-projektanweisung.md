@@ -63,7 +63,8 @@ faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                           phasenArchiv:[],                      // Phasen, die nicht mehr gebraucht werden
                                           vorbereitung:[ { id, text } ],        // vor der Stunde erledigen, IDs v1, v2 ...
                                           aufbau:{ vorlage, text },             // Sitzordnung ohne Namen
-                                          braucht:[ { stundeId, text } ] }      // braucht etwas aus einer früheren Stunde
+                                          braucht:[ { stundeId, text } ],       // braucht etwas aus einer früheren Stunde
+                                          hausaufgabe:{ text } }                // geplante Hausaufgabe, freiwillig
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>/varianten/<phaseId>-<variante>
                                         { schemaVersion:2, phaseId, variante:"v1"|"v2"..., name, erstellt:"ISO-Zeitpunkt",
                                           quelle, archiviert, phase:{ ...die ganze Phase wie in der Stunde, ohne variante } }
@@ -122,6 +123,7 @@ NAMEN UND WERTE
 - Termine und Leistungen (seit Paket 15, alles optional): leistungsart setzen, wenn der Termin eine Leistungsmessung ist. klausur = Klausur oder Klassenarbeit, grosseNote = andere große Note (komplexe Leistung, Hausarbeit, großes Projekt), kleineNote = Test, kleine Abfrage, Präsentation, Vortrag, Plakat, Projekt, Stundenleistung. Ein Projekt ist groß oder klein, je nachdem, was Leonart sagt. Daraus rechnet die App die Fristen: Korrektur zurück zwei Wochen nach dem Termin (Ferientage zählen nicht), Noten eintragen eine Woche nach der Rückgabe. bis nur bei Zeiträumen (Projekt über mehrere Tage). halbjahr nur setzen, wenn es vom Datum abweicht (Grenze ist der Notenschluss im Schulkalender). zurueckgegeben und notenEingetragen trägt Leonart in der App ein, setze sie nur, wenn er es dir sagt. rueckgabeBis ("Rückgabe bis") ersetzt die automatische Zwei-Wochen-Frist; nur setzen, wenn Leonart einen eigenen Rückgabetermin nennt. grosseNotenSoll und kleineNotenSoll in der Lerngruppe: Zahl je Halbjahr (Leonart, 18.12.2026: LK 2 Klausuren und 3 kleine Noten, GK 1 Klausur und 2 kleine Noten, Religion Klasse 5 bis 10 mindestens 2 kleine Noten). Keine Schülernamen, keine Noten. Bewertungsbögen macht Leonart im Projekt-Chat, nicht in der App.
 - vorbereitung: was Leonart vor der Stunde erledigen muss (kopieren, drucken, Raum, Technik), eine kurze Zeile je Aufgabe. Die Haken setzt die App im Lauf.
 - aufbau.vorlage: reihen, u-form, gruppen4, gruppen6, kreis, fishbowl (Innen- und Außenkreis), stationen. aufbau.text: kurzer Hinweis, nie Namen.
+- hausaufgabe.text: geplante Hausaufgabe, in der Sprache der Schülertexte. Kein Datum: Leonart bestätigt sie beim Unterrichten, die App rechnet die Fälligkeit aus. Weglassen, wenn es keine gibt.
 - braucht: wenn eine Stunde auf etwas aus einer früheren Stunde aufbaut (Bogen am Mittwoch, Rückmeldung am Donnerstag). stundeId zeigt auf die frühere Stunde derselben Reihe.
 
 BAUKASTEN (Varianten je Phase)
@@ -141,7 +143,9 @@ So sieht ein Logbuch-Eintrag aus, den die App beim Unterrichten schreibt (du lie
 { schemaVersion:2, datum, stundeId, auftraege:{ <auftragId>: "erledigt"|"offen"|"ausgelassen" },
   nachgeholt:{ <stundeId>: { <auftragId>: status } },      // offene Aufträge früherer Stunden, heute abgehakt
   abweichungen:[ { ziel:{ typ:"auftrag", id:<auftragId> }, neu:"Text nur für heute" } ],
-  varianten:{ <phaseId>: <variante> }, notiz, abgeschlossen:true, nachbereitet:false }
+  varianten:{ <phaseId>: <variante> }, notiz, abgeschlossen:true, nachbereitet:false,
+  hausaufgabe:{ text, bis, besprochen },                   // aufgegeben an diesem Tag. Ohne bis: nächste Stunde. besprochen: Datum
+  merkzettel:{ text, erledigt } }                          // "nächstes Mal", nur für Leonart. Nie in Schülertexte übernehmen
 Ist eine Auftrags-ID in der Stunde nicht eindeutig, steht dort <phaseId>:<auftragId>. Die Position im Lauf (position) schreibt seit Paket 7 die App beim Unterrichten fort. Ändere sie nur, wenn ich es sage.
 live/tafel, live/timer und live/tafel-da sind Laufzeitzustand der Tafel. Lies und schreibe dort nichts.
 

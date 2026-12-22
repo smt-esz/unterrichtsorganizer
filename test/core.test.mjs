@@ -1321,3 +1321,47 @@ test('Paket 30: Gruppe ins nächste Schuljahr', () => {
   assert.equal(UO.gruppeWeiter({ name: 'Klasse 7a', jahrgang: 7, schuljahr: '2099-00' }, 'x').name, 'Klasse 8a');
   assert.equal(UO.gruppeWeiter({ name: 'AG 5/6', jahrgang: '5/6', schuljahr: '2026-27' }, 'x').name, 'AG 5/6');
 });
+
+// ---- Paket 31: Hausaufgabe und Merkzettel ----
+const T31 = (...d) => d.map((x) => ({ datum: x, status: 'normal' }));
+const HA31 = (x) => Object.assign({ laufId: 'l1', datum: '2026-12-16', stundeId: 's07', hausaufgabe: { text: 'Read p. 3' }, merkzettel: { text: 'Kopien mitbringen' } }, x);
+test('Paket 31: ohne Datum gilt der nächste Unterrichtstag, Ausfall schiebt weiter', () => {
+  const u = (tage, logs) => UO.unterrichtstage(tage, logs);
+  const tage = T31('2026-12-16', '2026-12-17', '2027-01-06', '2027-01-07');
+  assert.equal(UO.faelligAm('2026-12-16', null, u(tage, [])), '2026-12-17');
+  assert.equal(UO.faelligAm('2026-12-16', null, u(tage, [{ datum: '2026-12-17', ausgefallen: true }])), '2027-01-06', 'Ausfall im Logbuch');
+  tage[1].status = 'ausfall'; assert.equal(UO.faelligAm('2026-12-16', null, u(tage, [])), '2027-01-06', 'Ausfall im Kalender');
+  assert.equal(UO.faelligAm('2026-12-16', '2027-01-07', u(tage, [])), '2027-01-07', 'eigene Fälligkeit');
+  assert.equal(UO.faelligAm('2026-12-16', '2027-01-04', u(tage, [])), '2027-01-06', 'neuer Stundenplan: der nächste Unterrichtstag zählt');
+  assert.equal(UO.faelligAm('2026-12-16', null, u(tage, [{ datum: '2026-12-18', stundeId: 's08' }])), '2026-12-18', 'Vertretungsstunde außer der Reihe');
+  assert.equal(UO.faelligAm('2027-01-07', null, u(tage, [])), null);
+});
+test('Paket 31: mitgebracht, abgehakt und liegen geblieben', () => {
+  const utage = ['2026-12-16', '2026-12-17', '2027-01-06', '2027-01-07'], m = (e, stichtag, o) => UO.mitgebracht(Object.assign({ eintraege: [e], utage, stichtag }, o)).map((x) => x.art);
+  assert.deepEqual(m(HA31(), '2026-12-17'), ['hausaufgabe', 'merkzettel']);
+  assert.deepEqual(m(HA31(), '2026-12-16'), [], 'nicht am selben Tag');
+  assert.deepEqual(m(HA31(), '2027-01-06'), ['hausaufgabe', 'merkzettel'], 'offen bleibt stehen');
+  const e = HA31({ hausaufgabe: { text: 'x', besprochen: '2026-12-17' } });
+  assert.deepEqual(m(e, '2026-12-17'), ['hausaufgabe', 'merkzettel'], 'heute abgehakt bleibt heute sichtbar');
+  assert.deepEqual(m(e, '2027-01-06'), ['merkzettel']);
+  assert.deepEqual(m(e, '2026-12-17', { heute: '2027-01-06', genau: true }), ['hausaufgabe', 'merkzettel']);
+  assert.deepEqual(m(HA31({ hausaufgabe: { text: 'x', bis: '2027-01-07' } }), '2026-12-17'), ['merkzettel']);
+  assert.deepEqual(m(HA31({ stundeId: undefined, ausgefallen: true }), '2026-12-17'), ['hausaufgabe', 'merkzettel'], 'Hausaufgabe trotz Ausfall');
+});
+test('Paket 31: Texte setzen, Haken und fremde Felder bleiben', () => {
+  const d = { notiz: 'n', hausaufgabe: { text: 'a', bis: '2027-01-07', besprochen: '2027-01-07' }, merkzettel: { text: 'm' } };
+  assert.deepEqual(UO.setzeMitnahme(d, { hausaufgabe: { text: ' b ', bis: null }, merkzettel: ' ' }), { notiz: 'n', hausaufgabe: { text: 'b', besprochen: '2027-01-07' } });
+  assert.deepEqual(UO.setzeMitnahme(d, {}), d);
+  assert.deepEqual(UO.setzeMitnahme(null, { hausaufgabe: { text: '' }, merkzettel: 'x' }), { merkzettel: { text: 'x' } });
+});
+test('Paket 31: Prüfung von Logbuch und Stunde', () => {
+  const f = (d) => UO.pruefeLogbuch(Object.assign({ schemaVersion: 2, datum: '2026-12-16', stundeId: 's07' }, d), {}).map((m) => m.level + ' ' + m.pfad);
+  assert.deepEqual(f({ hausaufgabe: { text: 'x', bis: '2026-12-17', besprochen: '2026-12-17' }, merkzettel: { text: 'y' } }), []);
+  assert.deepEqual(f({ hausaufgabe: 'x', merkzettel: { text: '' } }), ['fehler hausaufgabe', 'fehler merkzettel']);
+  assert.deepEqual(f({ hausaufgabe: { text: 'x', bis: '2026-12-16' } }), ['warnung hausaufgabe.bis']);
+  const s = { schemaVersion: 2, titel: 'T', unterthemaId: 'u', tagesziel: 'z', minuten: 80, phasen: [] };
+  assert.deepEqual(UO.pruefeStunde(Object.assign({ hausaufgabe: { text: 'x' } }, s), {}).filter((m) => m.level === 'fehler'), []);
+  assert.ok(UO.pruefeStunde(Object.assign({ hausaufgabe: 'x' }, s), {}).some((m) => m.pfad === 'hausaufgabe'));
+  assert.deepEqual(UO.bereinigeStunde(Object.assign({ hausaufgabe: { text: '  x ' } }, s)).hausaufgabe, { text: 'x' });
+  assert.equal(UO.bereinigeStunde(Object.assign({ hausaufgabe: { text: ' ' } }, s)).hausaufgabe, undefined);
+});

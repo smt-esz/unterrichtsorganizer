@@ -4,25 +4,27 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 22.12.2026. Paket 30 (Klassen und Stundenplan) ist in der App, unter "Mehr". Fach, Klasse und Stundenplan legst du jetzt selbst an, auch zum Halbjahr und zum neuen Schuljahr. Von der leeren App bis zur ersten unterrichteten Stunde braucht es kein Fachprojekt mehr. Dein Stundenplan als Bild steht noch aus, dann wird er mit dem in der App abgeglichen.
+Stand: 22.12.2026. Paket 31 (Hausaufgaben und Merkzettel) ist in der App. Beides trägst du beim Unterrichten oder beim Abschließen ein, und es steht in der nächsten Stunde oben, bis du es abhakst. Fällt die Stunde aus, rückt es von selbst weiter. Dein Stundenplan als Bild steht noch aus, dann wird er mit dem in der App abgeglichen.
 
 ## Als Nächstes
 
-Paket: 31
-Titel: Hausaufgaben und Merkzettel
-Modell: Sonnet 5.6
+Paket: 16
+Titel: Kalender für die Verlaufsplanung
+Modell: Opus 5.6
 Phase: vor der 1.0
-Umfang: klein, eine Sitzung
-Ziel: Du hältst am Ende der Stunde Hausaufgabe und "nächstes Mal" fest, und beides steht da, wenn du es wieder brauchst.
+Umfang: mittel, eine bis zwei Sitzungen
+Ziel: Du siehst, wann eine Einheit läuft, wo sie unterbrochen wird und wohin die Stunden rutschen, wenn eine ausfällt.
 Punkte:
-- Am Ende der Stunde in der Lehreransicht: Hausaufgabe mit Text und Fälligkeit, Vorgabe ist die nächste Stunde laut Stundenplan. Dazu ein Merkzettel "nächstes Mal", nur für dich.
-- Hausaufgabe schon bei der Planung an der Stunde eintragen. Beim Unterrichten wird sie vorgeschlagen und lässt sich ändern.
-- Auf Wunsch als Folie an der Tafel. Der Merkzettel geht nie an die Tafel und auch nicht in deren Daten.
-- Zu Beginn der Fälligkeitsstunde oben in der Lehreransicht und auf der Karte in Heute, mit "besprochen" abhaken.
-- Fällt die Stunde aus oder ändert sich der Stundenplan, zählt der nächste Unterrichtstag. Wo die Hausaufgabe gespeichert wird (Logbuch oder eigenes Dokument), zuerst in handoff.md festhalten, prompts/00 zieht mit.
+- Vor dem Bau die erste Frage unter "Offene Fragen", Gruppe "Kalender", mit Leonart klären: welche Termine außer Ferien, Feiertagen und pädagogischen Tagen, und wer sie einträgt.
+- Nur Termine, die den Unterricht betreffen: Ferien, Feiertage, Ausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kein Schulkalender mit allen Terminen (Leonart, 18.12.2026).
+- Ansicht je Klasse: welche Einheit wann läuft, wo Ferien oder Ausfälle sie unterbrechen, dazu die nächsten Termine im Überblick.
+- Verschiebung, wenn eine Stunde ausfällt (Lücke 16): sichtbar machen, welche Stunde dann an welchem Tag liegt und ob die Einheit noch vor dem geplanten Ende fertig wird.
+- Kalender für ein neues Schuljahr in der App anlegen. Ohne ihn rechnet die App 2027/28 ohne Ferien (Befund aus Paket 30).
+- Vorhandenes weiterverwenden: `UO.bloecke`, `UO.bewerte` und `kalenderentscheidungen`. Hausaufgaben und Merkzettel (Paket 31) rechnen auf denselben Unterrichtstagen.
 Abnahme:
-- In einer Kopie der echten Daten steht die Hausaufgabe aus Englisch s07 in s08 oben in der Lehreransicht und auf der Karte in Heute
-- Der Merkzettel ist in den Daten der Tafel nicht enthalten, mit Test
+- In einer Kopie der echten Daten zeigt der Kalender "Individual and Society" und "Wirklichkeit und Wahrheit" mit den Weihnachtsferien als Unterbrechung
+- Ein eingetragener Ausfall verschiebt die folgenden Stunden sichtbar, zurückgenommen steht alles wie vorher
+- Schuljahr 2027/28 mit Ferien angelegt, die Unterrichtstage stimmen
 - Alle Tests grün
 
 ## Paket 24, Teil 2: Planen und Menü
@@ -169,11 +171,10 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Paketliste
 
-Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pakete 28 bis 30 seit dem 22.12.2026. Reihenfolge nach der Durchsicht vom 22.12.2026: 31, dann 16, 14 (Rest), 32, 33 und 23. Die Abnahme 11 kann jederzeit dazwischen. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
+Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pakete 28 bis 31 seit dem 22.12.2026. Reihenfolge nach der Durchsicht vom 22.12.2026: 16, dann 14 (Rest), 32, 33 und 23. Die Abnahme 11 kann jederzeit dazwischen. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
-| 31 | Hausaufgaben und Merkzettel (unter "Als Nächstes") | Am Ende der Stunde eintragen: Hausaufgabe (Text, bis wann, Standard nächste Stunde) und "nächstes Mal" (nur für dich). Die Hausaufgabe steht auf Wunsch als Folie an der Tafel, erscheint zu Beginn der Fälligkeitsstunde oben in der Lehreransicht und auf der Karte in Heute. Hausaufgaben lassen sich schon bei der Planung an der Stunde eintragen. Abnahme: Hausaufgabe aus s07 steht in s08 oben, der Merkzettel nie an der Tafel. | Sonnet 5.6 | vor der 1.0 | klein |
 | 32 | Mitnehmen und sichern | Stundenverlauf als PDF auf ein bis zwei Seiten (Phasen, Zeit, Aufträge, Erwartung, Material) für die Tasche oder eine Vertretung, wahlweise ohne deine Notizen. Dazu "Alles sichern": alle Daten als eine Datei herunterladen, und in einer leeren App wieder einlesen. Geht über die Fähigkeit `downloads`, die Seite hat sie noch nicht. Drucken direkt aus der Seite ist gesperrt. Paket 10 (Stoffverteilungsplan) nutzt später denselben Weg. Abnahme: PDF von s08, Sicherung aus- und eingelesen ergibt dieselben Daten. | Opus 5.6 | vor der 1.0 | mittel |
 | 33 | Suche | Ein Suchfeld über alles: Stunden, Aufträge, Folien, Material, Termine, aus allen Reihen und Fächern. Treffer öffnet die Stelle. Abnahme: "Socratic" findet Stunde, Auftrag und Termin. | Sonnet 5.6 | vor der 1.0 | klein |
 | 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
@@ -182,7 +183,7 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pa
 | 19 | Presets: fertige Stundenverläufe und Bausteine | Leonart, 18.12.2026: vorgefertigte Stundenverläufe als Leitfaden zum Auswählen, dann die Stunde danach planen. Dazu wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten). Ganze Phasen aus anderen Stunden holen baut Paket 26, Teil B. Einfügen kopiert in die Stunde, spätere Änderungen am Preset ändern vorhandene Stunden nicht. Setzt auf dem Baukasten aus Paket 24, Teil 2 auf. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: eine neue Stunde aus einem Preset, derselbe Baustein in zwei Stunden. | Opus 5.5 | vor der 1.0 | mittel |
 | 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe (gebaut in Paket 28, mit den Punkten 32 bis 37 abgleichen); Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
 | 18b | Folienmaster: neue Folientypen | Sitzordnung (ein Tisch, 15 Plätze, aufbauend auf der Aufbau-Skizze aus Paket 15), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle (dieselben Wendungen wie die Sprachhilfen der Think-Pair-Share-Folie). Von 18a getrennt, damit jedes Paket in eine Sitzung passt. Abnahme: die drei Folien mit Daten aus s07 oder s08. | Opus 5.5 | vor der 1.0 | mittel |
-| 16 | Kalender für die Verlaufsplanung | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Dazu: Verschiebung, wenn eine Stunde ausfällt (Lücke 16). Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
+| 16 | Kalender für die Verlaufsplanung (unter "Als Nächstes") | Nur die Termine, die den Unterricht betreffen: Ferien, Feiertage, Unterrichtsausfall mit Hinweis, pädagogische Tage mit Erinnerung (kein Unterricht, Aufgaben bereitstellen, etwas beachten). Kalenderansicht, in der man sieht, wann eine Einheit läuft und wo sie unterbrochen wird, dazu die nächsten Termine im Überblick. Dazu: Verschiebung, wenn eine Stunde ausfällt (Lücke 16). Ausdrücklich kein Schulkalender mit allen Schulterminen (Leonart, 18.12.2026). | Opus 5.5 | vor der 1.0 | mittel |
 | 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Dazu die Fragen der Gruppe "Fachprojekte und Daten". Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
 | 23 | Nachbereitung nach der Stunde | Vorschlag aus der Arbeit mit dir: Nach "Stunde abschließen" zeigt die App, was heute anders lief (Abweichungen, offene Aufträge, Notiz), und bietet je Punkt "in den Plan übernehmen" (als neue Variante, Paket 4b) oder "verwerfen". Greift die offene Frage zu Abweichungen auf. Abnahme: eine Abweichung in s08 wird zur neuen Variante. | Sonnet 5.5 | nach der 1.0 | klein |
 | 20 | Varianten freigeben | Rest nach Paket 26 (Teil D baut den Vergleich zweier Fassungen und die Positionsnummer): Entwurfsstatus aus dem früheren Paket 22. Das Fachprojekt schreibt neue Fassungen als Entwurf, du siehst sie im Vergleich und gibst frei oder verwirfst. Ergänzt die Regel, dass Schülertexte zuerst im Chat gezeigt werden. Offen: Verhältnis zu Regel 8 (Zurücklesen und Version melden). | Sonnet 5.5 | nach der 1.0 | klein |
@@ -272,6 +273,12 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pa
 
 In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
 
+### Paket 31: Hausaufgaben und Merkzettel
+- [ ] Unterrichten, rechts unten "Für das nächste Mal": Reicht der Platz dort, oder trägst du beides lieber nur beim Abschließen ein?
+- [ ] Dort "Auf die Tafel": Ist die Hausaufgabe hinten im Raum gut lesbar?
+- [ ] In der Stunde darauf, oben rechts und auf der Karte in Heute: Siehst du Hausaufgabe und Merkzettel rechtzeitig? Beides bleibt stehen, bis du es abhakst.
+- [ ] Planen, eine Stunde, "Mehr zur Stunde", "Planung": Hausaufgabe eintragen. Beim Unterrichten steht sie als Vorschlag da, mit "Übernehmen".
+
 ### Paket 30: Klassen und Stundenplan
 - [ ] Mehr, "Klassen und Stundenplan": Stimmt die Wochenübersicht mit deinem echten Stundenplan überein?
 - [ ] Dort eine Klasse, "Neuer Stundenplan ab ...": Ist das Antippen (jede Woche, A, B, frei) ohne Erklärung klar? Mit "Abbrechen" ändert sich nichts.
@@ -350,6 +357,7 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
+- 22.12.2026 · Paket 31: Hausaufgaben und Merkzettel. Eintragen beim Unterrichten, beim Abschließen oder nachträglich im Logbuch, Hausaufgabe schon an der Stunde planbar und auf Wunsch an der Tafel. In der Fälligkeitsstunde oben in der Lehreransicht und auf der Karte in Heute, zum Abhaken. Rückt bei Ausfall oder neuem Stundenplan auf den nächsten Unterrichtstag, auch über das Ende einer Reihe hinweg. Neuer Test `echt-p31`.
 - 22.12.2026 · Paket 30: Klassen und Stundenplan. Fach, Klasse und Stundenplan in der App anlegen und ändern, Plan zum Antippen mit A- und B-Woche, neuer Plan ab einem Datum ohne Folgen für die Wochen davor, Klassen ins nächste Schuljahr übernehmen, alte Klassen mit Reihen und Logbuch lesbar, leere App führt in drei Schritten zur ersten Stunde. Blocklängen 90 und 80 Minuten als Vorgabe (Angabe von Leonart). Neuer Test `echt-p30`.
 - 22.12.2026 · Paket 29: Stunden in der App anlegen. "+ Stunde" mit Einstieg, Erarbeitung und Abschluss und Minuten aus dem Stundenplan, mehrere Stunden auf einmal als Rahmen, Stunde kopieren (auch in eine andere Reihe des Fachs), aus der Reihe nehmen und zurückholen, leere Reihe ohne Sackgasse. "Unterrichten" erscheint erst, wenn es eine Stunde gibt. Nicht gebaut: Logbucheintrag erst beim ersten "Weiter", die Frage dazu ist offen. Neuer Test `echt-p29`.
 - 22.12.2026 · Paket 28: App einfacher bedienen. Eine Stunde sieht in Dialog, Editor und Lehreransicht gleich aus, Schreiben direkt auf der Folie, eine Phase offen, Planen und Unterrichten kennen die aktuelle Stunde, ein Hauptknopf je Ansicht, Speichern von selbst mit Rückgängig. Symbole auf der Aufgabenfolie mittig und dicht an der Nummer, mehrere untereinander. Neuer Test `echt-p28`. Auftrag von Leonart im Chat (vor Paket 11 gezogen)

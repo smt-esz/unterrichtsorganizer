@@ -124,7 +124,7 @@ faecher/<fach>/reihen/<reiheId>                 { titel, jahrgang, leitfrage, zi
                                                   geplanteStunden, quelle, unsicher[],
                                                   reife: "skizze"|"rahmen"|"voll", stand, aenderungen: [ { datum, text } ] }
 faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
-                                                { titel, unterthemaId, tagesziel, minuten,
+                                                { titel, unterthemaId, tagesziel, minuten, hausaufgabe?: { text },      // Hausaufgabe seit Paket 31
                                                   phasen: [ {
                                                     id, titel, sozialform, minuten, unterthemaId?,     // erbt von der Stunde, wenn leer
                                                     auftraege: [ { id, text, ebene: 1|2, symbole[],
@@ -143,7 +143,9 @@ faecher/<fach>/laeufe/<laufId>                  { lerngruppeId, reiheId, schulja
 faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   auftraege: { <auftragId>: "erledigt"|"offen"|"ausgelassen" },
                                                   abweichungen: [ { ziel: { typ, id }, neu } ],
-                                                  notiz, nachbereitet: bool }
+                                                  notiz, nachbereitet: bool,
+                                                  hausaufgabe?: { text, bis?, besprochen? },          // Paket 31
+                                                  merkzettel?: { text, erledigt? } }                  // Paket 31, nie an die Tafel
 faecher/<fach>/termine/<id>                     { schemaVersion:2, lerngruppeId, typ: "klausur"|"abgabe"|"rueckgabe"|"sonstiges",
                                                   datum, titel, dauerMinuten?, unsicher[] }
 faecher/<fach>/ideen/<id>                       { reiheId?, text, quelle, status: "neu"|"uebernommen"|"verworfen" }
@@ -918,3 +920,30 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 **Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (vier neue Tests), `test/ui.mjs`, neu `test/echt-p30.mjs` bei 1280 und 390 px. Teil 1 geht von der leeren Datenbank bis zur unterrichteten Stunde, Teil 2 prüft an einer Kopie der echten Daten, dass ein Plan ab 01.02.2027 alle Tage davor unverändert lässt. Alle übrigen `test/echt-*.mjs` bestanden. Kontrast der neuen Ansichten: kein Text unter 7:1.
 
 **Nicht geprüft:** Schreiben in die echte Datenbank, echtes Handy, Safari und Firefox (dort besonders die Datumsfelder), gleichzeitiges Schreiben mit einem Fachprojekt.
+
+## Paket 31: Hausaufgaben und Merkzettel (22.12.2026)
+
+**Datenmodell** (ergänzt Datenmodell v2, Abschnitt 6)
+
+- Beides steht im Logbuchdokument des Tages, an dem es festgehalten wurde: `hausaufgabe: { text, bis?, besprochen? }` und `merkzettel: { text, erledigt? }`. Alle Daten als YYYY-MM-DD. Ein eigenes Dokument wäre ein zweiter Ort für denselben Tag gewesen.
+- Fehlt `bis`, gilt der nächste Unterrichtstag. Die Fälligkeit wird nie gespeichert, sondern bei jedem Zeichnen gerechnet (`UO.unterrichtstage`, `UO.faelligAm`, `UO.mitgebracht`). Deshalb rückt beides bei Ausfall oder neuem Stundenplan von selbst weiter.
+- Unterrichtstage sind die Tage laut Stundenplan ohne Ausfall im Kalender, ohne Tage, die im Logbuch als ausgefallen stehen, dazu Tage mit gelaufener Stunde im Logbuch.
+- Planung an der Stunde: `stunde.hausaufgabe: { text }`, ohne Datum.
+- Auch ein ausgefallener Tag darf eine Hausaufgabe tragen. In den echten Daten gibt es den Fall schon (Religion, 27.11.2026, dort als Notiz).
+
+**Entscheidungen**
+
+- Gelesen wird über alle Läufe der Lerngruppe im Fach. Die Hausaufgabe aus der letzten Stunde einer Reihe steht so in der ersten Stunde der nächsten, auch wenn gerade keine Reihe läuft.
+- Nicht Abgehaktes bleibt stehen, bis es abgehakt ist. Abhaken geht ab dem Tag der Fälligkeit, am selben Tag lässt es sich zurücknehmen.
+- Eine geplante Hausaufgabe ist beim Unterrichten nur ein Vorschlag mit "Übernehmen". Beim Abschließen steht sie schon im Feld, wenn die Stunde durch ist. Geht es in derselben Stunde weiter, bleibt sie Vorschlag, damit nichts zu früh als aufgegeben gilt.
+- Tafel: `live/tafel` bekommt `hausaufgabe: { text, faellig }` nur, solange die Ansicht "hausaufgabe" gewählt ist. Notiz und Merkzettel kommen dort nie hinein. `test/echt-p31.mjs` prüft alles, was über den Kanal und nach `live/` geht.
+- Grenze: Das Tafelfenster ist dieselbe App mit derselben Datenbank und lädt das Logbuch wie bisher schon die Notiz. Gezeigt wird davon nichts. Wer am Tafel-Laptop auf Heute wechselt, sieht dort den Merkzettel.
+- Viel Text verkleinert die Schrift auf der Folie in zwei Stufen. Geprüft mit rund 500 Zeichen und mit acht Zeilen. Deutlich mehr kann über den Rand laufen.
+
+**Befund**
+
+- Die Abnahme nannte s07 vor s08. In den echten Daten liegt s07 inzwischen hinter s08 und ist die letzte Stunde der Reihe. Der Test stellt die alte Reihenfolge in seiner Kopie her und prüft das Ende der Reihe extra.
+
+**Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (vier neue Tests), `test/ui.mjs`, neu `test/echt-p31.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px, alle übrigen `test/echt-*.mjs`. Kontrast der neuen Ansichten (`KMIT` in `test/kontrast.cjs`): kein Text unter 7:1.
+
+**Nicht geprüft:** echte Datenbank, echtes Handy, Safari und Firefox, Tafel-Laptop, Lesbarkeit der Hausaufgabe im Raum. In die echte Datenbank hat die Sitzung nichts geschrieben.

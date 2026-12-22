@@ -419,6 +419,16 @@
     } else if (!isS(d.stundeId) || !ID_RE.test(d.stundeId)) m.f('stundeId', 'fehlt (oder ausgefallen: true setzen)');
     else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe des Laufs nicht vor');
     if (d.notiz !== undefined && typeof d.notiz !== 'string') m.f('notiz', 'muss Text sein');
+    // Paket 31: gehen auch an ausgefallenen Tagen (Hausaufgabe trotz Ausfall).
+    [['hausaufgabe', 'besprochen'], ['merkzettel', 'erledigt']].forEach(([k, haken]) => {
+      const x = d[k]; if (x === undefined) return;
+      if (!isO(x) || !isS(x.text)) { m.f(k, 'muss ein Objekt mit text sein'); return; }
+      if (x[haken] !== undefined && !isDatum(x[haken])) m.f(k + '.' + haken, 'muss YYYY-MM-DD sein');
+      if (k === 'hausaufgabe' && x.bis !== undefined) {
+        if (!isDatum(x.bis)) m.f('hausaufgabe.bis', 'muss YYYY-MM-DD sein');
+        else if (isDatum(d.datum) && x.bis <= d.datum) m.w('hausaufgabe.bis', 'liegt nicht nach dem Tag selbst, dann gilt die nächste Stunde');
+      }
+    });
     const stati = (o, pfad) => {
       if (!isO(o)) { m.f(pfad, 'muss ein Objekt { auftragId: status } sein'); return; }
       Object.entries(o).forEach(([k, v]) => { if (!AUFTRAG_STATI.includes(v)) m.f(pfad + '.' + k, 'muss erledigt, offen oder ausgelassen sein'); });
@@ -800,6 +810,54 @@
       const s = k >= 0 && stand.liste[k] ? stand.liste[k] : null;
       return { ...t, stunde: s, nr: s ? k + 1 : null, log: null };
     });
+  }
+
+  // ---- Hausaufgabe und Merkzettel (Paket 31) -----------------------------------------
+  // Beides steht im Logbuch des Tages, an dem es festgehalten wurde:
+  //   hausaufgabe: { text, bis?, besprochen? }, merkzettel: { text, erledigt? }  (Daten als YYYY-MM-DD)
+  // Ohne bis gilt der nächste Unterrichtstag. Gerechnet wird immer neu, deshalb wandert beides bei Ausfall
+  // oder neuem Stundenplan von selbst auf den nächsten Unterrichtstag.
+  // Unterrichtstage: tage laut Stundenplan ohne Ausfall, dazu Tage mit gelaufener Stunde im Logbuch,
+  // ohne Tage, die nur als ausgefallen im Logbuch stehen.
+  function unterrichtstage(tage, eintraege, dazu) {
+    const da = new Set((tage || []).filter((t) => t.status !== 'ausfall').map((t) => t.datum)), l = (eintraege || []).filter(isO);
+    l.forEach((e) => { if (e.ausgefallen === true) da.delete(e.datum); });
+    l.forEach((e) => { if (e.ausgefallen !== true && e.stundeId) da.add(e.datum); });
+    if (dazu) da.add(dazu);
+    return [...da].sort();
+  }
+  function faelligAm(datum, bis, utage) {
+    const ab = isDatum(bis) && bis > datum ? bis : plusTage(datum, 1);
+    return utage.find((x) => x >= ab) || null;
+  }
+  // Was in der Stunde am Stichtag ansteht. o = { eintraege (alle Läufe der Gruppe, je mit laufId), utage, stichtag, heute, genau }
+  // Offenes bleibt stehen, bis es abgehakt ist. Heute Abgehaktes bleibt für heute sichtbar.
+  // genau: nur was genau an diesem Tag fällig war, auch Abgehaktes (für vergangene Tage).
+  function mitgebracht(o) {
+    const out = [];
+    (o.eintraege || []).filter((e) => isO(e) && isDatum(e.datum) && e.datum < o.stichtag).forEach((e) => {
+      [['hausaufgabe', 'besprochen'], ['merkzettel', 'erledigt']].forEach(([art, haken]) => {
+        const x = e[art]; if (!isO(x) || !isS(x.text)) return;
+        const faellig = faelligAm(e.datum, art === 'hausaufgabe' ? x.bis : null, o.utage), fertig = x[haken] || null;
+        if (!faellig || (o.genau ? faellig !== o.stichtag : faellig > o.stichtag || (fertig && fertig < (o.heute || o.stichtag)))) return;
+        out.push({ art, haken, laufId: e.laufId, datum: e.datum, text: x.text, faellig, fertig });
+      });
+    });
+    return out.sort((a, b) => a.art.localeCompare(b.art) || a.datum.localeCompare(b.datum));
+  }
+  // Setzt beide Texte in ein Logbuchdokument. Leer heißt weg, ein vorhandener Haken bleibt. Fehlt eine Angabe, bleibt das Feld.
+  function setzeMitnahme(doc, o) {
+    const n = kopie(doc || {});
+    if (o.hausaufgabe !== undefined) {
+      const t = txt((o.hausaufgabe || {}).text), bis = (o.hausaufgabe || {}).bis;
+      if (!t) delete n.hausaufgabe;
+      else { n.hausaufgabe = Object.assign({}, n.hausaufgabe, { text: t }); if (isDatum(bis)) n.hausaufgabe.bis = bis; else delete n.hausaufgabe.bis; }
+    }
+    if (o.merkzettel !== undefined) {
+      const t = txt(o.merkzettel);
+      if (!t) delete n.merkzettel; else n.merkzettel = Object.assign({}, n.merkzettel, { text: t });
+    }
+    return n;
   }
 
   // Anzeigename einer Lerngruppe. Oberstufe (ab Jahrgang 11): "Leistungskurs 11" oder "Grundkurs 11",
@@ -1928,7 +1986,7 @@
   function stundenUnterschied(alt, neu) {
     const a = alt || {}, b = neu || {}, out = [];
     const felder = [['titel', 'Titel'], ['tagesziel', 'Tagesziel'], ['frage', 'Frage der Stunde'], ['minuten', 'Minuten'], ['unterthemaId', 'Unterthema'],
-      ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten']];
+      ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten'], ['hausaufgabe', 'Hausaufgabe']];
     felder.forEach(([k, t]) => { if (!gleich(a[k], b[k])) out.push(t + (a[k] === undefined ? ' neu' : b[k] === undefined ? ' entfernt' : ' geändert')); });
     const pa = isA(a.phasen) ? a.phasen : [], pb = isA(b.phasen) ? b.phasen : [];
     const name = (p) => p.titel || p.id;
@@ -1981,6 +2039,7 @@
         if (d.aufbau.text !== undefined && typeof d.aufbau.text !== 'string') m.f('aufbau.text', 'muss ein Text sein');
       }
     }
+    if (d.hausaufgabe !== undefined && (!isO(d.hausaufgabe) || !isS(d.hausaufgabe.text))) m.f('hausaufgabe', 'muss ein Objekt { text } sein');
     if (d.braucht !== undefined) {
       if (!isA(d.braucht)) m.f('braucht', 'muss eine Liste sein');
       else d.braucht.forEach((b, i) => {
@@ -1993,6 +2052,7 @@
   }
   function bereinigePlanung(n) {
     if (isA(n.vorbereitung)) { n.vorbereitung = n.vorbereitung.filter((x) => isO(x) && isS(x.text)).map((x) => ({ ...x, text: x.text.trim() })); if (!n.vorbereitung.length) delete n.vorbereitung; }
+    if (n.hausaufgabe !== undefined) { const h = isO(n.hausaufgabe) ? txt(n.hausaufgabe.text) : ''; if (h) n.hausaufgabe.text = h; else delete n.hausaufgabe; }
     if (isO(n.aufbau)) {
       if (typeof n.aufbau.text === 'string') n.aufbau.text = n.aufbau.text.trim();
       if (!n.aufbau.text) delete n.aufbau.text;
@@ -2129,6 +2189,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
+    unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     stundenArchivIds, neueStundenId, standardMinuten, grundPhasen, neueStunde, stundenTitel, mitUnterthema, stundenEinfuegen, stundeKopieren, stundeArchivieren, stundeZurueck, ersatzPosition,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
