@@ -4,26 +4,29 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 20.12.2026. Paket 27 ist fertig: Die zwölf Befunde aus dem Impeccable-Bericht sind behoben, nur die Wortwahl (F6) wartet auf deine Auswahl unter "Oberfläche". Die Lehreransicht zeigt unter der Folie nur noch Zurück, Weiter und die Folienknöpfe, nichts läuft bei 390 px mehr seitlich über. Als Nächstes kommt die Abnahme am echten Gerät (Paket 11). Paket 14 (Material) wartet weiter auf deine Entscheidung unter "Zuerst".
+Stand: 22.12.2026. Paket 28 (App einfacher bedienen) ist gebaut und getestet, liegt aber nur auf dem Zweig claude/sleepy-franklin-nu7ysh. Die echte App ist noch die alte, bis du die Screenshots gesehen und zugestimmt hast. Danach kommt die Abnahme am echten Gerät (Paket 11). Paket 14 (Material) wartet weiter auf deine Entscheidung unter "Zuerst".
 
 ## Als Nächstes
 
-Paket: 11
-Titel: Abnahme am echten Gerät
-Modell: Sonnet 5.5
+Paket: 28
+Titel: App einfacher bedienen
+Modell: Opus 5.6
 Phase: vor der 1.0
-Umfang: klein, eine Sitzung mit dir am Gerät
-Ziel: Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop. Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete.
+Umfang: groß, eine Sitzung gebaut, eine kleine für deine Rückmeldung
+Ziel: Die App fühlt sich ohne Erklärung richtig an. Menü und Daten bleiben, wie sie sind, alles andere darf sich ändern (Leonart, 22.12.2026).
 Punkte:
-- Zuerst die Gruppe "Paket 27" unter "Zum Ausprobieren", weil sie die Lehreransicht ändert, die du am Tafel-Laptop brauchst.
-- Am Tafel-Laptop: zwei Fenster (Lehreransicht und "Als Tafel zeigen"), Vollbild im claude.ai-Rahmen, Touch, Fernbedienung, angezeigte Verzögerung.
-- Am Schreibtisch die übrigen Gruppen von oben nach unten. Je Punkt: passt, oder eine kurze Notiz.
-- Die Sitzung trägt jede Notiz in `PLAN.md` ein: Kleines (Text, Abstand, Farbe) sofort bauen, Größeres als neues Paket in die Paketliste, Fragen unter "Offene Fragen".
-- Wenn du die Wörter unter "Oberfläche" ausgewählt hast, baut die Sitzung sie gleich mit ein (Befund F6 aus Paket 27).
+- Gebaut: Eine Stunde sieht in Dialog, Editor und Lehreransicht gleich aus (Kopf mit Titel und Ziel, Phasenleiste, eine Phase mit Folie und Aufträgen).
+- Gebaut: Du schreibst direkt auf der Folie, am Handy in einem großen Feld darunter.
+- Gebaut: Immer nur eine Phase offen, Seltenes unter "Mehr zur Folie", "Mehr zur Phase", "Mehr zur Stunde", "Mehr zur Reihe".
+- Gebaut: Planen öffnet die Stunde, die dran ist. Unterrichten startet am Unterrichtstag sofort an der gemerkten Stelle.
+- Gebaut: Ein Hauptknopf je Ansicht, ohne Scrollen sichtbar.
+- Gebaut: Speichert von selbst, Rückgängig geht auch danach. Die Variantenfrage kommt nur bei Phasen, die laut Logbuch schon liefen.
+- Offen: Rückmeldung zu den Screenshots einarbeiten.
+- Offen: nach deinem Ja die App veröffentlichen, den Arbeitsstand veröffentlichen und nach main bringen.
 Abnahme:
-- Jede Gruppe unter "Zum Ausprobieren" ist abgehakt oder hat eine Notiz, abgehakte Punkte sind gelöscht
-- Was am Tafel-Laptop nicht ging, steht als Befund mit Gerät und Browser in `handoff.md`
-- Alle Tests grün, falls etwas gebaut wurde
+- Du hast die Screenshots gesehen und deine Rückmeldung ist eingebaut
+- Alle Tests grün, danach veröffentlicht und auf main
+- Danach rückt Paket 11 wieder unter "Als Nächstes" (Beschreibung in der Paketliste)
 
 ## Paket 24, Teil 2: Planen und Menü
 
@@ -169,12 +172,13 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Paketliste
 
-Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt kommt die Abnahme 11 (unter "Als Nächstes"). 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
+Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt läuft Paket 28 (Leonart, 22.12.2026, vorgezogen), danach kommt die Abnahme 11. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
 | 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
-| 11 | Abnahme am echten Gerät (unter "Als Nächstes") | Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
+| 28 | App einfacher bedienen (unter "Als Nächstes") | Eine Stunde sieht überall gleich aus, Schreiben auf der Folie, eine Phase offen, Planen und Unterrichten kennen die aktuelle Stunde, ein Hauptknopf je Ansicht, Speichern von selbst. Gebaut am 22.12.2026, wartet auf Leonarts Rückmeldung zu den Screenshots. | Opus 5.6 | vor der 1.0 | groß |
+| 11 | Abnahme am echten Gerät | Erst die Gruppen "Paket 28" und "Paket 27" unter "Zum Ausprobieren", am Tafel-Laptop zwei Fenster, Vollbild im claude.ai-Rahmen, Touch, Fernbedienung und Verzögerung, was dort nicht geht mit Gerät und Browser in `handoff.md`. Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
 | 26 | Hintergrundpaket: Technik ohne fachlichen Input | Leonart, 19.12.2026: alles, was ohne seinen fachlichen Input gebaut werden kann, in einem Paket. Läuft neben der Abnahme (11) in eigenen Sitzungen, je Teil eine Sitzung, nie zwei Teile gleichzeitig (alle ändern src/app.html). Startsatz mit "Abweichend vom Plan: Paket 26, Teil A." usw. Teil A (gebaut am 19.12.2026), Prüfung beim Speichern (früher Paket 17): die App warnt im Editor und in der Prüfansicht bei Phasenminuten außerhalb der 5er-Schritte, Summe der Phasen ungleich Stundenminuten, doppelten Phasen- und Auftrags-IDs (auch über Varianten und Archiv) und mehrzeiligem Erwartungshorizont in Englisch. Nur Warnungen, kein Sperren, bis Leonart die Frage dazu beantwortet. "Lehrerfelder auf Englisch" bleibt weg, weil die App die Sprache nur raten kann. Abnahme: Englisch s07 und s08 ohne falsche Warnung, alte Stunden unverändert. Teil B (gebaut am 19.12.2026), Planen (früher 24 Rest): "+ Folie" mit den Folienarten als Kacheln, kleine Folienbilder in der zugeklappten Phase, ein Schalter für die Vorschau neben der offenen Phase oder rechts (Standard bleibt rechts), dazu "Phase holen" aus einer anderen Stunde des Fachs als Kopie. Abnahme: s08 zugeklappt nicht höher als jetzt (Seite 2.174 px bei 1280 px), eine Phase aus s07 in s08 geholt und gespeichert. Teil C (gebaut am 19.12.2026), Advance Organizer bearbeiten (früher Paket 8): Stationen, Leitfrage, Ziele und Kompetenzen im Editor, Stationen den Unterthemen zuordnen, aktuelle Station auf der Folie hervorheben und Station für Station einblenden. Abnahme: der Organizer von "Individual and Society" im Editor geändert und an der Tafel. Teil D, Varianten vergleichen (Teil von Paket 20): zwei Fassungen einer Phase nebeneinander mit Kurznotiz, warum gewechselt wurde, und eine angezeigte Positionsnummer der Phase unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Abnahme: s08, p1 v3 neben v4. Teil E, Werkzeuge im Unterricht (Teil von Paket 9): Zufallsgruppen aus einer Anzahl (ohne Namen der Schüler) und Timer-Werkzeuge an der Tafel. Abnahme: 15 Schüler in Paare und Dreiergruppen, es geht immer auf. Was jeder Teil baut, kommt unter "Zum Ausprobieren". | Sonnet 5.5 (Teil B und C: Opus 5.5) | vor der 1.0 (Teil D und E vorgezogen) | groß, fünf Sitzungen |
 | 19 | Presets: fertige Stundenverläufe und Bausteine | Leonart, 18.12.2026: vorgefertigte Stundenverläufe als Leitfaden zum Auswählen, dann die Stunde danach planen. Dazu wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten). Ganze Phasen aus anderen Stunden holen baut Paket 26, Teil B. Einfügen kopiert in die Stunde, spätere Änderungen am Preset ändern vorhandene Stunden nicht. Setzt auf dem Baukasten aus Paket 24, Teil 2 auf. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: eine neue Stunde aus einem Preset, derselbe Baustein in zwei Stunden. | Opus 5.5 | vor der 1.0 | mittel |
 | 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe; Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
@@ -220,6 +224,9 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 - [ ] Unterpunkte: Alle drei Stile sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
 - [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Der Folienmaster will ein Symbol je Aufgabe. Passt das zusammen?
 
+### Bedienung (Paket 28)
+- [ ] Unterrichten startet am Unterrichtstag sofort und schreibt den Logbucheintrag. Zurücknehmen geht unter "Andere Stunde oder Start zurücknehmen". Ist dir das recht, oder soll erst nach dem ersten "Weiter" etwas eingetragen werden?
+
 ### Editor und Baukasten
 - [ ] Prüfung der Daten (unter "Mehr"): Sie zeigt jetzt erst nur Probleme, Fehler zuerst. Reicht das als Werkzeug für die Code-Sitzungen, oder soll sie für dich lesbar werden (Sätze statt Datenbankpfade)?
 - [ ] Advance Organizer: Stationen hängen an Unterthemen. In Religion "Wirklichkeit und Wahrheit" gibt es 7 Stationen, aber nur 4 Unterthemen; Konstruktivismus, Mythos/Logos und Kreationismus haben kein eigenes Unterthema. Die Stunde zu Konstruktivismus markiert deshalb "Wirklichkeit". Reicht das, oder sollen Stationen auch einzelnen Stunden zugeordnet werden können?
@@ -262,6 +269,14 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 ## Zum Ausprobieren
 
 In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
+
+### Paket 28: App einfacher bedienen
+- [ ] (erst nach dem Veröffentlichen) Planen, eine Reihe antippen: Bist du sofort in der richtigen Stunde?
+- [ ] Planen, in die Folie tippen und schreiben: Steht der Text da, wo du ihn erwartest, und fühlt sich Enter für den nächsten Auftrag richtig an?
+- [ ] Planen, etwas ändern und Rückgängig drücken: Verstehst du, was gespeichert ist?
+- [ ] Planen, eine schon unterrichtete Phase ändern: Ist die Frage nach der alten Fassung verständlich?
+- [ ] Unterrichten am Unterrichtstag: Passt es, dass die Stunde ohne Zwischenseite losgeht?
+- [ ] Handy, Planen: Ist das Schreibfeld unter der Folie groß genug, wenn die Tastatur offen ist?
 
 ### Paket 27: Oberfläche überarbeitet
 - [ ] Unterrichten, Englisch s08 starten: Unter der Folie stehen nur Zurück, Weiter und die Folienknöpfe. Findest du Startfolie, Tafel dunkel, Wo sind wir und Timer schnell genug im Fach "Tafel-Werkzeuge"? Das Fach bleibt offen, bis du es schließt oder die Seite neu lädst.

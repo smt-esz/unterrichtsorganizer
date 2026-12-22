@@ -47,7 +47,7 @@ async function seite(hash, heute) {
   const { page, fehler } = await seite('unterricht', '2026-12-14');
   await page.click('#un-start-englisch-lk11-2026-27'); await page.waitForTimeout(400);
   await page.selectOption('#un-stunde', 's08'); await page.waitForTimeout(200);
-  await page.click('#un-los'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('#un-los').count(), 0, 'Paket 28: startet direkt'); await page.waitForTimeout(1800);
   await page.click('#un-fo-f20'); await page.waitForTimeout(300);
   const tf = page.locator('.un-links .tf').first();
   assert.equal(await tf.locator('.tf-tps > li').count(), 3);
@@ -64,6 +64,7 @@ async function seite(hash, heute) {
   assert.equal(lt.dauer, 7 * 60000, 'Timer mit 7 Minuten');
   await page.click('#un-timer-stopp'); await page.waitForTimeout(150);
   assert.match(await tf.locator('.tf-kasten').textContent(), /Language help.*I wonder why/s);
+  await page.waitForTimeout(1500);
   assert.doesNotMatch(await page.textContent('.un-rechts'), /THINK:/, 'Aufträge sind weg');
   await tf.screenshot({ path: out + '/s08-p1-tps.png' });
   // Tafel im Großformat prüfen: nichts läuft über
@@ -91,7 +92,7 @@ async function seite(hash, heute) {
   assert.equal(await page.inputValue('#ed-p1-fo-f20-s1-soz'), 'Partnerarbeit');
   assert.match(await page.textContent('#ed-p1-fo-f20-summe'), /Schritte ergeben 15 min, die Phase hat 15 min/);
   await page.fill('#ed-p1-fo-f20-s1-text', 'Agree on your top 2 questions. Give reasons.'); await page.fill('#ed-p1-fo-f20-s1-min', '8'); await page.waitForTimeout(300);
-  await page.click('#ed-p1-fo-f20-zeigen'); await page.waitForTimeout(300);
+  await page.click('#ed-folf-f20'); await page.waitForTimeout(300);
   assert.match(await page.textContent('#ed-karten'), /Pair work.*Agree on your top 2 questions/s);
   assert.equal(await page.inputValue('#ed-p7-a25-min'), '4');
   await page.fill('#ed-p7-a26-min', ''); await page.selectOption('#ed-p7-a26-soz', ''); await page.waitForTimeout(200);

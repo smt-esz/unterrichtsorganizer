@@ -817,3 +817,30 @@ Auftrag aus `PLAN.md`, Startsatz ohne Abweichung. Leonart wollte dazu `/impeccab
 * Gegenprüfung des Berichts von Hand (eine Person, nicht zwei getrennte Prüfer, ohne Engine): Nielsen 30 von 40 (Einheitlichkeit 3, Erkennen statt erinnern 3, Ästhetik 3, Hilfe 3, Sprache bleibt 3 bis F6 gebaut ist). Technik 14 von 16 ohne Leistung (Barrierefreiheit 4: alle gemessenen Ziele ab 24 px, Kontrast ab 7:1; Farben 3; schmale Bildschirme 4: kein Überlauf in 11 Ansichten bei 390 px; Stimmigkeit 3).
 * Geprüft: `node --test test/core.test.mjs` 107 bestanden, einer übersprungen. `node tools/build.mjs`. `node test/ui.mjs`. Mit echten Daten (`.daten/store.json`, am 19.12.2026 mit `db_list` neu gezogen, 74 Dokumente: Fächer, Lerngruppen, Läufe, Termine, Kalenderentscheidungen, Reihen, Stunden beider gefüllter Reihen, Logbuch der zwei Läufe, Varianten von s08, Kalender, Feiertage): `echt-englisch`, `echt-planung`, `echt-tps`, `echt-p24`, `echt-editor`, `echt-p26` und neu `echt-p27` (Rundgang mit Überlauf und Zielgrößen in 11 Ansichten bei 1280 und 390 px, dazu Lehreransicht mit eingeklapptem Fach, Fach bleibt offen, Pfeil rechts, Karten in Fachfarbe, Prüfungsfilter, Editor-Kopf). Kontrast mit `.daten/store-p27.json` (Kopie ohne die drei leeren Englisch-Reihen) und `KFACH=englisch KUNT='#un-start-englisch-lk11-2026-27|#un-los' KOFFEN='#un-weiter'`, neue Fälle `unterricht-zu` und `pruefung-alle`: 34 Fälle, 0 unter AA, alles ab 7:1. Alles in Chromium mit Attrappe der Datenbank, in die echte Datenbank wurde nichts geschrieben.
 * Nicht geprüft: Safari, iPad, Tafel-Laptop, Touch am echten Gerät, Kontrast bei 390 px (das Skript misst bei 1280), Tafelfenster im Rundgang, Ladezeit.
+
+
+## Paket 28: App einfacher bedienen (22.12.2026)
+
+Auftrag Leonart, 22.12.2026: "Menü und Daten bleiben. Alles andere darf angefasst werden." Rückmeldung gibt Leonart anhand von Screenshots, deshalb ist nichts veröffentlicht, solange das Ja fehlt.
+
+**Entscheidungen**
+
+- Eine Stunde sieht überall gleich aus: Kopf mit Titel und Tagesziel, Phasenleiste (`phasenLeiste`), darunter genau eine Phase mit Folie links und Aufträgen rechts. Gilt für Dialog (`stundeAnsicht`), Editor und Lehreransicht. Das Zeitband und die Stundenkarten (`stundenKarten`) sind entfernt.
+- Die Folie ist das Eingabefeld. Texte, die auf der Folie stehen, tragen `data-f` mit ihrem Pfad (`s.titel`, `p.titel`, `a.<id>.text`, `f.<feld>`). `edZiel` übersetzt den Pfad in die Stelle im Dokument, `edScharf` macht den Text beschreibbar. Enter legt den nächsten Auftrag oder Punkt an, Löschen in einem leeren nimmt ihn weg, aber nur, wenn am Auftrag sonst nichts hängt. Bis 760 px Breite öffnet ein Tipp ein großes Feld unter der Folie, weil die Schrift auf der kleinen Folie zu klein zum Schreiben ist.
+- Rechts neben der Folie steht "Nur für dich, nie an der Tafel": Minuten, Art, Sozialform, Erwartung. Seltenes liegt unter "Mehr zur Folie", "Mehr zur Phase", "Mehr zur Stunde", "Mehr zur Reihe".
+- Der Editor öffnet die Stunde an der Position des laufenden Laufs (`edPosition`), sonst die erste.
+- Unterrichten startet direkt, wenn die Gruppe heute Unterricht hat und die Stunde dran ist. Sonst kommt weiter die Seite mit "Stunde starten". Unter `un-wechsel` lässt sich die Stunde wechseln oder der Start zurücknehmen (löscht den eben angelegten Logbucheintrag). Vorbereitung, Aufbau und "braucht aus" stehen in der laufenden Stunde eingeklappt unter `un-vorab`.
+- Speichern von selbst 1,2 Sekunden nach der letzten Eingabe, sofort beim Verlassen der Ansicht. Im Autospeichern höchstens alle 15 Minuten eine Fassung je Dokument unter `fassungen/`. Bei Fehlern der Prüfung (zum Beispiel leerer Auftrag) hält das Speichern an und der Kopf nennt den Grund.
+- Die Frage "alte Fassung als Variante behalten?" kommt nur noch, wenn die Phase laut Logbuch schon lief, und je Phase einmal pro Sitzung. Lief sie noch nicht, wird die aktive Variante geändert.
+
+**Schalter für Tests:** `window.__UO_ALLE_AUF` (alle Phasen, alle Fächer offen, Speichern von Hand), `window.__UO_OHNE_AUTO` (nur Speichern von Hand), `window.__UO_OHNE_START` (kein Direktstart).
+
+**Befunde**
+
+- Im Dialog standen bei "Stelle im Lauf" die Phasen als "[object HTMLOptionElement]" statt als Namen. Das war vorher schon so, behoben, mit Test.
+- Durch den Direktstart war "braucht aus der vorigen Stunde" zunächst aus der Lehreransicht verschwunden. `test/echt-planung.mjs` hat es gefunden, jetzt steht es unter `un-vorab`.
+- Entfallen und in den Tests ersetzt: Ort der Vorschau (`ed-vo-*`), "Alle aufklappen", zugeklappte Phasen mit Kurzfassung, Wechsel Stundenkarten und Folie im Editor, Seite vor dem Start am Unterrichtstag.
+
+**Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs`, `test/ui.mjs` (neu: Schreiben auf der Folie, Autospeichern, Rückgängig über das Speichern hinweg, Rückfrage, Direktstart zurücknehmen), alle `test/echt-*.mjs` mit einer Kopie der echten Daten, neu `test/echt-p28.mjs` als Rundgang bei 1280 und 390 px. `test/echt-p27.mjs` misst dieselben Breiten: kein waagrechtes Scrollen, kein Ziel unter 24 px. `test/kontrast.cjs` bei 1280 px: kein Text unter 7:1.
+
+**Nicht geprüft:** echtes Handy mit offener Tastatur, Safari und Firefox (dort besonders das Schreiben auf der Folie, `contenteditable="plaintext-only"`), Tafel-Laptop, gleichzeitiges Schreiben mit einem Fachprojekt im Autospeichern, hochgeladene Bilder (in den Tests nur Platzhalter).

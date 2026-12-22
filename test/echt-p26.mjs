@@ -21,7 +21,7 @@ async function seite(hash, store, opt) {
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   await page.addInitScript(([d, alleAuf]) => {
-    window.__UO_HEUTE = '2026-12-14'; if (alleAuf) window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
+    window.__UO_HEUTE = '2026-12-14'; window.__UO_OHNE_AUTO = true; if (alleAuf) window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snap = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p] });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snap) }));
@@ -35,7 +35,8 @@ async function seite(hash, store, opt) {
 }
 const schreib = async (page, pfad) => (await page.evaluate(() => window.__writes)).filter((x) => x[0] === pfad).pop();
 async function s08Oeffnen(page) {
-  await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
+  await page.evaluate(() => { const l = document.getElementById('ed-liste-klapp'); if (l) l.open = true; const d = document.getElementById('ed-reihe-mehr'); if (d) d.open = true; }); await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
+  await page.evaluate(() => { const l = document.getElementById('ed-liste-klapp'); if (l) l.open = true; });
   await page.click('#ed-s-s08'); await page.waitForTimeout(400);
 }
 async function speichern(page) {
@@ -50,54 +51,22 @@ async function speichern(page) {
   const { page, fehler } = await seite('editor', store);
   await s08Oeffnen(page);
   const s08 = store[SP];
-  const nFolien = s08.phasen.reduce((n, p) => n + UO.folienFolge(p).length, 0);
-  assert.equal(await page.locator('.ed-phase.zu .ed-mini .tf').count(), nFolien, 'je Folie ein kleines Bild');
-  const hoehe = await page.evaluate(() => document.documentElement.scrollHeight);
-  assert.ok(hoehe <= 2174, 's08 zugeklappt nicht höher als vorher (2.174 px), ist ' + hoehe);
-  // Bilder bleiben neben den Aufträgen, keine Zeile ragt aus der Spalte
-  const rechts = await page.evaluate(() => {
-    const form = document.querySelector('.ed-raster > :nth-child(2)').getBoundingClientRect().right;
-    return Math.max(...[...document.querySelectorAll('.ed-phase-kurz *')].filter((e) => !e.closest('.ed-mini .tf')).map((e) => e.getBoundingClientRect().right)) - form;
-  });
-  assert.ok(rechts <= 1, 'Bilder bleiben in der Spalte, ragen ' + rechts + ' px heraus');
-  assert.match(await page.locator('#ed-p6-bilder').getAttribute('title'), /^Folien: 1\. /);
-  await page.screenshot({ path: out + '/s08-zu.png', fullPage: true });
+  // Paket 28: je Folie der offenen Phase ein kleines Bild unter der großen Folie
+  for (const p of s08.phasen) {
+    await page.click('#ed-fol-' + p.id); await page.waitForTimeout(150);
+    assert.equal(await page.locator('[id^="ed-folf-"]').count(), UO.folienFolge(p).length + (p === s08.phasen[0] ? 1 : 0), 'Bilder in ' + p.id);
+  }
   // Kacheln
-  await page.click('#ed-p1-auf'); await page.waitForTimeout(300);
+  await page.click('#ed-fol-p1'); await page.waitForTimeout(300);
   await page.click('#ed-p1-fo-plus'); await page.waitForTimeout(200);
   const typen = await page.locator('#ed-p1-fo-kacheln .ed-kachel').count();
   assert.equal(typen, UO.FOLIENTYPEN.length - 1, 'alle Arten außer der schon vorhandenen Aufgabenfolie');
   await page.locator('#ed-p1-fo-kacheln').screenshot({ path: out + '/kacheln.png' });
-  const vorher = (await page.locator('li.ed-phase[data-phase-id="p1"] .ed-fol-item').count());
+  const vorher = (await page.locator('[id^="ed-folf-"]').count());
   await page.click('#ed-p1-fo-neu-merk'); await page.waitForTimeout(300);
   assert.equal(await page.locator('#ed-p1-fo-kacheln').count(), 0, 'Kacheln schließen nach der Wahl');
-  assert.equal(await page.locator('li.ed-phase[data-phase-id="p1"] .ed-fol-item').count(), vorher + 1, 'Merkkasten angelegt');
+  assert.equal(await page.locator('[id^="ed-folf-"]').count(), vorher + 1, 'Merkkasten angelegt');
   assert.match(await page.textContent('#ed-zustand'), /1 Stunde/);
-  assert.deepEqual(fehler, []); await page.close();
-}
-
-// 2) Teil B: Vorschau an der Phase
-{
-  const store = frisch();
-  const { page, fehler } = await seite('editor', store);
-  await s08Oeffnen(page);
-  assert.equal(await page.locator('.ed-raster > aside.ed-vorschau').count(), 1, 'Standard: Vorschau rechts');
-  await page.click('#ed-vo-phase'); await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => localStorage.getItem('uo-vorschau-ort')), 'phase');
-  assert.equal(await page.locator('.ed-raster > aside.ed-vorschau').count(), 1, 'ohne offene Phase bleibt sie rechts');
-  await page.click('#ed-p6-kurz'); await page.waitForTimeout(400);
-  assert.equal(await page.locator('li.ed-phase.mit-vorschau[data-phase-id="p6"] > aside#ed-vorschau').count(), 1, 'Vorschau neben Phase p6');
-  assert.ok(await page.locator('.ed-raster.ohne-rechts').count(), 'zwei Spalten');
-  const box = await page.evaluate(() => { const a = document.getElementById('ed-vorschau').getBoundingClientRect(), f = document.getElementById('ed-p6-titel').getBoundingClientRect(); return { a: a.left, f: f.right }; });
-  assert.ok(box.a >= box.f, 'Vorschau steht rechts neben den Feldern');
-  await page.screenshot({ path: out + '/vorschau-an-phase.png' });
-  await page.click('#ed-p7-kurz'); await page.waitForTimeout(400);
-  await page.focus('#ed-p7-titel'); await page.waitForTimeout(400);
-  assert.equal(await page.locator('li.ed-phase.mit-vorschau[data-phase-id="p7"] > aside#ed-vorschau').count(), 1, 'wandert mit in die Phase, in der getippt wird');
-  assert.equal(await page.locator('li.ed-phase.mit-vorschau').count(), 1);
-  await page.click('#ed-vo-rechts'); await page.waitForTimeout(300);
-  assert.equal(await page.locator('.ed-raster > aside.ed-vorschau').count(), 1, 'zurück nach rechts');
-  assert.equal(await page.locator('li.ed-phase.mit-vorschau').count(), 0);
   assert.deepEqual(fehler, []); await page.close();
 }
 
@@ -108,12 +77,12 @@ async function speichern(page) {
   const { page, fehler } = await seite('editor', store);
   await s08Oeffnen(page);
   const n = store[SP].phasen.length;
-  await page.click('#ed-phase-holen'); await page.waitForTimeout(300);
+  if (await page.locator('#ed-phase-neu[aria-expanded="false"]').count()) await page.click('#ed-phase-neu'); await page.waitForTimeout(150); await page.click('#ed-phase-holen'); await page.waitForTimeout(300);
   assert.equal(await page.locator('#ed-phholen').count(), 1);
   const quelle = store[SP7].phasen[1];
   await page.screenshot({ path: out + '/phase-holen.png', fullPage: true });
   await page.click('#ed-ph-s07-' + quelle.id); await page.waitForTimeout(400);
-  assert.equal(await page.locator('li.ed-phase').count(), n + 1, 'eine Phase mehr');
+  assert.equal(await page.locator('button[id^="ed-fol-"]').count(), n + 1, 'eine Phase mehr');
   assert.equal(await page.locator('#ed-phholen').count(), 0, 'Auswahl schließt');
   await speichern(page);
   const w = await schreib(page, SP);
@@ -137,7 +106,7 @@ async function speichern(page) {
   const store = frisch();
   const { page, fehler } = await seite('editor', store);
   await s08Oeffnen(page);
-  await page.click('#ed-ao'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const l = document.getElementById('ed-liste-klapp'); if (l) l.open = true; const d = document.getElementById('ed-reihe-mehr'); if (d) d.open = true; }); await page.click('#ed-ao'); await page.waitForTimeout(300);
   assert.equal(await page.locator('.ed-ao-station').count(), 4);
   assert.equal(await page.inputValue('#ed-ao-st-3-ut'), 'u04', 'Normalcy über den Namen bei u04');
   assert.match(await page.textContent('#ed-ao-st-3'), /über den Namen/);
@@ -185,8 +154,8 @@ async function speichern(page) {
   p1.folien = [{ id: 'fao', typ: 'ao', inhalt: {} }, { id: 'aufgaben', typ: 'aufgaben' }].concat(p1.folien || []); p1.schrittweise = 'aufdecken';
   const { page, fehler } = await seite('unterricht', store);
   await page.click('#un-start-englisch-lk11-2026-27'); await page.waitForTimeout(400);
-  await page.selectOption('#un-stunde', 's08'); await page.waitForTimeout(200);
-  await page.click('#un-los'); await page.waitForTimeout(500);
+  await page.click('#un-wechsel > summary'); await page.selectOption('#un-stunde', 's08'); await page.waitForTimeout(200);
+  assert.equal(await page.locator('#un-los').count(), 0, 'Paket 28: startet direkt'); await page.waitForTimeout(500);
   await page.click('#un-ph-p1'); await page.waitForTimeout(400);
   await page.click('#un-weiter'); await page.waitForTimeout(400);
   const L = async () => (await page.evaluate(() => window.__writes)).filter((x) => x[0] === 'live/tafel').pop()[1];
@@ -218,11 +187,10 @@ for (const breite of [768, 390]) {
   const store = frisch();
   const { page, fehler } = await seite('editor', store, { breite });
   await s08Oeffnen(page);
-  await page.evaluate(() => localStorage.setItem('uo-vorschau-ort', 'phase'));
-  await page.click('#ed-p6-kurz'); await page.waitForTimeout(400);
+  await page.click('#ed-fol-p6'); await page.waitForTimeout(400);
   const breit = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(breit <= breite + 1, breite + ' px: kein waagrechtes Scrollen, ist ' + breit);
-  await page.click('#ed-ao'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const l = document.getElementById('ed-liste-klapp'); if (l) l.open = true; const d = document.getElementById('ed-reihe-mehr'); if (d) d.open = true; }); await page.click('#ed-ao'); await page.waitForTimeout(300);
   const breit2 = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(breit2 <= breite + 1, breite + ' px Organizer: kein waagrechtes Scrollen, ist ' + breit2);
   await page.screenshot({ path: out + '/ao-' + breite + '.png', fullPage: true });

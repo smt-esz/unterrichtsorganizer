@@ -36,9 +36,9 @@ const R = 'individual-and-society';
   const { page, fehler } = await seite('unterricht', '2026-12-14');
   await page.click('#un-start-englisch-lk11-2026-27'); await page.waitForTimeout(400);
   const un = await page.textContent('.un');
-  assert.match(un, /Start lesson/); assert.match(un, /Lesson 6 of 7/); assert.doesNotMatch(un, /Stunde starten|Tagesziel|Erwartungshorizont/);
+  assert.match(un, /Finish lesson/); assert.match(un, /Lesson 6 of 7/); assert.doesNotMatch(un, /Stunde starten|Tagesziel|Erwartungshorizont/);
   await page.selectOption('#un-stunde', 's08'); await page.waitForTimeout(200);
-  await page.click('#un-los'); await page.waitForTimeout(600);
+  await page.waitForTimeout(1800);
   // Startfolie
   const tf = page.locator('.un-links .tf').first();
   assert.equal(await page.locator('.un-links .tf-start').count(), 1);
@@ -62,7 +62,7 @@ const R = 'individual-and-society';
   assert.match(await page.locator('.un-links .tf-fuss').first().textContent(), /Socratic Seminar: preparation/);
   const live = (await page.evaluate(() => window.__writes)).filter((x) => x[0] === 'live/tafel').pop()[1];
   assert.equal(live.fuss, 'thema');
-  await page.locator('.un-links .tf').first().screenshot({ path: out + '/s08-p1-thema.png' });
+  await page.waitForTimeout(1500); await page.locator('.un-links .tf').first().screenshot({ path: out + '/s08-p1-thema.png' });
   // Ring nach Stunden: s08 ist die 6. von 7 Stunden in reihe.stunden, Ring 5/7
   assert.match(await page.locator('.un-links svg.rs').first().getAttribute('aria-label'), /Progress in the unit 71 %/);
   // Erwartungshorizont in einer Zeile

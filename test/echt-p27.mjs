@@ -37,12 +37,14 @@ const ANSICHTEN = [
   ['heute', 'heute', null],
   ['dialog', 'heute', async (p) => { await p.locator('button.std').first().click(); await p.waitForTimeout(400); }],
   ['planen', 'planen', null],
-  ['editor', 'planen', async (p) => { await p.click('#kat-englisch-' + R); await p.waitForTimeout(500); await p.click('#ed-s-s08'); await p.waitForTimeout(500); }],
-  ['editor-phase', 'planen', async (p) => { await p.click('#kat-englisch-' + R); await p.waitForTimeout(500); await p.click('#ed-s-s08'); await p.waitForTimeout(500);
-    await p.click('#ed-p1-auf'); await p.waitForTimeout(500); }],
+  ['editor', 'planen', async (p) => { await p.click('#kat-englisch-' + R); await p.waitForTimeout(500); if (await p.locator('#ed-liste-klapp').count()) await p.evaluate(() => { document.getElementById('ed-liste-klapp').open = true; }); await p.click('#ed-s-s08'); await p.waitForTimeout(500); }],
+  ['editor-phase', 'planen', async (p) => { await p.click('#kat-englisch-' + R); await p.waitForTimeout(500); if (await p.locator('#ed-liste-klapp').count()) await p.evaluate(() => { document.getElementById('ed-liste-klapp').open = true; }); await p.click('#ed-s-s08'); await p.waitForTimeout(500);
+    await p.click('#ed-fol-p1'); await p.waitForTimeout(500); }],
   ['unterricht-wahl', 'unterricht', null],
   ['lehrer', 'unterricht', async (p) => { await p.click('#un-start-englisch-lk11-2026-27'); await p.waitForTimeout(400);
-    await p.selectOption('#un-stunde', 's08'); await p.waitForTimeout(200); await p.click('#un-los'); await p.waitForTimeout(600); }],
+    await p.waitForTimeout(600); }],
+  ['lehrer-phase', 'unterricht', async (p) => { await p.click('#un-start-englisch-lk11-2026-27'); await p.waitForTimeout(400); await p.click('#un-ph-p3'); await p.waitForTimeout(400); }],
+  ['editor-mehr', 'planen', async (p) => { await p.click('#kat-englisch-' + R); await p.waitForTimeout(500); await p.evaluate(() => document.querySelectorAll('.ed details').forEach((d) => { d.open = true; })); await p.waitForTimeout(500); }],
   ['kalender', 'kalender', null],
   ['pruefung', 'pruefung', null],
   ['prompts', 'prompts', null],
@@ -86,6 +88,7 @@ if (!nurMessen) {
   {
     const { page, fehler } = await seite('unterricht', 1280);
     await ANSICHTEN.find((a) => a[0] === 'lehrer')[2](page);
+    await page.click('#un-ph-p1'); await page.waitForTimeout(1500);
     const sichtbar = async (sel) => page.locator(sel).first().isVisible();
     for (const id of ['#un-zurueckphase', '#un-weiter', '#un-fo-start']) assert.ok(await sichtbar(id), id + ' sichtbar');
     for (const id of ['#un-start-folie', '#un-dunkel', '#un-wo', '#un-suchen', '#un-fuss-frage', '#un-timer-3']) assert.equal(await sichtbar(id), false, id + ' eingeklappt');
@@ -127,10 +130,9 @@ if (!nurMessen) {
   {
     const { page } = await seite('planen', 1280);
     await ANSICHTEN.find((a) => a[0] === 'editor')[2](page);
-    assert.equal(await page.locator('.ed-leiste #ed-speichern').count(), 1);
-    assert.equal(await page.locator('.ed-wege #ed-ueberblick').count(), 1);
-    const t = await page.locator('.ed-kopf h2').boundingBox(), sp = await page.locator('#ed-speichern').boundingBox();
-    assert.ok(sp.x > t.x + 400, 'Speichern rechts');
+    const t = await page.locator('.ed-kopf h2').boundingBox(), sp = await page.locator('#ed-unterrichten').boundingBox();
+    assert.ok(sp.x > t.x + 400, 'Hauptknopf rechts'); assert.ok(sp.y < 400, 'ohne Scrollen sichtbar');
+    assert.equal(await page.isVisible('#ed-speichern'), false, 'Paket 28: speichert von selbst');
     await page.close();
   }
 }

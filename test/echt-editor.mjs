@@ -17,7 +17,7 @@ async function seite(hash) {
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   await page.addInitScript(([d]) => {
-    window.__UO_HEUTE = '2026-12-14'; const store = d; window.__writes = []; const hoerer = {};
+    window.__UO_HEUTE = '2026-12-14'; window.__UO_OHNE_AUTO = true; const store = d; window.__writes = []; const hoerer = {};
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snap = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p] });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snap) }));
@@ -40,7 +40,7 @@ async function seite(hash) {
   assert.match(await page.textContent('main h2'), /Planen/);
   await page.click('#kat-englisch-' + R); await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => location.hash), '#editor', 'Karte öffnet den Editor');
-  assert.match(await page.textContent('main h2'), /Individual and Society/);
+  assert.match(await page.textContent('main .ed-kopf'), /Individual and Society/); assert.match(await page.textContent('.ed-blaettern'), /ist dran|von 7/);
   assert.equal(await page.locator('#hauptnav > a[aria-current="page"]').textContent(), 'Planen');
   await page.click('#ed-alle-reihen'); await page.waitForTimeout(300);
   assert.match(await page.textContent('main h2'), /Planen/);
@@ -49,57 +49,41 @@ async function seite(hash) {
 // 2) Editor: s08 zugeklappt, kurz genug, auf und zu
 {
   const { page, fehler } = await seite('editor');
-  await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
+  await page.evaluate(() => { const d = document.getElementById('ed-reihe-mehr'); if (d) d.open = true; }); await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
   await page.click('#ed-s-s08'); await page.waitForTimeout(300);
-  const n = store[SP].phasen.length;
-  assert.equal(await page.locator('li.ed-phase.zu').count(), n, 'alle Phasen zu');
+  // Paket 28: immer genau eine Phase offen, die Leiste zeigt alle, ein Klick wechselt
+  const phasen = store[SP].phasen;
+  assert.equal(await page.locator('li.ed-phase').count(), 1, 'eine Phase offen');
+  for (const p of phasen) {
+    await page.click('#ed-fol-' + p.id); await page.waitForTimeout(150);
+    assert.deepEqual(await page.locator('li.ed-phase').evaluateAll((l) => l.map((x) => x.dataset.phaseId)), [p.id]);
+    assert.ok(await page.isVisible('.ed-folie .tf'), 'Folie der Phase sichtbar');
+  }
+  await page.click('#ed-fol-p1'); await page.waitForTimeout(200);
   const hoehe = await page.evaluate(() => document.documentElement.scrollHeight);
-  await page.screenshot({ path: out + '/s08-zu.png', fullPage: true });
-  const vZu = await page.evaluate(() => document.querySelector('.ed-phasen').getBoundingClientRect().height);
-  assert.ok(hoehe < 2300, 's08 zugeklappt unter 2300 px, ist ' + hoehe);
-  // keine Zeile ragt in die Vorschau
-  const rechts = await page.evaluate(() => {
-    const form = document.querySelector('.ed-raster > :nth-child(2)').getBoundingClientRect().right;
-    // Innenleben der kleinen Folienbilder zählt nicht (die Folie schneidet selbst ab), die Bilder selbst schon.
-    return Math.max(...[...document.querySelectorAll('.ed-phase-kurz *')].filter((e) => !e.closest('.ed-mini .tf')).map((e) => e.getBoundingClientRect().right)) - form;
-  });
-  assert.ok(rechts <= 1, 'Kurzfassung bleibt in ihrer Spalte, ragt ' + rechts + ' px heraus');
-  await page.click('#ed-p1-kurz'); await page.waitForTimeout(200);
-  assert.equal(await page.locator('#ed-p1-titel').count(), 1, 'Phase 1 offen');
-  assert.equal(await page.locator('li.ed-phase.zu').count(), n - 1);
-  const a = store[SP].phasen[0].auftraege[0].id;
+  assert.ok(hoehe < 2300, 's08 mit offener Phase unter 2300 px, ist ' + hoehe);
+  const a = phasen[0].auftraege[0].id;
   assert.equal(await page.locator('#ed-p1-' + a + '-mehr').evaluate((d) => d.open), false, 'Feinheiten zu');
   await page.click('#ed-p1-' + a + '-mehr > summary'); await page.waitForTimeout(100);
   assert.equal(await page.locator('#ed-p1-' + a + '-min').isVisible(), true);
-  await page.waitForTimeout(600);
-  await page.locator('li.ed-phase').first().screenshot({ path: out + '/p1-offen.png' });
-  assert.equal(await page.locator('li.ed-phase.zu').count(), n - 1, 'Vorschau lässt die anderen Phasen zu');
-  await page.click('#ed-p1-auf'); await page.waitForTimeout(200);
-  assert.equal(await page.locator('li.ed-phase.zu').count(), n);
-  await page.click('#ed-alle-auf'); await page.waitForTimeout(200);
-  assert.equal(await page.locator('li.ed-phase.zu').count(), 0, 'alle aufgeklappt');
-  const vAuf = await page.evaluate(() => document.querySelector('.ed-phasen').getBoundingClientRect().height);
-  assert.ok(vZu * 4 < vAuf, 'Verlauf zu ' + vZu + ' px, auf ' + vAuf + ' px');
-  console.log('Seite zu ' + hoehe + ' px, Verlauf zu ' + Math.round(vZu) + ' px, auf ' + Math.round(vAuf) + ' px');
-  await page.click('#ed-alle-auf'); await page.waitForTimeout(200);
-  assert.equal(await page.locator('li.ed-phase.zu').count(), n);
-  assert.equal(await page.evaluate(() => window.__writes.length), 0, 'Auf- und Zuklappen schreibt nichts');
+  await page.screenshot({ path: out + '/p1-offen.png', fullPage: true });
+  assert.equal(await page.evaluate(() => window.__writes.length), 0, 'Blättern schreibt nichts');
   assert.deepEqual(fehler, []); await page.close();
 }
 // 3) Neue Stunde mit der Plus-Leiste und Think-Pair-Share
 {
   const { page, fehler } = await seite('editor');
-  await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
+  await page.evaluate(() => { const d = document.getElementById('ed-reihe-mehr'); if (d) d.open = true; }); await page.selectOption('#ed-reihe', 'englisch|' + R); await page.waitForTimeout(300);
   await page.click('#ed-s-s08'); await page.waitForTimeout(300);
-  const vorher = await page.locator('li.ed-phase').count();
-  await page.click('#ed-phase-plus-diskussion'); await page.waitForTimeout(300);
-  assert.equal(await page.locator('li.ed-phase').count(), vorher + 1);
+  const vorher = await page.locator('button[id^="ed-fol-"]').count();
+  await page.click('#ed-phase-neu'); await page.waitForTimeout(150); await page.click('#ed-phase-plus-diskussion'); await page.waitForTimeout(300);
+  assert.equal(await page.locator('button[id^="ed-fol-"]').count(), vorher + 1);
   const neu = page.locator('li.ed-phase').last();
   assert.equal(await neu.evaluate((li) => li.classList.contains('zu')), false, 'neue Phase ist offen');
   const pid = await neu.getAttribute('data-phase-id');
   assert.equal(await page.inputValue('#ed-' + pid + '-typ'), 'diskussion');
-  await page.click('#ed-' + pid + '-tps'); await page.waitForTimeout(300);
-  const texte = await page.locator('#ed-' + pid + ' textarea[id$="-text"], li[data-phase-id="' + pid + '"] textarea[id$="-text"]').evaluateAll((t) => t.map((x) => x.value));
+  await page.click('#ed-' + pid + '-mehr > summary'); await page.waitForTimeout(100); await page.click('#ed-' + pid + '-tps'); await page.waitForTimeout(300);
+  const texte = await page.locator('.ed-folie [data-f^="a."][data-f$=".text"]').allTextContents();   // Paket 28: die Texte stehen auf der Folie
   assert.equal(texte.length, 3, 'drei Aufträge');
   assert.match(texte[0], /^THINK: /); assert.match(texte[1], /^PAIR: /); assert.match(texte[2], /^SHARE: /);
   assert.equal(await page.inputValue('#ed-' + pid + '-fo-schritte'), 'aufdecken');

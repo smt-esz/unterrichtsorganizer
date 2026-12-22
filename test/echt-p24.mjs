@@ -43,7 +43,7 @@ const L = async (page) => (await page.evaluate(() => window.__writes)).filter((x
   const { page, fehler } = await seite('unterricht', '2026-12-14');
   await page.click('#un-start-englisch-lk11-2026-27'); await page.waitForTimeout(400);
   await page.selectOption('#un-stunde', 's08'); await page.waitForTimeout(200);
-  await page.click('#un-los'); await page.waitForTimeout(500);
+  assert.equal(await page.locator('#un-los').count(), 0, 'Paket 28: startet direkt'); await page.waitForTimeout(500);
   await page.click('#un-ph-p1'); await page.waitForTimeout(400);
   let l = await L(page);
   assert.deepEqual([l.phaseId, l.folieId], ['p1', 'start'], 'Phase 1 beginnt mit der Startfolie');
