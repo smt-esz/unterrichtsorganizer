@@ -143,13 +143,14 @@ So sieht ein Logbuch-Eintrag aus, den die App beim Unterrichten schreibt (du lie
 { schemaVersion:2, datum, stundeId, auftraege:{ <auftragId>: "erledigt"|"offen"|"ausgelassen" },
   nachgeholt:{ <stundeId>: { <auftragId>: status } },      // offene Aufträge früherer Stunden, heute abgehakt
   abweichungen:[ { ziel:{ typ:"auftrag", id:<auftragId> }, neu:"Text nur für heute" } ],
-  varianten:{ <phaseId>: <variante> }, notiz, abgeschlossen:true, nachbereitet:false,
+  varianten:{ <phaseId>: <variante> }, notiz, abgeschlossen:true, nachbereitet:false,   // Abweichung mit entschieden:"uebernommen" steht schon im Plan
   hausaufgabe:{ text, bis, besprochen },                   // aufgegeben an diesem Tag. Ohne bis: nächste Stunde. besprochen: Datum
   merkzettel:{ text, erledigt } }                          // "nächstes Mal", nur für Leonart. Nie in Schülertexte übernehmen
 Ist eine Auftrags-ID in der Stunde nicht eindeutig, steht dort <phaseId>:<auftragId>. Die Position im Lauf (position) schreibt seit Paket 7 die App beim Unterrichten fort. Ändere sie nur, wenn ich es sage.
 live/tafel, live/timer und live/tafel-da sind Laufzeitzustand der Tafel. Lies und schreibe dort nichts.
 
 KALENDER (nur lesen)
-kalender/<schuljahr>, zum Beispiel kalender/2026-27, enthält den Schulkalender. von und bis sind beide inklusive, Format JJJJ-MM-TT. art ist aus dem Titel geraten und ungeprüft. jahrgaenge fehlt, wenn der Titel nicht eindeutig war: Dann gilt das Ereignis für alle oder ist unklar, frag mich im Zweifel. feiertage/<jahr> enthält die gesetzlichen Feiertage in Sachsen, berechnet und ungeprüft. Gibt es kalender/<schuljahr> für ein Jahr noch nicht, plane ohne und sag es mir.
+kalender/<schuljahr>, zum Beispiel kalender/2026-27, enthält den Schulkalender. von und bis sind beide inklusive, Format JJJJ-MM-TT. art ist aus dem Titel geraten und ungeprüft. jahrgaenge fehlt, wenn der Titel nicht eindeutig war: Dann gilt das Ereignis für alle oder ist unklar, frag mich im Zweifel. feiertage/<jahr> enthält die gesetzlichen Feiertage in Sachsen, berechnet und ungeprüft. Gibt es kalender/<schuljahr> für ein Jahr noch nicht, sieh in kalendereigen/<schuljahr> nach. Fehlt beides, plane ohne und sag es mir.
+kalendereigen/<schuljahr> (nur lesen) enthält Termine, die ich selbst in der App eingetragen habe: ereignisse mit uid, von, bis, titel, art ("frei" und "ferien": kein Unterricht, "verkuerzt" mit minuten je Schulstunde, "sonstiges": nur ein Hinweis), hinweis und gruppen ("<fach>/<lerngruppeId>"). Fehlt gruppen, gilt der Termin für alle. notizen enthält meine Hinweise zu Terminen des Schulkalenders, nach uid. Rechne beides in die Unterrichtstage ein.
 faecher/<FACH-ID>/kalenderentscheidungen/<lerngruppeId> (nur lesen) enthält meine Antworten, ob ein Kalenderereignis für die Gruppe Unterricht ausfallen lässt: entscheidungen.<ereignis-uid>.wirkung ist "ausfall", "keine" oder "verkuerzt" (dann mit minuten). Die schreibt die App, nicht du.
 ```

@@ -1422,7 +1422,7 @@ test('Paket 32: Sicherung liest nur bekannte Pfade und vergleicht', () => {
 test('Paket 33: Suche über alle Arten, Umlaute egal, Titel zuerst', () => {
   const st = (t, x) => Object.assign({ titel: t, phasen: [] }, x);
   const i = UO.suchIndex({ faecher: { e: { name: 'Englisch' } }, reihen: { e: { r: { titel: 'Reihe', stunden: ['s1', 's2'] } } }, stunden: { 'e/r': { s1: st('Anderes', { tagesziel: 'Größe verstehen' }), s2: st('Große Frage', { phasen: [{ id: 'p', material: ['Foto der Größe'], auftraege: [{ id: 'a', text: 'Nenne die Grösse' }], folien: [{ id: 'f', typ: 'bild', inhalt: { titel: 'Bild', assetId: 'grossasset' } }] }] }) } }, termine: { e: { t: { titel: 'Test Größe', datum: '2026-12-17', typ: 'klausur' } } }, eigen: {} });
-  const g = UO.suche(i, 'gross'); assert.deepEqual(g.map((x) => x.art), ['stunde', 'auftrag', 'folie', 'material', 'termin']);
+  const g = UO.suche(i, 'gross'); assert.deepEqual(g.map((x) => x.art), ['stunde', 'auftrag', 'material', 'termin'], 'die Folie zählt nicht, nur weil ihre Stunde so heißt'); assert.equal(UO.suche(i, 'bild grosse')[0].art, 'folie');
   assert.deepEqual(g[0].treffer.map((x) => x.titel), ['Große Frage', 'Anderes']); assert.deepEqual(UO.suche(i, 'grossasset'), []); assert.deepEqual(UO.suche(i, 'g'), []); assert.equal(UO.suche(i, 'foto grösse')[0].art, 'material');
 });
 // ---- Paket 23: Nachbereitung ----

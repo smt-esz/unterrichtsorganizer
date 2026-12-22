@@ -142,7 +142,7 @@ faecher/<fach>/laeufe/<laufId>                  { lerngruppeId, reiheId, schulja
                                                   start, ende, position?: { stundeId, phaseId }, unsicher[] }   // start/ende geplant oder tatsächlich
 faecher/<fach>/laeufe/<laufId>/stunden/<datum>  { datum, stundeId,
                                                   auftraege: { <auftragId>: "erledigt"|"offen"|"ausgelassen" },
-                                                  abweichungen: [ { ziel: { typ, id }, neu } ],
+                                                  abweichungen: [ { ziel: { typ, id }, neu, entschieden?: "uebernommen"|"verworfen" } ],   // entschieden seit Paket 23
                                                   notiz, nachbereitet: bool,
                                                   hausaufgabe?: { text, bis?, besprochen? },          // Paket 31
                                                   merkzettel?: { text, erledigt? } }                  // Paket 31, nie an die Tafel
@@ -153,6 +153,10 @@ kalender/<schuljahr>                            { schuljahr: "2026-27", quelle, 
                                                   ereignisse: [ { uid, von, bis,                      // beide inklusive, YYYY-MM-DD
                                                                   titel, art, ganztaegig, jahrgaenge? } ] }  // art: ferien|frei|feiertag|projektwoche|klausur|verkuerzt|sonstiges
                                                                                                               // 90 Ereignisse, rund 18 KiB
+kalendereigen/<schuljahr>                       { schuljahr, ereignisse: [ { uid, von, bis, titel,       // Paket 16, schreibt nur die App
+                                                    art: "frei"|"verkuerzt"|"sonstiges"|"ferien", minuten?, hinweis?,
+                                                    gruppen?: [ "<fach>/<lerngruppeId>" ] } ],            // ohne gruppen: alle
+                                                  notizen?: { <uid im Schulkalender>: text } }
 feiertage/<jahr>                                { tage: [ { datum, name } ] }                         // Sachsen, eigene Liste
 live/tafel                                      { folieId, timer, t }        // nur Laufzeitzustand
 ```
@@ -947,3 +951,44 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 **Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (vier neue Tests), `test/ui.mjs`, neu `test/echt-p31.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px, alle übrigen `test/echt-*.mjs`. Kontrast der neuen Ansichten (`KMIT` in `test/kontrast.cjs`): kein Text unter 7:1.
 
 **Nicht geprüft:** echte Datenbank, echtes Handy, Safari und Firefox, Tafel-Laptop, Lesbarkeit der Hausaufgabe im Raum. In die echte Datenbank hat die Sitzung nichts geschrieben.
+
+## Paket 16: Kalender für die Verlaufsplanung (22.12.2026)
+
+**Entscheidungen**
+
+- Eigene Termine liegen in `kalendereigen/<schuljahr>`, getrennt vom Schulkalender. Den schreibt ein Chat bei jedem Einlesen neu, eigene Einträge wären dabei verloren gegangen. Damit ist die Frage "Schulkalender oder Eintrag in der App" mit beidem beantwortet, ohne dass Leonart wählen musste.
+- Die App liest beide zusammen über `ereignisseJahr` und `alleEreignisse`. Eigene Termine tragen dort `eigen: true` und wirken sofort, sie fragen nie nach. Termine des Schulkalenders fragen weiter über `kalenderentscheidungen`.
+- `UO.verlaufsplan` legt alle Läufe einer Lerngruppe auf ihre Unterrichtstage. Vergangenes kommt aus dem Logbuch, sonst aus Start und Ende des Laufs. Ab heute rücken die Stunden der Reihe nach auf, erst laufende, dann geplante Reihen. Gespeichert wird davon nichts, deshalb steht nach dem Löschen eines Ausfalls alles wie vorher.
+- Reihen ohne Stunden brauchen `ende` oder `geplanteStunden`, sonst stehen sie unter "Noch ohne Zeitraum".
+- Ferien für ein neues Jahr tippt Leonart ein. Die App rät keine Termine. Ohne Sommerferien nimmt sie den 31. Juli als Ende und sagt das.
+- Der ganze Schulkalender, Klausuren und Feiertage sind eingeklappt, weil Leonart keinen Kalender mit allen Schulterminen will.
+
+**Grenze:** Zwei parallel laufende Reihen einer Gruppe legt der Plan hintereinander. Ob es das bei Leonart gibt, ist eine offene Frage (Paket 29).
+
+## Paket 32: Mitnehmen und sichern (22.12.2026)
+
+- Die Seite hat seit heute die Fähigkeit `downloads` (Deklaration: `assets`, `db`, `downloads`). Wer neu deklariert, muss alle drei nennen.
+- PDF: eigener kleiner Schreiber in `src/core.js` (`UO.stundenPdf`), keine fremde Bibliothek. A4, Helvetica nach WinAnsi, Zeichenbreiten aus den Adobe-Metriken. Zeichen außerhalb davon werden ersetzt (Pfeile, Haken) oder als Fragezeichen gesetzt, Emoji fallen weg. Die Schrift geht von 10,5 bis 8 Punkt herunter, damit es auf zwei Seiten passt, sonst werden es mehr Seiten. Paket 10 kann `pdfZeilen` und `pdfDatei` weiterverwenden.
+- Folien und Bilder sind nicht im PDF.
+- Sicherung: `UO.SAMMLUNGEN` ist der Baum aller Sammlungen. Jede neue Sammlung muss dort hinein, sonst fehlt sie in der Datei. `live/` bleibt draußen.
+- Gelesen wird frisch aus der Datenbank. Antwortet sie nur aus dem Zwischenspeicher, bricht die Sicherung ab, statt eine unvollständige Datei zu liefern. Ab 1.000 Dokumenten in einer Sammlung bricht sie ebenfalls ab.
+- Einlesen vergleicht zuerst. Vorgabe ist nur ergänzen, Überschreiben braucht zwei Klicks, gelöscht wird nie.
+- Bilder stehen nur als Verweis (`assetId`) in der Datei. In einer neuen App fehlen sie.
+- Zusammenstellen und Speichern sind zwei Knöpfe, weil das Speichern an einem frischen Klick hängen kann.
+
+## Paket 33: Suche (22.12.2026)
+
+- `UO.suchIndex` und `UO.suche`. Der Index entsteht beim Öffnen aus den schon geladenen Daten. Alle Wörter müssen vorkommen, mindestens eines im Eintrag selbst. Ohne diese Regel zählte jeder Auftrag einer Stunde als Treffer, sobald das Wort im Stundentitel stand (46 Treffer für "Socratic").
+- Groß und klein, Umlaute und ß spielen keine Rolle. Archivierte Stunden und das Logbuch durchsucht sie nicht.
+
+## Paket 23: Nachbereitung nach der Stunde (22.12.2026)
+
+- Vorgabe ist überall, was ohne Nachbereitung gälte: der Plan bleibt, Offenes bleibt offen, die Notiz bleibt im Logbuch.
+- "In den Plan übernehmen" geht über `UO.uebernehme` und `variantenSchritte`: neue Variante mit dem Namen "Nach der Stunde am ...", die bisherige bleibt, vorher eine Fassung. Das Logbuch behält die Variante, die wirklich lief.
+- Die Notiz kommt mit Datum an `notizPrivat` der Stunde.
+- Auf Heute steht "Noch nachzubereiten" nur bei Abweichung oder Notiz und nur 21 Tage lang. Offene Aufträge allein reichen nicht, die kommen ohnehin nächstes Mal vorn.
+- Hat der Editor ungespeicherte Änderungen an der Reihe, schreibt die Nachbereitung nicht und sagt es.
+
+**Geprüft (16, 32, 33, 23)** in Chromium mit Attrappe der Datenbank und der Downloads: `test/core.test.mjs` (131 bestanden, einer wie bisher übersprungen), `test/ui.mjs` (zwei Prüfungen des Kalenders an die neue Ansicht angepasst), neu `test/echt-p16.mjs` und `test/echt-p32.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px, alle übrigen `test/echt-*.mjs`. Kontrast der neuen Ansichten (`KNEU=1` in `test/kontrast.cjs`): kein Text unter 7:1. Das PDF ist mit Poppler gerendert und angesehen.
+
+**Nicht geprüft:** echte Datenbank, das echte Speichern einer Datei in claude.ai, Lesen aller Dokumente am Stück gegen die echte Aufrufgrenze, Handy, Safari und Firefox, Tafel-Laptop, Ausdruck auf Papier. In die echte Datenbank hat die Sitzung nichts geschrieben.
