@@ -4,30 +4,27 @@ Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Ge
 
 ## Stand
 
-Stand: 22.12.2026. Paket 28 (App einfacher bedienen) ist gebaut und getestet, liegt aber nur auf dem Zweig claude/sleepy-franklin-nu7ysh. Die echte App ist noch die alte, bis du die Screenshots gesehen und zugestimmt hast. Danach kommt die Abnahme am echten Gerät (Paket 11). Paket 14 (Material) wartet weiter auf deine Entscheidung unter "Zuerst".
+Stand: 22.12.2026. Paket 28 (App einfacher bedienen) ist veröffentlicht. Danach habe ich die App daraufhin durchgesehen, was für einen allgemein guten Unterrichtsorganizer fehlt: Du kannst in der App noch keine Stunde und keine Klasse anlegen, das geht bisher nur über ein Fachprojekt. Daraus sind die Pakete 29 bis 33 entstanden. Die Reihenfolge ist ein Vorschlag, du hast sie noch nicht bestätigt.
 
 ## Als Nächstes
 
-Paket: 28
-Titel: App einfacher bedienen
+Paket: 29
+Titel: Stunden in der App anlegen
 Modell: Opus 5.6
 Phase: vor der 1.0
-Umfang: groß, eine Sitzung gebaut, eine kleine für deine Rückmeldung
-Ziel: Die App fühlt sich ohne Erklärung richtig an. Menü und Daten bleiben, wie sie sind, alles andere darf sich ändern (Leonart, 22.12.2026).
+Umfang: mittel, eine Sitzung
+Ziel: Du planst eine Einheit von der ersten bis zur letzten Stunde in der App, ohne Fachprojekt. Vorschlag nach der Durchsicht vom 22.12.2026, von dir noch nicht bestätigt.
 Punkte:
-- Gebaut: Eine Stunde sieht in Dialog, Editor und Lehreransicht gleich aus (Kopf mit Titel und Ziel, Phasenleiste, eine Phase mit Folie und Aufträgen).
-- Gebaut: Du schreibst direkt auf der Folie, am Handy in einem großen Feld darunter.
-- Gebaut: Immer nur eine Phase offen, Seltenes unter "Mehr zur Folie", "Mehr zur Phase", "Mehr zur Stunde", "Mehr zur Reihe".
-- Gebaut: Planen öffnet die Stunde, die dran ist. Unterrichten startet am Unterrichtstag sofort an der gemerkten Stelle.
-- Gebaut: Ein Hauptknopf je Ansicht, ohne Scrollen sichtbar.
-- Gebaut: Speichert von selbst, Rückgängig geht auch danach. Die Variantenfrage kommt nur bei Phasen, die laut Logbuch schon liefen.
-- Gebaut nach deiner Rückmeldung vom 22.12.2026: Auf der Aufgabenfolie steht das Symbol dicht an der Nummer und mittig zur ersten Textzeile. Ein Symbol je Auftrag, mehrere stehen untereinander.
-- Offen: weitere Rückmeldung zu den Screenshots einarbeiten.
-- Offen: nach deinem Ja die App veröffentlichen, den Arbeitsstand veröffentlichen und nach main bringen.
+- "+ Stunde" in der Liste der Stunden: Titel eingeben, die Stunde ist sofort offen, mit Einstieg, Erarbeitung und Abschluss als Vorschlag. Die Minuten kommen aus dem Stundenplan der Lerngruppe.
+- Mehrere Stunden auf einmal als Rahmen anlegen: eine Zeile je Stunde, das reicht für die Grobplanung.
+- Stunde kopieren, auch in eine andere Reihe desselben Fachs. Die Kopie ist unabhängig vom Original.
+- Stunde aus der Reihe nehmen (Archiv) und zurückholen. Gelöscht wird nichts, eine schon gelaufene Stunde bleibt im Logbuch lesbar.
+- Leere Reihe: statt "Stunden legt bisher das Fachprojekt an" steht dort der Knopf für die erste Stunde. "Unterrichten" erscheint erst, wenn es eine Stunde gibt. Der Hinweis "Lege sie über den Knopf oben an" bei den Unterthemen stimmt seit Paket 28 nicht mehr und wird richtiggestellt.
+- Logbucheintrag erst beim ersten "Weiter" statt beim Start, falls du dem Vorschlag unter "Bedienung" zustimmst.
 Abnahme:
-- Du hast die Screenshots gesehen und deine Rückmeldung ist eingebaut
-- Alle Tests grün, danach veröffentlicht und auf main
-- Danach rückt Paket 11 wieder unter "Als Nächstes" (Beschreibung in der Paketliste)
+- "The Kite Runner" (bisher leer) bekommt in einer Kopie der Daten drei Stunden, eine davon mit Folien, und lässt sich unterrichten
+- Eine archivierte Stunde ist weg aus der Reihe und lässt sich zurückholen, Positionen der Läufe zeigen nie auf eine archivierte Stunde
+- Alle Tests grün
 
 ## Paket 24, Teil 2: Planen und Menü
 
@@ -173,12 +170,16 @@ Stand: gebaut, Abnahme durch Leonart offen.
 
 ## Paketliste
 
-Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt läuft Paket 28 (Leonart, 22.12.2026, vorgezogen), danach kommt die Abnahme 11. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
+Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, Paket 28 seit dem 22.12.2026. Vorschlag vom 22.12.2026, noch nicht bestätigt: 29, 30, 31, dann 16, 14 (Rest), 32, 33 und 23. Die Abnahme 11 kann jederzeit dazwischen. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
 
 | Nr | Titel | Inhalt | Modell | Phase | Umfang |
 | --- | --- | --- | --- | --- | --- |
+| 29 | Stunden in der App anlegen (unter "Als Nächstes") | Stunden anlegen, kopieren, archivieren, mehrere als Rahmen auf einmal, leere Reihe ohne Sackgasse. | Opus 5.6 | vor der 1.0 | mittel |
+| 30 | Klassen und Stundenplan | Fach, Lerngruppe und Wochenraster (mit A- und B-Woche) in der App anlegen und ändern. Ein Stundenplan gilt ab einem Datum, damit ein Wechsel zum Halbjahr die vergangenen Wochen nicht verändert (heute gibt es nur ein Raster ohne Datum). Neues Schuljahr: Gruppen übernehmen oder neu anlegen, alte Läufe bleiben. Leere App führt in drei Schritten zur ersten Stunde: Fach, Klasse, Reihe. Keine Schülernamen. Abnahme: aus einer leeren Datenbank bis zur ersten unterrichteten Stunde ohne Fachprojekt; ein neuer Plan ab 01.02.2027 lässt die Tage davor unverändert. | Opus 5.6 | vor der 1.0 | groß |
+| 31 | Hausaufgaben und Merkzettel | Am Ende der Stunde eintragen: Hausaufgabe (Text, bis wann, Standard nächste Stunde) und "nächstes Mal" (nur für dich). Die Hausaufgabe steht auf Wunsch als Folie an der Tafel, erscheint zu Beginn der Fälligkeitsstunde oben in der Lehreransicht und auf der Karte in Heute. Hausaufgaben lassen sich schon bei der Planung an der Stunde eintragen. Abnahme: Hausaufgabe aus s07 steht in s08 oben, der Merkzettel nie an der Tafel. | Sonnet 5.6 | vor der 1.0 | klein |
+| 32 | Mitnehmen und sichern | Stundenverlauf als PDF auf ein bis zwei Seiten (Phasen, Zeit, Aufträge, Erwartung, Material) für die Tasche oder eine Vertretung, wahlweise ohne deine Notizen. Dazu "Alles sichern": alle Daten als eine Datei herunterladen, und in einer leeren App wieder einlesen. Geht über die Fähigkeit `downloads`, die Seite hat sie noch nicht. Drucken direkt aus der Seite ist gesperrt. Paket 10 (Stoffverteilungsplan) nutzt später denselben Weg. Abnahme: PDF von s08, Sicherung aus- und eingelesen ergibt dieselben Daten. | Opus 5.6 | vor der 1.0 | mittel |
+| 33 | Suche | Ein Suchfeld über alles: Stunden, Aufträge, Folien, Material, Termine, aus allen Reihen und Fächern. Treffer öffnet die Stelle. Abnahme: "Socratic" findet Stunde, Auftrag und Termin. | Sonnet 5.6 | vor der 1.0 | klein |
 | 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
-| 28 | App einfacher bedienen (unter "Als Nächstes") | Eine Stunde sieht überall gleich aus, Schreiben auf der Folie, eine Phase offen, Planen und Unterrichten kennen die aktuelle Stunde, ein Hauptknopf je Ansicht, Speichern von selbst. Gebaut am 22.12.2026, wartet auf Leonarts Rückmeldung zu den Screenshots. | Opus 5.6 | vor der 1.0 | groß |
 | 11 | Abnahme am echten Gerät | Erst die Gruppen "Paket 28" und "Paket 27" unter "Zum Ausprobieren", am Tafel-Laptop zwei Fenster, Vollbild im claude.ai-Rahmen, Touch, Fernbedienung und Verzögerung, was dort nicht geht mit Gerät und Browser in `handoff.md`. Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
 | 26 | Hintergrundpaket: Technik ohne fachlichen Input | Leonart, 19.12.2026: alles, was ohne seinen fachlichen Input gebaut werden kann, in einem Paket. Läuft neben der Abnahme (11) in eigenen Sitzungen, je Teil eine Sitzung, nie zwei Teile gleichzeitig (alle ändern src/app.html). Startsatz mit "Abweichend vom Plan: Paket 26, Teil A." usw. Teil A (gebaut am 19.12.2026), Prüfung beim Speichern (früher Paket 17): die App warnt im Editor und in der Prüfansicht bei Phasenminuten außerhalb der 5er-Schritte, Summe der Phasen ungleich Stundenminuten, doppelten Phasen- und Auftrags-IDs (auch über Varianten und Archiv) und mehrzeiligem Erwartungshorizont in Englisch. Nur Warnungen, kein Sperren, bis Leonart die Frage dazu beantwortet. "Lehrerfelder auf Englisch" bleibt weg, weil die App die Sprache nur raten kann. Abnahme: Englisch s07 und s08 ohne falsche Warnung, alte Stunden unverändert. Teil B (gebaut am 19.12.2026), Planen (früher 24 Rest): "+ Folie" mit den Folienarten als Kacheln, kleine Folienbilder in der zugeklappten Phase, ein Schalter für die Vorschau neben der offenen Phase oder rechts (Standard bleibt rechts), dazu "Phase holen" aus einer anderen Stunde des Fachs als Kopie. Abnahme: s08 zugeklappt nicht höher als jetzt (Seite 2.174 px bei 1280 px), eine Phase aus s07 in s08 geholt und gespeichert. Teil C (gebaut am 19.12.2026), Advance Organizer bearbeiten (früher Paket 8): Stationen, Leitfrage, Ziele und Kompetenzen im Editor, Stationen den Unterthemen zuordnen, aktuelle Station auf der Folie hervorheben und Station für Station einblenden. Abnahme: der Organizer von "Individual and Society" im Editor geändert und an der Tafel. Teil D, Varianten vergleichen (Teil von Paket 20): zwei Fassungen einer Phase nebeneinander mit Kurznotiz, warum gewechselt wurde, und eine angezeigte Positionsnummer der Phase unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Abnahme: s08, p1 v3 neben v4. Teil E, Werkzeuge im Unterricht (Teil von Paket 9): Zufallsgruppen aus einer Anzahl (ohne Namen der Schüler) und Timer-Werkzeuge an der Tafel. Abnahme: 15 Schüler in Paare und Dreiergruppen, es geht immer auf. Was jeder Teil baut, kommt unter "Zum Ausprobieren". | Sonnet 5.5 (Teil B und C: Opus 5.5) | vor der 1.0 (Teil D und E vorgezogen) | groß, fünf Sitzungen |
 | 19 | Presets: fertige Stundenverläufe und Bausteine | Leonart, 18.12.2026: vorgefertigte Stundenverläufe als Leitfaden zum Auswählen, dann die Stunde danach planen. Dazu wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten). Ganze Phasen aus anderen Stunden holen baut Paket 26, Teil B. Einfügen kopiert in die Stunde, spätere Änderungen am Preset ändern vorhandene Stunden nicht. Setzt auf dem Baukasten aus Paket 24, Teil 2 auf. Offen: Bibliothek je Fach oder fachübergreifend, und wo sie liegt (Claude schreibt nur unter faecher/<FACH-ID>/). Abnahme: eine neue Stunde aus einem Preset, derselbe Baustein in zwei Stunden. | Opus 5.5 | vor der 1.0 | mittel |
@@ -196,10 +197,10 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 ## Offene Fragen an Leonart
 
 ### Zuerst (hält ein Paket auf)
+- [ ] Reihenfolge nach der Durchsicht vom 22.12.2026: erst Stunden anlegen (29), Klassen und Stundenplan (30), Hausaufgaben (31), dann Verschieben bei Ausfall (16), Material (14), PDF und Sicherung (32), Suche (33), Nachbereitung (23). Passt das?
 - [ ] Material (Paket 14, Rest): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
 - [ ] Folien ohne Zeitangabe: Die Minuten sind weg, auch oben auf der Aufgabenfolie ("Pair work" statt "Pair work · 15 min"). Der Folienmaster (Paket 18a) sagt außerdem "keine Zeile mit Sozialform". Soll die Sozialform auch weg, oben, an den Aufträgen und an den Think-Pair-Share-Schritten?
 - [ ] Folienmaster und Lückenliste: Paket 18a, 18b und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Projekt Leistungskurs Englisch. Bitte ins Repo legen oder in den Chat kopieren. Die ältere Planung dazu steht als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt.
-- [ ] Neue Reihenfolge der Pakete (18.12.2026): erst Abnahme (11), dann Folienmaster (18a, 18b), Kalender (16), Fachprojekte (12). Prüfung (17) und Advance Organizer (8) laufen seit dem 19.12. im Hintergrundpaket 26. Passt das, oder ist dir etwas davon dringender?
 
 ### Noten und Fristen
 - [ ] Überfällig stehen: "Noten eintragen" für das Utopia Project und für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Die Rückgabe des Utopia Project (08.10.) steht seit dem 18.12. abends in der Datenbank.
@@ -226,7 +227,8 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 - [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Der Folienmaster will ein Symbol je Aufgabe. Passt das zusammen?
 
 ### Bedienung (Paket 28)
-- [ ] Unterrichten startet am Unterrichtstag sofort und schreibt den Logbucheintrag. Zurücknehmen geht unter "Andere Stunde oder Start zurücknehmen". Ist dir das recht, oder soll erst nach dem ersten "Weiter" etwas eingetragen werden?
+- [ ] Unterrichten startet am Unterrichtstag sofort und schreibt den Logbucheintrag. Vorschlag: erst beim ersten "Weiter" eintragen, damit ein kurzer Blick in die Ansicht nichts hinterlässt. Einverstanden?
+- [ ] Englisch, Logbuch: Für "Socratic Seminar: preparation" stehen drei Einträge, am 13.12. (Sonntag), 14.12. und 18.12. (Freitag). Am Sonntag und Freitag hat der LK laut Stundenplan keinen Unterricht. Waren das Tests und sollen sie weg?
 
 ### Editor und Baukasten
 - [ ] Prüfung der Daten (unter "Mehr"): Sie zeigt jetzt erst nur Probleme, Fehler zuerst. Reicht das als Werkzeug für die Code-Sitzungen, oder soll sie für dich lesbar werden (Sätze statt Datenbankpfade)?
@@ -234,7 +236,6 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 - [ ] Advance Organizer: Ich habe Kompetenzen neben den Zielen auf die Folie gesetzt (Englisch "Skills"). Passt das Wort, und sollen sie immer mit auf die Folie?
 - [ ] Phase holen: Die Kopie bekommt keinen Hinweis, woher sie stammt. Willst du an der Phase sehen, aus welcher Stunde sie kam?
 - [ ] Paket 26, Teil A: Die Regel "mehrzeiliger Erwartungshorizont in Englisch" steht ohne Begründung im Plan. Gebaut ist: Warnung, wenn ein Erwartungshorizont im Fach mit Sprache en eine Zeilenschaltung enthält. Ist das gemeint, oder sollte die Regel etwas anderes prüfen?
-- [ ] Editor: Soll er auch neue Stunden anlegen und Stunden aus der Reihe nehmen (archivieren)? Unterthemen kann er seit Paket 4a.
 - [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
 - [ ] Baukasten: Varianten wählt man bisher nur im Editor. Soll das auch im Stundendialog gehen, kurz vor der Stunde?
 - [ ] Paket 19: Sollen die Bausteine für Englisch und Religion gemeinsam gelten oder je Fach getrennt sein?
@@ -272,7 +273,7 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, jetzt 
 In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
 
 ### Paket 28: App einfacher bedienen
-- [ ] (erst nach dem Veröffentlichen) Planen, eine Reihe antippen: Bist du sofort in der richtigen Stunde?
+- [ ] Planen, eine Reihe antippen: Bist du sofort in der richtigen Stunde?
 - [ ] Planen, in die Folie tippen und schreiben: Steht der Text da, wo du ihn erwartest, und fühlt sich Enter für den nächsten Auftrag richtig an?
 - [ ] Planen, etwas ändern und Rückgängig drücken: Verstehst du, was gespeichert ist?
 - [ ] Planen, eine schon unterrichtete Phase ändern: Ist die Frage nach der alten Fassung verständlich?
@@ -336,6 +337,7 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
+- 22.12.2026 · Paket 28: App einfacher bedienen. Eine Stunde sieht in Dialog, Editor und Lehreransicht gleich aus, Schreiben direkt auf der Folie, eine Phase offen, Planen und Unterrichten kennen die aktuelle Stunde, ein Hauptknopf je Ansicht, Speichern von selbst mit Rückgängig. Symbole auf der Aufgabenfolie mittig und dicht an der Nummer, mehrere untereinander. Neuer Test `echt-p28`. Auftrag von Leonart im Chat (vor Paket 11 gezogen)
 - 20.12.2026 · Paket 27, Teil B: Oberfläche nach dem Impeccable-Bericht überarbeitet. Kein seitlicher Überlauf mehr bei 390 px (Kalender als Liste, Prüfung und Reihenwahl begrenzt), Lehreransicht mit eingeklappten Tafel-Werkzeugen, Editor-Kopf geordnet, Karten auf Unterrichten mit Kopf in Fachfarbe, Hauptknöpfe in "Reihen im Überblick" in Fachfarbe, "Unterrichten" als Seitentitel, Schalter 24 px, Schließen-Knopf, Kartenhöhe, Prüfung mit Filter. Farbwerte in einem `:root`, doppelte Grundregeln zusammengeführt (bildgleich geprüft). Wortwahl F6 wartet auf Leonart. Gegenprüfung von Hand: 30 von 40 Punkten (vorher 26). Neuer Test `echt-p27`.
 - 19.12.2026 · Paket 27, Teil A: Oberfläche mit Impeccable durchgesehen, nur Bericht (`berichte/2026-12-19-oberflaeche-impeccable.md`). 26 von 40 Punkten nach Nielsen, zwölf Befunde, zwei wichtige (Kalender auf dem Handy, Lehreransicht überladen). Gefunden: Der Look-Block hat die Fachfarbe auf den Karten von "Unterrichten" überschrieben. Auftrag von Leonart im Chat.
 - 19.12.2026 · Paket 26, Teil B und C: Planen und Advance Organizer. Folienarten als Kacheln, kleine Folienbilder in zugeklappten Phasen (s08 zugeklappt 2.086 statt 2.174 px), Vorschau rechts oder an der Phase, Phase aus einer Stunde des Fachs holen. Advance Organizer im Editor (Leitfrage, Stationen mit Unterthema, Ziele, Kompetenzen), Station der Stunde auf der Folie markiert, Station für Station aufdecken. Neuer Test `echt-p26`. Auftrag von Leonart im Chat (abweichend vom Plan)

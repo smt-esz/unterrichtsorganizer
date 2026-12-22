@@ -853,3 +853,13 @@ Auftrag Leonart, 22.12.2026: "Menü und Daten bleiben. Alles andere darf angefas
 - Projektanweisung (`prompts/00`): höchstens ein Symbol je Auftrag, das für die Haupttätigkeit. Vorhandene Aufträge mit zwei Symbolen sind in der Datenbank nicht geändert.
 - Geprüft in Chromium: neuer Test in `test/ui.mjs` misst Höhe und Abstände, alle 24 Aufgabenfolien aus "Individual and Society" passen in den Platz. Safari und Firefox nicht geprüft.
 - `test/ui.mjs` lässt seine Teile jetzt zu viert gleichzeitig laufen (45 Sekunden statt über 100).
+
+**Nachtrag 22.12.2026, Freigabe und Durchsicht**
+
+- Leonart hat den Stand am 22.12.2026 freigegeben ("Den Stand kannst du schon auf jeden Fall hochladen"). Vorher geprüft: Die veröffentlichte Fassung war bytegleich mit dem Bau von `main`.
+- Auftrag Leonart: Die App soll zuerst allgemein ein guter, umfangreicher Unterrichtsorganizer sein, die Anpassung an Leonart kommt später.
+- Befund, geprüft mit leerer Datenbank und mit einer Kopie der echten Daten: In der App lassen sich Reihen als Skizze, Unterthemen, Phasen, Aufträge, Folien und Termine anlegen, aber keine Stunden, keine Lerngruppen, kein Stundenplan und keine Fächer. Eine Reihe ohne Stunden ist eine Sackgasse. 6 der 8 Reihen haben noch keine Stunde.
+- Das Wochenraster hat kein "gültig ab". Ändert man es zum Halbjahr, ändern sich auch vergangene Tage mit der Anzeige "laut Plan".
+- Es fehlen ganz: Hausaufgaben, PDF oder Druck, Sicherung außerhalb der Datenbank, Suche über alles. Frühere Fassungen liegen in derselben Datenbank und ersetzen keine Sicherung.
+- Laut `describe_capabilities` gibt es für Seiten `downloads` (Datei anbieten) und `assets` (auch PDF). Die Seite hat bisher `db` und `assets`. Mit PDF nicht ausprobiert.
+- Bewusst nicht vorgeschlagen: Schülernamen, Anwesenheit und einzelne Noten. Das sind personenbezogene Daten, dafür gibt es die Schulsoftware.
