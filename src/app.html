@@ -569,6 +569,18 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .zieht { opacity:.45; }
 .ed-linie { position:fixed; height:4px; margin-top:-2px; border-radius:2px; background:var(--fachdunkel,var(--dunkel)); pointer-events:none; z-index:50; box-shadow:0 0 0 2px #fff; }
 .ed-form { display:grid; gap:14px; min-width:0; }
+.ed-neu-knoepfe { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:12px 4px 4px; }
+.ed-neu { display:grid; gap:10px; margin:12px 0 4px; padding:12px; border:1px solid var(--line-stark); border-radius:12px; background:#fff; }
+.ed-neu.leer-neu { max-width:620px; padding:20px; margin:0; }
+.ed-neu h3, .ed-neu p, .ed-grund p { margin:0; }
+.ed-neu #ed-neu-meld:empty { display:none; }
+.ed-neu-zeile { display:grid; gap:10px; }
+.ed-starchiv { margin-top:12px; }
+.ed-starchiv li small { display:block; color:var(--muted); }
+.ed-grund { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 10px; }
+.ed-nachricht { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; }
+.ed-wege-zeile { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:8px 14px; }
+.ed-wege-zeile > :first-child { flex:1 1 220px; min-width:0; }
 .ed-block { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:10px; }
 .ed-feld { display:grid; gap:3px; font-weight:600; font-size:.95rem; min-width:0; }
 .ed-feld > span { color:var(--text); }
@@ -1114,7 +1126,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       zu(); render();
     } },
       el('h2', { id: 'neu-titel-h' }, 'Neue Reihe anlegen'),
-      el('p', { class: 'klein' }, 'Die Reihe entsteht als Skizze ohne Unterthemen. Unterthemen mit Leitfragen legst du im Editor an oder lässt sie vom Fachprojekt schreiben, Stunden schreibt das Fachprojekt.'),
+      el('p', { class: 'klein' }, 'Die Reihe entsteht als Skizze ohne Unterthemen. Öffne sie danach unter Planen und leg Stunden und Unterthemen an, oder lass beides vom Fachprojekt schreiben.'),
       el('label', {}, 'Fach', fachWahl), el('label', {}, 'Titel der Reihe', titel), el('label', {}, 'Jahrgang', jg),
       meldung,
       el('div', { class: 'zeile' }, speichern, el('button', { type: 'button', class: 'knopf hell', id: 'neu-zu', onclick: zu }, 'Abbrechen')));
@@ -1171,7 +1183,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
       liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x === akt }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id))));
     wurzel.append(el('div', { class: 'werkzeug' }, auswahl, el('button', { type: 'button', class: 'knopf', id: 'reihe-bearbeiten', onclick: () => edOeffnen(akt.fach, akt.id) }, 'Im Editor bearbeiten'),
-      el('button', { type: 'button', class: 'knopf', id: 'reihe-unterrichten', onclick: () => unterrichtenDialog(akt.fach, akt.id) }, 'Diese Einheit unterrichten')));
+      !(akt.d.stunden || []).length ? null : el('button', { type: 'button', class: 'knopf', id: 'reihe-unterrichten', onclick: () => unterrichtenDialog(akt.fach, akt.id) }, 'Diese Einheit unterrichten')));
 
     const r = akt.d;
     const stunden = S.stunden[akt.fach + '/' + akt.id] || {};
@@ -1662,7 +1674,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     location.hash = 'editor';
     render();
   }
-  function edStundeWaehlen(sid) { if (ed.sid !== sid) { ed.folPhase = null; ed.folFolie = null; ed.folKacheln = null; ed.phHolen = false; ed.plusAuf = false; } ed.sid = sid; ed.gewaehlt = true; ed.modus = 'stunde'; ed.meld = []; }
+  function edStundeWaehlen(sid) { if (ed.sid !== sid) { ed.folPhase = null; ed.folFolie = null; ed.folKacheln = null; ed.phHolen = false; ed.plusAuf = false; } ed.sid = sid; ed.gewaehlt = true; ed.modus = 'stunde'; ed.meld = []; ed.nachricht = null; }
   function edReihe() { return (S.reihen[ed.fach] || {})[ed.reihe]; }
   function edDbStunde(sid) { const d = (S.stunden[ed.fach + '/' + ed.reihe] || {})[sid]; return d ? ohneId(d) : null; }
   // Entwurf einer Stunde. Ohne eigene Änderung folgt er der Datenbank.
@@ -2222,7 +2234,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       : el('div', { class: 'ed-kopf-text' }, el('small', {}, fachDoc.name || ed.fach), el('h2', {}, (r && r.titel) || ed.reihe));
     if (ed.modus === 'stunde' && s && !edEng()) edScharf(kopfText, {});
     const laeufe = Object.entries(S.laeufe[ed.fach] || {}).filter(([, l]) => l.reiheId === ed.reihe && ['laufend', 'geplant'].includes(l.status));
-    const unterrichten = () => { if (laeufe.length === 1) unOeffnen(ed.fach, laeufe[0][0], { sid: ed.sid }); else unterrichtenDialog(ed.fach, ed.reihe); };
+    // Geplante Reihe, während die Gruppe noch eine andere laufen hat: erst fragen, was mit der bisherigen wird (Paket 29).
+    const andereLaeuft = laeufe.length === 1 && laeufe[0][1].status === 'geplant' && Object.values(S.laeufe[ed.fach] || {}).some((l) => l.lerngruppeId === laeufe[0][1].lerngruppeId && l.reiheId !== ed.reihe && l.status === 'laufend');
+    const unterrichten = () => { if (laeufe.length === 1 && !andereLaeuft) unOeffnen(ed.fach, laeufe[0][0], { sid: ed.sid }); else unterrichtenDialog(ed.fach, ed.reihe, { sid: ed.sid }); };
     wurzel.append(el('div', { class: 'ed-weg-zeile' }, el('a', { href: '#planen', class: 'ed-zurueck-link', id: 'ed-alle-reihen' }, '‹ Alle Reihen'),
       nrAkt >= 0 && ed.modus === 'stunde' ? el('div', { class: 'ed-blaettern' }, blaettern(-1), el('span', {}, 'Stunde ' + (nrAkt + 1) + ' von ' + alleIds.length, pos && pos.stundeId === ed.sid ? el('b', { class: 'ed-dran' }, ' · ist dran') : null), blaettern(1)) : null));
     wurzel.append(el('div', { class: 'un-kopf ed-kopf' }, kopfText,
@@ -2231,8 +2245,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-zurueck', onclick: edRueckgaengig }, 'Rückgängig'),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-verwerfen', onclick: () => { ed.st = {}; ed.rd = null; ed.verlauf = []; ed.meld = []; ed.konflikt = []; ed.varFragen = null; ed.holen = null; render(); } }, 'Verwerfen'),
           el('button', { type: 'button', class: 'knopf' + (auto ? ' hell' : ''), id: 'ed-speichern', onclick: () => edSpeichern(false) }, 'Speichern'),
-          el('button', { type: 'button', class: 'knopf' + (auto ? '' : ' hell'), id: 'ed-unterrichten', onclick: unterrichten }, 'Unterrichten')),
+          alleIds.length ? el('button', { type: 'button', class: 'knopf' + (auto ? '' : ' hell'), id: 'ed-unterrichten', onclick: unterrichten }, 'Unterrichten') : null),
         el('p', { id: 'ed-zustand', class: 'ed-zustand', role: 'status' }))));
+    if (ed.nachricht) wurzel.append(el('div', { class: 'hinweis ' + (ed.nachricht.warn ? 'warn' : 'ok') + ' ed-nachricht', id: 'ed-nachricht', role: 'status' }, el('span', {}, ed.nachricht.text),
+      ed.nachricht.sid ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-nachricht-zurueck', onclick: () => edStundeZurueck(ed.nachricht.sid) }, 'Zurückholen') : null));
     if (ed.varFragen && ed.varFragen.length) wurzel.append(edVarWahlBlock());
     if (ed.meld.length) wurzel.append(el('div', { class: 'hinweis err', id: 'ed-meld' }, el('strong', {}, 'Nicht gespeichert. Bitte zuerst ergänzen:'), el('ul', { class: 'meld' }, ed.meld.map((m) => el('li', {}, m)))));
     if (ed.konflikt.length) wurzel.append(el('div', { class: 'hinweis warn', id: 'ed-konflikt' },
@@ -2249,11 +2265,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('button', { type: 'button', class: 'ed-modus', id: 'ed-ao', 'aria-pressed': ed.modus === 'ao' ? 'true' : 'false', onclick: () => { ed.modus = ed.modus === 'ao' ? 'stunde' : 'ao'; ed.meld = []; render(); } },
         ed.modus === 'ao' ? 'Zurück zur Stunde' : 'Advance Organizer bearbeiten'),
       el('button', { type: 'button', class: 'ed-modus', id: 'ed-ueberblick', onclick: () => { sel = { fach: ed.fach, reihe: ed.reihe }; location.hash = 'reihen'; } }, 'Überblick der Reihe'),
-      el('button', { type: 'button', class: 'ed-modus', id: 'ed-unterrichten-andere', onclick: () => unterrichtenDialog(ed.fach, ed.reihe) }, 'Mit einer anderen Lerngruppe beginnen'),
+      !alleIds.length ? null : el('button', { type: 'button', class: 'ed-modus', id: 'ed-unterrichten-andere', onclick: () => unterrichtenDialog(ed.fach, ed.reihe) }, 'Mit einer anderen Lerngruppe beginnen'),
       el('label', { class: 'ed-reihenwahl' }, el('span', { class: 'klein' }, 'Reihe wechseln'),
         el('select', { id: 'ed-reihe', disabled: !auto && edSchmutzig(), title: !auto && edSchmutzig() ? 'Erst speichern oder verwerfen' : null, onchange: (e) => { const [f, rr] = e.target.value.split('|'); edOeffnen(f, rr); } },
           liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x.fach === ed.fach && x.id === ed.reihe }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id)))))];
-    if (!listen.length) nav.append(el('p', { class: 'klein' }, 'Noch keine Unterthemen. Lege sie über den Knopf oben an.'));
+    if (!listen.length) nav.append(el('p', { class: 'klein' }, 'Noch keine Unterthemen. Du kannst sie unten bei "Mehr zur Reihe" anlegen oder gleich mit einer Stunde anfangen. Die App legt dann ein Unterthema mit dem Titel der Reihe an, das du später umbenennst.'));
     let nr = 0;
     listen.forEach((l) => {
       nav.append(el('h3', { 'data-ut': l.ut.id }, UO.utName(l.ut)));
@@ -2276,13 +2292,15 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         })));
     });
     if (lose.length) nav.append(el('p', { class: 'klein' }, 'Nicht zuordenbar: ', lose.map((x) => x.id + ' (' + x.grund + ')').join(', ')));
+    if (alleIds.length) nav.append(edNeuStundeBlock(false));
+    nav.append(...[edStundenArchivBlock()].filter(Boolean));
     nav.append(el('details', { class: 'ed-reihe-mehr', id: 'ed-reihe-mehr', open: edAllesAuf() || ed.modus !== 'stunde' || ed.reiheMehr || null, ontoggle: (e) => { ed.reiheMehr = e.target.open; } }, el('summary', {}, 'Mehr zur Reihe'), reiheWerkzeug));
 
     // Mitte: Formular
     const form = el('section', { class: 'ed-form', 'aria-label': 'Stunde bearbeiten' });
     if (ed.modus === 'unterthemen') edUnterthemenForm(form, listen);
     else if (ed.modus === 'ao') edAoForm(form);
-    else if (!s) form.append(el('div', { class: 'leer' }, ed.sid ? 'Das Dokument dieser Stunde fehlt in der Datenbank.' : 'Diese Reihe hat noch keine Stunden. Stunden legt bisher das Fachprojekt an.'));
+    else if (!s) form.append(ed.sid || alleIds.length ? el('div', { class: 'leer' }, 'Das Dokument dieser Stunde fehlt in der Datenbank.') : edNeuStundeBlock(true));
     else {
       const setze = (k) => (v) => edAendern((x) => { x[k] = v; });
       const altFehler = UO.pruefeStunde(edDbStunde(ed.sid) || s, { fach: ed.fach, reihe: r }).filter((m) => m.level === 'fehler');
@@ -2315,6 +2333,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       form.append(phasenLeiste(phasen, ed.folPhase, { id: (p) => 'ed-fol-' + p.id, label: 'Phasen der Stunde', klick: (p) => waehle(p.id),
         ende: el('button', { type: 'button', class: 'pl-neu', id: 'ed-phase-neu', 'aria-expanded': String(!!plusAuf), onclick: () => { ed.plusAuf = !plusAuf; render(); } }, '+ Phase') }));
       const plusPlatz = el('div', { class: 'ed-plus-platz' }); form.append(plusPlatz);
+      if (!phasen.length) plusPlatz.append(el('div', { class: 'ed-grund' }, el('p', { class: 'klein' }, 'Diese Stunde ist bisher nur ein Rahmen ohne Phasen.'),
+        el('button', { type: 'button', class: 'knopf', id: 'ed-grund', onclick: () => edAendern((x) => { x.phasen = []; UO.grundPhasen(Number(x.minuten), fachDoc.sprache).forEach((g) => x.phasen.push(Object.assign(g, { id: UO.neuePhase(x).id }))); }, true) }, 'Einstieg, Erarbeitung und Abschluss anlegen')));
       phasen.forEach((p, i) => {
         const setzeP = (k) => (v) => edAendern((x) => { x.phasen[i][k] = v; });
         const aListe = el('ol', { class: 'ed-auftraege', 'data-ablage': 'auftrag', 'data-phase': p.id });
@@ -2438,10 +2458,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('ul', {}, pArchiv.map((p) => el('li', {}, el('span', {}, (UO.phasenTyp(p) || p.titel || p.id) + ' (' + p.id + ')'),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-parchiv-' + p.id, onclick: () => edAendern((x) => UO.phaseZurueck(x, p.id), true) }, 'Zurückholen'))))));
       form.append(el('datalist', { id: 'ed-sozialformen' }, SOZIALFORMEN.map((x) => el('option', { value: x }))));
-      mehr.push(edPlanungBlock(s, r), edFassungen());
+      mehr.push(edPlanungBlock(s, r), edStundeWegeBlock(), edFassungen());
       const nFehler = hinweise.filter((m) => m.level === 'fehler').length;
       form.append(el('details', { class: 'ed-klapp ed-stunde-mehr', id: 'ed-stunde-mehr', open: alleAuf || ed.sMehr || null, ontoggle: (e) => { ed.sMehr = e.target.open; } },
-        el('summary', {}, 'Mehr zur Stunde', el('span', { class: 'klein' }, 'Frage, Minuten, Unterthema, Vorbereitung, frühere Fassungen' + (hinweise.length ? ' · ' + (nFehler ? nFehler + ' Fehler' : hinweise.length + (hinweise.length === 1 ? ' Hinweis' : ' Hinweise')) : ''))),
+        el('summary', {}, 'Mehr zur Stunde', el('span', { class: 'klein' }, 'Frage, Minuten, Unterthema, Vorbereitung, kopieren, archivieren, frühere Fassungen' + (hinweise.length ? ' · ' + (nFehler ? nFehler + ' Fehler' : hinweise.length + (hinweise.length === 1 ? ' Hinweis' : ' Hinweise')) : ''))),
         el('div', { class: 'ed-klapp-in' }, mehr)));
     }
 
@@ -2490,6 +2510,171 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           x.braucht = (x.braucht || []).concat([{ stundeId: vorher, text: '' }]); }, true) }, '+ Abhängigkeit') : null,
         el('p', { class: 'klein' }, 'Beispiel: Stunde am Mittwoch sammelt einen Bogen ein, diese Stunde gibt Rückmeldung dazu. Die andere Stunde zeigt den Hinweis dann auch.')));
     return block;
+  }
+
+  // ---- Stunden anlegen, kopieren, archivieren (Paket 29) ------------------------------
+  // Diese Schritte schreiben sofort, an Entwurf und Rückgängig vorbei: Rückgängig dürfte eine neue Stunde sonst
+  // wieder aus der Liste nehmen. Deshalb wird vorher gespeichert und der Verlauf danach geleert.
+  const reihePfad = (f, r) => 'faecher/' + f + '/reihen/' + r;
+  async function edReiheUmbauen(rid, was, fn) {
+    if (!db || !ed || ed.baut) return false;
+    const E = ed; E.baut = true;
+    const nein = (text) => { E.baut = false; E.nachricht = { text, warn: true }; if (ed === E) render(); return false; };
+    if (edSpeichert) await edSpeichert;
+    if (edSchmutzig() && edAutoAn()) await edSpeichern(false, true);
+    if (ed !== E) { E.baut = false; return false; }
+    if (edSchmutzig()) return nein(edAutoAn() ? 'Hier ist noch etwas nicht gespeichert' + (E.autoGrund ? ' (' + E.autoGrund + ')' : '') + '. Danach geht es weiter.' : 'Bitte zuerst speichern oder verwerfen.');
+    let fehler = null;
+    await (schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc(reihePfad(E.fach, rid)), snap = await ref.get();
+        if (!snap.exists) throw { code: 'Reihe fehlt' };
+        const alt = kopie(snap.data()), zeit = new Date();
+        const x = await fn(alt);                                  // { reihe, stunden: { sid: neues Dokument } }
+        const k = E.fach + '/' + rid;
+        for (const [sid, doc] of Object.entries(x.stunden || {})) { await db.doc(stPfad(E.fach, rid, sid)).set(doc); (S.stunden[k] = S.stunden[k] || {})[sid] = Object.assign({ id: sid }, kopie(doc)); }
+        await db.doc(reihePfad(E.fach, rid) + '/fassungen/' + UO.fassungsId(zeit)).set(UO.fassung(alt, 'Editor der App', zeit));
+        x.reihe.aenderungen = (Array.isArray(alt.aenderungen) ? alt.aenderungen : []).concat([{ datum: HEUTE(), text: was }]);
+        await ref.set(x.reihe);
+        S.reihen[E.fach][rid] = Object.assign({ id: rid }, kopie(x.reihe));
+      } catch (e) { fehler = (e && e.code) || 'Fehler'; }
+    }));
+    if (fehler) return nein('Nicht gespeichert (' + fehler + '). Bitte noch einmal versuchen.');
+    E.baut = false; E.rd = null; E.verlauf = []; E.tippK = null;
+    return true;
+  }
+  // Freie Kennung: gelistete, archivierte und lose Dokumente zählen, dazu ein Blick in die Datenbank.
+  async function freieStundenId(rid, reihe, extra) {
+    const ids = Object.keys(S.stunden[ed.fach + '/' + rid] || {}).concat(extra || []);
+    for (;;) { const id = UO.neueStundenId(reihe, ids); if (!(await db.doc(stPfad(ed.fach, rid, id)).get()).exists) return id; ids.push(id); }
+  }
+  // Länge einer Stunde: aus dem Stundenplan der Gruppe, die diese Reihe hat, sonst einer Gruppe desselben Jahrgangs.
+  function edMinutenVorschlag() {
+    const lg = S.lerngruppen[ed.fach] || {}, rang = { laufend: 0, geplant: 1 };
+    const l = Object.values(S.laeufe[ed.fach] || {}).filter((x) => x.reiheId === ed.reihe && lg[x.lerngruppeId]).sort((a, b) => (rang[a.status] ?? 2) - (rang[b.status] ?? 2))[0];
+    const gruppe = l ? lg[l.lerngruppeId] : Object.values(lg).find((g) => String(g.jahrgang) === String((edReihe() || {}).jahrgang));
+    return UO.standardMinuten({ gruppe, gruppen: Object.values(S.lerngruppen).flatMap((x) => Object.values(x)), stunden: Object.values(S.stunden[ed.fach + '/' + ed.reihe] || {}) });
+  }
+  async function edStundenAnlegen(titel, utId, minuten, mitPhasen) {
+    const sp = (S.faecher[ed.fach] || {}).sprache, neu = [], k = ed.fach + '/' + ed.reihe;
+    const ok = await edReiheUmbauen(ed.reihe, titel.length === 1 ? 'Stunde "' + titel[0] + '" im Editor der App angelegt' : titel.length + ' Stunden im Editor der App angelegt', async (alt) => {
+      const reihe = UO.mitUnterthema(alt), ut = reihe.unterthemen.some((u) => u.id === utId) ? utId : reihe.unterthemen[reihe.unterthemen.length - 1].id, stunden = {};
+      for (const x of titel) { const id = await freieStundenId(ed.reihe, reihe, neu); neu.push(id); stunden[id] = UO.neueStunde(x, ut, minuten, mitPhasen ? UO.grundPhasen(minuten, sp) : []); }
+      return { stunden, reihe: UO.stundenEinfuegen(reihe, S.stunden[k] || {}, neu, { unterthemaId: ut }) };
+    });
+    if (!ok) return;
+    ed.neuSt = null; edStundeWaehlen(neu[0]);
+    status(neu.length === 1 ? 'Stunde angelegt' : neu.length + ' Stunden angelegt'); render();
+  }
+  async function edStundeKopieren(zielRid) {
+    const sid = ed.sid, gleich = zielRid === ed.reihe, fach = ed.fach; let neu = null;
+    const name = (edStunde(sid) || {}).titel || sid;
+    const ok = await edReiheUmbauen(zielRid, 'Stunde "' + name + '" im Editor der App kopiert', async (alt) => {
+      const s = edDbStunde(sid), reihe = UO.mitUnterthema(alt), utIds = reihe.unterthemen.map((u) => u.id);
+      const ut = gleich && utIds.includes(s.unterthemaId) ? s.unterthemaId : utIds[utIds.length - 1];
+      neu = await freieStundenId(zielRid, reihe);
+      const doc = UO.stundeKopieren(s, { unterthemaId: ut, utIds, gleicheReihe: gleich, titel: gleich ? name + ((S.faecher[fach] || {}).sprache === 'en' ? ' (copy)' : ' (Kopie)') : name });
+      return { stunden: { [neu]: doc }, reihe: UO.stundenEinfuegen(reihe, S.stunden[fach + '/' + zielRid] || {}, [neu], { unterthemaId: ut, nach: gleich ? sid : null }) };
+    });
+    if (!ok) return;
+    await edOeffnen(fach, zielRid, neu);
+    ed.nachricht = { text: 'Das ist die Kopie von "' + name + '"' + (gleich ? '' : ', am Ende dieser Reihe') + '. Änderungen hier lassen das Original unverändert.' };
+    status('Stunde kopiert'); render();
+  }
+  // Läuft die Stunde gerade, in diesem oder einem anderen Fenster?
+  const edLaeuftGerade = (sid) => (!!un && un.gestartet && un.f === ed.fach && un.reiheId === ed.reihe && un.sid === sid)
+    || (!!live && live.aktiv && live.fach === ed.fach && live.reiheId === ed.reihe && live.sid === sid && Date.now() - Number(live.t || 0) <= LIVE_ALTER);
+  async function edStundeArchivieren() {
+    const sid = ed.sid, fach = ed.fach, rid = ed.reihe, st = S.stunden[fach + '/' + rid] || {}, name = (edStunde(sid) || {}).titel || sid;
+    if (edLaeuftGerade(sid)) { ed.nachricht = { text: 'Diese Stunde läuft gerade. Erst abschließen oder oben "Stunde schließen", dann ins Archiv.', warn: true }; render(); return; }
+    const gerueckt = [], alleIds = edReiheStunden(), i = alleIds.indexOf(sid), nachbar = alleIds[i + 1] || alleIds[i - 1] || null;
+    const ok = await edReiheUmbauen(rid, 'Stunde "' + name + '" im Editor der App ins Archiv gelegt', async (alt) => {
+      // Zuerst rücken die Läufe weiter, damit nie eine Position auf eine archivierte Stunde zeigt.
+      const neu = UO.ersatzPosition(alt, st, sid);
+      for (const [lid, l] of Object.entries(S.laeufe[fach] || {})) {
+        if (l.reiheId !== rid) continue;
+        const ref = db.doc(laufPfad(fach, lid)), snap = await ref.get(), d = snap.exists ? kopie(snap.data()) : null;
+        if (!d || !d.position || d.position.stundeId !== sid) continue;
+        gerueckt.push({ id: lid, vorher: d.position, neu, g: (S.lerngruppen[fach] || {})[d.lerngruppeId] });
+        if (neu) d.position = neu; else delete d.position;
+        await ref.set(d);
+        S.laeufe[fach][lid] = Object.assign({ id: lid }, d);
+      }
+      const reihe = UO.stundeArchivieren(alt, sid, HEUTE());
+      if (gerueckt.length) reihe.stundenArchiv.find((x) => x.id === sid).laeufe = gerueckt.map((x) => ({ id: x.id, vorher: x.vorher, neu: x.neu }));
+      return { reihe };
+    });
+    if (!ok) return;
+    delete ed.st[sid]; edStundeWaehlen(nachbar);
+    const n = gerueckt[0] && gerueckt[0].neu;
+    ed.nachricht = { sid, text: '"' + name + '" liegt jetzt im Archiv der Reihe.' + (gerueckt.length ? ' ' + gerueckt.map((x) => x.g ? UO.kursName(x.g) : x.id).join(', ') + (n ? ': weiter geht es jetzt mit "' + ((st[n.stundeId] || {}).titel || n.stundeId) + '".' : ': hat jetzt keine Stelle mehr in dieser Reihe.') : '') };
+    status('Stunde im Archiv'); render();
+  }
+  async function edStundeZurueck(sid) {
+    const fach = ed.fach, rid = ed.reihe, k = fach + '/' + rid; let gerueckt = [];
+    const ok = await edReiheUmbauen(rid, 'Stunde "' + ((edDbStunde(sid) || {}).titel || sid) + '" im Editor der App zurückgeholt', async (alt) => {
+      const e = (alt.stundenArchiv || []).find((x) => x && x.id === sid) || {}, z = UO.stundeZurueck(alt, S.stunden[k] || {}, sid), doc = edDbStunde(sid), stunden = {};
+      gerueckt = e.laeufe || [];
+      if (doc.unterthemaId !== z.unterthemaId) { doc.unterthemaId = z.unterthemaId; stunden[sid] = doc; }
+      return { reihe: z.reihe, stunden };
+    });
+    if (!ok) return;
+    // Erst jetzt steht die Stunde wieder in der Reihe, vorher dürfte kein Lauf auf sie zeigen.
+    // Ein Lauf kommt nur mit zurück, wenn er seit dem Archivieren nicht weitergegangen ist.
+    for (const x of gerueckt) await docAendern(laufPfad(fach, x.id), (d) => {
+      if (!d || !UO.gleich(d.position || null, x.neu || null) || !['laufend', 'geplant'].includes(d.status)) return null;
+      d.position = x.vorher; return d;
+    }, 'Stelle im Lauf zurückgesetzt');
+    edStundeWaehlen(sid); status('Stunde zurückgeholt'); render();
+  }
+  // Formular für neue Stunden, links unter der Liste oder groß in der leeren Reihe.
+  function edNeuStundeBlock(leer) {
+    const uts = edRD().unterthemen || [], akt = ed.sid ? edStunde(ed.sid) : null;
+    const auf = (modus) => { ed.neuSt = { modus, text: (ed.neuSt || {}).text || '', ut: null, min: null }; render(); const f = document.getElementById('ed-neu-text'); if (f) f.focus(); };
+    if (!leer && !ed.neuSt) return el('div', { class: 'ed-neu-knoepfe' },
+      el('button', { type: 'button', class: 'knopf hell', id: 'ed-stunde-neu', onclick: () => auf('eine') }, '+ Stunde'),
+      el('button', { type: 'button', class: 'link', id: 'ed-stunden-neu', onclick: () => auf('mehrere') }, 'Mehrere auf einmal'));
+    const n = ed.neuSt = ed.neuSt || { modus: 'eine', text: '', ut: null, min: null }, viele = n.modus === 'mehrere';
+    const min = n.min === null ? edMinutenVorschlag() : n.min, ut = n.ut || (akt && akt.unterthemaId) || (uts[uts.length - 1] || {}).id || '';
+    const meld = el('p', { class: 'klein ed-warn', id: 'ed-neu-meld', role: 'alert' });
+    return el('form', { class: 'ed-neu' + (leer ? ' leer-neu' : ''), id: 'ed-neu', onsubmit: (e) => {
+      e.preventDefault();
+      const l = viele ? UO.stundenTitel(n.text) : [n.text.trim()].filter(Boolean), m = Number(n.min === null ? min : n.min);
+      if (!l.length) { meld.textContent = viele ? 'Bitte mindestens eine Zeile schreiben.' : 'Bitte einen Titel eingeben.'; document.getElementById('ed-neu-text').focus(); return; }
+      if (!(m > 0)) { meld.textContent = 'Bitte die Minuten eingeben, zum Beispiel 80.'; document.getElementById('ed-neu-min').focus(); return; }
+      edStundenAnlegen(l, ut, m, !viele);
+    } },
+      leer ? el('h3', {}, 'Diese Reihe hat noch keine Stunden') : null,
+      leer ? el('p', { class: 'klein' }, viele ? 'Schreib die Titel untereinander. Phasen legst du später in jeder Stunde an.' : 'Gib der ersten Stunde einen Titel. Sie ist dann sofort offen, mit Einstieg, Erarbeitung und Abschluss als Vorschlag.') : null,
+      feld(viele ? 'Titel, eine Zeile je Stunde' : 'Titel der Stunde', 'ed-neu-text', n.text, (v) => { n.text = v; }, viele ? { mehrzeilig: true, zeilen: 6 } : {}),
+      el('div', { class: 'ed-neu-zeile' },
+        uts.length > 1 ? feld('Ans Ende von', 'ed-neu-ut', ut, (v) => { n.ut = v; }, { auswahl: uts.map((u) => [u.id, UO.utName(u)]) }) : null,
+        feld('Minuten', 'ed-neu-min', min, (v) => { n.min = v; }, { typ: 'number', klasse: 'schmal' })),
+      meld,
+      el('div', { class: 'ed-knopfreihe' },
+        el('button', { type: 'submit', class: 'knopf', id: 'ed-neu-ok' }, viele ? 'Stunden anlegen' : 'Stunde anlegen'),
+        leer ? el('button', { type: 'button', class: 'link', id: 'ed-neu-modus', onclick: () => auf(viele ? 'eine' : 'mehrere') }, viele ? 'Nur eine Stunde' : 'Mehrere auf einmal')
+          : el('button', { type: 'button', class: 'knopf hell', id: 'ed-neu-zu', onclick: () => { ed.neuSt = null; render(); } }, 'Abbrechen')));
+  }
+  // Alles, was ein Dokument hat, aber nicht in der Reihe steht: archiviert oder nie eingeordnet.
+  function edStundenArchivBlock() {
+    const drin = new Set(edReiheStunden()), ar = new Map((edRD().stundenArchiv || []).map((x) => [x.id, x])), st = S.stunden[ed.fach + '/' + ed.reihe] || {};
+    const l = Object.keys(st).filter((id) => !drin.has(id)).sort();
+    if (!l.length) return null;
+    return el('details', { class: 'ed-fassungen ed-starchiv', id: 'ed-starchiv', open: ed.archivAuf || null, ontoggle: (e) => { ed.archivAuf = e.target.open; } },
+      el('summary', {}, 'Nicht in der Reihe (' + l.length + ')'),
+      el('ul', {}, l.map((id) => el('li', {}, el('span', {}, st[id].titel || id, el('small', {}, ar.has(id) ? 'im Archiv' + (ar.get(id).archiviert ? ' seit ' + UO.datumDe(ar.get(id).archiviert) : '') : 'nie eingeordnet')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-starchiv-' + id, onclick: () => edStundeZurueck(id) }, ar.has(id) ? 'Zurückholen' : 'Einordnen')))));
+  }
+  function edStundeWegeBlock() {
+    const reihen = S.reihen[ed.fach] || {}, name = (id) => (reihen[id].titel || id) + (id === ed.reihe ? ' (diese Reihe)' : '');
+    const wahl = el('select', { id: 'ed-kopie-ziel', onchange: (e) => { ed.kopieZiel = e.target.value; } }, Object.keys(reihen).sort((a, b) => (a === ed.reihe ? -1 : b === ed.reihe ? 1 : name(a).localeCompare(name(b))))
+      .map((id) => el('option', { value: id, selected: id === (ed.kopieZiel || ed.reihe) }, name(id))));
+    return el('div', { class: 'ed-block ed-wege', id: 'ed-stunde-wege' },
+      el('div', { class: 'ed-wege-zeile' }, el('label', { class: 'ed-feld' }, el('span', {}, 'Stunde kopieren nach'), wahl),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-stunde-kopieren', onclick: () => edStundeKopieren(wahl.value) }, 'Kopieren')),
+      el('div', { class: 'ed-wege-zeile' }, el('span', { class: 'klein' }, 'Gelöscht wird nichts. Das Logbuch bleibt, und du kannst sie jederzeit zurückholen.'),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ed-stunde-archiv', onclick: edStundeArchivieren }, 'Aus der Reihe nehmen')));
   }
 
   // ---- Unterthemen und Leitfragen (Paket 4a) ------------------------------------------
@@ -2855,7 +3040,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           const snap = await ref.get();
           if (!snap.exists) return;
           const l = JSON.parse(JSON.stringify(snap.data()));
-          if (ziel && ziel.stundeId) l.position = ziel.phaseId ? { stundeId: ziel.stundeId, phaseId: ziel.phaseId } : { stundeId: ziel.stundeId };
+          if (ziel && ziel.stundeId && !UO.stundenArchivIds(unReihe(u)).includes(ziel.stundeId)) l.position = ziel.phaseId ? { stundeId: ziel.stundeId, phaseId: ziel.phaseId } : { stundeId: ziel.stundeId };
           if (l.status === 'geplant') { l.status = 'laufend'; if (!l.start || l.start > u.datum) l.start = u.datum; }
           Object.assign(l, extra || {});
           await ref.set(l);
@@ -3067,7 +3252,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         reihe ? el('p', {}, (lauf.d.status === 'geplant' ? 'Geplant: ' : '') + (reihe.titel || lauf.d.reiheId)) : el('p', { class: 'klein' }, 'Keine Reihe geplant'),
         st && st.stunde ? el('p', { class: 'klein' }, 'Stunde ' + st.nr + ' von ' + st.gesamt + ': ' + (st.stunde.titel || st.stunde.id)) : null,
         lauf && reihe && st && st.liste.length ? el('button', { type: 'button', class: 'knopf', id: 'un-start-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, lauf.id) }, 'Unterrichten')
-          : lauf && reihe ? el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden. Das Fachprojekt plant sie (Prompt "Einheit planen").') : null));
+          : lauf && reihe ? [el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden.'), el('button', { type: 'button', class: 'knopf hell', id: 'un-planen-' + g.f + '-' + g.id, onclick: () => edOeffnen(g.f, lauf.d.reiheId) }, 'Stunden planen')] : null));
     })));
     return wurzel;
   }
@@ -3403,7 +3588,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
 
   // Aus der Reihenansicht: Lerngruppe wählen, Lauf finden oder anlegen, dann öffnen.
-  function unterrichtenDialog(f, reiheId) {
+  function unterrichtenDialog(f, reiheId, o) {
     const jahr = UO.schuljahrVon(HEUTE());
     const gruppen = Object.entries(S.lerngruppen[f] || {}).filter(([, d]) => d.schuljahr === jahr);
     const alt = document.getElementById('unterrichten-dialog'); if (alt) alt.remove();
@@ -3411,13 +3596,13 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const wahl = el('select', { id: 'ud-gruppe' }, gruppen.map(([id, d]) => el('option', { value: id }, UO.kursName(d) || id)));
     const andere = el('p', { class: 'klein', id: 'ud-andere' });
     const beenden = el('input', { type: 'checkbox', id: 'ud-beenden', checked: true });
-    const beendenZeile = el('label', { style: 'display:none' }, beenden, ' Bisherige Reihe dieser Gruppe als abgeschlossen markieren');
+    const beendenZeile = el('label', { class: 'td-haken', style: 'display:none' }, beenden, ' Bisherige Reihe dieser Gruppe als abgeschlossen markieren');
     const pruefe = () => {
       const l = Object.entries(S.laeufe[f] || {}).filter(([, x]) => x.lerngruppeId === wahl.value);
       const eigen = l.find(([, x]) => x.reiheId === reiheId && ['laufend', 'geplant'].includes(x.status));
       const fremd = l.find(([, x]) => x.reiheId !== reiheId && x.status === 'laufend');
-      andere.textContent = eigen ? 'Es gibt schon einen Lauf dieser Reihe mit der Gruppe (' + eigen[1].status + '). Die App öffnet ihn.' : fremd ? 'Die Gruppe hat gerade eine andere laufende Reihe: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : 'Die App legt einen neuen Lauf an.';
-      beendenZeile.style.display = !eigen && fremd ? '' : 'none';
+      andere.textContent = eigen ? 'Es gibt schon einen Lauf dieser Reihe mit der Gruppe (' + eigen[1].status + '). Die App öffnet ihn.' + (eigen[1].status === 'geplant' && fremd ? ' Gerade läuft in der Gruppe noch: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : '') : fremd ? 'Die Gruppe hat gerade eine andere laufende Reihe: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : 'Die App legt einen neuen Lauf an.';
+      beendenZeile.style.display = fremd && (!eigen || eigen[1].status === 'geplant') ? '' : 'none';
       return { eigen, fremd };
     };
     wahl.addEventListener('change', pruefe);
@@ -3429,7 +3614,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           gruppen.length ? el('button', { type: 'button', class: 'knopf', id: 'ud-ok', onclick: async () => {
             const { eigen, fremd } = pruefe();
             if (!UO.lernweg((S.reihen[f] || {})[reiheId] || {}, S.stunden[f + '/' + reiheId] || {}).unterthemen.some((x) => x.stunden.length)) { meld.textContent = 'Die Reihe hat noch keine Stunden, die einem Unterthema zugeordnet sind. Erst planen, dann unterrichten.'; return; }
-            if (eigen) { d.close(); unOeffnen(f, eigen[0]); return; }
+            const fremdBeenden = async () => { const fr = db.doc(laufPfad(f, fremd[0])); const x = JSON.parse(JSON.stringify((await fr.get()).data())); x.status = 'abgeschlossen'; x.ende = HEUTE(); delete x.position; await fr.set(x); };
+            if (eigen) {
+              if (eigen[1].status === 'geplant' && fremd && beenden.checked) { try { await fremdBeenden(); } catch (e) { meld.textContent = 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'; return; } }
+              d.close(); unOeffnen(f, eigen[0], o); return;
+            }
             const lg = (S.lerngruppen[f] || {})[wahl.value];
             const id = UO.laufId(wahl.value, reiheId, Object.keys(S.laeufe[f] || {}));
             const st = S.stunden[f + '/' + reiheId] || {};
@@ -3440,7 +3629,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             try {
               const ref = db.doc('faecher/' + f + '/laeufe/' + id);
               if ((await ref.get()).exists) { meld.textContent = 'Die Kennung ' + id + ' ist schon vergeben.'; return; }
-              if (fremd && beenden.checked) { const fr = db.doc('faecher/' + f + '/laeufe/' + fremd[0]); const x = JSON.parse(JSON.stringify((await fr.get()).data())); x.status = 'abgeschlossen'; x.ende = HEUTE(); delete x.position; await fr.set(x); }
+              if (fremd && beenden.checked) await fremdBeenden();
               await ref.set(doc);
               (S.laeufe[f] = S.laeufe[f] || {})[id] = Object.assign({ id }, doc);
               d.close(); unOeffnen(f, id);
@@ -3508,6 +3697,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       || l.filter((x) => x.d.status === 'geplant').sort((a, b) => String(a.d.start || '9').localeCompare(String(b.d.start || '9')))[0] || null;
   }
 
+  // Paket 29: Dokumente, die nicht mehr in der Reihe stehen. Das Logbuch zeigt weiter auf sie.
+  const nichtInReihe = (f, rid, reihe) => Object.entries(S.stunden[f + '/' + rid] || {}).filter(([id]) => !(reihe.stunden || []).includes(id)).map(([id, s]) => ({ id, titel: s.titel, tagesziel: s.tagesziel }));
   // Alles, was eine Karte braucht. Kalenderereignisse (Jahresplan) erscheinen hier bewusst nicht:
   // Nur Ausfälle (Ferien, Feiertage, beantwortete Fragen mit Ausfall) nehmen Tage heraus.
   function kartenDaten(g, heute, ref, woche) {
@@ -3518,7 +3709,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const frueh = heute < ref ? heute : ref, spaet = heute > ref ? heute : ref;
     const tage = raster ? tageDerGruppe(g, UO.plusTage(frueh, -70), UO.plusTage(spaet, 150)).filter((t) => t.status !== 'ausfall') : [];
     const lb = lauf ? ((S.logbuch[g.f] || {})[lauf.id] || {}) : {};
-    const z = UO.zuordnen(tage, heute, stand && stand.pos >= 0 && lauf.d.status === 'laufend' ? stand : null, lb, stand ? stand.liste : null);
+    const z = UO.zuordnen(tage, heute, stand && stand.pos >= 0 && lauf.d.status === 'laufend' ? stand : null, lb, stand ? stand.liste : null, lauf && reihe ? nichtInReihe(g.f, lauf.d.reiheId, reihe) : null);
     const am = z.find((t) => t.datum === ref) || null;
     const vorher = z.filter((t) => t.datum < ref);
     const zuletzt = vorher.slice(-2);
@@ -3532,7 +3723,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
   function stundeKnopf(k, t, gross, heute) {
     const tag = (t.datum === heute ? 'Heute' : t.wochentag + ' ' + kurz(t.datum)) + (t.stunden.length ? ' · ' + UO.stundenText(t.stunden) : '');
-    const quelle = t.log === 'gelaufen' ? 'gelaufen' : t.log === 'ausgefallen' ? 'ausgefallen' : t.log === 'unbekannt' ? 'Logbuch' : t.datum < heute && t.stunde ? 'laut Plan' : '';
+    const quelle = t.archiviert ? 'gelaufen, im Archiv' : t.log === 'gelaufen' ? 'gelaufen' : t.log === 'ausgefallen' ? 'ausgefallen' : t.log === 'unbekannt' ? 'Logbuch' : t.datum < heute && t.stunde ? 'laut Plan' : '';
     const thema = t.stunde ? (t.stunde.titel || t.stunde.id) : t.log === 'ausgefallen' ? 'Unterricht ausgefallen' : t.log === 'unbekannt' ? 'Stunde "' + t.logStundeId + '" gehört nicht zur Reihe' : null;
     const inhalt = [el('span', { class: 'wann' }, tag, quelle ? el('span', { class: t.log ? 'gelaufen' : '' }, ' · ' + quelle) : null)];
     if (thema || k.lauf) inhalt.push(el('span', { class: 'thema' + (thema ? '' : ' ohne') }, thema || 'Thema noch nicht geplant'));
@@ -3626,7 +3817,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       k.stand.liste.map((x, i) => el('option', { value: x.id, selected: x.id === start }, (i + 1) + '. ' + (x.titel || x.id))),
       el('option', { value: '__aus__', selected: start === '__aus__' }, tx('Unterricht ist ausgefallen', 'Lesson was cancelled')));
     if (vorhanden && !vorhanden.ausgefallen && !k.stand.liste.some((x) => x.id === vorhanden.stundeId)) {
-      wahl.append(el('option', { value: vorhanden.stundeId, selected: true }, tx('Unbekannte Stunde "', 'Unknown lesson "') + vorhanden.stundeId + '"'));
+      wahl.append(el('option', { value: vorhanden.stundeId, selected: true }, t.archiviert && t.stunde.titel ? t.stunde.titel + tx(' (im Archiv)', ' (archived)') : tx('Unbekannte Stunde "', 'Unknown lesson "') + vorhanden.stundeId + '"'));
     }
     const notiz = el('textarea', { id: 'lb-notiz', rows: 2, 'aria-label': tx('Notiz zum Tag', 'Note on the day') }); notiz.value = (vorhanden && vorhanden.notiz) || '';
     const meld = el('span', { class: 'klein', id: 'lb-meld', role: 'status' });
@@ -3716,12 +3907,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('div', {}, el('small', {}, ((S.faecher[k.g.f] || {}).name || k.g.f) + ' · ' + UO.kursName(k.g.d) + ' · ' + (k.reihe.titel || k.lauf.d.reiheId) + (t.nr ? tx(' · Stunde ', ' · Lesson ') + t.nr + tx(' von ', ' of ') + k.stand.gesamt : '')),
         (() => { const u = s && (k.reihe.unterthemen || []).find((x) => x.id === s.unterthemaId); return u ? el('p', { class: 'sd-leitfrage' }, UO.utName(u)) : null; })(),
         el('h2', { id: 'sd-titel' }, (s && s.titel) || (t.stunde && (t.stunde.titel || t.stunde.id)) || (t.log === 'ausgefallen' ? tx('Unterricht ausgefallen', 'Lesson cancelled') : tx('Keine Stunde zugeordnet', 'No lesson assigned'))),
-        el('small', {}, (t.datum === HEUTE() ? tx('Heute', 'Today') : (sp === 'en' ? UO.datumEn(t.datum) : t.wochentag + ' ' + UO.datumDe(t.datum))) + (t.stunden.length ? ', ' + UO.stundenText(t.stunden) : '') + (s && s.minuten ? ' · ' + s.minuten + ' min' : '') + (t.log ? tx(' · laut Logbuch', ' · from the log') : tx(' · Zuordnung laut Plan', ' · as planned'))),
+        el('small', {}, (t.datum === HEUTE() ? tx('Heute', 'Today') : (sp === 'en' ? UO.datumEn(t.datum) : t.wochentag + ' ' + UO.datumDe(t.datum))) + (t.stunden.length ? ', ' + UO.stundenText(t.stunden) : '') + (s && s.minuten ? ' · ' + s.minuten + ' min' : '') + (t.archiviert ? tx(' · laut Logbuch, Stunde liegt im Archiv', ' · from the log, lesson is archived') : t.log ? tx(' · laut Logbuch', ' · from the log') : tx(' · Zuordnung laut Plan', ' · as planned'))),
         s && s.tagesziel ? el('p', { class: 'un-ziel' }, el('b', {}, tx('Tagesziel: ', 'Today\'s goal: ')), s.tagesziel) : null,
         // Paket 28: Die Wege stehen oben und bleiben beim Rollen stehen.
         el('div', { class: 'sd-wege' },
-          s && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
-          s ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, tx('Bearbeiten', 'Edit')) : null,
+          s && !t.archiviert && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
+          s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, tx('Bearbeiten', 'Edit')) : null,
           k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null)),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': tx('Schließen', 'Close'), onclick: zu }, '✕'));
     d.append(kopf);
@@ -4177,11 +4368,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const uidsAlle = new Set(); Object.values(S.kalender).forEach((kk) => (kk.ereignisse || []).forEach((e) => uidsAlle.add(e.uid)));
       Object.entries(S.entscheidungen[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/kalenderentscheidungen/' + id, UO.pruefeEntscheidungen(d, { fach: f, uids: uidsAlle })));
       const lgIds = new Set(Object.keys(S.lerngruppen[f] || {})), reIds = new Set(Object.keys(S.reihen[f] || {}));
-      Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds })));
+      Object.entries(S.laeufe[f] || {}).forEach(([id, d]) => add('faecher/' + f + '/laeufe/' + id, UO.pruefeLauf(d, { fach: f, lerngruppen: lgIds, reihen: reIds, archiv: (rid) => UO.stundenArchivIds((S.reihen[f] || {})[rid]) })));
       Object.entries(S.logbuch[f] || {}).forEach(([laufId, tage]) => {
         const lauf = (S.laeufe[f] || {})[laufId];
         const reihe = lauf && (S.reihen[f] || {})[lauf.reiheId];
-        const ids = reihe && Array.isArray(reihe.stunden) ? new Set(reihe.stunden) : null;
+        const ids = reihe && Array.isArray(reihe.stunden) ? new Set(reihe.stunden.concat(UO.stundenArchivIds(reihe))) : null;
         Object.entries(tage).sort().forEach(([datum, d]) => add('faecher/' + f + '/laeufe/' + laufId + '/stunden/' + datum, UO.pruefeLogbuch(d, { fach: f, datum, stundenIds: ids })));
       });
       const titel = {};
@@ -4191,7 +4382,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         const norm = String(d.titel || '').trim().toLowerCase();
         if (norm) { (titel[norm] = titel[norm] || []).push(id); }
         add('faecher/' + f + '/reihen/' + id, l);
-        Object.entries(st).forEach(([sid, sd]) => add('faecher/' + f + '/reihen/' + id + '/stunden/' + sid, UO.pruefeStunde(sd, { fach: f, reihe: d, sprache: (S.faecher[f] || {}).sprache, varianten: varDocsPruefung(f, id, sid) })));
+        // Archivierte Stunden dürfen zu einem archivierten Unterthema gehören.
+        const arch = UO.stundenArchivIds(d), dArch = Object.assign({}, d, { unterthemen: (d.unterthemen || []).concat(d.unterthemenArchiv || []), stunden: (d.stunden || []).concat(arch) });
+        Object.entries(st).forEach(([sid, sd]) => add('faecher/' + f + '/reihen/' + id + '/stunden/' + sid, UO.pruefeStunde(sd, { fach: f, reihe: arch.includes(sid) ? dArch : d, sprache: (S.faecher[f] || {}).sprache, varianten: varDocsPruefung(f, id, sid) })));
       });
       Object.entries(titel).forEach(([t, ids]) => { if (ids.length > 1) add('faecher/' + f + '/reihen', [{ level: 'fehler', pfad: '', text: 'Mögliche Dublette: Reihen ' + ids.join(', ') + ' tragen denselben Titel' }]); });
     });

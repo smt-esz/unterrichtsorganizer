@@ -863,3 +863,29 @@ Auftrag Leonart, 22.12.2026: "Menü und Daten bleiben. Alles andere darf angefas
 - Es fehlen ganz: Hausaufgaben, PDF oder Druck, Sicherung außerhalb der Datenbank, Suche über alles. Frühere Fassungen liegen in derselben Datenbank und ersetzen keine Sicherung.
 - Laut `describe_capabilities` gibt es für Seiten `downloads` (Datei anbieten) und `assets` (auch PDF). Die Seite hat bisher `db` und `assets`. Mit PDF nicht ausprobiert.
 - Bewusst nicht vorgeschlagen: Schülernamen, Anwesenheit und einzelne Noten. Das sind personenbezogene Daten, dafür gibt es die Schulsoftware.
+
+## Paket 29: Stunden in der App anlegen (22.12.2026)
+
+**Entscheidungen**
+
+- Neues Feld an der Reihe: `stundenArchiv: [{ id, nach, archiviert, laeufe?: [{ id, vorher, neu }] }]`. `nach` ist die Stunde, hinter der sie stand, `laeufe` merkt sich, welcher Lauf beim Archivieren weitergerückt ist. Das Dokument der Stunde bleibt liegen, die ID bleibt vergeben und wird nie neu benutzt.
+- Neue Stunde: Einstieg, Erarbeitung, Abschluss (in Englisch auf Englisch), sofort offen. Eine Reihe ohne Unterthemen bekommt dabei eines mit dem Titel der Reihe, aus `reife` "skizze" wird "rahmen".
+- Minuten: häufigste Blocklänge aus dem Wochenraster der Gruppe, die einen Lauf dieser Reihe hat. Fehlt sie dort, die übliche Länge in der Reihe, dann Stundenzahl mal Schulstunde, zuletzt 45.
+- "Mehrere auf einmal": eine Zeile je Stunde, ohne Phasen. In einer solchen Stunde setzt ein Knopf die drei Phasen ein.
+- Kopieren geht in jede Reihe desselben Fachs. Die Kopie hat eigene Dokumente und keine Verbindung zum Original.
+- Anlegen, Kopieren, Archivieren und Zurückholen schreiben sofort. Offene Änderungen werden vorher gespeichert, danach ist der Verlauf von Rückgängig leer. Sonst könnte Rückgängig eine neue Stunde aus der Liste nehmen, deren Dokument schon steht. Vor jedem Umbau liegt eine Fassung der Reihe unter `fassungen/`.
+- Archivieren: Zuerst rücken die Läufe auf die nächste Stunde, sonst auf die vorige, sonst haben sie keine Position. Erst dann ändert sich die Reihe. Eine Stunde, die gerade läuft, lässt sich nicht archivieren. Beim Zurückholen geht die Position nur zurück, wenn der Lauf seither nicht weitergegangen ist.
+- "Nicht in der Reihe" zeigt auch Stunden, deren Dokument in der Datenbank liegt, die aber nie über die App archiviert wurden. Beispiel: "Cheever: The Fourth Alarm" (Englisch s06), von Leonart am 13.12.2026 gestrichen.
+- "Unterrichten" aus dem Editor bei einer Reihe, deren Lauf erst geplant ist, während eine andere läuft: Der Dialog fragt, ob die bisherige als abgeschlossen gilt. Der Haken ist gesetzt, wie bisher bei neuen Läufen. Frage an Leonart steht in `PLAN.md`.
+- Nicht gebaut, weil die Zustimmung fehlt: Logbucheintrag erst beim ersten "Weiter".
+- `prompts/00` kennt das Archiv jetzt: Das Fachprojekt löscht keine Stunden und benutzt archivierte IDs nicht neu. Die Fachprojekte in claude.ai haben den neuen Text erst, wenn Leonart ihn dort einsetzt.
+
+**Befunde**
+
+- Das Raster von Religion GK 11 (Freitag, 1. und 2. Stunde) hat keine Minuten. Vorhandene Religionsstunden stehen auf 90, Englisch rechnet mit 40 je Schulstunde.
+- Laufen zwei Reihen einer Gruppe gleichzeitig, zeigt Heute nur die erste laufende.
+- `test/kontrast.cjs` bricht ab, wenn ein Klickziel in den Daten fehlt, und prüft die Fälle dahinter dann nicht. Neu ist `NUR='muster'`, damit laufen einzelne Fälle für sich.
+
+**Geprüft** in Chromium mit Attrappe der Datenbank: `test/core.test.mjs` (acht neue Tests), `test/ui.mjs` (neuer Teil), neu `test/echt-p29.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px. Darin bekommt "The Kite Runner" drei Stunden, eine mit Folien, und wird unterrichtet, dazu Archivieren und Zurückholen samt Position und Logbuch. Die übrigen `test/echt-*.mjs` liefen ebenfalls durch. Kontrast: neue Ansichten mit Fixture und echten Daten, kein Text unter 7:1. Die Fälle von `test/kontrast.cjs` liefen in mehreren Teilen. Ob dabei jeder alte Fall mit echten Daten drankam, ist nicht belegt.
+
+**Nicht geprüft:** Anlegen und Archivieren gegen die echte Datenbank, echtes Handy, Safari und Firefox, Tafel-Laptop, gleichzeitiges Schreiben mit einem Fachprojekt. In die echte Datenbank hat die Sitzung nichts geschrieben.

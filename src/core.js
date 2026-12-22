@@ -141,11 +141,19 @@
       eindeutig(sIds, 'stunden', m, 'Stunden-ID');
       if (ctx && ctx.stundenIds) {
         sIds.forEach((id) => { if (!ctx.stundenIds.has(id)) m.w('stunden', 'Stunde "' + id + '" ist gelistet, hat aber noch kein Dokument'); });
-        ctx.stundenIds.forEach((id) => { if (!sIds.includes(id)) m.w('stunden', 'Dokument "' + id + '" liegt vor, steht aber nicht in der Liste'); });
+        const arch = stundenArchivIds(d);
+        ctx.stundenIds.forEach((id) => { if (!sIds.includes(id) && !arch.includes(id)) m.w('stunden', 'Dokument "' + id + '" liegt vor, steht aber nicht in der Liste'); });
       }
       if (d.geplanteStunden !== undefined && isN(d.geplanteStunden) && d.geplanteStunden !== sIds.length) {
         m.w('geplanteStunden', d.geplanteStunden + ' geplant, ' + sIds.length + ' gelistet');
       }
+    }
+    if (d.stundenArchiv !== undefined) {
+      if (!isA(d.stundenArchiv)) m.f('stundenArchiv', 'muss eine Liste sein');
+      else d.stundenArchiv.forEach((x, i) => {
+        if (!isO(x) || !isS(x.id)) { m.f('stundenArchiv[' + i + ']', 'braucht eine id'); return; }
+        if ((sIds || []).includes(x.id)) m.f('stundenArchiv[' + i + ']', 'Stunde "' + x.id + '" ist zugleich aktiv');
+      });
     }
     if (d.advanceOrganizer !== undefined) {
       const a = d.advanceOrganizer;
@@ -353,6 +361,7 @@
     if (d.start === undefined && d.status !== 'geplant') m.w('start', 'fehlt bei Status ' + d.status);
     if (d.start === undefined && d.status === 'geplant') m.w('start', 'geplanter Zeitraum fehlt noch');
     if (d.position !== undefined && (!isO(d.position) || !isS(d.position.stundeId))) m.f('position', 'braucht stundeId (und phaseId)');
+    else if (d.position && ctx && ctx.archiv && ctx.archiv(d.reiheId).includes(d.position.stundeId)) m.f('position', 'zeigt auf die archivierte Stunde "' + d.position.stundeId + '"');
     if (d.vorbereitet !== undefined && (!isO(d.vorbereitet) || !Object.values(d.vorbereitet).every((l) => isA(l) && l.every(isS)))) m.f('vorbereitet', 'muss { stundeId: [ID, ...] } sein');
     unsicher(d.unsicher, 'unsicher', m);
     return m.liste;
@@ -684,8 +693,9 @@
   // die Stunden davor, spätere die danach. Ohne Position oder außerhalb der Reihe: stunde null.
   // logbuch (datum -> { stundeId | ausgefallen }) hat Vorrang vor dem Plan: Dort steht, was wirklich lief.
   // liste: die Stunden der Reihe in Reihenfolge, damit das Logbuch auch ohne Plan-Position aufgelöst wird.
+  // archiv: Stunden, die nicht mehr in der Reihe stehen ({ id, titel, tagesziel }), damit das Logbuch lesbar bleibt.
   // Jeder Tag trägt log: 'gelaufen', 'ausgefallen', 'unbekannt' (Stunde nicht in der Reihe) oder null (laut Plan).
-  function zuordnen(tage, heute, stand, logbuch, liste) {
+  function zuordnen(tage, heute, stand, logbuch, liste, archiv) {
     // Tage mit Logbuch-Eintrag verbrauchen keine Plan-Stunde. Sonst schöbe ein ausgefallener Tag
     // (Krankheit, Klausur) alle folgenden Stunden um eine nach hinten, obwohl nichts gelaufen ist.
     const imLog = (t) => !!(logbuch && logbuch[t.datum]);
@@ -701,6 +711,8 @@
         if (e.ausgefallen === true) return { ...t, stunde: null, nr: null, log: 'ausgefallen', notiz: e.notiz || '' };
         const k = alle.findIndex((x) => x.id === e.stundeId);
         if (k >= 0) return { ...t, stunde: alle[k], nr: k + 1, log: 'gelaufen', notiz: e.notiz || '' };
+        const x = (archiv || []).find((y) => y.id === e.stundeId);           // Paket 29: gelaufen, inzwischen im Archiv
+        if (x) return { ...t, stunde: x, nr: null, log: 'gelaufen', archiviert: true, notiz: e.notiz || '' };
         return { ...t, stunde: null, nr: null, log: 'unbekannt', logStundeId: e.stundeId, notiz: e.notiz || '' };
       }
       const k = stand && stand.pos >= 0 ? stand.pos + (rang.get(t.datum) - a) : -1;
@@ -944,7 +956,7 @@
           name: phasenTyp(p, o.sprache) || txt(p.titel) || p.id, titel: txt(p.titel), minuten: isN(p.minuten) ? p.minuten : null,
           auftraege: (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a) => txt(a.text)),
           folien: folienFolge(p).map((f) => folienTypText(f.typ, 'de')) }));
-        return phasen.length ? { sid, nr: i + 1, titel: txt(s.titel) || sid, phasen } : null;
+        return phasen.length ? { sid, nr: i + 1, titel: (txt(s.titel) || sid) + (isA(r.stunden) && r.stunden.length && !r.stunden.includes(sid) ? ' (Archiv)' : ''), phasen } : null;
       }).filter(Boolean);
       if (stunden.length) out.push({ reiheId: rid, titel: txt(r.titel) || rid, stunden });
     });
@@ -1911,6 +1923,111 @@
   }
 
 
+  // ---- Stunden anlegen, kopieren, archivieren (Paket 29) -----------------------------
+  // Archivierte Stunden stehen in reihe.stundenArchiv als { id, nach, archiviert, laeufe? }. Ihr Dokument bleibt liegen,
+  // das Logbuch zeigt weiter darauf, ihre ID bleibt vergeben.
+  const stundenListe = (r) => (r && isA(r.stunden) ? r.stunden : []);
+  const stundenArchivIds = (r) => (r && isA(r.stundenArchiv) ? r.stundenArchiv : []).map((x) => x && x.id).filter(isS);
+  // docIds: alle vorhandenen Stunden-Dokumente der Reihe, auch solche, die nirgends gelistet sind.
+  function neueStundenId(reihe, docIds) {
+    const belegt = new Set([...stundenListe(reihe), ...stundenArchivIds(reihe), ...(docIds || [])]);
+    return belegt.size ? neueId('s', belegt) : 's01';
+  }
+  // Der häufigste Wert, bei Gleichstand der größere. paare: [[wert, gewicht]]
+  function haeufigster(paare) {
+    const m = new Map();
+    paare.forEach(([v, g]) => { if (isN(v) && v > 0) m.set(v, (m.get(v) || 0) + g); });
+    return [...m].sort((a, b) => b[1] - a[1] || b[0] - a[0]).map((x) => x[0])[0] || null;
+  }
+  // Wie lang ist eine Stunde dieser Gruppe? Einträge desselben Wochentags zählen zusammen (3. und 4. Stunde = ein Block),
+  // A- und B-Woche je halb. Ohne Minuten im Raster: die übliche Länge in der Reihe, dann Stundenzahl mal Schulstunde.
+  // o = { gruppe, gruppen (alle, für die Länge einer Schulstunde), stunden (Dokumente der Reihe) }
+  function standardMinuten(o) {
+    const raster = (g) => (g && isA(g.wochenraster) ? g.wochenraster : []).filter(isO);
+    const jeSchulstunde = haeufigster((o.gruppen || []).flatMap(raster).filter((b) => b.stunde !== undefined).map((b) => [b.minuten, 1]));
+    const tage = new Map();
+    raster(o.gruppe).forEach((b) => { const k = b.wochentag + '|' + (b.turnus || 'jede'); if (!tage.has(k)) tage.set(k, { bs: [], gewicht: b.turnus === 'A' || b.turnus === 'B' ? 0.5 : 1 }); tage.get(k).bs.push(b); });
+    const l = [...tage.values()];
+    return haeufigster(l.map((t) => [t.bs.every((b) => isN(b.minuten)) ? t.bs.reduce((x, b) => x + b.minuten, 0) : null, t.gewicht]))
+      || haeufigster((o.stunden || []).filter(isO).map((s) => [s.minuten, 1]))
+      || (jeSchulstunde ? haeufigster(l.map((t) => [t.bs.length * jeSchulstunde, t.gewicht])) : null) || 45;
+  }
+  // Einstieg, Erarbeitung, Abschluss als Vorschlag: außen je rund ein Achtel in 5er-Schritten, der Rest in der Mitte.
+  function grundPhasen(minuten, sprache) {
+    const m = isN(minuten) && minuten > 0 ? minuten : 45;
+    const rand = m >= 15 ? Math.max(5, Math.round(m / 8 / 5) * 5) : Math.max(1, Math.floor(m / 3));
+    return [['einstieg', rand], ['erarbeitung', Math.max(1, m - 2 * rand)], ['abschluss', rand]].map(([typ, min], i) => ({
+      id: 'p' + (i + 1), titel: phasenTyp({ phasentyp: typ }, sprache), phasentyp: typ, minuten: min, auftraege: [], folien: [] }));
+  }
+  function neueStunde(titel, unterthemaId, minuten, phasen) {
+    return { schemaVersion: 2, titel: txt(titel), unterthemaId, tagesziel: '', minuten, phasen: phasen || [] };
+  }
+  // Eine Zeile je Stunde. Leere Zeilen und Aufzählungsstriche fallen weg, Zahlen bleiben ("1. Weltkrieg" ist ein Titel).
+  const stundenTitel = (text) => String(text || '').split('\n').map((z) => z.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean);
+  // Ohne Unterthema hängt eine Stunde in der Luft (Roter Faden, Tafel). Gibt es keines, entsteht eines mit dem Titel der Reihe.
+  function mitUnterthema(reihe) {
+    const r = kopie(reihe);
+    if (!isA(r.unterthemen) || !r.unterthemen.length) r.unterthemen = [Object.assign(neuesUnterthema(r), { titel: txt(r.titel) || 'Unterthema 1', kurzname: txt(r.titel) || 'Unterthema 1' })];
+    return r;
+  }
+  // Fügt Stunden-IDs ein: nach einer bestimmten Stunde, sonst ans Ende ihres Unterthemas. stunden: Dokumente der Reihe.
+  function stundenEinfuegen(reihe, stunden, ids, o) {
+    const r = kopie(reihe), l = stundenListe(r).filter((id) => !ids.includes(id));
+    const uts = (r.unterthemen || []).map((u) => u.id), ziel = uts.indexOf(o.unterthemaId);
+    let i = o.nach ? l.indexOf(o.nach) + 1 : 0;
+    if (!i) l.forEach((id, k) => { const u = uts.indexOf(((stunden || {})[id] || {}).unterthemaId); if (u >= 0 && u <= ziel) i = k + 1; });
+    l.splice(i, 0, ...ids);
+    r.stunden = l;
+    if (r.reife === 'skizze') r.reife = 'rahmen';
+    return r;
+  }
+  // Unabhängige Kopie. o = { titel?, unterthemaId, utIds (der Zielreihe), gleicheReihe }
+  // Varianten und archivierte Phasen bleiben beim Original, Verweise auf andere Stunden gelten nur in derselben Reihe.
+  function stundeKopieren(s, o) {
+    const n = kopie(s);
+    delete n.id; delete n.phasenArchiv;
+    n.schemaVersion = 2; n.unterthemaId = o.unterthemaId;
+    if (isS(o.titel)) n.titel = o.titel;
+    if (!o.gleicheReihe) delete n.braucht;
+    n.phasen = (isA(n.phasen) ? n.phasen : []).filter(isO).map((p) => { const q = phaseInhalt(p); if (q.unterthemaId !== undefined && !(o.utIds || []).includes(q.unterthemaId)) delete q.unterthemaId; return q; });
+    return n;
+  }
+  function stundeArchivieren(reihe, sid, datum) {
+    const r = kopie(reihe), l = stundenListe(r), i = l.indexOf(sid);
+    if (i < 0) return r;
+    r.stunden = l.filter((x) => x !== sid);
+    r.stundenArchiv = (isA(r.stundenArchiv) ? r.stundenArchiv : []).filter((x) => x && x.id !== sid).concat([{ id: sid, nach: i ? l[i - 1] : null, archiviert: datum }]);
+    return r;
+  }
+  // Zurück an die alte Stelle, wenn die Stunde davor noch da ist, sonst ans Ende des Unterthemas.
+  // Liegt das Unterthema selbst im Archiv, kommt es mit zurück. Gibt { reihe, unterthemaId } zurück.
+  function stundeZurueck(reihe, stunden, sid) {
+    let r = kopie(reihe);
+    const e = (isA(r.stundenArchiv) ? r.stundenArchiv : []).find((x) => x && x.id === sid) || {};
+    r.stundenArchiv = (isA(r.stundenArchiv) ? r.stundenArchiv : []).filter((x) => x && x.id !== sid);
+    if (!r.stundenArchiv.length) delete r.stundenArchiv;
+    let ut = ((stunden || {})[sid] || {}).unterthemaId;
+    const da = () => (r.unterthemen || []).some((u) => u.id === ut);
+    if (!da() && isA(r.unterthemenArchiv)) {
+      const u = r.unterthemenArchiv.find((x) => x && x.id === ut);
+      if (u) { r.unterthemen = (r.unterthemen || []).concat([u]); r.unterthemenArchiv = r.unterthemenArchiv.filter((x) => x !== u); if (!r.unterthemenArchiv.length) delete r.unterthemenArchiv; }
+    }
+    if (!da()) { r = mitUnterthema(r); ut = r.unterthemen[r.unterthemen.length - 1].id; }
+    const l = stundenListe(r), gleichesUt = (id) => ((stunden || {})[id] || {}).unterthemaId === ut;
+    if (e.nach === null && l.length && gleichesUt(l[0])) { r.stunden = [sid].concat(l); return { reihe: r, unterthemaId: ut }; }
+    // Nach der alten Vorgängerin nur, wenn das Unterthema dort beginnt oder weitergeht, sonst risse es auseinander.
+    const k = l.indexOf(e.nach), passt = k >= 0 && (gleichesUt(l[k]) || (k + 1 < l.length && gleichesUt(l[k + 1])));
+    return { reihe: stundenEinfuegen(r, stunden, [sid], { unterthemaId: ut, nach: passt ? e.nach : null }), unterthemaId: ut };
+  }
+  // Wohin rückt ein Lauf, wenn die Stunde an seiner Position ins Archiv geht? Zur nächsten der Reihe, sonst zur vorigen, sonst keine.
+  function ersatzPosition(reihe, stunden, sid) {
+    const l = stundenListe(reihe), i = l.indexOf(sid), da = (id) => id && isO((stunden || {})[id]);
+    const n = l.slice(i + 1).find(da) || l.slice(0, Math.max(0, i)).reverse().find(da);
+    if (!n) return null;
+    const p = (stunden[n].phasen || []).find((x) => isO(x) && isS(x.id));
+    return p ? { stundeId: n, phaseId: p.id } : { stundeId: n };
+  }
+
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
@@ -1927,6 +2044,7 @@
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
+    stundenArchivIds, neueStundenId, standardMinuten, grundPhasen, neueStunde, stundenTitel, mitUnterthema, stundenEinfuegen, stundeKopieren, stundeArchivieren, stundeZurueck, ersatzPosition,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

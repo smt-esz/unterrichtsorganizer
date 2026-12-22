@@ -932,6 +932,39 @@ for (const [name, symbole] of [['eins', [['edit'], ['search']]], ['mehrere', [['
   await page.locator('.ed-folie').first().screenshot({ path: out + '/symbole-' + name + '.png' });
   assert.deepEqual(fehler, []); await page.close();
 });
+// Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
+teile.push(async () => {
+  const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'p29', 'editor', '2026-12-10', 1280, true);
+  const st = (p) => page.evaluate((x) => window.__store ? window.__store[x] : window.__writes.filter(([q]) => q === x).at(-1)?.[1], p), R = 'faecher/test/reihen/r1';
+  const alt = fx.reihe.stunden, ut2 = fx.stunden.s01.unterthemaId;
+  await page.click('#ed-stunde-neu'); await page.waitForTimeout(100);
+  assert.equal(await page.inputValue('#ed-neu-ut'), ut2, 'Vorschlag: Unterthema der offenen Stunde');
+  assert.equal(await page.inputValue('#ed-neu-min'), '80');
+  await page.fill('#ed-neu-text', 'Neue Stunde'); await page.fill('#ed-neu-min', '45'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  const r = await st(R), neu = r.stunden.find((x) => !alt.includes(x));
+  const letzte = alt.filter((x) => fx.stunden[x].unterthemaId === ut2).at(-1);
+  assert.equal(r.stunden.indexOf(neu), alt.indexOf(letzte) + 1, 'am Ende des Unterthemas'); assert.match(r.aenderungen.at(-1).text, /angelegt/);
+  assert.equal((await st(R + '/stunden/' + neu)).phasen.reduce((a, p) => a + p.minuten, 0), 45);
+  // Rückgängig darf die neue Stunde nicht aus der Reihe nehmen
+  assert.ok(await page.isDisabled('#ed-zurueck'));
+  // Kopie in derselben Reihe steht direkt dahinter
+  await page.click('#ed-s-s01'); await page.click('#ed-stunde-mehr > summary'); await page.click('#ed-stunde-kopieren'); await page.waitForTimeout(500);
+  const r2 = await st(R); assert.equal(r2.stunden.length, r.stunden.length + 1);
+  const kid = r2.stunden[r2.stunden.indexOf('s01') + 1]; assert.ok(!r.stunden.includes(kid)); assert.match((await st(R + '/stunden/' + kid)).titel, /Kopie/);
+  // Archiv und zurück über den Hinweis; der Lauf steht auf s02
+  await page.click('#ed-s-s02'); await page.waitForTimeout(100); if (!await page.isVisible('#ed-stunde-archiv')) await page.click('#ed-stunde-mehr > summary');
+  await page.click('#ed-stunde-archiv'); await page.waitForTimeout(500);
+  const l1 = await st('faecher/test/laeufe/l1'), r3 = await st(R);
+  assert.ok(!r3.stunden.includes('s02')); assert.ok(r3.stunden.includes(l1.position.stundeId), 'Position zeigt auf eine Stunde der Reihe');
+  await page.click('#ed-nachricht-zurueck'); await page.waitForTimeout(500);
+  assert.deepEqual((await st(R)).stunden, r2.stunden); assert.equal((await st('faecher/test/laeufe/l1')).position.stundeId, 's02');
+  assert.deepEqual(fehler, []); await page.close();
+  // Von Hand speichern: mit offenen Änderungen wird nicht umgebaut
+  const h = await seite(JSON.parse(JSON.stringify(store)), 'p29-hand', 'editor', '2026-12-10');
+  await h.page.fill('#ed-tagesziel', 'offen'); await h.page.click('#ed-stunde-archiv'); await h.page.waitForTimeout(200);
+  assert.match(await h.page.textContent('#ed-nachricht'), /zuerst speichern/); assert.equal((await h.page.evaluate(() => window.__writes)).length, 0);
+  assert.deepEqual(h.fehler, []); await h.page.close();
+});
 await Promise.all([1, 2, 3, 4].map(async () => { while (teile.length) await teile.shift()(); }));
 await browser.close();
 console.log('UI-Test bestanden');

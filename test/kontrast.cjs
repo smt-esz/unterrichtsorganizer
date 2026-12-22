@@ -15,6 +15,9 @@ faelle.push(['editor-kacheln','editor','#ed-'+(process.env.KPHASE||'p1')+'-fo-pl
 // Paket 28: so, wie Leonart die App sieht (eine Phase offen, speichert von selbst): Mehr aufgeklappt, Hinweis "Noch nicht gespeichert", Lehreransicht gestartet
 faelle.push(['editor-mehr-zu','editor','.ed-phase-mehr > summary|#ed-stunde-mehr > summary|#ed-reihe-mehr > summary'],['editor-leer-zu','editor','.ed-folie [data-f$=".text"]|=~Enter|=~Warten'],['unterricht-wechsel-zu','unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|#un-wechsel > summary']);
 // Paket 15: Termine, Termin bearbeiten, Stundendialog mit Planung (KTERMINE: Lerngruppe als fach-id, KTERMIN: Termin-ID)
+// Paket 29: Stunden anlegen, kopieren, archivieren. KLEER: Kennung einer Reihe ohne Stunden, zum Beispiel englisch-the-kite-runner
+faelle.push(['editor-stunde-neu','editor','#ed-stunde-neu|#ed-neu-ok'],['editor-stunden-neu','editor','#ed-stunden-neu'],['editor-archiviert','editor','#ed-stunde-archiv|=~Warten|#ed-starchiv > summary']);
+if(process.env.KLEER)faelle.push(['editor-leere-reihe','katalog','#kat-'+process.env.KLEER]);
 if(process.env.KTERMINE){faelle.push(['termine','heute','#termine-'+process.env.KTERMINE]);faelle.push(['termin','heute','#termine-'+process.env.KTERMINE+'|#tl-'+process.env.KTERMIN]);faelle.push(['dialog-planung','heute',(process.env.DIALOG||'button.std.haupt')+'|#pl-historie > summary|#pl-position > summary']);faelle.push(['editor-planung','editor','#ed-planung > summary']);faelle.push(['unterricht-planung','unterricht',(process.env.KUNT||'#un-start-test-g1').split('|')[0]]);}
 // Paket 5b: mit KFOLIEN=1 auch die festen Folien (die Stunde im Editor braucht in Phase p1 die Folien f1 bis f9, siehe handoff.md, Paket 5c).
 if(process.env.KFOLIEN)['aufgaben','f1','f2','f3','f4','f5','f6','f7','f8','f9'].forEach(f=>faelle.push(['editor-folie-'+f,'editor','#ed-folf-'+f+'|#ed-gross']));
@@ -22,7 +25,8 @@ if(process.env.KFOLIEN)['aufgaben','f1','f2','f3','f4','f5','f6','f7','f8','f9']
 if(process.env.KTPS)process.env.KTPS.split(';').forEach((k,i)=>faelle.push(['unterricht-tps-'+i,'unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|'+k]));
 if(process.env.KFOLIEN)faelle.push(['unterricht-folien','unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|#un-fo-f1']);
 (async()=>{const b=await chromium.launch();let schlecht=0;
-for(const [name,hash,klick] of faelle){
+// NUR=Muster prüft nur passende Fälle, zum Beispiel NUR='editor-(stunde|archiv)'
+for(const [name,hash,klick] of faelle.filter(f=>!process.env.NUR||new RegExp(process.env.NUR).test(f[0]))){
 const p=await b.newPage({viewport:{width:1280,height:900}});
 await p.addInitScript(([d,h,zu])=>{window.__UO_HEUTE=h;window.__UO_ALLE_AUF=!zu;const store=d;
 const kinder=c=>Object.keys(store).filter(x=>x.startsWith(c+'/')&&!x.slice(c.length+1).includes('/'));

@@ -39,6 +39,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                           reife:"skizze"|"rahmen"|"voll", stand:"JJJJ-MM-TT", aenderungen:[ {datum,text} ],
                                           unterthemen:[ { id, leitfrage, titel, kurzname, ziele:[] } ],
                                           stunden:[ stundeId, ... ],            // Reihenfolge = Unterrichtsreihenfolge
+                                          stundenArchiv:[ {id, nach, archiviert} ],  // aus der Reihe genommen, schreibt die App
                                           advanceOrganizer:{ stationen:[], leitfrage, ziele:[], kompetenzen:[] },
                                           // Station: Text ("Identity") oder { text, unterthemaId } (Zuordnung zum Unterthema).
                                           // Als Text ordnet die App über Kurzname, Titel oder Leitfrage zu. Objekte, die die App
@@ -80,6 +81,7 @@ NAMEN UND WERTE
 - titel eines Unterthemas bleibt im Hintergrund und springt ein, solange keine Leitfrage da ist. Ein Unterthema braucht leitfrage oder titel.
 - Unterthemen fassen mehrere Stunden zusammen. Ein Unterthema je Stunde ist nicht gewollt. Jede Stunde nennt ihr Unterthema in unterthemaId.
 - Unterthemen werden nie gelöscht. Wird eines nicht mehr gebraucht, verschiebe es aus unterthemen in die Liste unterthemenArchiv der Reihe. Seine ID bleibt vergeben.
+- Stunden werden nie gelöscht. Nehme ich eine in der App aus der Reihe, steht ihre ID in stundenArchiv statt in stunden, das Dokument bleibt liegen. Nimm eine archivierte Stunde nur auf meine Ansage wieder auf und vergib ihre ID nie neu. Neue Stunden bekommen eine Nummer über allen vorhandenen, auch über denen in stundenArchiv.
 - kurzname eines Unterthemas: höchstens zwei Wörter. Er steht im Roten Faden unten auf jeder Folie.
 - Aufträge: ebene 1 = Pflicht, ebene 2 = Vertiefung. Die Nummerierung macht die App, schreibe keine Nummern in den Text.
 - frage einer Stunde: die Frage der Stunde, kurz, eine Zeile. Sie steht auf der Tafelfolie ganz oben ("Unsere Frage heute"), der titel klein darüber. Fehlt sie, steht dort der titel.
@@ -126,7 +128,7 @@ Eine Phase der Stunde ist ein Platz. An jedem Platz kann es mehrere Varianten ge
 - Das Logbuch merkt sich in varianten:{ <phaseId>: <variante> }, welche Variante an einem Tag lief. Das schreibt die App. Fragst du nach Wiederholungen, lies es dort.
 
 EDITOR DER APP
-Ich bearbeite Stunden, Unterthemen mit Leitfragen und die Reihenfolge der Stunden auch selbst in der App. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts. Varianten (Abschnitt BAUKASTEN) legt der Editor ebenso an wie du.
+Ich lege Stunden auch selbst in der App an, kopiere und archiviere sie und bearbeite Unterthemen mit Leitfragen und die Reihenfolge. Lies deshalb vor jeder Änderung den aktuellen Stand (Regel 2), auch wenn du das Dokument gerade erst geschrieben hast. Vor jedem Speichern legt die App die alte Fassung unter .../stunden/<stundeId>/fassungen/<zeit> beziehungsweise .../reihen/<reiheId>/fassungen/<zeit> ab. Diese Dokumente liest du nur, wenn ich nach einer früheren Fassung frage. Du schreibst dort nichts. Varianten (Abschnitt BAUKASTEN) legt der Editor ebenso an wie du.
 
 NACHBEREITUNG (nur auf Zuruf, zum Beispiel "Bereite die Stunde von heute nach")
 Lies das Logbuch des Laufs (faecher/<FACH-ID>/laeufe/<laufId>/stunden/<datum>) und die Abweichungen, schlage die nächste Stunde vor, setze offene Aufträge nach vorn. In den Plan übernimmst du erst nach meiner Bestätigung.

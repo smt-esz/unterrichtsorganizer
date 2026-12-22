@@ -1213,3 +1213,70 @@ test('Paket 26, Teil B: Phase aus einer anderen Stunde holen', () => {
   assert.ok(!q[0].stunden.some((x) => x.sid === 's01'));
   assert.ok(q[0].stunden.every((x) => x.phasen.length && x.phasen.every((p) => p.phase && p.name)));
 });
+
+// ---- Paket 29: Stunden anlegen, kopieren, archivieren ----
+const R29 = () => ({ schemaVersion: 2, titel: 'R', reife: 'skizze', unterthemen: [{ id: 'u1', kurzname: 'A' }, { id: 'u2', kurzname: 'B' }], stunden: ['s01', 's02', 's03'] });
+const S29 = () => ({ s01: { titel: 'eins', unterthemaId: 'u1', phasen: [{ id: 'p1' }] }, s02: { titel: 'zwei', unterthemaId: 'u1', phasen: [] }, s03: { titel: 'drei', unterthemaId: 'u2', phasen: [{ id: 'p4' }] } });
+test('Paket 29: Stunden-IDs werden nie neu vergeben', () => {
+  assert.equal(UO.neueStundenId({}, []), 's01');
+  assert.equal(UO.neueStundenId({ stunden: ['s01'], stundenArchiv: [{ id: 's07' }] }, ['s03']), 's08');
+  assert.equal(UO.neueStundenId({ stunden: [] }, ['s09']), 's10');
+});
+test('Paket 29: Minuten aus dem Stundenplan', () => {
+  const lk = { wochenraster: [{ wochentag: 'Mo', turnus: 'A', stunde: 3, minuten: 40 }, { wochentag: 'Mo', turnus: 'A', stunde: 4, minuten: 40 }, { wochentag: 'Mi', stunde: 3, minuten: 40 }, { wochentag: 'Mi', stunde: 4, minuten: 40 }, { wochentag: 'Do', stunde: 3, minuten: 40 }] };
+  assert.equal(UO.standardMinuten({ gruppe: lk }), 80, 'Mi 80 und Mo (halb) 80 schlagen Do 40');
+  const gk = { wochenraster: [{ wochentag: 'Fr', stunde: 1 }, { wochentag: 'Fr', stunde: 2 }] };
+  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk] }), 80, 'zwei Schulstunden zu 40');
+  assert.equal(UO.standardMinuten({ gruppe: gk, gruppen: [gk, lk], stunden: [{ minuten: 90 }, { minuten: 90 }, { minuten: 55 }] }), 90, 'die Reihe geht vor');
+  assert.equal(UO.standardMinuten({}), 45);
+});
+test('Paket 29: Grundphasen ergeben genau die Minuten der Stunde und sind gültig', () => {
+  for (const m of [5, 40, 45, 55, 80, 90]) assert.equal(UO.phasenMinuten({ phasen: UO.grundPhasen(m) }), m);
+  assert.deepEqual(UO.grundPhasen(80, 'en').map((p) => [p.titel, p.minuten]), [['Lead-in', 10], ['Work phase', 60], ['Closing', 10]]);
+  const s = UO.neueStunde(' Neu ', 'u1', 80, UO.grundPhasen(80));
+  assert.equal(s.titel, 'Neu'); assert.deepEqual(UO.pruefeStunde(s, { reihe: R29() }).filter((m) => m.level === 'fehler'), []);
+  assert.deepEqual(UO.stundenTitel('- eins\n\n 1. Weltkrieg \n* zwei'), ['eins', '1. Weltkrieg', 'zwei']);
+});
+test('Paket 29: Einfügen ans Ende des Unterthemas oder hinter eine Stunde', () => {
+  const r = UO.stundenEinfuegen(R29(), S29(), ['s04'], { unterthemaId: 'u1' });
+  assert.deepEqual(r.stunden, ['s01', 's02', 's04', 's03']); assert.equal(r.reife, 'rahmen');
+  assert.deepEqual(UO.stundenEinfuegen(R29(), S29(), ['s04', 's05'], { unterthemaId: 'u2' }).stunden, ['s01', 's02', 's03', 's04', 's05']);
+  assert.deepEqual(UO.stundenEinfuegen(R29(), S29(), ['s04'], { unterthemaId: 'u1', nach: 's01' }).stunden, ['s01', 's04', 's02', 's03']);
+  const leer = UO.mitUnterthema({ titel: 'Kite', reife: 'skizze' });
+  assert.equal(leer.unterthemen[0].kurzname, 'Kite');
+  assert.deepEqual(UO.stundenEinfuegen(leer, {}, ['s01'], { unterthemaId: leer.unterthemen[0].id }).stunden, ['s01']);
+  assert.equal(UO.mitUnterthema(R29()).unterthemen.length, 2);
+});
+test('Paket 29: Die Kopie ist unabhängig', () => {
+  const o = { titel: 'x', unterthemaId: 'u1', phasenArchiv: [{ id: 'p9' }], braucht: [{ stundeId: 's01' }], phasen: [{ id: 'p1', variante: 'v3', unterthemaId: 'u1', auftraege: [{ id: 'a1', text: 't' }] }] };
+  const k = UO.stundeKopieren(o, { unterthemaId: 'z1', utIds: ['z1'] });
+  assert.equal(k.unterthemaId, 'z1'); assert.equal(k.braucht, undefined); assert.equal(k.phasenArchiv, undefined);
+  assert.equal(k.phasen[0].variante, undefined); assert.equal(k.phasen[0].unterthemaId, undefined);
+  k.phasen[0].auftraege[0].text = 'neu'; assert.equal(o.phasen[0].auftraege[0].text, 't'); assert.equal(o.phasen[0].variante, 'v3');
+  assert.equal(UO.stundeKopieren(o, { unterthemaId: 'u1', utIds: ['u1'], gleicheReihe: true }).braucht.length, 1);
+});
+test('Paket 29: Archivieren und an dieselbe Stelle zurückholen', () => {
+  for (const sid of ['s01', 's02', 's03']) {
+    const a = UO.stundeArchivieren(R29(), sid, '2026-12-22');
+    assert.ok(!a.stunden.includes(sid)); assert.equal(a.stundenArchiv[0].id, sid);
+    assert.deepEqual(UO.pruefeReihe(a, { stundenIds: new Set(['s01', 's02', 's03']) }).filter((m) => /stunden/.test(m.pfad)), []);
+    const z = UO.stundeZurueck(a, S29(), sid);
+    assert.deepEqual(z.reihe.stunden, ['s01', 's02', 's03']); assert.equal(z.reihe.stundenArchiv, undefined);
+  }
+  const a = UO.stundeArchivieren(R29(), 's03', 'd'); a.unterthemenArchiv = [a.unterthemen.pop()];
+  const z = UO.stundeZurueck(a, S29(), 's03');
+  assert.equal(z.unterthemaId, 'u2'); assert.equal(z.reihe.unterthemen.length, 2, 'das Unterthema kommt mit zurück'); assert.equal(z.reihe.unterthemenArchiv, undefined);
+});
+test('Paket 29: Positionen rücken weiter, Prüfung meldet eine Position im Archiv', () => {
+  assert.deepEqual(UO.ersatzPosition(R29(), S29(), 's01'), { stundeId: 's02' });
+  assert.deepEqual(UO.ersatzPosition(R29(), S29(), 's02'), { stundeId: 's03', phaseId: 'p4' });
+  assert.deepEqual(UO.ersatzPosition(R29(), S29(), 's03'), { stundeId: 's02' });
+  assert.equal(UO.ersatzPosition({ stunden: ['s01'] }, S29(), 's01'), null);
+  const l = { schemaVersion: 2, lerngruppeId: 'g', reiheId: 'r', schuljahr: '2026-27', status: 'laufend', start: '2026-08-10', position: { stundeId: 's02' } };
+  assert.equal(UO.pruefeLauf(l, { archiv: () => ['s02'] }).filter((m) => m.level === 'fehler').length, 1);
+  assert.equal(UO.pruefeLauf(l, { archiv: () => [] }).filter((m) => m.level === 'fehler').length, 0);
+});
+test('Paket 29: Eine gelaufene, archivierte Stunde bleibt im Logbuch lesbar', () => {
+  const [t] = UO.zuordnen([{ datum: '2026-12-01' }], '2026-12-10', null, { '2026-12-01': { stundeId: 's02' } }, [{ id: 's01' }], [{ id: 's02', titel: 'zwei' }]);
+  assert.equal(t.log, 'gelaufen'); assert.equal(t.archiviert, true); assert.equal(t.stunde.titel, 'zwei');
+});
