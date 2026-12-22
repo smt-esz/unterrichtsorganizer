@@ -1365,3 +1365,73 @@ test('Paket 31: Prüfung von Logbuch und Stunde', () => {
   assert.deepEqual(UO.bereinigeStunde(Object.assign({ hausaufgabe: { text: '  x ' } }, s)).hausaufgabe, { text: 'x' });
   assert.equal(UO.bereinigeStunde(Object.assign({ hausaufgabe: { text: ' ' } }, s)).hausaufgabe, undefined);
 });
+
+// ---- Paket 16: Kalender und Verlaufsplan ----
+const TAG16 = (datum, status) => ({ datum, wochentag: '', stunden: [], bloecke: [], minuten: 80, status: status || 'normal' });
+test('Paket 16: eigene Termine gelten nur für ihre Gruppen und fragen nicht nach', () => {
+  const lg = { wochenraster: [{ wochentag: 'Do', stunde: 1 }] }, bl = () => UO.bloecke(lg, '2026-12-14', '2026-12-31');
+  const e = (x) => Object.assign({ uid: 'e1', von: '2026-12-17', bis: '2026-12-17', titel: 'Exkursion', art: 'frei', eigen: true }, x);
+  const st = (ev, gruppe) => UO.tagGruppen(UO.bewerte(bl(), { ereignisse: [ev], feiertage: new Map(), jahrgang: 11, gruppe, entscheidungen: {} })).map((t) => t.status);
+  assert.equal(st(e({ gruppen: ['englisch/a'] }), 'englisch/a')[0], 'ausfall');
+  assert.equal(st(e({ gruppen: ['englisch/a'] }), 'englisch/b')[0], 'normal');
+  assert.equal(st(e(), 'englisch/b')[0], 'ausfall');
+  assert.equal(st(e({ art: 'verkuerzt', minuten: 30 }), 'x')[0], 'verkuerzt');
+  assert.equal(st(e({ art: 'sonstiges' }), 'x')[0], 'normal');
+  assert.equal(UO.betroffeneEreignisse(UO.bewerte(bl(), { ereignisse: [e({ art: 'sonstiges' })], feiertage: new Map(), jahrgang: 11, entscheidungen: {} }), {}).length, 0);
+});
+test('Paket 16: Verlaufsplan füllt laufende, dann geplante Reihen und schiebt bei Ausfall', () => {
+  const d = ['2026-12-10', '2026-12-16', '2026-12-17', '2027-01-06', '2027-01-07', '2027-01-13'], heute = '2026-12-16';
+  const laeufe = [{ id: 'b', status: 'geplant', start: '2027-01-07', titel: 'B', geplant: 1 }, { id: 'a', status: 'laufend', ende: '2026-12-17', titel: 'A', liste: [{ id: 's1' }, { id: 's2' }, { id: 's3' }], pos: 1, logs: { '2026-12-10': { stundeId: 's1' } } }];
+  const kurz = (r) => r.tage.map((t) => (t.laufId || '-') + (t.stunde ? ':' + t.stunde.id : ''));
+  const v = UO.verlaufsplan({ tage: d.map((x) => TAG16(x)), heute, laeufe });
+  assert.deepEqual(kurz(v), ['a:s1', 'a:s2', 'a:s3', '-', 'b', '-']); assert.equal(v.laeufe.a.fertig, '2026-12-17'); assert.equal(v.laeufe.a.zuSpaet, 0);
+  const w = UO.verlaufsplan({ tage: d.map((x) => TAG16(x, x === '2026-12-17' ? 'ausfall' : null)), heute, laeufe });
+  assert.deepEqual(kurz(w), ['a:s1', 'a:s2', '-', 'a:s3', 'b', '-']); assert.equal(w.laeufe.a.fertig, '2027-01-06'); assert.equal(w.laeufe.a.zuSpaet, 1);
+  const k = UO.verlaufsplan({ tage: [TAG16('2026-12-16')], heute, laeufe }); assert.equal(k.laeufe.a.ohneTag, 1);
+});
+test('Paket 16: Prüfung eigener Termine', () => {
+  const f = (e, x) => UO.pruefeEigenKalender(Object.assign({ schemaVersion: 2, schuljahr: '2026-27', ereignisse: [Object.assign({ uid: 'a', von: '2026-12-17', bis: '2026-12-17', titel: 'T', art: 'frei' }, e)] }, x), {}).filter((m) => m.level === 'fehler').map((m) => m.pfad);
+  assert.deepEqual(f({}), []); assert.deepEqual(f({ bis: '2026-12-01' }), ['ereignisse[0].bis']); assert.deepEqual(f({ art: 'klausur', titel: '' }), ['ereignisse[0].titel', 'ereignisse[0].art']); assert.deepEqual(f({}, { schuljahr: 'x' }), ['schuljahr']);
+});
+// ---- Paket 32: PDF und Sicherung ----
+const lat = (u) => Buffer.from(u).toString('latin1');
+test('Paket 32: PDF ist gültig aufgebaut, Umlaute und Klammern stimmen, Notizen nur auf Wunsch', () => {
+  const s = { titel: 'Öffnen (mit \\ und „Zitat“) 🙂', tagesziel: 'Größe → Maß', minuten: 45, notizPrivat: 'GEHEIM', phasen: [{ id: 'p1', titel: 'Einstieg', minuten: 10, gedanken: 'GEDANKE', auftraege: [{ id: 'a1', ebene: 1, text: 'Lies.', erwartungshorizont: 'ERWARTET' }] }] };
+  const p = (o) => lat(UO.stundenPdf(Object.assign({ stunde: s, sprache: 'de', datum: '2026-12-16' }, o)).daten), a = p({}), n = p({ notizen: true, erwartung: false });
+  assert.ok(a.startsWith('%PDF-1.4') && a.endsWith('%%EOF\n')); assert.ok(/^[\x00-\x7f]*$/.test(a), 'nur ASCII');
+  const xref = Number(a.match(/startxref\n(\d+)/)[1]); assert.ok(a.slice(xref).startsWith('xref'));
+  [...a.slice(xref).matchAll(/^(\d{10}) 00000 n /gm)].forEach((m, i) => assert.ok(a.slice(Number(m[1])).startsWith((i + 1) + ' 0 obj')));
+  [...a.matchAll(/\/Length (\d+) >>\nstream\n/g)].forEach((m) => assert.equal(a.slice(m.index + m[0].length + Number(m[1])).slice(0, 10), '\nendstream'));
+  assert.ok(a.includes('(\\326ffnen \\(mit \\\\ und \\204Zitat\\223\\))')); assert.ok(a.includes('(Gr\\366\\337e -> Ma\\337)'));
+  assert.ok(a.includes('ERWARTET') && !a.includes('GEHEIM') && !a.includes('GEDANKE')); assert.ok(!n.includes('ERWARTET') && n.includes('GEHEIM') && n.includes('GEDANKE'));
+});
+test('Paket 32: lange Stunden laufen weiter, nichts geht verloren', () => {
+  const s = { titel: 'Lang', phasen: Array.from({ length: 30 }, (_, i) => ({ id: 'p' + i, titel: 'Phase' + i + 'X', minuten: 5, auftraege: Array.from({ length: 4 }, (_, j) => ({ id: 'a' + j, text: 'Auftrag'.repeat(30) + ' ENDE' + i + 'x' + j + 'Y', erwartungshorizont: 'viel Text '.repeat(20) })) })) };
+  const r = UO.stundenPdf({ stunde: s, sprache: 'de' }), t = lat(r.daten); assert.ok(r.seiten > 2); assert.equal((t.match(/\/Type \/Page /g) || []).length, r.seiten);
+  for (let i = 0; i < 30; i += 1) { assert.ok(t.includes('Phase' + i + 'X')); for (let j = 0; j < 4; j += 1) assert.ok(t.includes('ENDE' + i + 'x' + j + 'Y')); }
+  assert.ok(UO.stundenPdf({ stunde: {}, sprache: 'en' }).seiten === 1); assert.equal(UO.dateiName('a/b: "c"?'), 'a b c');
+});
+test('Paket 32: Sicherung liest nur bekannte Pfade und vergleicht', () => {
+  const dok = { 'faecher/e': { a: 1 }, 'faecher/e/reihen/r/stunden/s1/varianten/p1-v1': { b: 1 }, 'kalendereigen/2026-27': { c: 1 } };
+  const s = UO.leseSicherung(JSON.stringify(UO.baueSicherung(Object.assign({ 'live/tafel': {}, 'faecher/../x': {}, 'faecher/constructor/toString/x': {} }, dok))));
+  assert.deepEqual(s.dokumente, dok); assert.equal(s.unbekannt.length, 3);
+  assert.deepEqual(UO.vergleicheSicherung({ 'faecher/e': { a: 1 }, 'kalendereigen/2026-27': { c: 2 }, 'faecher/x': {} }, s.dokumente), { neu: ['faecher/e/reihen/r/stunden/s1/varianten/p1-v1'], anders: ['kalendereigen/2026-27'], gleich: 1, nurHier: 1 });
+  ['x', '{}', JSON.stringify({ art: 'unterrichtsorganizer-sicherung', version: 2, dokumente: dok })].forEach((t) => assert.ok(UO.leseSicherung(t).fehler));
+});
+// ---- Paket 33: Suche ----
+test('Paket 33: Suche über alle Arten, Umlaute egal, Titel zuerst', () => {
+  const st = (t, x) => Object.assign({ titel: t, phasen: [] }, x);
+  const i = UO.suchIndex({ faecher: { e: { name: 'Englisch' } }, reihen: { e: { r: { titel: 'Reihe', stunden: ['s1', 's2'] } } }, stunden: { 'e/r': { s1: st('Anderes', { tagesziel: 'Größe verstehen' }), s2: st('Große Frage', { phasen: [{ id: 'p', material: ['Foto der Größe'], auftraege: [{ id: 'a', text: 'Nenne die Grösse' }], folien: [{ id: 'f', typ: 'bild', inhalt: { titel: 'Bild', assetId: 'grossasset' } }] }] }) } }, termine: { e: { t: { titel: 'Test Größe', datum: '2026-12-17', typ: 'klausur' } } }, eigen: {} });
+  const g = UO.suche(i, 'gross'); assert.deepEqual(g.map((x) => x.art), ['stunde', 'auftrag', 'folie', 'material', 'termin']);
+  assert.deepEqual(g[0].treffer.map((x) => x.titel), ['Große Frage', 'Anderes']); assert.deepEqual(UO.suche(i, 'grossasset'), []); assert.deepEqual(UO.suche(i, 'g'), []); assert.equal(UO.suche(i, 'foto grösse')[0].art, 'material');
+});
+// ---- Paket 23: Nachbereitung ----
+test('Paket 23: Abweichung wird neue Variante, die alte bleibt', () => {
+  const s = { schemaVersion: 2, titel: 'T', tagesziel: 'z', unterthemaId: 'u', minuten: 10, phasen: [{ id: 'p1', titel: 'P', minuten: 5, sozialform: 'Plenum', auftraege: [{ id: 'a1', ebene: 1, text: 'alt' }] }, { id: 'p2', titel: 'Q', minuten: 5, sozialform: 'Plenum', auftraege: [{ id: 'a2', ebene: 1, text: 'bleibt' }] }] };
+  const log = { abgeschlossen: true, nachbereitet: false, abweichungen: [{ ziel: { typ: 'auftrag', id: 'a1' }, neu: 'neu' }, { ziel: { typ: 'auftrag', id: 'weg' }, neu: 'x' }], auftraege: { a2: 'offen', a1: 'erledigt' }, notiz: ' n ' };
+  const n = UO.nachbereitung(log, s); assert.deepEqual(n.abweichungen.map((x) => [x.alt, x.neu]), [['alt', 'neu']]); assert.deepEqual(n.offen, [{ key: 'a2', text: 'bleibt' }]); assert.ok(n.etwas && n.dringend);
+  assert.equal(UO.nachbereitung(Object.assign({}, log, { nachbereitet: true }), s).etwas, false); assert.equal(UO.nachbereitung({ stundeId: 's' }, s).etwas, false);
+  const v = UO.uebernehme({ stunde: s, abweichungen: n.abweichungen, notiz: 'n', datum: '2026-12-16', docs: [], zeit: new Date() });
+  assert.equal(v.stunde.phasen[0].variante, 'v2'); assert.equal(v.stunde.phasen[0].auftraege[0].text, 'neu'); assert.equal(v.stunde.phasen[1].variante, undefined); assert.equal(v.stunde.notizPrivat, '16.12.2026: n');
+  assert.deepEqual(v.schreiben.map((x) => [x.doc.phaseId, x.doc.variante, x.doc.phase.auftraege[0].text]), [['p1', 'v1', 'alt'], ['p1', 'v2', 'neu']]); assert.equal(s.phasen[0].auftraege[0].text, 'alt');
+});

@@ -86,14 +86,14 @@ teile.push(async () => {
     // Antippansicht: Zahlen wie im Projekt (ab 14.12. nur sinnvoll im Ganzjahres-Modus; hier ganzes Schuljahr wählen)
     await page.selectOption('#zeitwahl', 'jahr'); await page.waitForTimeout(300);
     const kopf = await page.textContent('.lg');
-    assert.match(kopf, /Testgruppe/); assert.match(kopf, /brauchen deine Antwort/);
-    const n0 = (await page.textContent('.lg h4:not(.frage h4)')).match(/(\d+) Termine/);
+    assert.match(kopf, /Testgruppe/); assert.match(kopf, /Schultermine an deinen Unterrichtstagen/);
+    const n0 = (await page.textContent('#kal-fragen > summary')).match(/(\d+) Schultermine/);
     assert.ok(n0 && Number(n0[1]) > 5, 'offene Fragen erwartet');
     await page.locator('.frage').first().locator('button').first().click(); await page.waitForTimeout(400);
     const w = await page.evaluate(() => window.__writes);
     assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/kalenderentscheidungen/g1');
     assert.equal(w[0][1].schuljahr, '2026-27'); assert.equal(Object.values(w[0][1].entscheidungen)[0].wirkung, 'ausfall');
-    const n1 = (await page.textContent('.lg h4:not(.frage h4)')).match(/(\d+) Termine/);
+    const n1 = (await page.textContent('#kal-fragen > summary')).match(/(\d+) Schultermine/);
     assert.equal(Number(n1[1]), Number(n0[1]) - 1, 'beantworteter Termin wandert nach unten');
     await page.screenshot({ path: out + '/ui-kalender-lg.png', fullPage: true });
     assert.match(await page.textContent('main'), /Oktoberferien/);

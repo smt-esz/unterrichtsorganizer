@@ -842,6 +842,194 @@
     });
   }
 
+  // ---- PDF (Paket 32) ------------------------------------------------------------------
+  // Kleiner PDF-Schreiber ohne fremde Bibliothek: A4 hoch, Helvetica (in jedem PDF-Programm eingebaut), Zeichen nach WinAnsi.
+  // Breiten der Zeichen 32 bis 255 in Tausendsteln, aus den Adobe-Metriken.
+  const PDF_BREITEN = { n: '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584 350 556 350 222 556 333 1000 556 556 333 1000 667 333 1000 350 611 350 350 222 222 333 333 350 556 1000 333 1000 500 333 944 350 500 667 278 333 556 556 556 556 260 556 333 737 370 556 584 333 737 333 400 584 333 333 333 556 537 278 333 333 365 556 834 834 834 611 667 667 667 667 667 667 1000 722 667 667 667 667 278 278 278 278 722 722 778 778 778 778 778 584 778 722 722 722 722 667 667 611 556 556 556 556 556 556 889 500 556 556 556 556 278 278 278 278 556 556 556 556 556 556 556 584 611 556 556 556 556 500 556 500'.split(' ').map(Number), f: '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584 350 556 350 278 556 500 1000 556 556 333 1000 667 333 1000 350 611 350 350 278 278 500 500 350 556 1000 333 1000 556 333 944 350 500 667 278 333 556 556 556 556 280 556 333 737 370 556 584 333 737 333 400 584 333 333 333 611 556 278 333 333 365 556 834 834 834 611 722 722 722 722 722 722 1000 722 667 667 667 667 278 278 278 278 722 722 778 778 778 778 778 584 778 722 722 722 722 667 667 611 556 556 556 556 556 556 889 556 556 556 556 556 278 278 278 278 611 611 611 611 611 611 611 584 611 611 611 611 611 556 611 556'.split(' ').map(Number) };
+  const PDF_SONDER = { '€': 128, '‚': 130, 'ƒ': 131, '„': 132, '…': 133, '†': 134, '‡': 135, 'ˆ': 136, '‰': 137, 'Š': 138, '‹': 139, 'Œ': 140, 'Ž': 142, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '˜': 152, '™': 153, 'š': 154, '›': 155, 'œ': 156, 'ž': 158, 'Ÿ': 159 };
+  const PDF_ERSATZ = { '→': '->', '←': '<-', '↔': '<->', '⇒': '=>', '≠': '!=', '≤': '<=', '≥': '>=', '−': '-', '‑': '-', '\u00a0': ' ', '\u202f': ' ', '\u2009': ' ', '\u200b': '', '✓': 'x', '✔': 'x', '☐': '[ ]', '☑': '[x]', '●': '•', '▪': '•', '■': '•' };
+  function pdfCodes(text) {
+    const out = [], je = (z) => { const c = z.codePointAt(0); if (c >= 32 && c < 127 || c >= 161 && c <= 255) { out.push(c); return true; } if (PDF_SONDER[z]) { out.push(PDF_SONDER[z]); return true; } return false; };
+    for (const z of String(text === undefined || text === null ? '' : text).normalize('NFC').replace(/\s+/g, ' ')) {
+      if (PDF_ERSATZ[z] !== undefined) { for (const y of PDF_ERSATZ[z]) je(y); continue; }
+      if (je(z)) continue;
+      const einfach = z.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // Buchstaben mit fremden Zeichen: Grundbuchstabe
+      if (einfach !== z && je(einfach)) continue;
+      if (!/[\p{Extended_Pictographic}\ufe0f\u200d]/u.test(z)) out.push(63);
+    }
+    return out;
+  }
+  const pdfBreite = (codes, gr, fett) => codes.reduce((s, c) => s + (PDF_BREITEN[fett ? 'f' : 'n'][c - 32] || 0), 0) * gr / 1000;
+  const pdfText = (codes) => '(' + codes.map((c) => (c === 40 || c === 41 || c === 92 ? '\\' + String.fromCharCode(c) : c < 127 ? String.fromCharCode(c) : '\\' + c.toString(8))).join('') + ')';
+  // Bricht Text auf eine Breite um. Ergebnis: Zeilen aus Zeichencodes. Zu lange Wörter werden geteilt.
+  function pdfZeilen(text, gr, breite, fett) {
+    const zeilen = [];
+    String(text || '').split(/\n+/).forEach((absatz) => {
+      let z = [];
+      pdfCodes(absatz.trim()).reduce((l, c) => { if (c === 32) l.push([]); else l[l.length - 1].push(c); return l; }, [[]]).filter((x) => x.length).forEach((wort) => {
+        const mit = z.length ? z.concat([32], wort) : wort;
+        if (pdfBreite(mit, gr, fett) <= breite) { z = mit; return; }
+        if (z.length) zeilen.push(z);
+        z = [];
+        wort.forEach((c) => { if (z.length && pdfBreite(z.concat([c]), gr, fett) > breite) { zeilen.push(z); z = []; } z.push(c); });
+      });
+      if (z.length) zeilen.push(z);
+    });
+    return zeilen;
+  }
+  // seiten: [ [ Zeichenbefehle ] ]. Ergebnis: Uint8Array. Alles ist ASCII, deshalb stimmen Zeichen und Bytes überein.
+  function pdfDatei(seiten, titel) {
+    const obj = [null, '<< /Type /Catalog /Pages 2 0 R >>', '', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>', '<< /Title ' + pdfText(pdfCodes(titel).filter((c) => c < 128 || c > 160)) + ' /Producer (Unterrichtsorganizer) >>'];
+    const ids = seiten.map((b) => { const inhalt = b.join('\n'); obj.push('<< /Length ' + inhalt.length + ' >>\nstream\n' + inhalt + '\nendstream'); obj.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + (obj.length - 1) + ' 0 R >>'); return obj.length - 1; });
+    obj[2] = '<< /Type /Pages /Kids [' + ids.map((i) => i + ' 0 R').join(' ') + '] /Count ' + ids.length + ' >>';
+    let s = '%PDF-1.4\n'; const ab = [];
+    for (let i = 1; i < obj.length; i += 1) { ab[i] = s.length; s += i + ' 0 obj\n' + obj[i] + '\nendobj\n'; }
+    const x = s.length;
+    s += 'xref\n0 ' + obj.length + '\n0000000000 65535 f \n' + ab.slice(1).map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + obj.length + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + x + '\n%%EOF\n';
+    return Uint8Array.from(s, (c) => c.charCodeAt(0));
+  }
+  // Stundenverlauf auf möglichst zwei Seiten. Die Schrift wird in Stufen kleiner, nie unter 8 Punkt.
+  // o = { stunde, reihe, fach, kurs, datum, stunden (Text), nr, gesamt, sprache, erwartung: true|false, notizen: true|false }
+  // Ergebnis: { daten: Uint8Array, seiten, schrift }
+  function stundenPdf(o) {
+    const s = o.stunde || {}, en = o.sprache === 'en', tx = (d, e) => (en ? e : d), L = 45, R = 550.28, OBEN = 797, UNTEN = 50, SPALTE = 78;
+    const setze = (gr) => {
+      const seiten = [[]]; let y = OBEN;
+      const b = () => seiten[seiten.length - 1], neu = () => { seiten.push([]); y = OBEN; };
+      const schreibe = (codes, x, g, fett, grau) => b().push((grau ? '0.3 g ' : '0 g ') + 'BT /' + (fett ? 'F2' : 'F1') + ' ' + g + ' Tf ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' Td ' + pdfText(codes) + ' Tj ET');
+      const linie = (yy, d) => b().push((d || 0.5) + ' w 0.6 G ' + L + ' ' + yy.toFixed(2) + ' m ' + R + ' ' + yy.toFixed(2) + ' l S');
+      const hoehe = (g) => g * 1.3;
+      // Absatz mit fettem Vorsatz: vor steht nur in der ersten Zeile, der Text läuft daneben weiter.
+      const absatz = (text, x, k) => {
+        const g = k.gr || gr, vor = k.vor ? pdfCodes(k.vor) : null, rueck = vor ? (k.rueck || pdfBreite(vor, g, true) + 4) : 0;
+        pdfZeilen(text, g, R - x - rueck, k.fett).forEach((z, i) => { if (y - hoehe(g) < UNTEN) neu(); y -= hoehe(g); if (!i && vor) schreibe(vor, x, g, true); schreibe(z, x + rueck, g, k.fett, k.grau); });
+      };
+      absatz([o.fach, o.kurs, (o.reihe || {}).titel, o.nr ? tx('Stunde ', 'Lesson ') + o.nr + (o.gesamt ? tx(' von ', ' of ') + o.gesamt : '') : ''].filter(Boolean).join(' · '), L, { gr: gr - .5, grau: true });
+      absatz(s.titel || '', L, { gr: gr + 6, fett: true });
+      absatz([o.datum ? (en ? datumEn(o.datum) : datumDe(o.datum)) : '', o.stunden, s.minuten ? s.minuten + ' min' : ''].filter(Boolean).join(' · '), L, { gr });
+      y -= 4;
+      if (s.tagesziel) absatz(s.tagesziel, L, { vor: tx('Tagesziel:', "Today's goal:") });
+      if (s.frage) absatz(s.frage, L, { vor: tx('Leitfrage:', 'Question:') });
+      const vb = (isA(s.vorbereitung) ? s.vorbereitung : []).map((x) => x && x.text).filter(isS); if (vb.length) absatz(vb.join(' · '), L, { vor: tx('Vorbereiten:', 'Prepare:') });
+      if (isO(s.aufbau) && isS(s.aufbau.text)) absatz(s.aufbau.text, L, { vor: tx('Raum:', 'Room:') });
+      let zeit = 0; const x0 = L + SPALTE;
+      (isA(s.phasen) ? s.phasen : []).filter(isO).forEach((p, i) => {
+        const min = Number(p.minuten) || 0, k = isA(p.auftraege) ? p.auftraege.filter(isO) : [];
+        if (y - hoehe(gr) * 4 - 12 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; }
+        const oben = y, links = [[zeit + ' ' + tx('bis', 'to') + ' ' + (zeit + min) + ' min', true], [phasenTyp(p, o.sprache), false], [p.sozialform ? sozialformText(p.sozialform, o.sprache) : '', false]];
+        links.filter((z) => z[0]).forEach(([z, fett]) => pdfZeilen(z, gr - .5, SPALTE - 6, fett).forEach((c) => { y -= hoehe(gr - .5); schreibe(c, L, gr - .5, fett); }));
+        const linksUnten = y, seite = seiten.length; y = oben; zeit += min;
+        absatz((i + 1) + '. ' + (p.titel || phasenTyp(p, o.sprache) || p.id), x0, { fett: true, gr: gr + .5 });
+        k.forEach((a, j) => {
+          absatz((a.text || '') + (a.ebene === 2 ? tx(' (Vertiefung)', ' (extension)') : '') + (Number(a.minuten) > 0 ? ' (' + a.minuten + ' min)' : ''), x0, { vor: (j + 1) + '.', rueck: 14 });
+          textListe(a.unterpunkte).forEach((u) => absatz(u, x0 + 14, { vor: '•', rueck: 9 }));
+          if (isO(a.kasten)) { const pt = textListe(a.kasten.punkte).concat(isS(a.kasten.text) ? [a.kasten.text] : []); if (pt.length) absatz(pt.join(' · '), x0 + 14, { vor: (a.kasten.titel || tx('Hilfe', 'Help')) + ':', gr: gr - .5 }); }
+          const eh = erwartung(a); if (o.erwartung !== false && eh.zeile) absatz(eh.lang || eh.zeile, x0 + 14, { vor: tx('Erwartung:', 'Expected:'), gr: gr - .5 });
+        });
+        const mat = materialListe([p]); if (mat.length) absatz(mat.join(' · '), x0, { vor: 'Material:' });
+        if (isS(p.differenzierung)) absatz(p.differenzierung, x0, { vor: tx('Differenzierung:', 'Differentiation:') });
+        if (isS(p.vertiefung)) absatz(p.vertiefung, x0, { vor: tx('Vertiefung:', 'Extension:') });
+        if (o.notizen) { if (isS(p.gedanken)) absatz(p.gedanken, x0, { vor: tx('Gedanken:', 'Thoughts:') }); if (isS(p.notizPrivat)) absatz(p.notizPrivat, x0, { vor: tx('Notiz:', 'Note:') }); }
+        if (seiten.length === seite) y = Math.min(y, linksUnten);
+      });
+      const ha = isO(s.hausaufgabe) && isS(s.hausaufgabe.text) ? s.hausaufgabe.text : '';
+      if (ha || (o.notizen && isS(s.notizPrivat))) { if (y - 30 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; } }
+      if (ha) absatz(ha, L, { vor: tx('Hausaufgabe:', 'Homework:') });
+      if (o.notizen && isS(s.notizPrivat)) absatz(s.notizPrivat, L, { vor: tx('Notiz zur Stunde:', 'Notes on the lesson:') });
+      seiten.forEach((q, i) => { const c = pdfCodes((s.titel || '').slice(0, 70) + ' · ' + tx('Seite ', 'Page ') + (i + 1) + tx(' von ', ' of ') + seiten.length); q.push('0.3 g BT /F1 8 Tf ' + (R - pdfBreite(c, 8)).toFixed(2) + ' 30 Td ' + pdfText(c) + ' Tj ET'); });
+      return seiten;
+    };
+    let gr = 10.5, seiten = setze(gr);
+    while (seiten.length > 2 && gr > 8) { gr -= .5; seiten = setze(gr); }
+    if (seiten.length > 2) { gr = 9; seiten = setze(gr); } // passt es ohnehin nicht, dann wenigstens gut lesbar
+    return { daten: pdfDatei(seiten, s.titel || 'Stunde'), seiten: seiten.length, schrift: gr };
+  }
+  const dateiName = (t) => String(t || '').normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90).trim() || 'Datei';
+
+  // ---- Sicherung (Paket 32) ------------------------------------------------------------
+  // Alle Sammlungen der Datenbank als Baum. Was hier fehlt, landet nicht in der Sicherung. live/ gehört bewusst nicht dazu
+  // (Stand der Tafel, Timer). Neue Sammlungen hier eintragen.
+  const F_BLATT = { fassungen: {} };
+  const SAMMLUNGEN = { kalender: {}, kalendereigen: {}, feiertage: {}, faecher: { fassungen: {}, lerngruppen: F_BLATT, kalenderentscheidungen: F_BLATT, termine: F_BLATT,
+    laeufe: { fassungen: {}, stunden: F_BLATT }, reihen: { fassungen: {}, stunden: { fassungen: {}, varianten: {} } } } };
+  function pfadBekannt(pfad) {
+    const l = String(pfad).split('/'); if (l.length % 2 || !l.every((x) => /^[A-Za-z0-9_\-.~:@+]+$/.test(x) && x !== '.' && x !== '..')) return false;
+    let k = SAMMLUNGEN;
+    for (let i = 0; i < l.length; i += 2) { if (!Object.prototype.hasOwnProperty.call(k, l[i])) return false; k = k[l[i]]; }
+    return true;
+  }
+  const SICHERUNG_ART = 'unterrichtsorganizer-sicherung';
+  const baueSicherung = (dokumente, zeit) => ({ art: SICHERUNG_ART, version: 1, erstellt: (zeit || new Date()).toISOString(), dokumente });
+  // Liest den Text einer Sicherungsdatei. Ergebnis: { fehler } oder { erstellt, dokumente, unbekannt: [Pfade] }
+  function leseSicherung(text) {
+    let d; try { d = JSON.parse(text); } catch (e) { return { fehler: 'Das ist keine lesbare Sicherungsdatei.' }; }
+    if (!isO(d) || d.art !== SICHERUNG_ART || !isO(d.dokumente)) return { fehler: 'Die Datei stammt nicht aus "Alles sichern".' };
+    if (d.version !== 1) return { fehler: 'Die Sicherung hat ein neueres Format, das diese App nicht kennt.' };
+    const dokumente = {}, unbekannt = [];
+    Object.entries(d.dokumente).forEach(([p, x]) => { if (isO(x) && pfadBekannt(p)) dokumente[p] = x; else unbekannt.push(p); });
+    return Object.keys(dokumente).length ? { erstellt: d.erstellt, dokumente, unbekannt } : { fehler: 'In der Sicherung steht kein Dokument.' };
+  }
+  function vergleicheSicherung(da, sicherung) {
+    const neu = [], anders = []; let gleiche = 0;
+    Object.keys(sicherung).sort().forEach((p) => { if (!da[p]) neu.push(p); else if (gleich(da[p], sicherung[p])) gleiche += 1; else anders.push(p); });
+    return { neu, anders, gleich: gleiche, nurHier: Object.keys(da).filter((p) => !sicherung[p]).length };
+  }
+
+  // ---- Suche (Paket 33) ----------------------------------------------------------------
+  const SUCH_ARTEN = [['stunde', 'Stunden'], ['auftrag', 'Aufträge'], ['folie', 'Folien'], ['material', 'Material'], ['termin', 'Termine'], ['reihe', 'Reihen']];
+  const suchForm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const texteIn = (x, k) => (typeof x === 'string' ? (/^(assetId|id|typ|art|vorlage|layout|farbe|symbol|symbole)$/.test(k || '') ? [] : [x]) : isA(x) ? x.flatMap((y) => texteIn(y, k)) : isO(x) ? Object.entries(x).flatMap(([n, y]) => texteIn(y, n)) : []);
+  // o = { faecher, reihen, stunden, termine, eigen }, wie die App sie hält. Ein Eintrag: { art, titel, ort, text, ziel }
+  function suchIndex(o) {
+    const l = [], add = (art, titel, ort, text, ziel) => l.push({ art, titel: String(titel || '').trim(), ort, ziel, kopf: suchForm(titel), eigen: suchForm([titel].concat(text).filter(Boolean).join(' \n ')), alles: suchForm([titel, ort].concat(text).filter(Boolean).join(' \n ')) });
+    Object.entries(o.reihen || {}).forEach(([f, rs]) => Object.entries(rs || {}).forEach(([rid, r]) => {
+      const fn = ((o.faecher || {})[f] || {}).name || f, rt = r.titel || rid, sp = ((o.faecher || {})[f] || {}).sprache;
+      add('reihe', rt, fn, (r.unterthemen || []).map((u) => utName(u)), { f, r: rid });
+      stundenListe(r).forEach((sid, n) => {
+        const s = ((o.stunden || {})[f + '/' + rid] || {})[sid]; if (!s) return;
+        const ort = fn + ' · ' + rt + ' · ' + (n + 1) + '. ' + (s.titel || sid);
+        add('stunde', s.titel || sid, fn + ' · ' + rt + ' · Stunde ' + (n + 1), [s.tagesziel, s.frage, s.notizPrivat, (s.hausaufgabe || {}).text].concat((s.phasen || []).map((p) => p && p.titel)), { f, r: rid, s: sid });
+        (s.phasen || []).filter(isO).forEach((p) => {
+          (p.auftraege || []).filter(isO).forEach((a) => add('auftrag', a.text, ort, texteIn({ u: a.unterpunkte, k: a.kasten, e: a.erwartungshorizont, z: a.erwartungshorizontKurz }), { f, r: rid, s: sid, p: p.id, a: a.id }));
+          (p.folien || []).filter((x) => isO(x) && isO(x.inhalt)).forEach((x) => { const tt = texteIn(x.inhalt); if (tt.length) add('folie', txt(x.inhalt.titel) || tt[0], folienTypText(x.typ, sp) + ' · ' + ort, tt, { f, r: rid, s: sid, p: p.id, fo: x.id }); });
+          materialListe([p]).forEach((x) => add('material', x, ort, [], { f, r: rid, s: sid, p: p.id }));
+        });
+      });
+    }));
+    Object.entries(o.termine || {}).forEach(([f, ts]) => Object.entries(ts || {}).forEach(([id, d]) => add('termin', d.titel, (isDatum(d.datum) ? datumDe(d.datum) : 'ohne Datum') + ' · ' + (((o.faecher || {})[f] || {}).name || f), [d.typ, d.hinweis, d.notiz].filter(isS), { f, t: id })));
+    Object.values(o.eigen || {}).forEach((k) => ((k || {}).ereignisse || []).forEach((e) => add('termin', e.titel, bereichDe(e), [e.hinweis].filter(isS), { uid: e.uid })));
+    return l;
+  }
+  // Alle Wörter müssen vorkommen, mindestens eines im Eintrag selbst und nicht nur im Titel seiner Stunde. Treffer im Titel stehen vor Treffern im Text. Ergebnis: [ { art, name, treffer: [...] } ]
+  function suche(index, begriff) {
+    const w = suchForm(begriff).split(/\s+/).filter(Boolean);
+    if (!w.length || w.join('').length < 2) return [];
+    return SUCH_ARTEN.map(([art, name]) => ({ art, name, treffer: index.filter((x) => x.art === art && w.every((y) => x.alles.includes(y)) && w.some((y) => x.eigen.includes(y))).map((x, i) => [w.every((y) => x.kopf.includes(y)) ? 0 : 1, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]) })).filter((g) => g.treffer.length);
+  }
+
+  // ---- Nachbereitung (Paket 23) --------------------------------------------------------
+  // Was nach der Stunde zu entscheiden ist. log: Logbuch-Eintrag, stunde: Dokument der Stunde.
+  // Ergebnis: { abweichungen: [ { i, ziel, alt, neu } ], offen: [ { key, text } ], notiz, etwas, dringend }
+  function nachbereitung(log, stunde) {
+    const l = log || {}, s = stunde || {};
+    const abweichungen = (isA(l.abweichungen) ? l.abweichungen : []).map((x, i) => {
+      if (!isO(x) || !isO(x.ziel) || typeof x.neu !== 'string' || x.entschieden) return null;
+      const f = x.ziel.typ === 'auftrag' ? auftragZuKey(s, x.ziel.id) : null, alt = x.ziel.typ === 'tagesziel' ? s.tagesziel || '' : f ? f.a.text || '' : null;
+      return alt === null || alt === x.neu ? null : { i, ziel: x.ziel, alt, neu: x.neu, phase: f ? f.p.titel || f.p.id : null };
+    }).filter(Boolean);
+    const offen = Object.entries(isO(l.auftraege) ? l.auftraege : {}).filter(([, st]) => st === 'offen').map(([key]) => { const f = auftragZuKey(s, key); return f ? { key, text: f.a.text || '' } : null; }).filter(Boolean);
+    const notiz = isS(l.notiz) ? l.notiz.trim() : '', dran = l.abgeschlossen === true && l.nachbereitet !== true;
+    return { abweichungen, offen, notiz, etwas: dran && (abweichungen.length + offen.length > 0 || !!notiz), dringend: dran && (abweichungen.length > 0 || !!notiz) };
+  }
+  // Schreibt die gewählten Abweichungen in den Plan. Geänderte Phasen werden neue Varianten, die alte Fassung bleibt.
+  // o = { stunde, abweichungen (gewählte), notiz (Text oder ''), datum, docs, zeit }. Ergebnis wie variantenSchritte.
+  function uebernehme(o) {
+    const neu = mitAbweichungen(o.stunde, o.abweichungen);
+    if (o.notiz) neu.notizPrivat = [neu.notizPrivat, datumDe(o.datum) + ': ' + o.notiz].filter(Boolean).join('\n\n');
+    const wahl = {}, namen = {}; (neu.phasen || []).forEach((p) => { if (p) { wahl[p.id] = 'neu'; namen[p.id] = 'Nach der Stunde am ' + datumDe(o.datum); } });
+    return variantenSchritte({ basis: bereinigeStunde(kopie(o.stunde)), neu: bereinigeStunde(neu), docs: o.docs, wahl, namen, zeit: o.zeit, quelle: 'Nachbereitung in der App' });
+  }
+
   // ---- Verlaufsplan (Paket 16) --------------------------------------------------------
   // Legt alle Läufe einer Lerngruppe auf ihre Unterrichtstage.
   // o = { tage (aus tagGruppen, mit Ausfällen, sortiert), heute, laeufe: [ { id, status, start, ende, titel, liste, pos, geplant, logs } ] }
@@ -2255,6 +2443,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
+    stundenPdf, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

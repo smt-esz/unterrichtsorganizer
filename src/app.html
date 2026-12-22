@@ -303,6 +303,10 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .un-status button[aria-pressed="true"].st-ausgelassen { background:var(--muted); border-color:var(--muted); color:#fff; font-weight:600; }
 .un-abw textarea, .un-notiz textarea, .ab-inhalt textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
 .un-abw .zeile { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.such-knopf { font:inherit; color:inherit; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; } .such-knopf:hover { background:var(--grund); } .tafelmodus .such-knopf { display:none; }
+.su-kopf { display:flex; gap:10px; } .su-kopf input { flex:1; min-width:0; font:inherit; font-size:1.1rem; min-height:48px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; } .su-dlg { align-self:start; margin-top:6vh; } .su-treffer section { margin:0 0 14px; } .su-treffer h3 { margin:0 0 6px; font-size:1rem; }
+.su-z { font:inherit; color:inherit; text-align:left; display:grid; width:100%; min-height:44px; gap:1px; padding:7px 10px; border:0; border-bottom:1px solid var(--line); background:#fff; cursor:pointer; overflow-wrap:anywhere; } .su-z:hover, .su-z:focus-visible { background:var(--grund); }
+.nb-punkt { border:1px solid var(--line); border-radius:8px; margin:0 0 10px; padding:6px 12px 10px; } .nb-punkt legend { font-weight:600; padding:0 4px; } .nb-punkt p { margin:0 0 4px; white-space:pre-line; } .nb-wahl { display:flex; flex-wrap:wrap; gap:4px 18px; } .nach-hinweis { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
 .fr-hinweis { display:block; color:var(--text); }
 .kal-block { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:0 0 16px; } .kal-block > h3 { margin:0 0 10px; } .kal .d-steuer select { font:inherit; min-height:44px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
 .kal-bald { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr)); gap:8px; }
@@ -945,9 +949,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     <a href="#unterricht" data-v="unterricht">Unterrichten</a>
     <a href="#kalender" data-v="kalender">Kalender</a>
     <details class="mehr" id="nav-mehr"><summary data-v="mehr">Mehr</summary>
-      <div class="mehr-liste"><a href="#klassen" data-v="klassen">Klassen und Stundenplan</a><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a></div>
+      <div class="mehr-liste"><a href="#klassen" data-v="klassen">Klassen und Stundenplan</a><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a><a href="#sichern" data-v="sichern">Sichern und einlesen</a><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a></div>
     </details>
   </nav>
+  <button type="button" class="such-knopf" id="such-knopf" title="Suchen (Strg+K)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suchen</span></button>
   <div id="status" role="status" aria-live="polite">Verbinde mit der Datenbank ...</div>
 </header>
 <!--SYMBOLE-->
@@ -1111,17 +1116,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function render() {
     const hash = location.hash.replace('#', '');
     // Paket 24, Teil 2: vier Bereiche. #planen ist die Übersicht der Reihen (früher Katalog), #katalog bleibt als Adresse.
-    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'klassen', 'pruefung', 'prompts'].includes(hash) ? hash : 'heute';
+    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'klassen', 'pruefung', 'prompts', 'sichern'].includes(hash) ? hash : 'heute';
     document.body.classList.toggle('tafelmodus', ansicht === 'tafel');
     const bereich = ['katalog', 'reihen', 'editor'].includes(ansicht) ? 'planen' : ansicht;
     document.querySelectorAll('#hauptnav a').forEach((a) => { if (a.dataset.v === bereich) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['klassen', 'pruefung', 'prompts'].includes(ansicht)); }
+    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['klassen', 'pruefung', 'prompts', 'sichern'].includes(ansicht)); }
     const main = document.getElementById('main');
     const aktiv = document.activeElement;
     const fokusId = aktiv && aktiv.id;
     let auswahl = null; try { if (aktiv && typeof aktiv.selectionStart === 'number') auswahl = [aktiv.selectionStart, aktiv.selectionEnd]; } catch (x) { auswahl = null; }
     main.classList.toggle('breit', ansicht === 'heute' || ansicht === 'editor' || ansicht === 'unterricht');
-    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
+    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'sichern' ? ansichtSichern() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
     const banner = ansicht === 'tafel' ? null : laufendeStundeHinweis();
     main.replaceChildren(...[banner, inhalt].filter(Boolean));
     if (fokusId) { const n = document.getElementById(fokusId); if (n) { n.focus({ preventScroll: true }); if (auswahl && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(auswahl[0], auswahl[1]); } catch (x) { /* Feldtyp ohne Auswahl */ } } } }
@@ -2303,6 +2308,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-zurueck', onclick: edRueckgaengig }, 'Rückgängig'),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-verwerfen', onclick: () => { ed.st = {}; ed.rd = null; ed.verlauf = []; ed.meld = []; ed.konflikt = []; ed.varFragen = null; ed.holen = null; render(); } }, 'Verwerfen'),
           el('button', { type: 'button', class: 'knopf' + (auto ? ' hell' : ''), id: 'ed-speichern', onclick: () => edSpeichern(false) }, 'Speichern'),
+          ed.modus === 'stunde' && s ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-pdf', onclick: () => pdfDialog({ f: ed.fach, reiheId: ed.reihe, sid: ed.sid, s }) }, 'PDF') : null,
           alleIds.length ? el('button', { type: 'button', class: 'knopf' + (auto ? '' : ' hell'), id: 'ed-unterrichten', onclick: unterrichten }, 'Unterrichten') : null),
         el('p', { id: 'ed-zustand', class: 'ed-zustand', role: 'status' }))));
     if (ed.nachricht) wurzel.append(el('div', { class: 'hinweis ' + (ed.nachricht.warn ? 'warn' : 'ok') + ' ed-nachricht', id: 'ed-nachricht', role: 'status' }, el('span', {}, ed.nachricht.text),
@@ -3715,9 +3721,181 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           else await unPositionSchreiben(w.pos);
           await tafelAus();
           d.close(); un = null; status(tx('Stunde abgeschlossen', 'Lesson finished')); location.hash = 'heute';
+          const lg = (await db.doc(logPfad(u.f, u.laufId, u.datum)).get()).data(); if (UO.nachbereitung(lg, stunden[u.sid]).etwas) nachDialog(u.f, u.laufId, u.datum, lg);
         } }, tx('Abschließen', 'Finish'))));
     document.body.append(d);
     if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
+
+  // ---- Nachbereitung (Paket 23) ------------------------------------------------------------
+  function nachOffen() {
+    const l = [], ab = UO.plusTage(HEUTE(), -21);
+    Object.entries(S.logbuch).forEach(([f, x]) => Object.entries(x).forEach(([lid, tage]) => Object.entries(tage).forEach(([datum, log]) => {
+      const lauf = (S.laeufe[f] || {})[lid]; if (!lauf || datum < ab || datum > HEUTE()) return;
+      if (UO.nachbereitung(log, (S.stunden[f + '/' + lauf.reiheId] || {})[log.stundeId]).dringend) l.push({ f, lid, datum, lauf });
+    })));
+    if (!l.length) return null;
+    return el('div', { class: 'hinweis ok nach-hinweis', id: 'nach-hinweis' }, el('span', {}, 'Noch nachzubereiten: '), l.sort((a, b) => b.datum.localeCompare(a.datum)).slice(0, 4).map((x, i) => el('button', { type: 'button', class: 'knopf hell', id: 'nach-' + i, onclick: () => nachDialog(x.f, x.lid, x.datum) }, (UO.kursName((S.lerngruppen[x.f] || {})[x.lauf.lerngruppeId] || {}) || x.lauf.lerngruppeId) + ', ' + kurz(x.datum))));
+  }
+  function nachDialog(f, laufId, datum, log0) {
+    const lauf = (S.laeufe[f] || {})[laufId] || {}, log = log0 || ((S.logbuch[f] || {})[laufId] || {})[datum] || {}, sid = log.stundeId, s = (S.stunden[f + '/' + lauf.reiheId] || {})[sid] || {};
+    const n = UO.nachbereitung(log, s), zeilen = [];
+    // Vorgabe ist überall das, was heute schon gilt: der Plan bleibt, Offenes bleibt offen, die Notiz bleibt im Logbuch.
+    const wahl = (id, was, inhalt, ja, nein) => {
+      const x = { ja: false }; zeilen.push(x);
+      x.el = el('fieldset', { class: 'nb-punkt' }, el('legend', {}, was), inhalt, el('div', { class: 'nb-wahl' }, [[true, ja], [false, nein]].map(([v, text]) => el('label', { class: 'td-haken' }, el('input', { type: 'radio', name: id, id: id + (v ? '-ja' : '-nein'), checked: v ? null : true, onchange: () => { x.ja = v; } }), el('span', {}, text)))));
+      return x;
+    };
+    const abw = n.abweichungen.map((a) => [a, wahl('nb-a' + a.i, a.ziel.typ === 'tagesziel' ? 'Tagesziel geändert' : 'Auftrag geändert' + (a.phase ? ' (' + a.phase + ')' : ''), [el('p', {}, el('b', {}, 'Heute: '), a.neu), el('p', { class: 'klein' }, el('b', {}, 'Im Plan: '), a.alt || 'leer')], 'In den Plan übernehmen', 'Verwerfen, der Plan bleibt')]);
+    const notiz = n.notiz ? wahl('nb-notiz', 'Deine Notiz', el('p', {}, n.notiz), 'Zu den Notizen der Stunde im Plan', 'Nur im Logbuch lassen') : null;
+    const offen = n.offen.map((a, i) => [a, wahl('nb-o' + i, 'Nicht geschafft', el('p', {}, a.text), 'Weglassen', 'Bleibt offen, kommt nächstes Mal vorn')]);
+    klDialog({ id: 'nach-dialog', titel: 'Kurz nachbereiten', ok: 'Fertig', breit: true, text: (s.titel || sid) + ', ' + UO.datumDe(datum) + '. Übernommene Aufträge werden eine neue Variante der Phase, die alte bleibt erhalten. Mit "Abbrechen" steht das hier weiter auf Heute.',
+      felder: zeilen.length ? zeilen.map((x) => x.el) : [el('p', {}, 'Hier ist nichts mehr zu entscheiden.')],
+      speichern: async () => {
+        const nimm = abw.filter(([, x]) => x.ja).map(([a]) => a), nz = notiz && notiz.ja ? n.notiz : '';
+        let fehler = null;
+        if ((nimm.length || nz) && ed && ed.fach === f && ed.reihe === lauf.reiheId && ed.st[sid] && edSchmutzig()) return 'Diese Stunde hat im Editor noch ungespeicherte Änderungen. Bitte dort zuerst speichern.';
+        if (nimm.length || nz) {
+          schreibKette = schreibKette.then(async () => {
+            try {
+              const pfad = stPfad(f, lauf.reiheId, sid), ref = db.doc(pfad), snap = await ref.get(); if (!snap.exists) { fehler = 'Die Stunde fehlt in der Datenbank.'; return; }
+              const alt = kopie(snap.data()), zeit = new Date(), docs = await varDocsLaden(sid, (alt.phasen || []).map((p) => p.id), { fach: f, reihe: lauf.reiheId });
+              const v = UO.uebernehme({ stunde: alt, abweichungen: nimm.map((a) => ({ ziel: a.ziel, neu: a.neu })), notiz: nz, datum, docs, zeit });
+              await db.doc(pfad + '/fassungen/' + UO.fassungsId(zeit)).set(UO.fassung(alt, 'Nachbereitung in der App', zeit));
+              for (const x of v.schreiben) await db.doc(varPfad(f, lauf.reiheId, sid) + '/' + x.id).set(x.doc);
+              await ref.set(v.stunde);
+            } catch (e) { fehler = 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')'; }
+          });
+          await schreibKette; if (fehler) return fehler;
+        }
+        await docAendern(logPfad(f, laufId, datum), (d) => {
+          if (!d) return null;
+          abw.forEach(([a, x]) => { if (d.abweichungen && d.abweichungen[a.i]) d.abweichungen[a.i].entschieden = x.ja ? 'uebernommen' : 'verworfen'; });
+          offen.forEach(([a, x]) => { if (x.ja && d.auftraege) d.auftraege[a.key] = 'ausgelassen'; });
+          d.nachbereitet = true; return d;
+        }, 'Nachbereitet');
+        return null;
+      } });
+  }
+
+  // ---- PDF, Sicherung (Paket 32) -----------------------------------------------------------
+  let laden = null, ladenDa = false;
+  // Speichert eine Datei über die Fähigkeit downloads. Ergebnis: Fehlertext oder null.
+  async function dateiSpeichern(name, inhalt) {
+    if (!laden) return ladenDa ? 'In dieser Ansicht kann die App keine Dateien speichern. Öffne sie als Besitzer in claude.ai im Browser.' : 'Die Verbindung steht noch nicht. Bitte gleich noch einmal.';
+    try { await laden.save({ filename: name, data: inhalt }); return null; } catch (e) {
+      const c = e && e.code;
+      return c === 'declined' ? 'Nicht gespeichert, du hast abgebrochen.' : c === 'rate_limited' ? 'Zu schnell hintereinander. Bitte kurz warten.' : c === 'host_unavailable' ? 'Diese App kann keine Dateien speichern. Bitte im Browser am Computer öffnen.' : 'Speichern ging nicht (' + (c || 'Fehler') + ').';
+    }
+  }
+  function pdfDialog(o) {
+    const sp = (S.faecher[o.f] || {}).sprache, reihe = (S.reihen[o.f] || {})[o.reiheId] || {}, liste = reihe.stunden || [], i = liste.indexOf(o.sid);
+    const eh = el('input', { type: 'checkbox', id: 'pdf-eh', checked: true }), no = el('input', { type: 'checkbox', id: 'pdf-notiz' }), info = el('p', { class: 'klein', id: 'pdf-info', role: 'status' });
+    const baue = () => UO.stundenPdf({ stunde: o.s, reihe, fach: (S.faecher[o.f] || {}).name || o.f, kurs: o.kurs, datum: o.datum, stunden: o.stunden, nr: i >= 0 ? i + 1 : null, gesamt: liste.length, sprache: sp, erwartung: eh.checked, notizen: no.checked });
+    const zeige = () => { const p = baue(); info.textContent = p.seiten + (p.seiten === 1 ? ' Seite' : ' Seiten') + ' A4, Schrift ' + String(p.schrift).replace('.', ',') + ' Punkt'; };
+    eh.addEventListener('change', zeige); no.addEventListener('change', zeige); zeige();
+    klDialog({ id: 'pdf-dialog', titel: 'Stunde als PDF', ok: 'PDF speichern', text: 'Phasen mit Zeit, Aufträge, Hilfen und Material. Folienbilder sind nicht dabei.',
+      felder: [el('label', { class: 'td-haken' }, eh, el('span', {}, 'Erwartungshorizont mit drucken')), el('label', { class: 'td-haken' }, no, el('span', {}, 'Meine Notizen und Gedanken mit drucken (für eine Vertretung besser aus)')), info],
+      speichern: () => dateiSpeichern(UO.dateiName((o.datum ? o.datum + ' ' : '') + (o.s.titel || o.sid)) + '.pdf', baue().daten) });
+  }
+  // Liest alle Dokumente der Datenbank. fortschritt(n) nach jeder Sammlung.
+  async function allesLesen(fortschritt) {
+    const out = {}; let n = 0;
+    const holen = async (pfad) => {
+      for (let v = 0; ; v += 1) {
+        try { const s = await db.collection(pfad).limit(1000).get(); if (!(s.metadata && s.metadata.fromCache)) { if (s.docs.length >= 1000) throw { code: 'zu viele Dokumente in ' + pfad }; return s.docs; } if (v > 4) throw { code: 'keine Verbindung' }; }
+        catch (e) { if (v > 4 || !['unavailable', 'resource_exhausted'].includes(e && e.code)) throw e; }
+        await new Promise((r) => setTimeout(r, 400 * (v + 1)));
+      }
+    };
+    const gehe = async (baum, vor) => {
+      for (const [name, unter] of Object.entries(baum)) {
+        const docs = await holen(vor + name); docs.forEach((d) => { out[vor + name + '/' + d.id] = kopie(d.data()); n += 1; }); fortschritt(n);
+        // Vier Dokumente gleichzeitig, das bleibt unter der Grenze für Aufrufe.
+        if (Object.keys(unter).length) for (let i = 0; i < docs.length; i += 4) await Promise.all(docs.slice(i, i + 4).map((d) => gehe(unter, vor + name + '/' + d.id + '/')));
+      }
+    };
+    await gehe(UO.SAMMLUNGEN, ''); return out;
+  }
+  const sichern = { laeuft: false, text: '', fehler: false, datei: null };
+  function sicherMelden(text, fehler) { sichern.text = text; sichern.fehler = !!fehler; const m = document.getElementById('si-meld'); if (m) { m.textContent = text; m.className = text ? 'hinweis ' + (fehler ? 'err' : 'ok') : ''; } }
+  async function sicherTun(fn) {
+    if (sichern.laeuft) return; sichern.laeuft = true; render();
+    try { await fn(); } catch (e) { sicherMelden('Abgebrochen (' + (e && e.code || e && e.message || 'Fehler') + ').', true); }
+    sichern.laeuft = false; if (ansicht === 'sichern') render();
+  }
+  function allesSichern() {
+    return sicherTun(async () => {
+      const dok = await allesLesen((n) => sicherMelden(n + ' Dokumente gelesen ...')), zeit = new Date(), name = 'Unterrichtsorganizer Sicherung ' + HEUTE() + '.json';
+      sichern.fertig = { name, text: JSON.stringify(UO.baueSicherung(dok, zeit)), n: Object.keys(dok).length };
+      sicherMelden(sichern.fertig.n + ' Dokumente gelesen. Die Datei ist bereit.');
+    });
+  }
+  function sicherungWaehlen(file) {
+    return sicherTun(async () => {
+      sichern.datei = null; const s = UO.leseSicherung(await file.text()); if (s.fehler) { sicherMelden(s.fehler, true); return; }
+      const da = await allesLesen((n) => sicherMelden('Vergleiche mit dem jetzigen Stand, ' + n + ' Dokumente ...'));
+      sichern.datei = Object.assign(s, { name: file.name, v: UO.vergleicheSicherung(da, s.dokumente) }); sicherMelden('');
+    });
+  }
+  function sicherungEinlesen(pfade) {
+    const d = sichern.datei.dokumente;
+    return sicherTun(async () => {
+      let n = 0;
+      for (const p of pfade) {
+        for (let v = 0; ; v += 1) { try { await db.doc(p).set(d[p]); break; } catch (e) { if (v > 5 || !['unavailable', 'resource_exhausted'].includes(e && e.code)) { sicherMelden(n + ' von ' + pfade.length + ' Dokumenten eingelesen, dann abgebrochen (' + (e && e.code || 'Fehler') + '). Du kannst dieselbe Datei noch einmal wählen, die App macht dort weiter.', true); sichern.datei = null; return; } await new Promise((r) => setTimeout(r, 600 * (v + 1))); } }
+        n += 1; if (n % 10 === 0) sicherMelden(n + ' von ' + pfade.length + ' eingelesen ...');
+      }
+      sichern.datei = null; sicherMelden(n + (n === 1 ? ' Dokument' : ' Dokumente') + ' eingelesen.');
+    });
+  }
+  function ansichtSichern() {
+    const w = el('div', { class: 'kal' }, el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Sichern und einlesen')))), aus = sichern.laeuft || null, z = sichern.datei, fertig = sichern.fertig;
+    if (!db) return el('div', { class: 'leer' }, 'Ohne Datenbank gibt es nichts zu sichern.');
+    w.append(el('div', { id: 'si-meld', role: 'status', class: sichern.text ? 'hinweis ' + (sichern.fehler ? 'err' : 'ok') : '' }, sichern.text));
+    w.append(el('section', { class: 'kal-block' }, el('h3', {}, 'Alles sichern'), el('p', {}, 'Eine Datei mit allen Reihen, Stunden, Klassen, Terminen und dem Logbuch, auch mit deinen privaten Notizen. Heb sie an einem Ort auf, an den nur du kommst.'),
+      el('p', { class: 'klein' }, 'Hochgeladene Bilder sind nicht in der Datei, nur ihr Verweis. In dieser App erscheinen sie nach dem Einlesen wieder, in einer neuen App nicht.'),
+      el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (fertig ? ' hell' : ''), id: 'si-los', disabled: aus, onclick: allesSichern }, fertig ? 'Neu zusammenstellen' : 'Sicherung zusammenstellen'),
+        fertig ? el('button', { type: 'button', class: 'knopf', id: 'si-speichern', disabled: aus, onclick: async () => { const f = await dateiSpeichern(fertig.name, fertig.text); if (!f) sichern.fertig = null; sicherMelden(f || 'Gespeichert: ' + fertig.name, !!f); render(); } }, 'Datei speichern') : null)));
+    const datei = el('input', { type: 'file', id: 'si-datei', accept: '.json,application/json', disabled: aus, onchange: (e) => { if (e.target.files[0]) sicherungWaehlen(e.target.files[0]); } });
+    const b = el('section', { class: 'kal-block' }, el('h3', {}, 'Sicherung einlesen'), el('p', {}, 'Nach der Auswahl siehst du zuerst, was sich ändern würde. Gelöscht wird beim Einlesen nie etwas.'), el('label', { class: 'si-datei' }, 'Datei wählen ', datei));
+    if (z) {
+      const { neu, anders, gleich, nurHier } = z.v; let sicher = false;
+      const alles = el('button', { type: 'button', class: 'knopf hell', id: 'si-alles', disabled: aus, onclick: () => { if (!sicher) { sicher = true; alles.textContent = 'Wirklich ' + anders.length + ' überschreiben'; return; } sicherungEinlesen(neu.concat(anders)); } }, 'Fehlendes ergänzen und ' + anders.length + ' überschreiben');
+      b.append(el('div', { id: 'si-vergleich' }, el('p', {}, el('b', {}, z.name), z.erstellt ? ' vom ' + UO.datumDe(String(z.erstellt).slice(0, 10)) : ''),
+        el('ul', {}, el('li', {}, neu.length + ' Dokumente fehlen hier und kommen dazu'), el('li', {}, anders.length + ' sehen hier anders aus als in der Datei'), el('li', {}, gleich + ' sind gleich'), nurHier ? el('li', {}, nurHier + ' gibt es nur hier, sie bleiben') : null, z.unbekannt.length ? el('li', {}, z.unbekannt.length + ' Einträge kennt die App nicht und lässt sie aus') : null),
+        anders.length ? el('p', { class: 'klein' }, 'Vor dem Überschreiben am besten oben den jetzigen Stand sichern.') : null,
+        el('div', { class: 'zeile' }, neu.length ? el('button', { type: 'button', class: 'knopf', id: 'si-neu', disabled: aus, onclick: () => sicherungEinlesen(neu) }, neu.length + ' fehlende ergänzen') : null, anders.length ? alles : null, el('button', { type: 'button', class: 'knopf hell', id: 'si-abbrechen', onclick: () => { sichern.datei = null; render(); } }, 'Abbrechen'))));
+    }
+    w.append(b); return w;
+  }
+
+  // ---- Suche (Paket 33) --------------------------------------------------------------------
+  let suchWort = '';
+  function suchDialog() {
+    const alt = document.getElementById('such-dialog'); if (alt) alt.remove();
+    const index = UO.suchIndex({ faecher: S.faecher, reihen: S.reihen, stunden: S.stunden, termine: S.termine, eigen: S.eigen }), alle = {};
+    const feld = el('input', { id: 'su-feld', type: 'search', autocomplete: 'off', placeholder: 'Stunde, Auftrag, Folie, Material, Termin', 'aria-label': 'Suchen', value: suchWort }), aus = el('div', { id: 'su-treffer', class: 'su-treffer' }), zahl = el('p', { class: 'klein', id: 'su-zahl', role: 'status' });
+    const zu = () => { d.close(); d.remove(); };
+    const oeffne = async (z) => {
+      zu();
+      if (z.uid) return eigenDialog(z.uid);
+      if (z.t) return terminDialog(z.f, z.t);
+      if (!z.s) { sel = { fach: z.f, reihe: z.r }; vorschauPos = 0; location.hash = 'reihen'; return render(); }
+      await edOeffnen(z.f, z.r, z.s); if (!ed || ed.sid !== z.s || !z.p) return;
+      const st = edStunde(z.s), ph = ((st || {}).phasen || []).find((p) => p.id === z.p);
+      ed.folPhase = z.p; ed.folFolie = z.fo || (z.a && ph ? (UO.folienFolge(ph).find((x) => x.typ === 'aufgaben') || {}).id : null) || null; render();
+    };
+    const zeige = () => {
+      suchWort = feld.value; const g = UO.suche(index, suchWort), n = g.reduce((s, x) => s + x.treffer.length, 0);
+      zahl.textContent = suchWort.trim().length < 2 ? 'Mindestens zwei Buchstaben. Mehrere Wörter grenzen ein.' : n ? n + (n === 1 ? ' Treffer' : ' Treffer') : 'Nichts gefunden.';
+      aus.replaceChildren(...g.map((x) => el('section', { 'data-art': x.art }, el('h3', {}, x.name + ' (' + x.treffer.length + ')'), (alle[x.art] ? x.treffer : x.treffer.slice(0, 5)).map((y) => el('button', { type: 'button', class: 'su-z', onclick: () => oeffne(y.ziel) }, el('span', {}, y.titel.length > 150 ? y.titel.slice(0, 147) + '...' : y.titel), el('small', {}, y.ort))),
+        x.treffer.length > 5 && !alle[x.art] ? el('button', { type: 'button', class: 'link', onclick: () => { alle[x.art] = true; zeige(); } }, 'Alle ' + x.treffer.length + ' zeigen') : null)));
+    };
+    feld.addEventListener('input', zeige);
+    feld.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { const b = aus.querySelector('.su-z'); if (b) { e.preventDefault(); if (e.key === 'Enter') b.click(); else b.focus(); } } });
+    const d = el('dialog', { id: 'such-dialog', class: 'neu-dlg kl-breit su-dlg', 'aria-label': 'Suchen', onclose: () => d.remove() }, el('div', { class: 'neu-inhalt' }, el('div', { class: 'su-kopf' }, feld, el('button', { type: 'button', class: 'pfeil', id: 'su-zu', 'aria-label': 'Schließen', onclick: zu }, '✕')), zahl, aus));
+    document.body.append(d); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); zeige(); feld.focus(); feld.select();
   }
 
   // Aus der Reihenansicht: Lerngruppe wählen, Lauf finden oder anlegen, dann öffnen.
@@ -4056,7 +4234,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('div', { class: 'sd-wege' },
           s && !t.archiviert && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
           s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, tx('Bearbeiten', 'Edit')) : null,
-          k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null)),
+          k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null,
+          s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '' }) }, tx('Als PDF', 'As PDF')) : null)),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': tx('Schließen', 'Close'), onclick: zu }, '✕'));
     d.append(kopf);
     const mitK = mitKasten(k.g.f, mitgebrachtAm(k.g.f, k.g.id, t.datum, k.naechst && k.naechst.datum === t.datum ? {} : { genau: true }), 'sd-mit', sp);
@@ -4391,6 +4570,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const karten = gruppen.map((g) => kartenDaten(g, heute, ref, woche)).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
     const start = ersteSchritte();
     if (start) wurzel.append(start);
+    const nb = nachOffen(); if (nb) wurzel.append(nb);
     if (!karten.length) { if (fl.length) wurzel.append(fristenSpalte(fl)); return wurzel; }
     const links = el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)));
     wurzel.append(el('div', { class: 'd-raster' }, links, fristenSpalte(fl)));
@@ -5112,6 +5292,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   window.addEventListener('hashchange', render);
   render();
   (async () => {
+    document.getElementById('such-knopf').addEventListener('click', suchDialog);
+    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k' && ansicht !== 'tafel' && !document.querySelector('dialog[open]')) { e.preventDefault(); suchDialog(); } });
+    Promise.resolve().then(() => claude.use('downloads')).then((x) => { laden = x || null; ladenDa = true; if (ansicht === 'sichern') planRender(); }, () => { ladenDa = true; });
     try { db = await claude.use('db'); } catch (e) { db = null; }
     if (!db) { status('Keine Datenbank. In claude.ai angemeldet?'); document.getElementById('main').replaceChildren(el('div', { class: 'leer' }, 'Die Seite braucht eine angemeldete claude.ai-Sitzung und die Datenbank-Fähigkeit.')); return; }
     starten();
