@@ -20,8 +20,9 @@ if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 if (process.env.STORE_OUT) writeFileSync(process.env.STORE_OUT, JSON.stringify(store));
 const browser = await chromium.launch();
 const teile = [];   // Jeder Teil hat seine eigene Seite und eigene Daten, deshalb laufen vier gleichzeitig.
-async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto) {
-  const page = await browser.newPage({ viewport: { width: breite, height: 900 } });
+async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto, hoehe = 900, touch = false) {
+  const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, hasTouch: touch });
+  if (touch) await page.addInitScript(() => { window.__UO_TOUCH = true; });
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
@@ -959,6 +960,25 @@ for (const [name, symbole] of [['eins', [['edit'], ['search']]], ['mehrere', [['
   for (const x of m) { assert.ok(x.unter, 'Symbole untereinander'); x.dy.forEach((d) => assert.ok(Math.abs(d) < 0.25, name + ': mittig, Abweichung ' + d)); assert.ok(Math.abs(x.nr - m[0].nr) < 0.05, 'Nummern untereinander'); assert.ok(x.text < 1.6, 'Text nah an der Nummer, ist ' + x.text); }
   assert.ok(m[0].luecke < 1.3, name + ': keine Lücke, ist ' + m[0].luecke);
   await page.locator('.ed-folie').first().screenshot({ path: out + '/symbole-' + name + '.png' });
+  assert.deepEqual(fehler, []); await page.close();
+});
+// iPad: Die Tastatur verdeckt die untere Hälfte, das Feld rückt ins obere Drittel (Leonart, 26.12.2026)
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)); d['faecher/test/reihen/r1'].stunden = [];
+  for (const k of Object.keys(d)) if (k.startsWith('faecher/test/reihen/r1/stunden/')) delete d[k];
+  const { page, fehler } = await seite(d, 'tastatur', 'editor', '2026-12-10', 1180, true, 820, true);
+  const lage = (id) => page.evaluate((x) => { const r = document.getElementById(x).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight }; }, id);
+  assert.ok(await page.locator('#ed-neu-text').count(), 'leere Reihe zeigt "Titel der Stunde"');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.tap('#ed-neu-min'); await page.waitForTimeout(600);
+  let l = await lage('ed-neu-min');
+  assert.ok(l.top >= 0 && l.bottom <= l.h * 0.5, 'Minuten über der Tastatur, ist ' + JSON.stringify(l));
+  await page.tap('#ed-neu-text'); await page.waitForTimeout(600);
+  l = await lage('ed-neu-text');
+  assert.ok(l.top >= 0 && l.bottom <= l.h * 0.5, 'Titel über der Tastatur, ist ' + JSON.stringify(l));
+  await page.screenshot({ path: out + '/tastatur-ipad.png' });
+  await page.locator('#ed-neu-text').blur(); await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('tastatur-platz')), false, 'Platz unten wieder weg');
   assert.deepEqual(fehler, []); await page.close();
 });
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)

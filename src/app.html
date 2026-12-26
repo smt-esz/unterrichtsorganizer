@@ -19,6 +19,7 @@ html:root { color-scheme: light only !important; }
 dialog { background:#fff; color:var(--text); }
 button, input, select, textarea { color:var(--text); }
 * { box-sizing: border-box; }
+html.tastatur-platz body { padding-bottom:60vh; }
 body { margin:0; font-family:var(--ui); color:var(--text); background:var(--bg); font-size:16px; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; }
 h1,h2,h3 { font-family:var(--ui); font-variant:normal; font-weight:500; margin:0 0 .4em; letter-spacing:-0.01em; line-height:1.25; }
 body > header { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding:4px 24px; background:#fff; color:var(--text); border-bottom:1px solid var(--line); }
@@ -5303,6 +5304,50 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     })));
     return wurzel;
   }
+
+  // iPad und Handy: Die Bildschirmtastatur legt sich über die untere Hälfte. In claude.ai läuft die App in einem Rahmen,
+  // dort schiebt Safari das Feld nicht von selbst nach oben. Deshalb schieben wir es selbst ins obere Drittel.
+  // Unten gibt es dafür vorübergehend Platz (Klasse tastatur-platz), sonst ließe sich ein Feld am Seitenende nicht hochschieben.
+  (function tastaturHilfe() {
+    const beruehrung = window.__UO_TOUCH === "aus" ? false : window.__UO_TOUCH === true || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    if (!beruehrung) return;
+    const OHNE_TASTATUR = /^(checkbox|radio|button|submit|reset|file|range|color|date|time|datetime-local|month|week|hidden|image)$/;
+    const istFeld = (t) => !!t && t.nodeType === 1 && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && !OHNE_TASTATUR.test(t.type || 'text')));
+    let aktiv = null, zuTimer = 0;
+    const scrollEltern = (e) => {
+      for (let p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const oy = getComputedStyle(p).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
+      }
+      return null;
+    };
+    function schieben() {
+      const e = aktiv;
+      if (!e || document.activeElement !== e) return;
+      const vv = window.visualViewport, ih = window.innerHeight;
+      // Meldet der Rahmen die Tastatur (sichtbare Höhe deutlich kleiner), gilt diese Höhe, sonst rechnen wir mit der halben.
+      const oben = vv ? vv.offsetTop : 0, hoch = vv && vv.height < ih * 0.85 ? vv.height : ih * 0.5;
+      const r = e.getBoundingClientRect(), rand = 16;
+      const box = scrollEltern(e), boxOben = box ? Math.max(box.getBoundingClientRect().top, oben) : oben;
+      if (r.top >= boxOben + rand && Math.min(r.bottom, r.top + 48) <= oben + hoch - rand) return;
+      const ziel = boxOben + Math.min(hoch * 0.25, 80), delta = r.top - ziel;
+      if (box) { box.scrollTop += delta; return; }
+      document.documentElement.classList.add('tastatur-platz');
+      const vor = window.scrollY;
+      window.scrollBy(0, delta);
+      if (Math.abs(window.scrollY - vor) < 2 && Math.abs(delta) > 2) { try { e.scrollIntoView({ block: 'start' }); } catch (x) { /* alte Browser */ } }
+    }
+    document.addEventListener('focusin', (ev) => {
+      if (!istFeld(ev.target)) return;
+      clearTimeout(zuTimer); aktiv = ev.target;
+      setTimeout(schieben, 60); setTimeout(schieben, 420);
+    });
+    document.addEventListener('focusout', () => {
+      clearTimeout(zuTimer);
+      zuTimer = setTimeout(() => { if (!istFeld(document.activeElement)) { aktiv = null; document.documentElement.classList.remove('tastatur-platz'); } }, 400);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (aktiv) schieben(); });
+  })();
 
   document.getElementById('titel').addEventListener('dblclick', () => { location.hash = 'prompts'; });
   window.addEventListener('hashchange', render);

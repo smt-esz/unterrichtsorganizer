@@ -394,6 +394,7 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
+- 26.12.2026 · iPad: Die Bildschirmtastatur verdeckte das Feld "Titel der Stunde" (Kommentar von Leonart). Auf Touchgeräten rückt ein Eingabefeld jetzt beim Antippen ins obere Drittel. Nur in Chromium mit Touch-Emulation geprüft, am iPad offen.
 - 26.12.2026 · Lehreransicht: Uhrzeit oben und "Tafel einfrieren". Die Tafel behält ihr Bild, während du weiterklickst, ein Klick zeigt den neuen Stand. Bleibt auch nach einer Pause eingefroren.
 - 22.12.2026 · Paket 23: Nachbereitung nach der Stunde. Nach "Stunde abschließen" zeigt die App geänderte Aufträge, die Notiz und nicht Geschafftes. Übernommenes wird eine neue Variante der Phase, die alte bleibt. Aufgeschobenes steht drei Wochen auf Heute.
 - 22.12.2026 · Paket 33: Suche. Oben "Suchen" oder Strg+K, über Stunden, Aufträge, Folien, Material, Termine und Reihen beider Fächer. Ein Treffer öffnet die Stelle.

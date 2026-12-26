@@ -1033,3 +1033,13 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 
 - Leonart: Bausteine und fertige Stundenverläufe gelten für Englisch und Religion gemeinsam. Der Text erscheint je nach Fach englisch oder deutsch.
 - Folge: Die Bibliothek braucht eine eigene Sammlung außerhalb von `faecher/<fach>/` und muss in `UO.SAMMLUNGEN`. Name und Form legt Paket 19 fest.
+
+## Korrektur: Tastatur verdeckt Eingabefelder auf dem iPad (26.12.2026)
+
+* Anlass: Kommentar von Leonart an der App, Feld "Titel der Stunde" in einer leeren Reihe (`#ed-neu-text`): Die Tastatur liegt über dem Text.
+* Vermutete Ursache, nicht am Gerät belegt: Die App läuft in claude.ai in einem Rahmen (iframe). Safari auf dem iPad schiebt dort das fokussierte Feld nicht über die Tastatur.
+* Lösung in `src/app.html` (`tastaturHilfe`, am Ende des Skripts): nur bei `pointer: coarse` (oder `window.__UO_TOUCH = true` im Test). Bei `focusin` auf Textfeld, Textbereich oder editierbarem Element wird zweimal (60 und 420 ms) und bei `visualViewport`-Größenänderung geprüft, ob das Feld im sichtbaren Bereich liegt. Meldet `visualViewport` eine kleinere Höhe, gilt sie, sonst die halbe Fensterhöhe. Liegt das Feld tiefer, rückt es etwa 80 px unter die Oberkante, in einem scrollbaren Elternteil (Dialog) über dessen `scrollTop`, sonst über das Fenster. Dafür bekommt `html` die Klasse `tastatur-platz` (60vh Platz unten), die 400 ms nach dem Verlassen aller Felder wieder fällt. Scrollt das Fenster nicht (Rahmen wächst mit dem Inhalt), folgt `scrollIntoView`.
+* Datums- und Zeitfelder, Auswahllisten und Haken sind ausgenommen, sie öffnen keine Tastatur.
+* Geprüft: neuer Teil in `test/ui.mjs` (1180 × 820, Touch): "Minuten" und "Titel der Stunde" liegen nach dem Antippen in der oberen Hälfte, der Platz unten verschwindet wieder. Ohne die Korrektur schlägt der Test fehl (Minuten bei 497 px von 820). `node --test test/core.test.mjs` 131 bestanden, `node test/ui.mjs` bestanden. Kontrast nicht neu gemessen, keine Farbe und kein Text geändert.
+* Nicht geprüft: echtes iPad, Safari, der claude.ai-Rahmen. Ob der Rahmen selbst scrollt oder mitwächst, weiß ich nicht.
+* App nicht veröffentlicht: Das Artifact stand bei Abschluss auf einer Version, die nicht aus `main` gebaut ist (713571 statt 711857 Bytes, vermutlich eine laufende Sitzung an Paket 19). Die Korrektur kommt mit der nächsten Veröffentlichung aus `main`.
