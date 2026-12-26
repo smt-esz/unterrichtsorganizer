@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafeltest</title>
+<!-- Paket 34: prüft an der echten Tafel, ob eine lokale Datei zwei Fenster auf zwei Bildschirmen steuern kann.
+     Lädt nichts aus dem Internet und speichert nichts. Dieselbe Datei ist Lehreransicht und mit #tafel die Tafel. -->
+<style>
+* { box-sizing:border-box; }
+body { margin:0; font:17px/1.5 "Segoe UI", system-ui, sans-serif; color:#1d1a22; background:#f4f4f6; }
+main { max-width:860px; margin:0 auto; padding:24px 20px 60px; }
+h1 { font-size:1.6rem; font-weight:500; margin:0 0 4px; }
+h2 { font-size:1.1rem; font-weight:600; margin:0 0 8px; }
+section { background:#fff; border:1px solid #cfccd6; border-radius:10px; padding:16px 18px; margin-top:16px; }
+p { margin:0 0 10px; }
+button { font:inherit; padding:12px 18px; border:1px solid #532a3b; border-radius:8px; background:#532a3b; color:#fff; cursor:pointer; margin:0 8px 8px 0; }
+button.hell { background:#fff; color:#532a3b; }
+button:disabled { background:#e6e4ea; color:#3f3b47; border-color:#8b8694; cursor:default; }
+.notiz { border-left:5px solid #532a3b; padding:8px 12px; background:#f6eef1; }
+label { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:8px 0; border-top:1px solid #e3e1e8; }
+select, textarea { font:inherit; padding:8px; border:1px solid #77727f; border-radius:6px; background:#fff; color:#1d1a22; }
+textarea { width:100%; height:230px; }
+#stand { font-weight:600; }
+.tafel { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:#fdfcfa; padding:4vmin; }
+.tafel .gross { font:400 9vmin/1.2 Georgia, serif; }
+.tafel .zahl { font-size:16vmin; line-height:1.1; font-variant-numeric:tabular-nums; }
+.tafel button { font-size:3.5vmin; margin-top:3vmin; }
+</style>
+</head>
+<body>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const FOLIEN = ['Startfolie', 'Aufgabe 1', 'Aufgabe 2', 'Merkkasten', 'Exit Ticket'];
+
+if (location.hash === '#tafel') {
+  // ---- Tafel: bekommt nur, was die SuS sehen dürfen ----
+  document.title = 'Tafel';
+  document.body.innerHTML = '<div class="tafel"><div class="gross" id="folie">Wartet auf den Laptop</div><div class="zahl" id="zahl"></div><button id="voll">Vollbild</button><button id="touch" class="hell">Hier an der Tafel antippen</button></div>';
+  const an = (m) => { if (window.opener) window.opener.postMessage(m, '*'); };
+  const voll = () => document.documentElement.requestFullscreen().then(() => true, () => false);
+  addEventListener('message', (e) => {
+    if (e.source !== window.opener || !e.data) return;
+    const m = e.data;
+    if (m.art === 'folie') { $('folie').textContent = m.text; $('zahl').textContent = m.nr; requestAnimationFrame(() => an({ art: 'da', t: m.t })); }
+    if (m.art === 'vollbild') voll();
+  });
+  document.addEventListener('fullscreenchange', () => { const v = !!document.fullscreenElement; $('voll').hidden = v; an({ art: 'vollbild', an: v }); });
+  $('voll').onclick = voll;
+  $('touch').onclick = () => { $('touch').textContent = 'Angekommen'; an({ art: 'touch' }); };
+  an({ art: 'hallo' });
+} else {
+  // ---- Lehreransicht ----
+  document.body.innerHTML = `<main>
+<h1>Tafeltest</h1><p>Prüft, ob dein Laptop die Lehreransicht behält und die Tafel nur die SuS-Ansicht zeigt.</p>
+<section><h2>1. Tafel als zweiten Bildschirm verbinden</h2>
+<p>Mit vCast verbinden und dort den erweiterten Bildschirm wählen. Alternativ Windows-Taste + K, die Tafel auswählen, dann Windows-Taste + P und "Erweitern".</p>
+<p id="stand" role="status"></p><button class="hell" id="neu">Noch einmal prüfen</button></section>
+<section><h2>2. Tafel öffnen</h2>
+<p>Fragt der Browser nach der Fensterverwaltung, bitte zulassen. Landet das Fenster auf dem Laptop, zieh es auf die Tafel und drück dort F11.</p>
+<button id="auf">Tafel öffnen</button><button class="hell" id="voll" disabled>Tafel auf Vollbild</button><p id="meld" role="status"></p></section>
+<section><h2>3. Durchklicken</h2>
+<p class="notiz">Nur für dich: Dieser Satz darf an der Tafel nie zu sehen sein.</p>
+<button class="hell" id="zurueck" disabled>Zurück</button><button id="weiter" disabled>Weiter</button><p id="folie" role="status"></p></section>
+<section><h2>4. Was siehst du?</h2><div id="fragen"></div></section>
+<section><h2>5. Ergebnis</h2><p>In den Chat kopieren.</p><button id="kopieren">Ergebnis kopieren</button><span id="kopiert" role="status"></span><textarea id="aus" readonly aria-label="Ergebnis"></textarea></section></main>`;
+  const FRAGEN = [['Auf dem Laptop steht die Lehreransicht, an der Tafel nur die Folie', ['ja', 'nein, beide zeigen dasselbe']],
+    ['Womit verbunden', ['vCast', 'Windows-Taste + K', 'Kabel']],
+    ['Verzögerung an der Tafel beim Weiterklicken', ['kaum zu merken', 'stört etwas', 'zu langsam']],
+    ['Antippen an der Tafel kommt am Laptop an', ['ja', 'nein']],
+    ['WLAN ohne Internet oder Internet getrennt: läuft weiter', ['ja', 'nein, die Tafel ist weg', 'nicht probiert']]];
+  $('fragen').append(...FRAGEN.map(([f, a], i) => { const l = document.createElement('label'), s = document.createElement('select'); l.append(f); s.id = 'f' + i; ['bitte wählen', ...a].forEach((x) => s.append(new Option(x))); s.onchange = zeige; l.append(s); return l; }));
+  const erg = { schirme: null, erlaubnis: 'nicht gefragt', platziert: 'nein', vollbild: 'nein', touch: 'nein', zeiten: [] };
+  let tafel = null, nr = 0, offen = false;
+  function schirmText() { return screen.isExtended === true ? 'erweitert' : screen.isExtended === false ? 'nur ein Bildschirm oder gespiegelt' : 'kann der Browser nicht sagen'; }
+  function zeige() {
+    $('stand').textContent = screen.isExtended === true ? 'Gut: Windows meldet einen erweiterten Bildschirm.' : screen.isExtended === false ? 'Windows meldet nur einen Bildschirm oder eine Spiegelung. So sehen die SuS dasselbe wie du.' : 'Dieser Browser kann das nicht erkennen. Nimm Edge oder Chrome.';
+    const z = [...erg.zeiten].sort((a, b) => a - b);
+    $('aus').value = ['Tafeltest', 'Bildschirm: ' + schirmText() + (erg.schirme ? ' (' + erg.schirme + ')' : ''), 'Erlaubnis Fensterverwaltung: ' + erg.erlaubnis,
+      'Fenster von selbst auf der Tafel: ' + erg.platziert, 'Vollbild: ' + erg.vollbild, 'Antippen an der Tafel gemeldet: ' + erg.touch,
+      'Laptop bis Tafelfenster: ' + (z.length ? z[Math.floor(z.length / 2)] + ' ms (' + z.length + ' Klicks, ohne Funkstrecke)' : 'nicht gemessen'),
+      ...FRAGEN.map(([f], i) => f + ': ' + ($('f' + i).selectedIndex ? $('f' + i).value : 'offen')), 'Browser: ' + navigator.userAgent].join('\n');
+  }
+  function senden() { $('folie').textContent = 'Folie ' + (nr + 1) + ' von ' + FOLIEN.length + ': ' + FOLIEN[nr]; if (tafel) tafel.postMessage({ art: 'folie', text: FOLIEN[nr], nr: nr + 1, t: performance.now() }, '*'); knoepfe(); }
+  function knoepfe() { $('voll').disabled = !offen; $('weiter').disabled = !offen || nr === FOLIEN.length - 1; $('zurueck').disabled = !offen || nr === 0; }
+  $('auf').onclick = async () => {
+    let ziel = null;
+    if (window.getScreenDetails) {
+      $('meld').textContent = 'Wenn der Browser oben nach der Fensterverwaltung fragt: Zulassen. Vorher geht es nicht weiter.';
+      try { const d = await window.getScreenDetails(); erg.erlaubnis = 'erteilt'; erg.schirme = d.screens.map((s) => s.width + 'x' + s.height).join(' und '); ziel = d.screens.find((s) => s !== d.currentScreen) || null; }
+      catch (e) { erg.erlaubnis = 'nicht erteilt (' + e.name + ')'; }
+    } else erg.erlaubnis = 'Browser kennt sie nicht';
+    const lage = ziel ? 'popup,left=' + ziel.availLeft + ',top=' + ziel.availTop + ',width=' + ziel.availWidth + ',height=' + ziel.availHeight : 'popup,width=900,height=600';
+    tafel = window.open(location.href.split('#')[0] + '#tafel', 'tafeltest', lage);
+    $('meld').textContent = tafel ? '' : 'Der Browser hat das Fenster blockiert. Oben in der Adresszeile Pop-ups erlauben und noch einmal klicken.';
+    if (tafel && ziel) setTimeout(() => { let x = null; try { x = tafel.screenX; } catch (e) { /* lokale Dateien dürfen das nicht lesen */ } erg.platziert = x === null ? 'versucht, bitte ansehen' : x >= ziel.left && x < ziel.left + ziel.width ? 'ja' : 'nein'; zeige(); }, 800);
+    zeige();
+  };
+  // Der Klick hier darf das Vollbild dort auslösen (Capability Delegation). Klappt das nicht, hilft der Knopf an der Tafel oder F11.
+  $('voll').onclick = () => {
+    try { tafel.postMessage({ art: 'vollbild' }, { targetOrigin: location.origin === 'null' || location.protocol === 'file:' ? '*' : location.origin, delegate: 'fullscreen' }); }
+    catch (e) { tafel.postMessage({ art: 'vollbild' }, '*'); }
+    setTimeout(() => { if (erg.vollbild !== 'ja') $('meld').textContent = 'Von hier aus ging es nicht. Tippe an der Tafel auf "Vollbild" oder drück dort F11.'; }, 700);
+  };
+  $('weiter').onclick = () => { nr += 1; senden(); }; $('zurueck').onclick = () => { nr -= 1; senden(); };
+  document.addEventListener('keydown', (e) => { if (e.target.matches('select, textarea')) return; if (['ArrowRight', 'PageDown'].includes(e.key) && !$('weiter').disabled) $('weiter').click(); if (['ArrowLeft', 'PageUp'].includes(e.key) && !$('zurueck').disabled) $('zurueck').click(); });
+  $('neu').onclick = zeige;
+  $('kopieren').onclick = async () => { zeige(); try { await navigator.clipboard.writeText($('aus').value); $('kopiert').textContent = 'Kopiert'; } catch (e) { $('aus').select(); $('kopiert').textContent = 'Mit Strg + C kopieren'; } };
+  addEventListener('message', (e) => {
+    if (!tafel || e.source !== tafel || !e.data) return;
+    const m = e.data;
+    if (m.art === 'hallo') { offen = true; $('meld').textContent = 'Die Tafel ist verbunden.'; senden(); }
+    if (m.art === 'da') erg.zeiten.push(Math.round(performance.now() - m.t));
+    if (m.art === 'vollbild') { if (m.an) { erg.vollbild = 'ja'; $('meld').textContent = 'Vollbild ist an.'; } }
+    if (m.art === 'touch') { erg.touch = 'ja'; $('meld').textContent = 'Die Tafel wurde angetippt.'; }
+    zeige();
+  });
+  setInterval(() => { if (offen && tafel && tafel.closed) { offen = false; $('meld').textContent = 'Das Tafelfenster ist zu. "Tafel öffnen" bringt es zurück.'; knoepfe(); } }, 500);
+  zeige(); knoepfe();
+}
+</script>
+</body>
+</html>

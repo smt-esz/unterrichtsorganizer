@@ -992,3 +992,29 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 **Geprüft (16, 32, 33, 23)** in Chromium mit Attrappe der Datenbank und der Downloads: `test/core.test.mjs` (131 bestanden, einer wie bisher übersprungen), `test/ui.mjs` (zwei Prüfungen des Kalenders an die neue Ansicht angepasst), neu `test/echt-p16.mjs` und `test/echt-p32.mjs` mit einer Kopie der echten Daten bei 1280 und 390 px, alle übrigen `test/echt-*.mjs`. Kontrast der neuen Ansichten (`KNEU=1` in `test/kontrast.cjs`): kein Text unter 7:1. Das PDF ist mit Poppler gerendert und angesehen.
 
 **Nicht geprüft:** echte Datenbank, das echte Speichern einer Datei in claude.ai, Lesen aller Dokumente am Stück gegen die echte Aufrufgrenze, Handy, Safari und Firefox, Tafel-Laptop, Ausdruck auf Papier. In die echte Datenbank hat die Sitzung nichts geschrieben.
+
+## Paket 34: Unterrichten ohne Internet, Vorarbeit (26.12.2026)
+
+**Entscheidungen von Leonart**
+
+- Ein Laptop mit Windows, die Tafel (ViewSonic) kabellos per vCast. Kein zweites Gerät, nicht ans Internet gebunden. Das ersetzt "Tafel als eigenes Gerät" aus Paket 7 als Hauptweg, der alte Weg bleibt in der App.
+- Kernfunktion, kommt vor Paket 19.
+- Geplant wird weiter im Artifact, von dort geht ein Export in das lokale Programm. Kein Live-Abgleich.
+
+**Vorschläge von Claude, noch nicht bestätigt**
+
+- Eine lokale HTML-Datei statt eines installierten Programms: keine Installation, dieselbe Quelle `src/`. Ein Programm (Electron oder ähnlich) nur, wenn die Datei an der Tafel nicht reicht.
+- Zurück ins Artifact gehen nur Logbuch und Position, nie die Planung.
+
+**Befunde**
+
+- vCast kann erweitern: Leonart sagt es aus eigener Erfahrung, ViewSonic beschreibt es ebenso (Windows ab 10 v1709, https://viewsonicvsa.freshdesk.com/support/solutions/articles/43000646100-share-extend-screen-not-available-on-vcastsender-for-windows). Laut Handbuch müssen Laptop und Tafel im selben Netz sein. Ob es ohne Internet läuft, sagt keine gefundene Quelle.
+- Die Fähigkeit `desktop` (Vertrag 0.2.112) hat weiter nur ein Fenster je installierter App. Neu gegenüber dem Stand von Paket 7: Zugriff auf Dateien und Programme mit Erlaubnis. Als späterer Weg für Export ohne Handgriff denkbar, nicht geprüft.
+- Probe (nicht im Repo): `dist/index.html` als lokale Datei mit einem Ersatz für `claude.use('db')`. Der Bestand lag in `localStorage`, das Tafelfenster holte ihn per `postMessage` vom Fenster, das es geöffnet hat. `APP_URL` zeigte auf die Datei selbst. "Tafel öffnen" ging mit einem Klick, "Weiter" kam nach 154 bis 181 ms an, das Logbuch überstand das Neuladen, keine Seitenfehler. Die Probe schickte den ganzen Bestand an die Tafel, das darf die echte Fassung nicht.
+- Benutzt wird von der Datenbank: `collection().onSnapshot`, `collection().limit().get`, `doc().get`, `doc().set`, `doc().delete`.
+- Fenster lokaler Dateien dürfen einander nicht direkt lesen, `postMessage` geht. Vollbild ließ sich vom Laptop aus nicht auslösen, per Knopf im Tafelfenster schon.
+- `getScreenDetails` fragt um Erlaubnis und wartet, bis die Frage beantwortet ist. In der Testumgebung ließ sie sich nicht erteilen, das Platzieren auf der Tafel ist also unbelegt.
+
+**Gebaut:** `tafeltest/tafeltest.html` (eine Datei, lädt nichts, speichert nichts) und `test/tafeltest.mjs`.
+
+**Geprüft** nur in Chromium ohne sichtbares Fenster, mit simuliertem zweiten Bildschirm und Testdaten. **Nicht geprüft:** Windows, Edge, vCast, die Tafel, Touch, Betrieb ohne Internet. An `src/` ist nichts geändert.
