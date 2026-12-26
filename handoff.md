@@ -1018,3 +1018,13 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 **Gebaut:** `tafeltest/tafeltest.html` (eine Datei, lädt nichts, speichert nichts) und `test/tafeltest.mjs`.
 
 **Geprüft** nur in Chromium ohne sichtbares Fenster, mit simuliertem zweiten Bildschirm und Testdaten. **Nicht geprüft:** Windows, Edge, vCast, die Tafel, Touch, Betrieb ohne Internet. An `src/` ist nichts geändert.
+
+### Nachtrag: Firefox, Uhrzeit, Einfrieren (26.12.2026)
+
+- Leonart nutzt Firefox, Edge selten, Chrome nicht. Hauptziel der lokalen Datei ist deshalb Firefox.
+- Geprüft in Firefox 162 (Linux, ohne sichtbares Fenster, Testdaten): `tafeltest.html` und die Probe der ganzen App als lokale Datei. Zweites Fenster, Mitlaufen, Vollbild per Knopf an der Tafel und `localStorage` nach dem Neuladen gehen. `getScreenDetails` und `screen.isExtended` gibt es dort nicht, das Fenster muss also einmal von Hand auf die Tafel.
+- Warum Browser: keine Installation, dieselbe Quelle wie das Artifact. Ein eigenes Programm bleibt der Ausweg, wenn das Hinüberziehen oder der Speicher im Browser stört.
+- Entscheidung Leonart: die lokale Datei hauptsächlich zum Unterrichten, dazu kleine Änderungen ad hoc. Das Zurückspielen darf nicht nerven.
+- Einfrieren: `un.eis`, in `live/tafel` steht `eis: true`. Solange es gilt, schickt `sendeTafel()` nichts. `unOeffnen` übernimmt es nach Pause oder Neuladen für denselben Tag und Lauf. Logbuch und Position schreibt die App normal weiter. `live/timer` ist davon unabhängig, der Timer läuft an der Tafel weiter (Wahl von Claude).
+- Uhrzeit: `#un-uhr`, Uhr des Geräts, jede Sekunde geprüft.
+- Geprüft: `test/core.test.mjs`, `test/ui.mjs` mit neuem Teil, `test/tafeltest.mjs`, Kontrast der Lehreransicht mit Testdaten (alles ab 7:1). Nicht geprüft: echte Daten, echte Datenbank, echte Tafel, Einfrieren mit einem zweiten Fenster (geprüft ist, dass nichts gesendet wird).

@@ -73,9 +73,9 @@ if (location.hash === '#tafel') {
   $('fragen').append(...FRAGEN.map(([f, a], i) => { const l = document.createElement('label'), s = document.createElement('select'); l.append(f); s.id = 'f' + i; ['bitte wählen', ...a].forEach((x) => s.append(new Option(x))); s.onchange = zeige; l.append(s); return l; }));
   const erg = { schirme: null, erlaubnis: 'nicht gefragt', platziert: 'nein', vollbild: 'nein', touch: 'nein', zeiten: [] };
   let tafel = null, nr = 0, offen = false;
-  function schirmText() { return screen.isExtended === true ? 'erweitert' : screen.isExtended === false ? 'nur ein Bildschirm oder gespiegelt' : 'kann der Browser nicht sagen'; }
+  function schirmText() { return screen.isExtended === true ? 'erweitert' : screen.isExtended === false ? 'nur ein Bildschirm oder gespiegelt' : 'kann der Browser nicht selbst erkennen'; }
   function zeige() {
-    $('stand').textContent = screen.isExtended === true ? 'Gut: Windows meldet einen erweiterten Bildschirm.' : screen.isExtended === false ? 'Windows meldet nur einen Bildschirm oder eine Spiegelung. So sehen die SuS dasselbe wie du.' : 'Dieser Browser kann das nicht erkennen. Nimm Edge oder Chrome.';
+    $('stand').textContent = screen.isExtended === true ? 'Gut: Windows meldet einen erweiterten Bildschirm.' : screen.isExtended === false ? 'Windows meldet nur einen Bildschirm oder eine Spiegelung. So sehen die SuS dasselbe wie du.' : 'Firefox kann das nicht selbst erkennen, der Test geht trotzdem. Sieh nach, ob sich ein Fenster auf die Tafel ziehen lässt.';
     const z = [...erg.zeiten].sort((a, b) => a - b);
     $('aus').value = ['Tafeltest', 'Bildschirm: ' + schirmText() + (erg.schirme ? ' (' + erg.schirme + ')' : ''), 'Erlaubnis Fensterverwaltung: ' + erg.erlaubnis,
       'Fenster von selbst auf der Tafel: ' + erg.platziert, 'Vollbild: ' + erg.vollbild, 'Antippen an der Tafel gemeldet: ' + erg.touch,

@@ -48,6 +48,26 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
   return { page, fehler };
 }
 
+// Uhrzeit und "Tafel einfrieren" (26.12.2026)
+teile.push(async () => {
+  const { page: q, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'eis', 'unterricht', '2026-12-10');
+  const stand = () => q.evaluate(() => { const w = window.__writes.filter((x) => x[0] === 'live/tafel'); return { n: w.length, L: w.length ? w[w.length - 1][1] : null }; });
+  await q.click('#un-start-test-g1'); await q.waitForTimeout(400);
+  assert.match(await q.textContent('#un-uhr'), /^\d\d:\d\d$/);
+  await q.click('#un-eis'); await q.waitForTimeout(300);
+  const vor = await stand(); assert.equal(vor.L.eis, true); assert.equal(await q.getAttribute('#un-eis', 'aria-pressed'), 'true');
+  await q.click('#un-weiter'); await q.waitForTimeout(300); await q.click('#un-a-a1-erledigt'); await q.waitForTimeout(300);
+  assert.deepEqual(await stand(), vor, 'eingefroren: nichts geht an die Tafel');
+  // Pause und zurück: bleibt eingefroren
+  await q.click('#un-zurueck'); await q.waitForTimeout(300); await q.evaluate(() => { location.hash = 'unterricht'; }); await q.waitForTimeout(300);
+  await q.click('#un-start-test-g1'); await q.waitForTimeout(300);
+  assert.equal(await q.locator('#un-eis-hinweis').count(), 1); assert.deepEqual(await stand(), vor);
+  await q.screenshot({ path: out + '/ui-eis.png' });
+  await q.click('#un-weiter'); await q.waitForTimeout(300); await q.click('#un-eis-zeigen'); await q.waitForTimeout(300);
+  const nach = await stand(); assert.equal(nach.L.eis, undefined); assert.notEqual(nach.L.folieId, vor.L.folieId); assert.equal(nach.L.status.a1, 'erledigt');
+  assert.equal(await q.locator('#un-eis-hinweis').count(), 0);
+  assert.deepEqual(fehler, []); await q.close();
+});
 // 1) Leere Datenbank
 teile.push(async () => {
   const { page, fehler } = await seite({}, 'leer');

@@ -252,6 +252,7 @@ details.eh1 > p { margin:4px 0 0; }
 .un-kopf { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px 20px; border-left:4px solid var(--fach); padding:4px 0 4px 16px; margin-bottom:12px; }
 .un-kopf small { color:var(--muted); } .un-kopf h2 { margin:2px 0; font-size:1.6rem; } .un-ziel { margin:0; }
 .un-kopf-knoepfe { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; }
+.un-uhr { font-size:1.9rem; font-weight:500; line-height:1.4; font-variant-numeric:tabular-nums; color:var(--text); margin-right:6px; }
 .un-tafelleiste { display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center; margin:0 0 12px; }
 .un-ph { font:inherit; display:flex; flex-direction:column; align-items:flex-start; min-height:44px; padding:4px 12px; border:1px solid var(--line); border-left:4px solid var(--sz); border-radius:10px; background:#fff; color:var(--text); cursor:pointer; text-align:left; }
 .un-ph small { color:var(--muted); }
@@ -3055,6 +3056,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       nachgeholt: JSON.parse(JSON.stringify((log && log.nachgeholt) || {})),
       abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
       notiz: (log && log.notiz) || '', ha: { text: ((log && log.hausaufgabe) || {}).text || '', bis: ((log && log.hausaufgabe) || {}).bis || null }, merk: ((log && log.merkzettel) || {}).text || '', tafel: { ansicht: 'aufgaben', frueher: null }, bearbeite: null };
+    if (un.gestartet && live && live.aktiv && live.eis && live.laufId === laufId && live.datum === heute) un.eis = true;
     if (!un.gestartet && !(log && log.ausgefallen) && sid === dran && pid && !window.__UO_OHNE_START && unHeute(f, lauf)) { un.gestartet = un.frisch = true; unLogSchreiben(true); unPositionSchreiben(); sendeTafel(); }
     if (location.hash !== '#unterricht') location.hash = 'unterricht'; else render();
   }
@@ -3189,12 +3191,21 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       abweichungen: u.abw.slice(), t: Date.now(), nr: ++liveZaehler, von: FENSTER };
   }
   function sendeTafel(daten) {
+    if (!daten && un && un.eis) return;   // Tafel eingefroren: sie behält ihr Bild, bis unEis(false) kommt
     const L = daten || liveDaten();
     if (!L) return;
     live = L;
     if (kanal) { try { kanal.postMessage({ typ: 'live', L }); } catch (e) { /* Kanal zu */ } }
     clearTimeout(liveSchreiber);
     liveSchreiber = setTimeout(() => { if (db) db.doc('live/tafel').set(L).catch((e) => status('Tafel nicht erreicht (' + (e && e.code || 'Fehler') + ')')); }, 120);
+  }
+  // Tafel einfrieren (26.12.2026): Die Tafel bleibt stehen, die Lehreransicht läuft weiter. `eis` steht im Stand,
+  // damit es auch nach Pause oder Neuladen gilt. Der Timer ist ein eigenes Dokument und läuft an der Tafel weiter.
+  function unEis(an) {
+    if (!un || !un.gestartet) return;
+    un.eis = false;
+    if (an) { const L = liveDaten(); L.eis = true; sendeTafel(L); un.eis = true; } else sendeTafel();
+    render();
   }
   function tafelAus() {
     const L = Object.assign({}, live || {}, { schemaVersion: 2, aktiv: false, t: Date.now(), von: FENSTER });
@@ -3268,7 +3279,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       n.closest('.timer') && n.closest('.timer').classList.toggle('pausiert', !!(liveTimer && liveTimer.rest));
     });
   }
-  setInterval(() => { if (timerAktiv()) timerZeichnen(); const n = document.getElementById('un-tafelstatus'); if (n && tafelDa) n.textContent = tafelStatusText(); }, 1000);
+  const uhrText = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  setInterval(() => { const uhr = document.getElementById('un-uhr'); if (uhr && uhr.textContent !== uhrText()) uhr.textContent = uhrText(); if (timerAktiv()) timerZeichnen(); const n = document.getElementById('un-tafelstatus'); if (n && tafelDa) n.textContent = tafelStatusText(); }, 1000);
 
   // ---- Folie, wie die Tafel sie zeigt -------------------------------------------------------
   // Aus einem live-Stand und den Daten der Datenbank. Liefert null, wenn etwas fehlt.
@@ -3521,6 +3533,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('div', {}, el('small', {}, (fachDoc.name || u.f) + ' · ' + (g ? UO.kursName(g) : lauf.lerngruppeId) + ' · ' + (reihe.titel || u.reiheId) + (nr ? tx(' · Stunde ', ' · Lesson ') + nr + tx(' von ', ' of ') + liste.length : '')),
         el('h2', {}, s.titel || u.sid), s.tagesziel ? el('p', { class: 'un-ziel' }, el('b', {}, tx('Tagesziel: ', 'Today\'s goal: ')), s.tagesziel) : null),
       el('div', { class: 'un-kopf-knoepfe' },
+        el('time', { id: 'un-uhr', class: 'un-uhr', 'aria-label': tx('Uhrzeit', 'Time') }, uhrText()),
+        u.gestartet ? el('button', { type: 'button', class: 'knopf hell', id: 'un-eis', 'aria-pressed': String(!!u.eis), onclick: () => unEis(!u.eis) }, u.eis ? tx('Tafel ist eingefroren', 'Board is frozen') : tx('Tafel einfrieren', 'Freeze board')) : null,
         u.gestartet ? el('button', { type: 'button', class: 'knopf' + (nach ? ' hell' : ''), id: 'un-abschluss', onclick: abschlussDialog }, tx('Stunde abschließen', 'Finish lesson'))
           : el('button', { type: 'button', class: 'knopf', id: 'un-los', onclick: unStarten }, tx('Stunde starten', 'Start lesson')),
         el('button', { type: 'button', class: 'knopf hell', id: 'un-zurueck', onclick: () => { un = null; location.hash = 'heute'; } }, u.gestartet ? tx('Pause (Stand bleibt)', 'Pause (progress kept)') : tx('Zurück', 'Back')),
@@ -3583,9 +3597,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       })) : null;
     const tafelKnopf = (id, ansichtName, text) => el('button', { type: 'button', class: 'knopf hell', id, 'aria-pressed': String(u.tafel.ansicht === ansichtName), onclick: () => unTafel(u.tafel.ansicht === ansichtName ? 'aufgaben' : ansichtName) }, text);
     const links = el('section', { class: 'un-links', 'aria-label': tx('Tafel', 'Board') },
-      el('h3', {}, tx('Tafel zeigt ', 'Board shows ') + zeigt),
+      el('h3', {}, (u.eis ? tx('Bei dir: ', 'On your screen: ') : tx('Tafel zeigt ', 'Board shows ')) + zeigt),
+      u.eis ? el('div', { class: 'hinweis warn', id: 'un-eis-hinweis' }, tx('Die Tafel ist eingefroren und behält ihr Bild. ', 'The board is frozen and keeps its picture. '), el('button', { type: 'button', class: 'knopf', id: 'un-eis-zeigen', onclick: () => unEis(false) }, tx('Das hier an der Tafel zeigen', 'Show this on the board'))) : null,
       phase && !folge.length && u.tafel.ansicht === 'aufgaben' ? el('p', { class: 'hinweis ok', id: 'un-ohne-folie' }, tx('Diese Phase hat keine Folie. Die Tafel zeigt weiter die letzte Folie. Du kannst auch die Startfolie zeigen oder die Tafel dunkel schalten.', 'This phase has no slide. The board keeps showing the last slide. You can also show the start slide or switch the board to dark.')) : null,
-      u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
+      u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, u.eis ? tx('Bei dir steht nicht die laufende Phase. ', 'You are not looking at the current phase. ') : tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
       jetzt || el('div', { class: 'leer' }, tx('Keine Folie', 'No slide')),
       steuerung, halteLeiste,
       // Paket 27 (Entscheidung Leonart 19.12.2026): unter der Folie nur Zurück, Weiter und Folienknöpfe.
