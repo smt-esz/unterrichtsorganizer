@@ -284,9 +284,18 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pa
 - [ ] PPTX-Export (Paket 21): Aus deinem Wunsch, Dateien in den Ordner zu legen, lese ich, dass er gewünscht ist. Sicher bin ich nicht. Willst du ihn, oder zeigst du nur im Artifact?
 - [ ] Soll die alte Prüfansicht als internes Werkzeug in der App bleiben?
 
+## Kommentare aus den Artifacts
+
+Kommentare von Leonart in der App und den anderen Artifacts. Regel in CLAUDE.md (Start, Schritt 5, und Ende, Schritt 3). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
+
+- [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Laut Antwort einer anderen Sitzung im Kommentar (26.12., 23:43 UTC) ist ein Fix in der App eingebaut (Textfelder rücken beim Antippen nach oben), die App-Version ist seitdem neu. Auf main lag der Fix um 23:50 UTC noch nicht. Am iPad nicht geprüft.
+
 ## Zum Ausprobieren
 
 In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
+
+### Kommentare aus den Artifacts
+- [ ] iPad, Editor einer Reihe ohne Stunden: Siehst du beim Tippen in "Titel der Stunde" das Feld über der Tastatur? Gilt das auch für andere Felder?
 
 ### Lehreransicht: Uhrzeit und Einfrieren
 - [ ] Unterricht, oben: Ist die Uhrzeit groß genug und an der richtigen Stelle?
