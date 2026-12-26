@@ -1028,3 +1028,8 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 - Einfrieren: `un.eis`, in `live/tafel` steht `eis: true`. Solange es gilt, schickt `sendeTafel()` nichts. `unOeffnen` übernimmt es nach Pause oder Neuladen für denselben Tag und Lauf. Logbuch und Position schreibt die App normal weiter. `live/timer` ist davon unabhängig, der Timer läuft an der Tafel weiter (Wahl von Claude).
 - Uhrzeit: `#un-uhr`, Uhr des Geräts, jede Sekunde geprüft.
 - Geprüft: `test/core.test.mjs`, `test/ui.mjs` mit neuem Teil, `test/tafeltest.mjs`, Kontrast der Lehreransicht mit Testdaten (alles ab 7:1). Nicht geprüft: echte Daten, echte Datenbank, echte Tafel, Einfrieren mit einem zweiten Fenster (geprüft ist, dass nichts gesendet wird).
+
+## Paket 19: Entscheidung vor dem Bau (26.12.2026)
+
+- Leonart: Bausteine und fertige Stundenverläufe gelten für Englisch und Religion gemeinsam. Der Text erscheint je nach Fach englisch oder deutsch.
+- Folge: Die Bibliothek braucht eine eigene Sammlung außerhalb von `faecher/<fach>/` und muss in `UO.SAMMLUNGEN`. Name und Form legt Paket 19 fest.
