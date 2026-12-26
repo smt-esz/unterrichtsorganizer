@@ -288,7 +288,7 @@ Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pa
 
 Kommentare von Leonart in der App und den anderen Artifacts. Regel in CLAUDE.md (Start, Schritt 5, und Ende, Schritt 3). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
-- [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Laut Antwort einer anderen Sitzung im Kommentar (26.12., 23:43 UTC) ist ein Fix in der App eingebaut (Textfelder rücken beim Antippen nach oben), die App-Version ist seitdem neu. Auf main lag der Fix um 23:50 UTC noch nicht. Am iPad nicht geprüft.
+- [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Laut Antwort einer anderen Sitzung im Kommentar (26.12., 23:43 UTC) ist ein Fix in der App eingebaut (Textfelder rücken beim Antippen nach oben), die App-Version ist seitdem neu. Auf main lag der Fix um 23:50 UTC noch nicht. Seit 27.12. liegt auf main ein eigener Fix aus Sitzung session_01Si3PjesumHxVySvUPcbCuR (`tastaturHilfe` in `src/app.html`, Test in `test/ui.mjs`, Bericht in `handoff.md`). Die App-Version mit dem anderen Fix ist nicht aus main gebaut: Wer als Nächstes veröffentlicht, nimmt nur einen der beiden Fixe. Am iPad nicht geprüft.
 
 ## Zum Ausprobieren
 
@@ -403,7 +403,6 @@ In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem and
 
 ## Erledigt
 
-- 26.12.2026 · iPad: Die Bildschirmtastatur verdeckte das Feld "Titel der Stunde" (Kommentar von Leonart). Auf Touchgeräten rückt ein Eingabefeld jetzt beim Antippen ins obere Drittel. Nur in Chromium mit Touch-Emulation geprüft, am iPad offen.
 - 26.12.2026 · Lehreransicht: Uhrzeit oben und "Tafel einfrieren". Die Tafel behält ihr Bild, während du weiterklickst, ein Klick zeigt den neuen Stand. Bleibt auch nach einer Pause eingefroren.
 - 22.12.2026 · Paket 23: Nachbereitung nach der Stunde. Nach "Stunde abschließen" zeigt die App geänderte Aufträge, die Notiz und nicht Geschafftes. Übernommenes wird eine neue Variante der Phase, die alte bleibt. Aufgeschobenes steht drei Wochen auf Heute.
 - 22.12.2026 · Paket 33: Suche. Oben "Suchen" oder Strg+K, über Stunden, Aufträge, Folien, Material, Termine und Reihen beider Fächer. Ein Treffer öffnet die Stelle.
