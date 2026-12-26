@@ -10,6 +10,7 @@ Diese Datei gilt für jede Sitzung, die in diesem Repo arbeitet. Sie geht allen 
 | Was ist erledigt, was wartet auf Leonart? | `PLAN.md` | Wird am Ende jeder Sitzung aktualisiert. |
 | Warum ist etwas so entschieden, wie sieht das Datenmodell aus, was wurde gefunden? | `handoff.md` | Nachschlagewerk. Neue Erkenntnisse werden angehängt, nie als Plan. |
 | Übersicht für Leonart und für Chats ohne Repo | Artifact "Unterrichtsorganizer Pakete" | Wird aus `PLAN.md` gebaut. Nie von Hand ändern. |
+| Kommentare von Leonart in den Artifacts | `PLAN.md`, Abschnitt "Kommentare aus den Artifacts" | Jeder Kommentar wird dort festgehalten, bis er erledigt ist. |
 | Der gemeinsame Stand | Zweig `main` | Nur was auf `main` liegt, gilt. Andere Zweige sind Baustellen. |
 
 ## Start einer Sitzung
@@ -18,6 +19,7 @@ Diese Datei gilt für jede Sitzung, die in diesem Repo arbeitet. Sie geht allen 
 2. `PLAN.md` ganz lesen. Dann aus `handoff.md` die Abschnitte, die das Paket betrifft (Datenmodell, Gestaltung, frühere Paketberichte).
 3. Das Paket unter "Als Nächstes" bearbeiten, nichts anderes. Nennt Leonart im Chat ein anderes Paket oder eine andere Aufgabe, gilt Leonarts Wort. Dann zuerst "Als Nächstes" in `PLAN.md` entsprechend ändern.
 4. Ist in "Als Nächstes" etwas unklar oder widerspricht es dem Code, Leonart fragen, bevor gebaut wird.
+5. Kommentare holen: mit `read_comments` die Kommentare aller Artifacts unter "Feste Kennungen" lesen (App, Arbeitsstand, Layoutentwürfe, Tafelfolie). Jeder Kommentar, der in `PLAN.md` unter "Kommentare aus den Artifacts" noch fehlt, kommt dort hinein (Regel unten). Das gilt auch für Kommentare, die während der Sitzung als Benachrichtigung ankommen, und auch dann, wenn eine Sitzung sie sofort behebt.
 
 ## Ende einer Sitzung (Pflicht, in dieser Reihenfolge)
 
@@ -35,6 +37,7 @@ Eine Sitzung ist erst fertig, wenn alle Schritte erledigt sind. Fehlt ein Schrit
    - Das nächste Paket aus der Paketliste nach "Als Nächstes" holen und dort ausformulieren: Ziel, Punkte, Abnahme, Modell. Ist das Paket nicht fertig geworden, bleibt es unter "Als Nächstes", und unter "Punkte" steht, was noch fehlt.
    - Neue Fragen an Leonart unter "Offene Fragen" in die passende Gruppe (`### ...`) eintragen, beantwortete löschen. Was ein Paket blockiert, kommt in die Gruppe "Zuerst". Keine Fragen doppelt, keine Fragen, die sich aus den Daten beantworten lassen.
    - Was Leonart in der echten App ansehen soll, kommt nicht unter "Offene Fragen", sondern unter "Zum Ausprobieren" in eine Gruppe `### Paket <Nr>: <Titel>`, je Punkt eine Zeile mit Ort und Frage.
+   - "Kommentare aus den Artifacts": je Kommentar eine Zeile `- [ ] <Datum> · <Artifact>, <Ort> · "<Text>" · Stand: <was getan ist, was fehlt>`. Erledigt ist ein Kommentar erst, wenn die Änderung auf `main` liegt und Leonart sie bestätigt hat, dann die Zeile löschen und den Befund in `handoff.md` festhalten. Was Leonart am Gerät prüfen soll, steht zusätzlich unter "Zum Ausprobieren".
    - Bringt Leonart eine "Rückmeldung aus dem Arbeitsstand" in den Chat (kopiert aus dem Artifact), zuerst in `PLAN.md` übertragen: beantwortete Fragen löschen, Entscheidungen in `handoff.md`, abgehakte Punkte aus "Zum Ausprobieren" löschen.
 4. **`handoff.md` ergänzen**: ein neuer Abschnitt am Ende, `## Paket <Nr>: <Titel> (<Datum>)`. Darin: Entscheidungen, Befunde, was geprüft ist und was nicht. Kein Plan, keine Liste der nächsten Pakete.
 5. **Arbeitsstand bauen und veröffentlichen**: `node tools/build-arbeitsstand.mjs`, dann `arbeitsstand/index.html` als `index.html` in das Artifact `be28bcd0-59fd-4d3b-946b-1629dfbbe4c8`.
