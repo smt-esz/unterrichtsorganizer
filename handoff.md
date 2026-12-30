@@ -1133,7 +1133,7 @@ Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, `test/ui.mjs`,
 
 ## Änderungen aus der App zurückgeholt (30.12.2026)
 
-Befund: Die veröffentlichte App (Version `1798663164-9202`, 20:39 UTC) passte weder zu `main` noch zu einem Zweig. Darin zusätzlich: Werkzeug "Bild anpassen" (`bildWerkzeug`, `bildNochmal`, `bildSpeichern`), `overscroll-behavior` und `html:has(dialog:modal)` gegen Mitscrollen, `edOeffnen(..., phaseId, folieId)`. Ein anderer Code-Chat lief zu der Zeit nicht, die Änderungen kamen vermutlich aus Claude in der App-Ansicht. Nicht geprüft.
+Befund: Die veröffentlichte App (Version `1798663164-9202`, 20:39 UTC) passte weder zu `main` noch zu einem Zweig. Darin zusätzlich: Werkzeug "Bild anpassen" (`bildWerkzeug`, `bildNochmal`, `bildSpeichern`), `overscroll-behavior` und `html:has(dialog:modal)` gegen Mitscrollen, `edOeffnen(..., phaseId, folieId)`. Beim Veröffentlichen hat der Dienst bestätigt: Diese Version wurde aus der App-Seite heraus gespeichert, also nicht aus einem Code-Chat.
 
 Vorgehen: Unterschied als Patch auf `src/app.html` von `baf459a`, Bau bytegleich mit der veröffentlichten Datei verglichen, als eigener Commit auf den Zweig gesetzt. Leonarts Auftrag: "bring alle änderungen zusammen auf main".
 
