@@ -1131,3 +1131,13 @@ Entscheidungen:
 
 Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, `test/ui.mjs`, `test/tafeltest.mjs`, Kontrast für die zwei neuen Ansichten (`editor-eigen-*-zu`, 0 unter 7:1). Nicht geprüft: echte Daten, Safari, Firefox, iPad, der Rahmen von claude.ai. `test/kontrast.cjs` läuft mit der erfundenen Testreihe nicht ganz durch (Fälle mit festen Kennungen aus den echten Daten), das war vor dieser Änderung genauso angelegt.
 
+## Änderungen aus der App zurückgeholt (30.12.2026)
+
+Befund: Die veröffentlichte App (Version `1798663164-9202`, 20:39 UTC) passte weder zu `main` noch zu einem Zweig. Darin zusätzlich: Werkzeug "Bild anpassen" (`bildWerkzeug`, `bildNochmal`, `bildSpeichern`), `overscroll-behavior` und `html:has(dialog:modal)` gegen Mitscrollen, `edOeffnen(..., phaseId, folieId)`. Ein anderer Code-Chat lief zu der Zeit nicht, die Änderungen kamen vermutlich aus Claude in der App-Ansicht. Nicht geprüft.
+
+Vorgehen: Unterschied als Patch auf `src/app.html` von `baf459a`, Bau bytegleich mit der veröffentlichten Datei verglichen, als eigener Commit auf den Zweig gesetzt. Leonarts Auftrag: "bring alle änderungen zusammen auf main".
+
+Folge für den Test: PNG, JPEG und WebP öffnen jetzt erst den Dialog. `test/ui.mjs` lädt darüber hoch und dreht einmal. Zuschnitt, Regler, "Bild anpassen" an einem schon hochgeladenen Bild (`/_blob/`) und Safari sind ungeprüft.
+
+Für künftige Sitzungen: Was direkt in der App geändert wird, steht nicht im Repo. Vor jedem Veröffentlichen die App gegen den Bau aus `main` vergleichen (CLAUDE.md, Start, Schritt 3).
+

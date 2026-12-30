@@ -881,12 +881,24 @@ teile.push(async () => {
   assert.equal(await page.locator('#ed-karten .ed-folie .tf-art-leer').count(), 1);
   await neu('bild');
   assert.match(await page.textContent('#ed-karten .ed-folie .tf'), /Noch kein Bild/);
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
-  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(300);
-  assert.match(await page.textContent('#ed-p1-fo-f4-status'), /geht in dieser Ansicht nicht/, 'ohne assets ein Hinweis');
-  await page.evaluate(() => { window.__hoch = []; window.__assets = { upload: async (f) => { window.__hoch.push(f.name); return { id: 'asset_t1', url: '', sizeBytes: f.size, contentType: f.type }; } }; });
-  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum2.png', mimeType: 'image/png', buffer: png }); await page.waitForTimeout(400);
-  assert.deepEqual(await page.evaluate(() => window.__hoch), ['baum2.png']);
+  // Seit dem Bildwerkzeug öffnen PNG, JPEG und WebP erst den Dialog "Bild anpassen". Quelle: 40 x 20 Pixel.
+  const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 40; c.height = 20; c.getContext('2d').fillRect(0, 0, 40, 20); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum.png', mimeType: 'image/png', buffer: png }); await page.waitForSelector('dialog.bw[open]');
+  await page.click('#bw-ok'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#bw-status'), /geht in dieser Ansicht nicht/, 'ohne assets ein Hinweis');
+  await page.click('#bw-abbr'); await page.waitForTimeout(150);
+  assert.equal(await page.locator('dialog.bw').count(), 0);
+  await page.evaluate(() => { window.__hoch = []; window.__assets = { upload: async (f) => { const b = await createImageBitmap(f); window.__hoch.push([f.name, f.type, b.width, b.height]); return { id: 'asset_t1', url: '', sizeBytes: f.size, contentType: f.type }; } }; });
+  // Unverändert: die Originaldatei geht hoch
+  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum2.png', mimeType: 'image/png', buffer: png }); await page.waitForSelector('dialog.bw[open]');
+  await page.screenshot({ path: out + '/bild-anpassen.png' });
+  await page.click('#bw-ok'); await page.waitForTimeout(400);
+  assert.deepEqual(await page.evaluate(() => window.__hoch), [['baum2.png', 'image/png', 40, 20]]);
+  assert.equal(await page.locator('dialog.bw').count(), 0, 'nach dem Hochladen zu');
+  // Gedreht: hochkant
+  await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum2.png', mimeType: 'image/png', buffer: png }); await page.waitForSelector('dialog.bw[open]');
+  await page.click('#bw-rechts'); await page.click('#bw-ok'); await page.waitForTimeout(500);
+  assert.deepEqual((await page.evaluate(() => window.__hoch)).at(-1).slice(2), [20, 40]);
   assert.equal(await page.getAttribute('#ed-karten .ed-folie .tf-bildflaeche img', 'src'), '/_blob/asset_t1');
   assert.equal(await page.getAttribute('#ed-karten .ed-folie .tf-bildflaeche img', 'alt'), 'baum2');
   await page.check('#ed-p1-fo-f4-voll'); await page.waitForTimeout(250);

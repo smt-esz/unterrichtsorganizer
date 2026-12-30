@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bei den Folien kannst du jetzt Tabellen und Merkkästen einstellen. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bei den Folien kannst du jetzt Tabellen und Merkkästen einstellen und Bilder vor dem Hochladen zuschneiden. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -816,7 +816,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 4
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 6, 28, 4b
+- Gebaut in: 6, 28, 4b, Änderung in der App vom 30.12.2026
+- Neu prüfen seit: 2026-12-30
 - Brauche:
   - Laptop mit Firefox, angemeldet bei Claude
 - Öffnen: App, "Heute", deine nächste Stunde anklicken, dann "Bearbeiten"
@@ -827,6 +828,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Lade die Seite neu und öffne dieselbe Stunde wieder.
   - Lösch den neuen Auftrag und nimm mit "Rückgängig" den letzten Schritt zurück. Danach stell den Text so ein, wie du ihn haben willst.
 - Sehen:
+  - "Bearbeiten" öffnet die Folie, die du im Fenster davor gesehen hast.
   - Der Text steht genau dort, wo du geklickt hast.
   - Nach dem Neuladen ist deine Änderung noch da.
   - "Rückgängig" holt genau den letzten Schritt zurück.
@@ -853,7 +855,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### bild-hochladen · Folien dazunehmen: Tabelle, Merkkasten, eigenes Bild
 - Ort: schreibtisch
-- Dauer: 4
+- Dauer: 5
 - Nächste Stunde: nein
 - Geht: jetzt
 - Gebaut in: 5c, 26, Kommentar vom 30.12.2026
@@ -864,13 +866,15 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Tun:
   - Nimm "Tabelle" und stell rechts mit Plus und Minus drei Spalten und vier Zeilen ein.
   - Nimm "Merkkasten", schreib einen Satz hinein und tipp rechts auf "Groß" und "Klein".
-  - Nimm "Bild" und lade das Bild hoch.
+  - Nimm "Bild" und lade das Bild hoch. Im Fenster "Bild anpassen" einmal drehen, ein Stück wegschneiden und "Übernehmen".
+  - Öffne "Mehr zur Folie", tipp auf "Bild anpassen" und brich wieder ab.
   - Schalte "Vollbild" ein und wieder aus.
   - Lade die Seite neu.
 - Sehen:
   - Neben der neuen Folie steht kein Auftrag, nur die Einstellungen der Folie und ein Verweis zur Aufgabenfolie.
   - Die Tabelle hat drei Spalten und vier Zeilen, der Merkkasten ändert seine Größe.
-  - Das Bild erscheint auf der Folie, scharf und nicht abgeschnitten.
+  - Das Bild erscheint auf der Folie so, wie du es zugeschnitten hast, scharf und nicht zusätzlich beschnitten.
+  - Beim zweiten "Bild anpassen" ist das hochgeladene Bild im Fenster zu sehen.
   - Nach dem Neuladen ist alles noch da.
 - Sonst: Schreib auf, welche Folie es war und was oben zum Speichern stand. Beim Bild Dateityp und Größe. Mit "Ausblenden" bleibt eine Folie gespeichert, ohne an der Tafel zu erscheinen.
 
@@ -956,7 +960,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 5
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 6, 28, 16
+- Gebaut in: 6, 28, 16, Änderung in der App vom 30.12.2026
+- Neu prüfen seit: 2026-12-30
 - Brauche:
   - iPad
 - Öffnen: App, "Planen", eine Reihe mit mehreren Stunden
@@ -965,6 +970,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Nimm es mit "Rückgängig" zurück.
   - Geh durch Heute, Unterrichten und Kalender, einmal hoch und einmal quer.
 - Sehen:
+  - Ist ein Pop-up offen, scrollt die Seite dahinter nicht mit.
   - Der Auftrag landet dort, wo du ihn loslässt, und die Seite rollt dabei nicht weg.
   - Nichts ist abgeschnitten, und du triffst alle Knöpfe.
 - Sonst: Schreib auf, welche Ansicht und welche Richtung. Ein Bildschirmfoto hilft, wenn keine Namen darauf sind.
@@ -1252,7 +1258,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 133 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
-- Alle 19 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Alle 20 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
 - Folien: Spalten und Zeilen der Tabelle, Größe des Merkkastens, neben einer neuen Folie steht kein Auftrag, jede neue Folie lässt sich speichern
 - Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
@@ -1266,7 +1273,7 @@ Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md` (Start, Schritte 5 und 6, und "Die Übersichtsseite"). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
 - [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Die Korrektur ist in der App. Am 27.12. hast du sie laut Bericht als behoben gemeldet. Seit dem 30.12. liegt sie auch auf main. Ob sie auf dem iPad in jedem Feld hilft, klärt der Prüfschritt `ipad-tastatur`.
-- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind auf dem Zweig `claude/gracious-einstein-fmnjat` gebaut und warten auf dein Ja für main und App. Dann Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
+- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind seit dem 30.12. auf main und in der App. Es fehlt deine Bestätigung, Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
 
 ## Abgelegte Kennungen
 
@@ -1276,6 +1283,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 30.12.2026 · Direkt in der App entstanden und ins Repo zurückgeholt: "Bild anpassen" (drehen, spiegeln, gerade rücken, zuschneiden, Helligkeit, Kontrast), hinter Pop-ups scrollt die Seite nicht mit, "Bearbeiten" öffnet die gerade gezeigte Folie.
 - 30.12.2026 · Folien einstellen (Kommentar in der App): Tabellen bekommen Spalten und Zeilen mit Plus und Minus, der Merkkasten hat drei Größen. Neben einer neuen Folie steht kein Auftrag mehr. Eine neue Tabelle wird jetzt auch gespeichert, solange ihre Kopfzeile leer ist.
 - 30.12.2026 · Paket 35: Aufgeräumt. Der Termin-Dialog vergibt keine Kennung mehr doppelt, ein Test wacht darüber, auf GitHub liegt nur noch main.
 - 30.12.2026 · Projektübersicht umgebaut: Seite mit den Bereichen Pakete und Prüfen, fertige Aufträge zum Kopieren, Prüfliste mit Anleitungen und gemeinsamem Speicher. `PLAN.md` hat dafür einen neuen Aufbau. Im Repo liegt jetzt wieder derselbe Stand wie in der veröffentlichten App.
