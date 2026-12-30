@@ -16,6 +16,9 @@ faelle.push(['unterricht-zu','unterricht',(process.env.KUNT||'#un-start-test-g1|
 faelle.push(['editor-kacheln','editor','#ed-'+(process.env.KPHASE||'p1')+'-fo-plus'],['editor-phholen','editor','#ed-phase-holen'],['editor-ao','editor','#ed-ao'],['editor-ao-gross','editor','#ed-ao|#ed-ao-gross']);
 // Paket 28: so, wie Leonart die App sieht (eine Phase offen, speichert von selbst): Mehr aufgeklappt, Hinweis "Noch nicht gespeichert", Lehreransicht gestartet
 faelle.push(['editor-mehr-zu','editor','.ed-phase-mehr > summary|#ed-stunde-mehr > summary|#ed-reihe-mehr > summary'],['editor-leer-zu','editor','.ed-folie [data-f$=".text"]|=~Enter|=~Warten'],['unterricht-wechsel-zu','unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|#un-wechsel > summary']);
+// Kommentar 30.12.2026: Eigenschaften der Folie rechts neben ihr (Tabelle, Merkkasten), Phase KPHASE
+const eig='#ed-fol-'+(process.env.KPHASE||'p2')+'|#ed-'+(process.env.KPHASE||'p2')+'-fo-plus|#ed-'+(process.env.KPHASE||'p2')+'-fo-neu-';
+faelle.push(['editor-eigen-tabelle-zu','editor',eig+'tabelle'],['editor-eigen-merk-zu','editor',eig+'merk|#ed-'+(process.env.KPHASE||'p2')+'-eig-g-gross']);
 // Paket 15: Termine, Termin bearbeiten, Stundendialog mit Planung (KTERMINE: Lerngruppe als fach-id, KTERMIN: Termin-ID)
 // Paket 29: Stunden anlegen, kopieren, archivieren. KLEER: Kennung einer Reihe ohne Stunden, zum Beispiel englisch-the-kite-runner
 faelle.push(['editor-stunde-neu','editor','#ed-stunde-neu|#ed-neu-ok'],['editor-stunden-neu','editor','#ed-stunden-neu'],['editor-archiviert','editor','#ed-stunde-archiv|=~Warten|#ed-starchiv > summary']);

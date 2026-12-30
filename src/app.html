@@ -161,11 +161,14 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-merk ul { margin:0; padding:0; list-style:none; display:grid; gap:.4cqw; font-size:2.2cqw; line-height:1.3; }
 .tf-merk.mittel p, .tf-merk.mittel ul { font-size:2.1cqw; } .tf-merk.klein p, .tf-merk.klein ul { font-size:1.6cqw; } .tf-merk.mittel, .tf-merk.klein { width:min(100%,84cqw); text-align:left; }
 .tf-merk ul li::before { content:""; display:inline-block; width:.7cqw; height:.7cqw; border-radius:50%; background:var(--tf-fd); margin-right:1cqw; vertical-align:.35cqw; }
+.tf-merk.g-klein { width:min(100%,52cqw); padding:1.4cqw 2cqw; } .tf-merk.g-klein p { font-size:2.1cqw; } .tf-merk.g-klein ul { font-size:1.7cqw; }
+.tf-merk.g-gross { width:100%; min-height:100%; align-content:center; padding:3cqw 4cqw; } .tf-merk.g-gross p { font-size:4cqw; } .tf-merk.g-gross ul { font-size:3cqw; }
 .tf-tab-wrap { height:100%; padding-bottom:1.4cqw; }
 .tf-tab { width:100%; height:100%; border-collapse:collapse; table-layout:fixed; font-size:2cqw; line-height:1.25; }
 .tf-tab th, .tf-tab td { border:.15cqw solid var(--tf-m); padding:.6cqw 1cqw; text-align:center; vertical-align:middle; color:var(--tf-ink); }
 .tf-tab th { background:var(--tf-h); font-weight:600; border-bottom:.35cqw solid var(--tf-fd); }
 .tf-tab td { background:#fff; }
+.tf-tab.dicht { font-size:1.6cqw; line-height:1.15; } .tf-tab.dicht th, .tf-tab.dicht td { padding:.2cqw .8cqw; }
 .tf-mm { position:relative; height:100%; }
 .tf-mm svg.tf-mm-linien { position:absolute; inset:0; width:100%; height:100%; }
 .tf-mm-mitte, .tf-mm-ast { position:absolute; transform:translate(-50%,-50%); text-align:center; border-radius:1.2cqw; background:#fff; }
@@ -897,6 +900,12 @@ main:has(.ed), main:has(.un) { max-width:1320px; }
 .ed .ed-varwahl p { margin:0 0 10px; }
 .ed .ed-varwahl { position:sticky; top:6px; z-index:6; max-height:60vh; overflow:auto; box-shadow:0 8px 24px rgb(20 18 22/.18); }
 .ed-nur-dich { margin:0; font-size:.88rem; color:var(--muted); }
+.ed-eigen { display:grid; gap:8px; border-top:1px solid var(--line); padding-top:10px; }
+.ed-eigen p { margin:0; }
+.ed-stufe { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.ed-stufe > span { min-width:4.5em; }
+.ed-stufe .knopf { min-width:44px; min-height:44px; justify-content:center; }
+.ed-stufe output { min-width:2ch; text-align:center; font-weight:600; font-size:1.1rem; }
 .ed-phase-eck { grid-template-columns:5em minmax(0,1fr) minmax(0,1fr); }
 .ed-buehne-rechts .ed-auftraege { padding:0; } .ed-buehne-rechts .ed-auftraege:empty { margin:0; padding:10px; }
 .ed-buehne-rechts .ed-auftrag { border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; padding:8px 0 2px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
@@ -1388,13 +1397,13 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return tfFeste(d, f, fach, tfNurDatum(d), null, el('div', { class: 'tf-tgross' }, el('h2', {}, el('span', tfF('f.titel', 'Titel'), f.titel)), f.untertitel || d.edit ? el('p', {}, el('span', tfF('f.untertitel', 'Untertitel'), f.untertitel)) : null));
   }
   function tfMerk(d, f, fach) {
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-merk-wrap' }, el('div', { class: 'tf-merk' + (f.dichte ? ' ' + f.dichte : '') },
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-merk-wrap' }, el('div', { class: 'tf-merk' + (f.dichte ? ' ' + f.dichte : '') + (f.groesse ? ' g-' + f.groesse : '') },
       el('span', { class: 'tf-merk-lab' }, symbol(f.symbol || 'lightbulb'), f.texte.merk),
       f.text || d.edit ? el('p', {}, el('span', tfF('f.text', 'Merksatz'), f.text)) : null,
       f.punkte.length || d.edit ? el('ul', {}, tfPunkte(d, f.punkte, 'f.punkte')) : null)));
   }
   function tfTabelle(d, f, fach) {
-    const tab = el('table', { class: 'tf-tab' },
+    const tab = el('table', { class: 'tf-tab' + (f.zeilen.length > 6 ? ' dicht' : '') },
       f.kopf.length ? el('thead', {}, el('tr', {}, f.kopf.map((c) => el('th', { scope: 'col' }, el('span', tfF('f.kopf', 'Kopf', { 'data-l': true, 'data-pos': true }), c))))) : null,
       el('tbody', {}, f.zeilen.map((z, i) => el('tr', {}, z.map((c) => el('td', {}, el('span', tfF('f.zeilen.' + i, ' ', { 'data-l': true, 'data-pos': true }), c)))))));
     return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-tab-wrap' }, tab));
@@ -1630,7 +1639,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       quellen.length ? quellen.map((g, gi) => el('div', {}, el('h4', {}, g.titel),
         el('ul', {}, g.auftraege.map((a, ai) => el('li', {}, el('span', {}, a.text),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-holen-' + gi + '-' + ai, onclick: () => {
-            const z = Number(ziel.value); ed.holen = null; edAendern((st) => UO.auftragHolen(st, p.id, a, z, edVarAuftragIds()), true); } }, 'Übernehmen'))))))
+            const z = Number(ziel.value); ed.holen = null; edAendern((st) => { const neu = UO.auftragHolen(st, p.id, a, z, edVarAuftragIds()); ed.folPhase = p.id; ed.folFolie = aufgabenFolieId(neu.phasen.find((x) => x.id === p.id)); return neu; }, true); } }, 'Übernehmen'))))))
         : el('p', { class: 'klein' }, 'Keine anderen Aufträge in Varianten dieser Phase oder in anderen Stunden der Reihe.'));
   }
   // Paket 26, Teil B: ganze Phase aus einer anderen Stunde des Fachs holen, als Kopie mit neuen IDs.
@@ -2143,6 +2152,24 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const FOLIEN_KURZ = { aufgaben: 'Die Aufträge der Phase', titel: 'Titel und Untertitel', merk: 'Merksatz mit Punkten', tabelle: 'Zum Ausfüllen oder Vergleichen',
     mindmap: 'Mitte und bis zu 8 Äste', exit: '3-2-1 oder eigene Zeilen', ao: 'Überblick über die Reihe', stufen: 'Basis, Standard, Experte', box: 'Ein bis drei Kästen',
     leer: 'Freie Fläche', bild: 'Bild hochladen', tps: 'Think, Pair, Share mit Sprachhilfen' };
+  // Eigenschaften der gewählten Folie, rechts neben ihr (Kommentar Leonart, 30.12.2026). Texte stehen auf der Folie selbst.
+  function edFolienEigen(p, i, fo) {
+    const id = 'ed-' + p.id + '-eig', inh = fo.inhalt || {};
+    const aendern = (fn) => edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fo.id); if (!f) return; f.inhalt = f.inhalt && typeof f.inhalt === 'object' ? f.inhalt : {}; fn(f.inhalt); ed.folPhase = p.id; ed.folFolie = fo.id; }, true);
+    const zaehler = (name, art, n, min, max, ds, dz) => el('div', { class: 'ed-stufe', role: 'group', 'aria-label': name },
+      el('span', {}, name),
+      el('button', { type: 'button', class: 'knopf hell', id: id + '-' + art + '-weg', 'aria-label': name + ': eine weniger', disabled: n <= min ? true : null, onclick: () => aendern((x) => UO.tabelleGroesse(x, -ds, -dz)) }, '−'),
+      el('output', { id: id + '-' + art }, String(n)),
+      el('button', { type: 'button', class: 'knopf hell', id: id + '-' + art + '-dazu', 'aria-label': name + ': eine mehr', disabled: n >= max ? true : null, onclick: () => aendern((x) => UO.tabelleGroesse(x, ds, dz)) }, '+'));
+    let teile = [];
+    if (fo.typ === 'tabelle') teile = [zaehler('Spalten', 'spalten', UO.tabelleSpalten(inh), 1, UO.TABELLE_MAX.spalten, 1, 0),
+      zaehler('Zeilen', 'zeilen', (inh.zeilen || []).length, 1, UO.TABELLE_MAX.zeilen, 0, 1),
+      el('p', { class: 'klein' }, 'Die Kopfzeile zählt nicht mit. "−" nimmt die letzte Spalte oder Zeile samt Inhalt weg, "Rückgängig" holt sie zurück.')];
+    if (fo.typ === 'merk') teile = [el('div', { class: 'ed-stufe', role: 'group', 'aria-label': 'Größe des Kastens' }, el('span', {}, 'Größe'),
+      [['klein', 'Klein'], ['', 'Mittel'], ['gross', 'Groß']].map(([v, t]) => el('button', { type: 'button', class: 'knopf hell', id: id + '-g-' + (v || 'mittel'), 'aria-pressed': String((inh.groesse || '') === v), onclick: () => aendern((x) => { if (v) x.groesse = v; else delete x.groesse; }) }, t)))];
+    return el('div', { class: 'ed-eigen', id }, el('strong', {}, 'Diese Folie: ' + UO.folienTypText(fo.typ)), teile,
+      el('p', { class: 'klein' }, 'Den Inhalt änderst du direkt auf der Folie oder unter "Mehr zur Folie".'));
+  }
   // Kacheln für "+ Folie" (Paket 26, Teil B), stehen seit Paket 28 direkt unter dem Folienstreifen.
   function edFolienKacheln(p, i) {
     const folge = UO.folienFolge(p, { alle: true }), pre = 'ed-' + p.id + '-fo-';
@@ -2410,6 +2437,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         const aktFid = aktiv ? ed.folFolie || (startDa ? UO.START_ID : (folgeP[0] || {}).id) : null, aktFol = folgeP.find((f) => f.id === aktFid);
         // Steht die Aufgabenfolie da, wird der Auftrag auf ihr geschrieben. Sonst braucht er hier ein Feld.
         const aufFolie = aktiv && !!aktFol && aktFol.typ === 'aufgaben', textDa = alleAuf || !aufFolie;
+        // Ist eine andere Folie gewählt, bleibt rechts alles weg, was zur Aufgabenfolie gehört. Gibt es keine, bleiben die
+        // Aufträge stehen, sonst wären sie nirgends zu erreichen.
+        const andere = !alleAuf && aktiv && !!aktFol && !aufFolie, aufgF = folgeP.find((f) => f.typ === 'aufgaben');
+        const ohneAuf = andere && !!aufgF, nAuf = (p.auftraege || []).length;
         (p.auftraege || []).forEach((a, j) => {
           const setzeA = (k) => (v) => edAendern((x) => { x.phasen[i].auftraege[j][k] = v; });
           const tasten = (d) => {
@@ -2475,10 +2506,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             feld('Minuten', 'ed-' + p.id + '-min', p.minuten, setzeP('minuten'), { typ: 'number' }),
             feld('Art', 'ed-' + p.id + '-typ', p.phasentyp, setzeP('phasentyp'), { auswahl: [['', 'ohne Angabe']].concat(UO.PHASENTYPEN.map((x) => [x.id, x.text])) }),
             feld('Sozialform', 'ed-' + p.id + '-soz', p.sozialform, setzeP('sozialform'), { liste: 'ed-sozialformen' })),
-          aListe,
-          (() => { const am = UO.auftragsMinuten(p), pm = Number(p.minuten) || 0;
-            return am ? el('p', { class: 'klein', id: 'ed-' + p.id + '-amin' }, 'Aufträge mit Zeit ergeben ' + am + ' min, die Phase hat ' + pm + ' min', am > pm ? el('strong', { class: 'ed-warn' }, ' (zu viel)') : null) : null; })(),
-          el('button', { type: 'button', class: 'knopf hell', id: 'ed-' + p.id + '-plus', onclick: () => edAuftragNeu(i, null) }, '+ Auftrag'))),
+          andere ? edFolienEigen(p, i, aktFol) : null,
+          ohneAuf ? (nAuf ? el('button', { type: 'button', class: 'link', id: 'ed-' + p.id + '-zu-auf', onclick: () => { ed.folPhase = p.id; ed.folFolie = aufgF.id; render(); } }, nAuf === 1 ? '1 Auftrag auf der Aufgabenfolie ansehen' : nAuf + ' Aufträge auf der Aufgabenfolie ansehen') : null) : [
+            aListe,
+            (() => { const am = UO.auftragsMinuten(p), pm = Number(p.minuten) || 0;
+              return am ? el('p', { class: 'klein', id: 'ed-' + p.id + '-amin' }, 'Aufträge mit Zeit ergeben ' + am + ' min, die Phase hat ' + pm + ' min', am > pm ? el('strong', { class: 'ed-warn' }, ' (zu viel)') : null) : null; })(),
+            el('button', { type: 'button', class: 'knopf hell', id: 'ed-' + p.id + '-plus', onclick: () => edAuftragNeu(i, null) }, '+ Auftrag')])),
           el('details', { class: 'ed-klapp ed-phase-mehr', id: 'ed-' + p.id + '-mehr', open: pMehr || null, ontoggle: (e) => { ed.pMehr = ed.pMehr || {}; ed.pMehr[p.id] = e.target.open; } },
           el('summary', {}, 'Mehr zur Phase', el('span', { class: 'klein' }, 'Titel, Material, Differenzierung, Varianten' + (extraGefuellt ? ' · ' + extraGefuellt + ' ausgefüllt' : ''))),
           el('div', { class: 'ed-klapp-in' },
@@ -2490,7 +2523,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
               onclick: () => edAendern((x) => { const ph = x.phasen[i]; ph.auftraege = ph.auftraege || [];
                 const std = UO.TPS_STANDARD[(S.faecher[ed.fach] || {}).sprache === 'en' ? 'en' : 'de'];
                 std.forEach((z) => { const a = UO.neuerAuftrag(x, edVarAuftragIds()); a.text = z.name.toUpperCase() + ': ' + z.text; a.sozialform = z.sozialform; ph.auftraege.push(a); });
-                if (!ph.schrittweise) ph.schrittweise = 'aufdecken'; }, true) }, '+ Think-Pair-Share'),
+                if (!ph.schrittweise) ph.schrittweise = 'aufdecken'; ed.folPhase = ph.id; ed.folFolie = aufgabenFolieId(ph); }, true) }, '+ Think-Pair-Share'),
             el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-holen', 'aria-expanded': ed.holen === p.id ? 'true' : 'false', onclick: () => { ed.holen = ed.holen === p.id ? null : p.id; render(); } }, 'Auftrag holen'),
             inDb.has(p.id)
               ? el('button', { type: 'button', class: 'ed-weg', id: 'ed-' + p.id + '-archiv', 'aria-label': 'Phase ' + (i + 1) + ' ins Archiv', onclick: () => edAendern((x) => UO.phaseArchivieren(x, p.id), true) }, 'Phase ins Archiv')

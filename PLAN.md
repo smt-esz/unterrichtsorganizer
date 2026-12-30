@@ -6,21 +6,21 @@ Aufbau, den das Bauskript erwartet:
 
 - Jedes Paket, jede Frage und jeder Prüfschritt ist ein `###` mit fester Kennung vor dem `·`. Die Kennung bleibt, auch wenn sich der Wortlaut ändert. An ihr hängen Leonarts Häkchen, Notizen und Antworten. Fällt etwas weg, kommt die Kennung unter "Abgelegte Kennungen" und wird nie neu vergeben.
 - Darunter stehen Felder als `- Name: Wert`, Listen eingerückt mit zwei Leerzeichen.
-- Paketnummern bleiben. Die nächste freie Nummer ist 45.
+- Paketnummern bleiben. Die nächste freie Nummer ist 46.
 - Der Plan bis zum 30.12.2026 mit allen Bauberichten liegt in `berichte/2026-12-30-plan-vor-dem-umbau.md`.
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, nur 20 alte Zweige auf GitHub musst du noch selbst löschen. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bei den Folien kannst du jetzt Tabellen und Merkkästen einstellen. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-2. Paket 35 · Fehlt nur noch, dass du die alten Zweige auf GitHub löschst.
-3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+4. Paket 45 · Dein Kommentar vom 30.12.2026: Jede Folienart soll sich einstellen lassen. Erst deine Antwort, welche Einstellungen fehlen.
 5. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
 6. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
 7. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
@@ -34,25 +34,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 15. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
-
-### 35 · Aufräumen: alte Zweige und kleine Tastaturreste
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: high
-- Wartet auf: Entscheidung: du löschst die alten Zweige auf GitHub selbst
-- Kurz: Die Tastaturreste sind erledigt. Auf GitHub liegen noch 20 alte Zweige. Eine Chat-Sitzung darf sie nicht löschen, das machst du selbst.
-- Lesen:
-  - `handoff.md`: "Paket 35: Aufräumen: alte Zweige und kleine Tastaturreste (30.12.2026)"
-- Ziel: Im Repo liegen keine überholten Zweige mehr.
-- Aufgaben:
-  - Leonart löscht die 20 Zweige aus `handoff.md` auf GitHub von Hand (Ja liegt seit dem 30.12.2026 vor, aus einer Sitzung kam HTTP 403). Danach mit `git ls-remote --heads origin` nachsehen und das Paket als erledigt eintragen.
-- Grenzen:
-  - Nicht über einen anderen Weg an der Sperre vorbei löschen.
-- Tests:
-  - `git ls-remote --heads origin` zeigt danach keinen Zweig aus der Liste mehr.
-- Danach prüfen: ipad-tastatur
 
 ### 34 · Unterrichten ohne Internet
 - Art: Plan
@@ -581,15 +562,38 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Eine Stunde mit allen Lehrerfeldern: Keines davon steht im PDF.
 - Danach prüfen: keine
 
+### 45 · Folien: Einstellungen für jede Folienart
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: Entscheidung: welche Einstellungen je Folienart
+- Kurz: Tabelle und Merkkasten lassen sich schon einstellen. Die anderen Folienarten sollen rechts neben der Folie ihre eigenen Knöpfe bekommen.
+- Lesen:
+  - `handoff.md`: "Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)"
+- Ziel: Was man an einer Folie an Form ändern will, steht rechts neben ihr, ohne "Mehr zur Folie" aufzuklappen.
+- Aufgaben:
+  - Die Antwort auf die Frage `folien-eigenschaften` in `edFolienEigen` (`src/app.html`) umsetzen, eine Folienart nach der anderen.
+  - Vorhandene Stunden ohne die neuen Angaben sehen aus wie vorher.
+  - Neue Felder in `prompts/00-projektanweisung.md` nachtragen.
+- Grenzen:
+  - Kein freies Verschieben oder Größerziehen von Elementen auf der Folie.
+  - Nur Einstellungen, die Leonart genannt oder bestätigt hat.
+- Tests:
+  - Je neuer Einstellung: ändern, speichern, neu laden, Folie sieht entsprechend aus.
+  - `test/kontrast.cjs`
+- Danach prüfen: bild-hochladen
+
 ## Fragen
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
 
-### zweige · Löschst du die 20 alten Zweige auf GitHub selbst?
-- Paket: 35
+### folien-eigenschaften · Was willst du bei den übrigen Folienarten einstellen können?
+- Paket: 45
 - Hält auf: ja
-- Vorschlag: Ja. Auf github.com/smt-esz/unterrichtsorganizer/branches bei jedem Zweig außer main auf den Papierkorb tippen.
-- Dazu: Du hast dem Löschen am 30.12.2026 zugestimmt, GitHub hat es aber aus der Sitzung heraus abgelehnt. 16 Zweige stecken vollständig in main, 4 sind verworfene Fassungen vom Tastaturfehler. Auch `claude/gracious-einstein-fmnjat` kann weg, sein Inhalt liegt auf main.
+- Vorschlag: Dieselben drei Größen wie beim Merkkasten auch für Kästen, Mindmap und Aufgaben. Bei Stufen und Exit Ticket die Zahl der Karten und Zeilen mit Plus und Minus.
+- Dazu: Du hast am 30.12.2026 geschrieben, dass alle Folientypen anpassbare Eigenschaften brauchen. Gebaut sind bisher Spalten und Zeilen der Tabelle und die Größe des Merkkastens. Schreib je Folienart, was dir fehlt, ein Stichwort reicht.
 
 ### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
 - Paket: 14
@@ -847,23 +851,28 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Die Sicherung heißt "Unterrichtsorganizer Sicherung" mit dem heutigen Datum und ist nicht leer.
 - Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung. Hochgeladene Bilder fehlen in der Sicherung noch, das ist bekannt (Paket 38).
 
-### bild-hochladen · Eigenes Bild auf eine Folie legen
+### bild-hochladen · Folien dazunehmen: Tabelle, Merkkasten, eigenes Bild
 - Ort: schreibtisch
-- Dauer: 2
+- Dauer: 4
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 5c, 26
+- Gebaut in: 5c, 26, Kommentar vom 30.12.2026
+- Neu prüfen seit: 2026-12-30
 - Brauche:
   - ein Bild ohne Personen, zum Beispiel ein Foto von einem Buchcover
-- Öffnen: App, "Planen", Reihe und Stunde wählen, in einer Phase "+ Folie", Kachel "Bild"
+- Öffnen: App, "Planen", Reihe und Stunde wählen, in einer Phase "+ Folie"
 - Tun:
-  - Lade das Bild hoch.
+  - Nimm "Tabelle" und stell rechts mit Plus und Minus drei Spalten und vier Zeilen ein.
+  - Nimm "Merkkasten", schreib einen Satz hinein und tipp rechts auf "Groß" und "Klein".
+  - Nimm "Bild" und lade das Bild hoch.
   - Schalte "Vollbild" ein und wieder aus.
   - Lade die Seite neu.
 - Sehen:
+  - Neben der neuen Folie steht kein Auftrag, nur die Einstellungen der Folie und ein Verweis zur Aufgabenfolie.
+  - Die Tabelle hat drei Spalten und vier Zeilen, der Merkkasten ändert seine Größe.
   - Das Bild erscheint auf der Folie, scharf und nicht abgeschnitten.
-  - Nach dem Neuladen ist es noch da.
-- Sonst: Notier Dateityp und Größe und den Text der Meldung. Mit "Ausblenden" bleibt die Folie gespeichert, ohne an der Tafel zu erscheinen.
+  - Nach dem Neuladen ist alles noch da.
+- Sonst: Schreib auf, welche Folie es war und was oben zum Speichern stand. Beim Bild Dateityp und Größe. Mit "Ausblenden" bleibt eine Folie gespeichert, ohne an der Tafel zu erscheinen.
 
 ### fristen · Fristen und alte Einträge aufräumen
 - Ort: schreibtisch
@@ -1240,11 +1249,12 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 131 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 133 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Alle 19 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
+- Folien: Spalten und Zeilen der Tabelle, Größe des Merkkastens, neben einer neuen Folie steht kein Auftrag, jede neue Folie lässt sich speichern
 - Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
 - Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
@@ -1256,13 +1266,18 @@ Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md` (Start, Schritte 5 und 6, und "Die Übersichtsseite"). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
 - [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Die Korrektur ist in der App. Am 27.12. hast du sie laut Bericht als behoben gemeldet. Seit dem 30.12. liegt sie auch auf main. Ob sie auf dem iPad in jedem Feld hilft, klärt der Prüfschritt `ipad-tastatur`.
+- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind auf dem Zweig `claude/gracious-einstein-fmnjat` gebaut und warten auf dein Ja für main und App. Dann Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
 
 ## Abgelegte Kennungen
 
 Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie werden nie neu vergeben. Eine je Zeile: `- <kennung> · <Datum> · <Grund>`.
 
+- zweige · 30.12.2026 · beantwortet, die alten Zweige auf GitHub sind gelöscht
+
 ## Erledigt
 
+- 30.12.2026 · Folien einstellen (Kommentar in der App): Tabellen bekommen Spalten und Zeilen mit Plus und Minus, der Merkkasten hat drei Größen. Neben einer neuen Folie steht kein Auftrag mehr. Eine neue Tabelle wird jetzt auch gespeichert, solange ihre Kopfzeile leer ist.
+- 30.12.2026 · Paket 35: Aufgeräumt. Der Termin-Dialog vergibt keine Kennung mehr doppelt, ein Test wacht darüber, auf GitHub liegt nur noch main.
 - 30.12.2026 · Projektübersicht umgebaut: Seite mit den Bereichen Pakete und Prüfen, fertige Aufträge zum Kopieren, Prüfliste mit Anleitungen und gemeinsamem Speicher. `PLAN.md` hat dafür einen neuen Aufbau. Im Repo liegt jetzt wieder derselbe Stand wie in der veröffentlichten App.
 - 27.12.2026 · iPad: Textfelder rücken beim Tippen nach oben, damit die Tastatur sie nicht verdeckt (Kommentar in der App). Am iPad noch ungeprüft.
 - 26.12.2026 · Lehreransicht: Uhrzeit oben und "Tafel einfrieren". Die Tafel behält ihr Bild, während du weiterklickst, ein Klick zeigt den neuen Stand. Bleibt auch nach einer Pause eingefroren.

@@ -1114,3 +1114,20 @@ Der Hinweis aus dem gestoppten Chat trifft also auf die alte Lösung zu, auf die
 **Geprüft** in Chromium unter Linux mit Attrappe der Datenbank und erfundenen Daten: `test/core.test.mjs` (131 bestanden, einer übersprungen), `test/ui.mjs`, `test/tafeltest.mjs`. Gegenprobe: Mit zurückgenommener Korrektur bricht `test/ui.mjs` mit "doppelte Kennungen in Dialogen" ab.
 
 **Nicht geprüft:** echtes iPad, Safari, die Claude-App, der Rahmen von claude.ai, eine echte Bildschirmtastatur, die Tests mit echten Daten. Der Kontrast ist nicht neu gemessen, weil sich weder Farbe noch Text geändert hat.
+
+## Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)
+
+Auslöser: Kommentar von Leonart in der App (Thread `2852c3a9`), Wortlaut in `PLAN.md`.
+
+Befunde:
+- Die rechte Spalte des Editors zeigte immer die Aufträge der Phase, egal welche Folie gewählt war. War es nicht die Aufgabenfolie, standen sie dort als Felder. Das war der "Arbeitsauftrag von einer vorherigen Folie".
+- Eine neue Tabelle ließ sich nicht speichern: `pruefeStunde` verlangte in jeder Kopfzelle Text, `neueFolie` legt leere an. Der Editor meldete "kopf[0] muss Text sein" und schrieb die ganze Stunde nicht. Ob Leonart dadurch etwas verloren hat, ist nicht geprüft.
+
+Entscheidungen:
+- Ist eine andere Folie als die Aufgabenfolie gewählt, stehen rechts die Einstellungen der Folie und ein Verweis "Aufträge auf der Aufgabenfolie ansehen". Hat die Phase keine Aufgabenfolie, bleiben die Aufträge stehen, sonst wären sie nicht erreichbar. Auf der Startfolie ist alles wie vorher.
+- Aktionen, die Aufträge anlegen oder holen ("+ Think-Pair-Share", "Übernehmen"), wählen die Aufgabenfolie.
+- Tabelle: höchstens 6 Spalten und 10 Zeilen per Knopf, die Kopfzeile zählt nicht. Größere Tabellen aus den Daten bleiben. Ab 7 Zeilen kleinere Schrift (`.tf-tab.dicht`), sonst lief die Folie unten über.
+- Merkkasten: `inhalt.groesse` "klein" oder "gross", ohne Angabe mittel wie bisher. "Groß" mit viel Text kann überlaufen, der Editor meldet dann "Die Folie ist voll".
+
+Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, `test/ui.mjs`, `test/tafeltest.mjs`, Kontrast für die zwei neuen Ansichten (`editor-eigen-*-zu`, 0 unter 7:1). Nicht geprüft: echte Daten, Safari, Firefox, iPad, der Rahmen von claude.ai. `test/kontrast.cjs` läuft mit der erfundenen Testreihe nicht ganz durch (Fälle mit festen Kennungen aus den echten Daten), das war vor dieser Änderung genauso angelegt.
+

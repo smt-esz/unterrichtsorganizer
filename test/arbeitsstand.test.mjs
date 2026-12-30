@@ -35,12 +35,12 @@ test('Abschnitte aus handoff.md, auf die ein Auftrag verweist, gibt es', () => {
 
 test('der Bau bricht ab, statt etwas zu verlieren', () => {
   const kaputt = (von, nach, meldung) => { assert.ok(plan.includes(von), von); assert.throws(() => bauen(plan.replace(von, nach), bisher, alt, vorlage, ''), meldung); };
-  kaputt('### 42 · ', '### 45 · ', /"42" ist verschwunden/);
+  kaputt('### 42 · ', '### 999 · ', /"42" ist verschwunden/);
   kaputt('### material · ', '### material-neu · ', /"material" ist verschwunden/);
   kaputt('### 42 · ', '### 43 · ', /doppelt/);
   kaputt('- Danach prüfen: varianten-vergleich\n\n### 21', '- Danach prüfen: gibt-es-nicht\n\n### 21', /gibt es nicht/);
   kaputt('- Größe: klein\n', '', /"Größe" fehlt/);
-  kaputt('3. Paket 34 · ', '3. Paket 99 · ', /gibt es nicht/);
+  kaputt('. Paket 34 · ', '. Paket 999 · ', /gibt es nicht/);
   kaputt('- Geht: ab Paket 34', '- Geht: ab Paket 7', /nicht mehr offen/);
 });
 

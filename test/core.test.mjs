@@ -1435,3 +1435,30 @@ test('Paket 23: Abweichung wird neue Variante, die alte bleibt', () => {
   assert.equal(v.stunde.phasen[0].variante, 'v2'); assert.equal(v.stunde.phasen[0].auftraege[0].text, 'neu'); assert.equal(v.stunde.phasen[1].variante, undefined); assert.equal(v.stunde.notizPrivat, '16.12.2026: n');
   assert.deepEqual(v.schreiben.map((x) => [x.doc.phaseId, x.doc.variante, x.doc.phase.auftraege[0].text]), [['p1', 'v1', 'alt'], ['p1', 'v2', 'neu']]); assert.equal(s.phasen[0].auftraege[0].text, 'alt');
 });
+test('Tabelle: Spalten und Zeilen dazu und weg, Größe des Merkkastens (Kommentar 30.12.2026)', () => {
+  const i = { kopf: ['A', 'B'], zeilen: [['1', '2'], ['3']] };
+  UO.tabelleGroesse(i, 1, 0);
+  assert.deepEqual(i, { kopf: ['A', 'B', ''], zeilen: [['1', '2', ''], ['3', '', '']] });
+  UO.tabelleGroesse(i, -1, 1);
+  assert.deepEqual(i, { kopf: ['A', 'B'], zeilen: [['1', '2'], ['3', ''], ['', '']] });
+  UO.tabelleGroesse(i, 0, -1); UO.tabelleGroesse(i, 0, -1); UO.tabelleGroesse(i, 0, -1);
+  assert.equal(i.zeilen.length, 1, 'eine Zeile bleibt');
+  UO.tabelleGroesse(i, -1, 0); UO.tabelleGroesse(i, -1, 0);
+  assert.deepEqual(i, { kopf: ['A'], zeilen: [['1']] }, 'eine Spalte bleibt');
+  for (let k = 0; k < 20; k++) UO.tabelleGroesse(i, 1, 1);
+  assert.equal(UO.tabelleSpalten(i), UO.TABELLE_MAX.spalten); assert.equal(i.zeilen.length, UO.TABELLE_MAX.zeilen);
+  const ohneKopf = UO.tabelleGroesse({ zeilen: [['x']] }, 1, 0);
+  assert.deepEqual(ohneKopf, { zeilen: [['x', '']] }, 'keine Kopfzeile dazuerfunden');
+  const gross = { kopf: Array(8).fill('k'), zeilen: [Array(8).fill('')] };
+  UO.tabelleGroesse(gross, 1, 0); assert.equal(gross.kopf.length, 8, 'größer als die Grenze bleibt, wird aber nicht gekürzt');
+  assert.equal(UO.folieInhalt({ typ: 'merk', inhalt: { text: 't', groesse: 'gross' } }, {}).groesse, 'gross');
+  assert.equal('groesse' in UO.folieInhalt({ typ: 'merk', inhalt: { text: 't', groesse: 'riesig' } }, {}), false);
+});
+test('Jede neue Folie lässt sich sofort speichern, auch leer', () => {
+  for (const t of UO.FOLIENTYPEN.filter((x) => x.id !== 'aufgaben')) {   // eine zweite bietet die App nicht an
+    const s = klon(fx.stunden.s01);
+    const n = UO.neueFolie(s, t.id, 'de');
+    UO.setzeFolienFolge(s.phasen[0], UO.folienFolge(s.phasen[0]).concat([Object.assign({ inhalt: {} }, n)]));
+    assert.deepEqual(UO.pruefeStunde(UO.bereinigeStunde(s), { reihe: fx.reihe }).filter((m) => m.level === 'fehler'), [], t.id);
+  }
+});

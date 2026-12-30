@@ -1023,6 +1023,39 @@ teile.push(async () => {
   assert.equal(f.id, 'ed-neu-text'); assert.ok(f.unten < .45, '"+ Stunde": Feld über der Tastatur, Unterkante bei ' + f.unten.toFixed(2));
   assert.deepEqual(p.fehler, []); await p.page.close();
 });
+// Kommentar 30.12.2026: Eigenschaften je Folie, rechts bleibt bei einer neuen Folie nichts von der Aufgabenfolie stehen
+teile.push(async () => {
+  const S1 = 'faecher/test/reihen/r1/stunden/s01';
+  const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'eigen', 'editor', '2026-12-10', 1280, true);
+  const inhalt = () => page.evaluate((p) => window.__writes.filter(([x]) => x === p).at(-1)[1].phasen[1].folien.at(-1).inhalt, S1);
+  await page.click('#ed-fol-p2'); await page.waitForTimeout(150);
+  const felder = () => page.locator('.ed-buehne-rechts .ed-auftrag').count();
+  assert.ok(await page.locator('#ed-p2-a2-ehk').count(), 'vorher stehen die Aufträge rechts');
+  await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-tabelle'); await page.waitForTimeout(300);
+  assert.equal(await felder(), 0, 'neue Folie: kein Auftrag an der Seite');
+  assert.equal(await page.locator('#ed-p2-plus').count(), 0);
+  assert.equal(await page.textContent('#ed-p2-eig-spalten'), '2');
+  await page.click('#ed-p2-eig-spalten-dazu'); await page.click('#ed-p2-eig-zeilen-dazu'); await page.waitForTimeout(1700);
+  assert.equal(await page.locator('.ed-folie .tf-tab th').count(), 3); assert.equal(await page.locator('.ed-folie .tf-tab tbody tr').count(), 3);
+  assert.deepEqual((await inhalt()).zeilen, Array(3).fill(['', '', '']));
+  await page.click('#ed-p2-eig-spalten-weg'); await page.click('#ed-p2-eig-spalten-weg'); await page.waitForTimeout(200);
+  assert.ok(await page.isDisabled('#ed-p2-eig-spalten-weg'), 'eine Spalte bleibt');
+  await page.screenshot({ path: out + '/eigen-tabelle.png' });
+  await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-merk'); await page.waitForTimeout(300);
+  const breite = () => page.evaluate(() => { const f = document.querySelector('.ed-folie .tf').getBoundingClientRect().width; return document.querySelector('.ed-folie .tf-merk').getBoundingClientRect().width / f; });
+  const mittel = await breite();
+  await page.click('#ed-p2-eig-g-gross'); await page.waitForTimeout(200); const gross = await breite();
+  await page.click('#ed-p2-eig-g-klein'); await page.waitForTimeout(1700); const klein = await breite();
+  assert.ok(klein < mittel && mittel < gross, 'Merkkasten: ' + [klein, mittel, gross].join(' < '));
+  assert.equal((await inhalt()).groesse, 'klein');
+  await page.screenshot({ path: out + '/eigen-merk.png' });
+  await page.click('#ed-p2-eig-g-mittel'); await page.waitForTimeout(1700);
+  assert.equal('groesse' in (await inhalt()), false);
+  // Zurück zu den Aufträgen
+  await page.click('#ed-p2-zu-auf'); await page.waitForTimeout(200);
+  assert.ok(await page.locator('#ed-p2-a2-ehk').count()); assert.equal(await page.locator('#ed-p2-eig').count(), 0);
+  assert.deepEqual(fehler, []); await page.close();
+});
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
 teile.push(async () => {
   const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'p29', 'editor', '2026-12-10', 1280, true);

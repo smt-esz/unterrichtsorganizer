@@ -101,7 +101,7 @@ NAMEN UND WERTE
 - aus an einer Folie (optional): true blendet die Folie aus. Sie bleibt gespeichert, die Tafel zeigt sie nicht. Nicht löschen, was Leonart nur ausgeblendet hat.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
-  merk     { titel, text, punkte:[] }          Merkkasten, text ist der Merksatz
+  merk     { titel, text, punkte:[], groesse } Merkkasten, text ist der Merksatz, groesse "klein" oder "gross", ohne Angabe mittel
   tabelle  { titel, kopf:[], zeilen:[[]] }     leere Zellen ("") sind Platz zum Ausfüllen
   mindmap  { titel, mitte, aeste:[ { text, punkte:[] } ] }   höchstens 8 Äste
   exit     { titel, zeilen:[ { zahl, text } ] } ohne zeilen zeigt die App 3-2-1

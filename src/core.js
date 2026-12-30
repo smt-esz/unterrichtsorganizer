@@ -218,8 +218,10 @@
       ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (i[k] !== undefined && typeof i[k] !== 'string') m.f(ip + '.' + k, 'muss ein Text sein'); });
       if (i.punkte !== undefined) strings(i.punkte, ip + '.punkte', m);
       if (fo.typ === 'merk' && !isS(i.text) && !(isA(i.punkte) && i.punkte.length)) m.w(ip + '.text', 'Merkkasten ist leer');
+      if (fo.typ === 'merk' && i.groesse !== undefined && !MERK_GROESSEN.includes(i.groesse)) m.w(ip + '.groesse', 'unbekannt, erlaubt: ' + MERK_GROESSEN.join(', '));
       if (fo.typ === 'tabelle') {
-        if (i.kopf !== undefined) strings(i.kopf, ip + '.kopf', m);
+        // Kopfzellen dürfen leer sein wie die übrigen, sonst ließe sich eine neue Tabelle nicht speichern.
+        if (i.kopf !== undefined && (!isA(i.kopf) || !i.kopf.every((c) => typeof c === 'string'))) m.f(ip + '.kopf', 'muss eine Liste von Texten sein');
         if (i.zeilen !== undefined && (!isA(i.zeilen) || !i.zeilen.every((z) => isA(z) && z.every((c) => typeof c === 'string')))) m.f(ip + '.zeilen', 'muss eine Liste von Textlisten sein');
         if (!(isA(i.kopf) && i.kopf.length) && !(isA(i.zeilen) && i.zeilen.length)) m.w(ip, 'Tabelle ist leer');
       }
@@ -1771,6 +1773,23 @@
   };
   const folienTypText = (typ, sprache) => typ === START_ID ? TAFEL_TEXTE[sprache === 'en' ? 'en' : 'de'].start
     : ((FOLIENTYPEN.find((x) => x.id === typ) || {})[sprache === 'en' ? 'en' : 'text']) || typ;
+  // Größe von Merkkasten und Tabelle (Kommentar Leonart, 30.12.2026). Ohne merk.groesse gilt die mittlere.
+  const MERK_GROESSEN = ['klein', 'gross'];
+  const TABELLE_MAX = { spalten: 6, zeilen: 10 };
+  const tabelleSpalten = (i) => Math.max((isA(i.kopf) ? i.kopf : []).length, ...(isA(i.zeilen) ? i.zeilen : []).map((z) => (isA(z) ? z.length : 0)), 0);
+  // Spalten und Zeilen am Ende dazu oder weg (ds, dz sind +1, -1 oder 0). Kopfzeile nur, wenn es schon eine gibt.
+  // Mindestens eine Spalte und eine Zeile. Was in einer entfernten Spalte oder Zeile stand, ist weg.
+  function tabelleGroesse(i, ds, dz) {
+    const alt = tabelleSpalten(i);
+    const n = Math.max(1, ds > 0 ? Math.min(Math.max(TABELLE_MAX.spalten, alt), alt + ds) : alt + (ds || 0));
+    const auf = (z) => (isA(z) ? z : []).concat(Array(n).fill('')).slice(0, n);
+    if (isA(i.kopf) && i.kopf.length) i.kopf = auf(i.kopf);
+    const zeilen = (isA(i.zeilen) ? i.zeilen : []).map(auf);
+    const m = Math.max(1, dz > 0 ? Math.min(Math.max(TABELLE_MAX.zeilen, zeilen.length), zeilen.length + dz) : zeilen.length + (dz || 0));
+    while (zeilen.length < m) zeilen.push(auf([]));
+    i.zeilen = zeilen.slice(0, m);
+    return i;
+  }
   // Folien einer Phase in der Reihenfolge, in der sie gezeigt werden.
   // Paket 24: folien[].aus = true blendet eine Folie aus (bleibt gespeichert), phase.ohneFolie = true heißt
   // "für diese Phase keine Folie". Mit { alle: true } kommen beide trotzdem zurück (für den Editor), markiert mit aus.
@@ -1822,7 +1841,7 @@
     const en = o.sprache === 'en', i = isO(f.inhalt) ? f.inhalt : {}, s = o.stunde || {}, r = o.reihe || {}, ph = o.phase || {};
     const phTitel = txt(ph.titel) || phasenTyp(ph, o.sprache) || txt(s.titel);
     if (f.typ === 'titel') return { titel: txt(i.titel) || txt(s.titel), untertitel: i.untertitel !== undefined ? txt(i.untertitel) : txt(r.titel) };
-    if (f.typ === 'merk') return { titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) };
+    if (f.typ === 'merk') return Object.assign({ titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) }, MERK_GROESSEN.includes(i.groesse) ? { groesse: i.groesse } : {});
     if (f.typ === 'tabelle') {
       const zelle = (c) => (typeof c === 'string' ? c.trim() : '');
       const kopf = isA(i.kopf) ? i.kopf.map(zelle) : [];
@@ -2430,7 +2449,7 @@
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
-    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge,
+    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge, MERK_GROESSEN, TABELLE_MAX, tabelleSpalten, tabelleGroesse,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
