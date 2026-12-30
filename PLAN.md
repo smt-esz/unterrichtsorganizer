@@ -11,14 +11,14 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, nur 20 alte Zweige auf GitHub warten auf dein Ja. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-2. Paket 35 · Schnell gemacht. Danach arbeitet kein Chat mehr auf einem überholten Stand.
+2. Paket 35 · Fehlt nur noch dein Ja zum Löschen der alten Zweige.
 3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
 4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
 5. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
@@ -41,22 +41,17 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Größe: klein
 - Modell: Sonnet 5.6
 - Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Vier Chats haben denselben Tastaturfehler verschieden gelöst, und die Reste liegen noch herum. Danach gibt es einen Stand, und kein Chat greift versehentlich zum falschen.
+- Wartet auf: Entscheidung: ob die alten Zweige weg dürfen
+- Kurz: Die Tastaturreste sind erledigt. Auf GitHub liegen noch 20 alte Zweige, nach deinem Ja sind sie weg.
 - Lesen:
-  - `handoff.md`: "Umbau der Projektübersicht (30.12.2026)", "Korrektur: Tastatur verdeckt Eingabefelder auf dem iPad (26.12.2026)", "Ein Tastaturfix und ein Chat für Kommentare (27.12.2026)"
-  - Zweig `claude/sleepy-franklin-nu7ysh`, nur der Bericht am Ende seiner `handoff.md`
-- Ziel: Der Bau aus main ist die App, die veröffentlicht ist, und im Repo liegen keine überholten Fassungen mehr herum.
+  - `handoff.md`: "Paket 35: Aufräumen: alte Zweige und kleine Tastaturreste (30.12.2026)"
+- Ziel: Im Repo liegen keine überholten Zweige mehr.
 - Aufgaben:
-  - Vergleichen: Ist die veröffentlichte App bytegleich mit einem Bau aus main? Wenn nicht, erst mit Leonart klären, welcher Stand gilt.
-  - Den Fehler beheben, dass im Termindialog Überschrift und Titelfeld dieselbe Kennung `td-titel` tragen (`src/app.html`, `terminDialog`). Dazu ein Test, der doppelte Kennungen in den Dialogen findet.
-  - Prüfen, ob "+ Stunde" in der linken Liste des Editors auf dem iPad unter der Tastatur liegt. Ein gestoppter Chat hat das für die andere Lösung gemeldet, für die jetzige ist es offen.
-  - Eine Liste der Zweige machen, deren Inhalt vollständig in main steckt oder überholt ist, und Leonart fragen, ob sie gelöscht werden dürfen. Erst nach dem Ja löschen.
+  - Nach Leonarts Ja die 20 Zweige löschen, die mit ihrem letzten Commit in `handoff.md` stehen. Vorher mit `git ls-remote --heads origin` prüfen, dass keiner seitdem weitergegangen ist.
 - Grenzen:
-  - Keine neue Funktion und keine weitere Lösung für die Tastatur.
+  - Nur die Zweige aus der Liste. Ist ein neuer dazugekommen oder einer weitergegangen, erst fragen.
 - Tests:
-  - `test/ui.mjs` mit dem Teil zur Tastatur besteht.
-  - Der neue Test findet die doppelte Kennung, wenn man die Korrektur zurücknimmt.
+  - `git ls-remote --heads origin` zeigt danach keinen Zweig aus der Liste mehr.
 - Danach prüfen: ipad-tastatur
 
 ### 34 · Unterrichten ohne Internet
@@ -590,6 +585,12 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
 
+### zweige · Dürfen die 20 alten Zweige auf GitHub gelöscht werden?
+- Paket: 35
+- Hält auf: ja
+- Vorschlag: Ja, alle 20. Von ihrem Inhalt fehlt auf main nichts, das noch gebraucht wird.
+- Dazu: 16 stecken vollständig in main. 4 sind verworfene Fassungen vom Tastaturfehler am 26.12. Die Liste steht in `handoff.md` bei Paket 35.
+
 ### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
 - Paket: 14
 - Hält auf: ja
@@ -922,16 +923,18 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### ipad-tastatur · Beim Schreiben das Feld sehen
 - Ort: ipad
-- Dauer: 4
+- Dauer: 5
 - Nächste Stunde: ja
 - Geht: jetzt
 - Gebaut in: Korrektur vom 27.12.2026
+- Neu prüfen seit: 2026-12-30
 - Brauche:
   - iPad ohne angeschlossene Tastatur
 - Öffnen: App in Safari oder in der Claude-App, "Planen", eine Reihe ohne Stunden, Feld "Titel der Stunde"
 - Tun:
   - Tipp in "Titel der Stunde" und schreib ein paar Wörter. Du musst die Stunde nicht anlegen.
   - Dreh das iPad ins Querformat und tipp noch einmal in das Feld.
+  - Öffne eine Reihe mit Stunden, tipp links unter der Liste auf "+ Stunde" und schreib in "Titel der Stunde", hoch und quer. Dann "Abbrechen".
   - Öffne eine vorhandene Stunde und tipp auf der Folie und bei "Erwartung" in den Text.
   - Öffne auf Heute "Termine und Leistungen", "Neuer Termin", und tipp in das Titelfeld. Brich danach ab.
 - Sehen:
@@ -1240,6 +1243,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 131 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
+- Alle 19 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
 - Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
 - Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss

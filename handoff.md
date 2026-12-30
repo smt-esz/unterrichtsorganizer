@@ -1070,3 +1070,45 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 - Alte Einträge lagen im Browser unter `uo-arbeitsstand` und hingen am Wortlaut. Die Seite übernimmt sie beim ersten Öffnen als Text (`arbeitsstand/alte-texte.json`). Alte Häkchen zählen nicht als geprüft, weil die Schritte neu geschnitten sind. Der alte Speicher bleibt liegen. Ob der Browser ihn der neuen Fassung noch gibt, ist nur auf Leonarts Geräten zu sehen.
 - Geprüft am 30.12.2026 in Chromium unter Linux, mit nachgestellter Datenbank: `test/arbeitsstand.test.mjs` (Bau und Abgleich mit `PLAN.md`) und `test/arbeitsstand-ui.mjs` (alle Kopierknöpfe samt Ausweg bei gesperrter Zwischenablage, Neuladen, zweites und drittes Gerät, Ausfall des Speichers, Übernahme alter Einträge, 360, 390, 820, 1180 und 1366 px, hell und dunkel, Kontrast ab 7:1, Bedienflächen ab 44 px). Dazu die Tests der App.
 - Nicht geprüft: Firefox, Safari, echtes iPad und Handy, der gemeinsame Speicher zwischen zwei echten Geräten, die Tests mit echten Daten.
+
+## Paket 35: Aufräumen: alte Zweige und kleine Tastaturreste (30.12.2026)
+
+**Ausgangsstand**
+
+- Die veröffentlichte App war bytegleich mit einem Bau aus `main` (713.571 Bytes, SHA-256 beginnt mit `f7035394`).
+
+**Entscheidungen**
+
+- Termindialog: Die Überschrift heißt jetzt `td-kopf`, das Titelfeld behält `td-titel`. Denselben Namen hatte schon der verworfene Zweig `sleepy-franklin` gewählt, dort kam er nie nach `main`.
+- Test dazu in `test/ui.mjs` (`dialogWache`): Jede Testseite meldet doppelte Kennungen, sobald ein Dialog im Dokument steht. Am Ende muss jede Dialogart aus `src/app.html` mindestens einmal offen gewesen sein, auch eine später neu gebaute. Vorher öffneten die Tests 8 von 19, den Termindialog gar nicht.
+- An der Tastaturlösung ist nichts geändert.
+
+**Befund "+ Stunde"**
+
+Gemessen: Unterkante von "Titel der Stunde" nach "+ Stunde", als Anteil der Fensterhöhe, mit 4 und mit 16 Stunden in der Liste.
+
+| Fenster | jetzige Lösung | alte `tastaturHilfe` (16ddac8) |
+| --- | --- | --- |
+| 744 x 1133 | 0,12 | 0,11 |
+| 820 x 1180 | 0,41 | 0,70 bei 4 Stunden |
+| 1024 x 768 | 0,19 | 0,53 bis 0,57 |
+| 1180 x 820 | 0,18 | 0,43 |
+| 1366 x 1024 | 0,32 | 0,32 bis 0,53 |
+
+Der Hinweis aus dem gestoppten Chat trifft also auf die alte Lösung zu, auf die jetzige in dieser Nachstellung nicht. Der Fall 820 x 1180 steht jetzt im Test.
+
+**Zweige (noch nicht gelöscht)**
+
+- 16 sind vollständig in `main` enthalten: `beautiful-euler-398teo` c391ca3, `blissful-hypatia-wx1t6j` d0e602c, `bold-mayer-o8dvpm` eb40210, `compassionate-brahmagupta-aclh0a` 27271b5, `eager-davinci-5abtlh` 53abf2d, `ecstatic-cannon-7dlpyl` 8555192, `elegant-johnson-tk83o3` c7e814c, `great-bohr-o0h23b` e1875be, `intelligent-shannon-f06wp8` ee65618, `keen-clarke-aptbn9` 1b7d9b5, `paket-26-teil-a` 8f16025, `relaxed-tesla-bey207` e1875be, `trusting-hypatia-jezghr` c4c6748, `vigilant-lamport-j0i2t0` ef31630, `youthful-euler-sihiyc` e1875be, `zen-cray-8hfnzm` a72611b.
+- 4 sind überholt:
+  - `tender-goldberg-wshjnf` 64013e6: `src/app.html` und `test/ui.mjs` sind in `main` übernommen, die Regel zu Kommentaren steht in `CLAUDE.md`.
+  - `confident-gauss-oaosnh` cdbac37: ein Tastaturfix samt seiner Rücknahme, unterm Strich keine Änderung.
+  - `sleepy-franklin-nu7ysh` 6027280: eigene Tastaturlösung `tastaturPlatz`, verworfen. Die Korrektur an `td-titel` ist jetzt neu gemacht, der Fund zum 16 px breiten Kalenderbalken steht in `PLAN.md`.
+  - `youthful-curie-1ozo5j` ac6ee9c: eigene Tastaturlösung `feldSichtbar` samt `test/tastatur.mjs`, verworfen.
+- Beim Zählen: Die frische Kopie im Container war flach. Erst nach `git fetch --unshallow` stimmt, was in `main` steckt.
+
+**Chats:** Drei fertige Chats zum Unterrichtsorganizer archiviert. Neue Kommentare in den vier Artifacts gab es nicht.
+
+**Geprüft** in Chromium unter Linux mit Attrappe der Datenbank und erfundenen Daten: `test/core.test.mjs` (131 bestanden, einer übersprungen), `test/ui.mjs`, `test/tafeltest.mjs`. Gegenprobe: Mit zurückgenommener Korrektur bricht `test/ui.mjs` mit "doppelte Kennungen in Dialogen" ab.
+
+**Nicht geprüft:** echtes iPad, Safari, die Claude-App, der Rahmen von claude.ai, eine echte Bildschirmtastatur, die Tests mit echten Daten. Der Kontrast ist nicht neu gemessen, weil sich weder Farbe noch Text geändert hat.

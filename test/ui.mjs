@@ -20,12 +20,30 @@ if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 if (process.env.STORE_OUT) writeFileSync(process.env.STORE_OUT, JSON.stringify(store));
 const browser = await chromium.launch();
 const teile = [];   // Jeder Teil hat seine eigene Seite und eigene Daten, deshalb laufen vier gleichzeitig.
+// Doppelte Kennungen in Dialogen: Jede Testseite meldet sie, sobald ein Dialog im Dokument steht. Am Ende wird geprüft,
+// dass keine auftrat und dass jede Dialogart aus src/app.html mindestens einmal offen war.
+const doppelt = new Set(), dialoge = new Set();
+const dialogWache = () => {
+  const gesehen = new Set();
+  new MutationObserver(() => {
+    const offen = document.querySelectorAll('dialog'); if (!offen.length) return;
+    offen.forEach((d) => { const n = d.id || d.className; if (!gesehen.has(n)) { gesehen.add(n); console.log('__dialog ' + n); } });
+    const zahl = new Map(); document.querySelectorAll('[id]').forEach((e) => zahl.set(e.id, (zahl.get(e.id) || []).concat(e)));
+    for (const [id, l] of zahl) if (l.length > 1 && l.some((e) => e.closest('dialog')) && !gesehen.has('#' + id)) { gesehen.add('#' + id); console.log('__doppelt ' + id); }
+  }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
+};
 async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto, hoehe = 900, touch = false) {
   const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, hasTouch: touch });
   if (touch) await page.addInitScript(() => { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes('any-pointer: coarse') ? { matches: true } : alt(q); });
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
+  page.on('console', (m) => {
+    const [art, wert] = m.text().split(' ');
+    if (art === '__dialog') dialoge.add(wert);
+    if (art === '__doppelt') doppelt.add(wert);
+    if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text());
+  });
+  await page.addInitScript(dialogWache);
   if (heute) await page.addInitScript((h) => { window.__UO_HEUTE = h; }, heute);
   await page.addInitScript((d) => {
     window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
@@ -998,6 +1016,12 @@ teile.push(async () => {
   await page.locator('#ed-neu-text').blur(); await page.waitForTimeout(600);
   assert.equal(await page.evaluate(() => document.body.classList.contains('tastatur')), false, 'Platz unten wieder weg');
   assert.deepEqual(fehler, []); await page.close();
+  // Paket 35: "+ Stunde" in der linken Liste, Hochformat. Mit tastaturHilfe lag das Feld bei 70 % der Höhe.
+  const p = await seite(JSON.parse(JSON.stringify(store)), 'tastatur-liste', 'editor', '2026-12-10', 820, true, 1180, true);
+  await p.page.tap('#ed-stunde-neu'); await p.page.waitForTimeout(900);
+  const f = await p.page.evaluate(() => ({ id: document.activeElement.id, unten: document.activeElement.getBoundingClientRect().bottom / innerHeight }));
+  assert.equal(f.id, 'ed-neu-text'); assert.ok(f.unten < .45, '"+ Stunde": Feld über der Tastatur, Unterkante bei ' + f.unten.toFixed(2));
+  assert.deepEqual(p.fehler, []); await p.page.close();
 });
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
 teile.push(async () => {
@@ -1032,6 +1056,39 @@ teile.push(async () => {
   assert.match(await h.page.textContent('#ed-nachricht'), /zuerst speichern/); assert.equal((await h.page.evaluate(() => window.__writes)).length, 0);
   assert.deepEqual(h.fehler, []); await h.page.close();
 });
+// Paket 35: Alle Dialoge öffnen, die die anderen Teile auslassen. Die Prüfung selbst steckt in dialogWache.
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store));
+  d['kalender/2026-27'] = { schemaVersion: 2, schuljahr: '2026-27', ereignisse: [
+    { uid: 'f1', von: '2026-12-23', bis: '2027-01-02', titel: 'Weihnachtsferien', art: 'ferien' },
+    { uid: 't1', von: '2026-12-14', bis: '2026-12-14', titel: 'Testtag', art: 'verkuerzt', minuten: 40 }] };
+  const { page, fehler } = await seite(d, 'dialoge', 'heute', '2026-12-10');
+  const gehe = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(300); };
+  const auf = async (knopf, dialog) => { await page.click(knopf); await page.waitForSelector(dialog + '[open]'); };
+  const zu = () => page.evaluate(() => document.querySelectorAll('dialog').forEach((x) => { x.close(); x.remove(); }));
+  await auf('#such-knopf', '#such-dialog'); await zu();
+  await auf('#termine-test-g1', '#termine-dialog'); await auf('#tl-neu', '#termin-dialog');
+  // Der Dialogname kommt von der Überschrift, das Feld behält seine eigene Kennung.
+  const name = () => page.evaluate(() => document.getElementById(document.getElementById('termin-dialog').getAttribute('aria-labelledby')).textContent);
+  assert.equal(await name(), 'Neuer Termin'); assert.equal(await page.locator('input#td-titel').count(), 1); await zu();
+  await auf('#termine-test-g1', '#termine-dialog'); await auf('#tl-k1', '#termin-dialog');
+  assert.equal(await name(), 'Termin bearbeiten'); assert.equal(await page.inputValue('input#td-titel'), 'Klausur 2'); await zu();
+  await gehe('editor'); await auf('#ed-pdf', '#pdf-dialog'); await zu();
+  await gehe('klassen'); await auf('#kl-neu', '#gruppe-dialog'); await zu();
+  await auf('#kl-plan-test-g1', '#plan-dialog'); await zu();
+  await gehe('kalender'); await auf('#ke-neu', '#eigen-dialog'); await zu();
+  await auf('.kal-bald button:has-text("Testtag")', '#kalnotiz-dialog'); await zu();
+  await auf('[id^="kv-zeit-"]', '#zeitraum-dialog'); await zu();
+  await auf('button.kv-tag >> nth=0', '#tag-dialog'); await zu();
+  await page.selectOption('#jahrwahl', '2027-28'); await auf('#kf-neu', '#ferien-dialog'); await zu();
+  assert.deepEqual(fehler, []); await page.close();
+});
 await Promise.all([1, 2, 3, 4].map(async () => { while (teile.length) await teile.shift()(); }));
 await browser.close();
+console.log('Dialoge offen gewesen: ' + [...dialoge].sort().join(', '));
+assert.deepEqual([...doppelt].sort(), [], 'doppelte Kennungen in Dialogen');
+const quelle = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
+const alleDialoge = [...quelle.matchAll(/(?:el\('dialog', |klDialog\()\{ (?:id: |class: )'([\w-]+)/g)].map((m) => m[1]);
+assert.ok(alleDialoge.length >= 19, 'Dialoge in src/app.html gefunden: ' + alleDialoge.length);
+assert.deepEqual(alleDialoge.filter((n) => !dialoge.has(n)), [], 'Dialoge, die kein Test öffnet');
 console.log('UI-Test bestanden');

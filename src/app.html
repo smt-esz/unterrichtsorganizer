@@ -4427,7 +4427,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const t0 = id ? kopie(ohneId((S.termine[f] || {})[id] || {})) : { schemaVersion: 2, lerngruppeId: lgId, typ: 'sonstiges', datum: HEUTE(), titel: '' };
     const t = t0;
     const zu = () => { d.close(); d.remove(); };
-    const d = el('dialog', { id: 'termin-dialog', class: 'neu-dlg', 'aria-labelledby': 'td-titel', onclose: () => d.remove() });
+    const d = el('dialog', { id: 'termin-dialog', class: 'neu-dlg', 'aria-labelledby': 'td-kopf', onclose: () => d.remove() });
     const inp = (lab, key, typ, extra) => { const e = el('input', Object.assign({ id: 'td-' + key, type: typ || 'text', value: t[key] === undefined ? '' : String(t[key]) }, extra || {})); return [el('label', {}, lab, e), e]; };
     const [lTitel, iTitel] = inp('Titel', 'titel');
     const [lDatum, iDatum] = inp('Datum (von)', 'datum', 'date');
@@ -4469,7 +4469,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       zu(); planRender();
     } }, 'Speichern');
     d.append(el('div', { class: 'neu-inhalt' },
-      el('h2', { id: 'td-titel' }, id ? 'Termin bearbeiten' : 'Neuer Termin'),
+      el('h2', { id: 'td-kopf' }, id ? 'Termin bearbeiten' : 'Neuer Termin'),
       el('p', { class: 'klein' }, (UO.kursName(lg) || t.lerngruppeId) + '. Keine Schülerdaten: nur Termin, Art und Fristen.'),
       lTitel, el('div', { class: 'zeile' }, lDatum, lBis),
       el('div', { class: 'zeile' }, el('label', {}, 'Typ', typ), el('label', {}, 'Leistungsmessung', la), el('label', {}, 'Halbjahr', hj)),
