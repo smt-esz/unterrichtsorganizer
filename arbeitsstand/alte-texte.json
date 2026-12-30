@@ -1,0 +1,509 @@
+{
+"hinweis": "Anfänge der Texte, unter denen die Seite bis zum 30.12.2026 im Browser gespeichert hat, und die feste Kennung, zu der sie jetzt gehören. Wird beim Übernehmen alter Einträge gebraucht.",
+"zuordnung": [
+[
+"f:Dein Stundenplan als Bild: Schick ihn, wenn ",
+"t-religion-7"
+],
+[
+"f:Material (Paket 14, Rest): Variante 1, Felde",
+"t-material"
+],
+[
+"f:Folien ohne Zeitangabe: Die Minuten sind weg",
+"t-sozialform"
+],
+[
+"f:Folienmaster und Lückenliste: Paket 18a, 18b",
+"t-folienmaster"
+],
+[
+"f:Überfällig stehen: \"Noten eintragen\" für das",
+"n-fristen"
+],
+[
+"f:Religion GK 11: Die Klausur vom 04.12. steht",
+"n-fristen"
+],
+[
+"f:Exam 2: Die Frist \"Noten eintragen\" fällt na",
+"n-fristen"
+],
+[
+"f:Halbjahr: Grenze ist der Notenschluss des Ja",
+"t-halbjahr"
+],
+[
+"f:Englisch Klasse 5 bis 10: Du schriebst \"ich ",
+"t-noten-unterstufe"
+],
+[
+"f:Abschluss: Unmarkierte Aufträge erreichter P",
+"t-abschlussregel"
+],
+[
+"f:\"Stunde schließen\" im Hinweis: Reicht das Be",
+"t-unterricht-regeln"
+],
+[
+"f:Abweichungen gibt es bisher nur für Auftrags",
+"t-abweichungen"
+],
+[
+"f:Exit Ticket: Reicht der Hinweis im Editor al",
+"t-unterricht-regeln"
+],
+[
+"f:Phasenwechsel von der Tafel aus per Touch fe",
+"t-unterricht-regeln"
+],
+[
+"f:Sprache: Englisch sind jetzt Unterrichtsansi",
+"t-editor-sprache"
+],
+[
+"f:Startfolie: ohne Fußzeile gebaut, weil sie d",
+"t-startfolie"
+],
+[
+"f:Fußzeile: Reicht links Einheit und Unterthem",
+"t-fusszeile"
+],
+[
+"f:Fußzeile rechts: Standard ist die Frage der ",
+"t-fusszeile"
+],
+[
+"f:Drei Stufen: Passen die Namen Basis, Standar",
+"t-stufennamen"
+],
+[
+"f:Boxen: Reichen die Ränder als Unterscheidung",
+"t-boxen"
+],
+[
+"f:Unterpunkte: Alle drei Stile sind je Auftrag",
+"t-unterpunkte"
+],
+[
+"f:Symbol der Sozialform neben dem Folientitel:",
+"t-sozialform"
+],
+[
+"f:Unterrichten startet am Unterrichtstag sofor",
+"t-unterricht-regeln"
+],
+[
+"f:Englisch, Logbuch: Für \"Socratic Seminar: pr",
+"n-fristen"
+],
+[
+"f:Neue Reihe starten, während in der Gruppe no",
+"t-parallel"
+],
+[
+"f:Prüfung der Daten (unter \"Mehr\"): Sie zeigt ",
+"t-pruefung-lesbar"
+],
+[
+"f:Advance Organizer: Stationen hängen an Unter",
+"t-ao-stationen"
+],
+[
+"f:Advance Organizer: Ich habe Kompetenzen nebe",
+"t-kompetenzen"
+],
+[
+"f:Phase holen: Die Kopie bekommt keinen Hinwei",
+"t-phase-herkunft"
+],
+[
+"f:Paket 26, Teil A: Die Regel \"mehrzeiliger Er",
+"t-erwartung-mehrzeilig"
+],
+[
+"f:Auftragsebene (ebene 1 Pflicht, 2 Vertiefung",
+"t-auftragsebene"
+],
+[
+"f:Baukasten: Varianten wählt man bisher nur im",
+"t-varianten-dialog"
+],
+[
+"f:Think-Pair-Share gibt es jetzt zweimal: als ",
+"t-tps-folie"
+],
+[
+"f:Paket 26, Teil A (früher 17): Die Prüfung wa",
+"t-sperren"
+],
+[
+"f:Katalog: Reicht \"ausgearbeitet\" als \"Stunde ",
+"t-ausgearbeitet"
+],
+[
+"f:Wörter (Befund F6), bitte je Zeile eine Wahl",
+"t-woerter"
+],
+[
+"f:Wörter (F6): Die Marken auf den Karten in Pl",
+"t-woerter"
+],
+[
+"f:Wörter (F6): \"Verbunden\" oben rechts (die Ap",
+"t-woerter"
+],
+[
+"f:Lehreransicht: Die Vorschau der nächsten Fol",
+"t-danach-vorschau"
+],
+[
+"f:An deinen Unterrichtstagen liegen im Schulka",
+"t-kalenderregel"
+],
+[
+"f:Kann die App den Schulkalender selbst abrufe",
+"idee"
+],
+[
+"f:Gesetzliche Feiertage Sachsen 2026/27 gegen ",
+"idee"
+],
+[
+"f:Verlauf abgleichen: Englisch LK, eine Einhei",
+"idee"
+],
+[
+"f:\"Individual and Society\": 6 oder 14 Unterthe",
+"t-unterthemen-englisch"
+],
+[
+"f:Religion 7: Gibt es mehrere 7. Klassen (7a, ",
+"t-religion-7"
+],
+[
+"f:Religion: Ergebnis der Tests zurückmelden",
+"idee"
+],
+[
+"f:Klausurformat und Dauer K2 bis K4 in Englisc",
+"t-klausuren-englisch"
+],
+[
+"f:Ist die Sommernachtstraum-Aufführung (20./25",
+"t-sommernachtstraum"
+],
+[
+"f:Syllabus, Verlaufstabelle und Folien ins Eng",
+"t-plaene"
+],
+[
+"f:Wie sehen die bestehenden Pläne in den Fachp",
+"t-plaene"
+],
+[
+"f:Dürfen Texte aus Lehrwerken als Kopien hochg",
+"t-lehrwerke"
+],
+[
+"f:Jahresplan: Gilt die Schulvorlage, dein eige",
+"t-jahresplan"
+],
+[
+"f:PPTX-Export (Paket 21): Aus deinem Wunsch, D",
+"t-pptx"
+],
+[
+"f:Soll die alte Prüfansicht als internes Werkz",
+"t-pruefung-lesbar"
+],
+[
+"p:iPad, Editor einer Reihe ohne Stunden: Siehs",
+"n-ipad-tastatur"
+],
+[
+"p:Unterricht, oben: Ist die Uhrzeit groß genug",
+"n-tafel-stunde"
+],
+[
+"p:\"Tafel einfrieren\", weiterklicken, dann \"Das",
+"n-tafel-stunde"
+],
+[
+"p:tafeltest.html auf dem Laptop speichern, in ",
+"n-tafeltest"
+],
+[
+"p:Dasselbe noch einmal ohne Internet: Hält vCa",
+"n-tafeltest"
+],
+[
+"p:Kalender, \"Einheiten im Schuljahr\": Siehst d",
+"n-kalender"
+],
+[
+"p:Kalender, \"Noch ohne Zeitraum\": Gib The Kite",
+"n-kalender"
+],
+[
+"p:Kalender, Verlauf einer Klasse, einen Tag an",
+"n-kalender"
+],
+[
+"p:Kalender, 2027/28 wählen, \"Ferien eintragen\"",
+"n-kalender"
+],
+[
+"p:Planen, eine Stunde, \"PDF\": Reicht der Ausdr",
+"n-stunde-pdf"
+],
+[
+"p:Mehr, \"Sichern und einlesen\", \"Sicherung zus",
+"n-stunde-pdf"
+],
+[
+"p:Oben \"Suchen\" oder Strg+K: Findest du damit,",
+"n-stunde-aendern"
+],
+[
+"p:Nach \"Stunde abschließen\" fragt die App kurz",
+"n-stunde-ende"
+],
+[
+"p:Unterrichten, rechts unten \"Für das nächste ",
+"n-stunde-ende"
+],
+[
+"p:Dort \"Auf die Tafel\": Ist die Hausaufgabe hi",
+"n-stunde-ende"
+],
+[
+"p:In der Stunde darauf, oben rechts und auf de",
+"n-stunde-ende"
+],
+[
+"p:Planen, eine Stunde, \"Mehr zur Stunde\", \"Pla",
+"n-stunde-ende"
+],
+[
+"p:Mehr, \"Klassen und Stundenplan\": Stimmt die ",
+"n-kalender"
+],
+[
+"p:Dort eine Klasse, \"Neuer Stundenplan ab ...\"",
+"n-kalender"
+],
+[
+"p:Dort am Handy: Triffst du die Felder im Stun",
+"n-handy-schreiben"
+],
+[
+"p:Der Eintrag liegt unter \"Mehr\", weil das Men",
+"n-kalender"
+],
+[
+"p:Planen, \"The Kite Runner\": Leg die erste Stu",
+"n-neue-stunde"
+],
+[
+"p:Planen, Stundenliste, \"Mehrere auf einmal\": ",
+"n-neue-stunde"
+],
+[
+"p:Planen, eine Stunde öffnen, \"Mehr zur Stunde",
+"n-neue-stunde"
+],
+[
+"p:Planen, \"Mehr zur Stunde\": Stunde aus der Re",
+"n-neue-stunde"
+],
+[
+"p:Planen, \"Individual and Society\", \"Nicht in ",
+"n-neue-stunde"
+],
+[
+"p:Planen, eine Reihe antippen: Bist du sofort ",
+"n-stunde-aendern"
+],
+[
+"p:Planen, in die Folie tippen und schreiben: S",
+"n-stunde-aendern"
+],
+[
+"p:Planen, etwas ändern und Rückgängig drücken:",
+"n-stunde-aendern"
+],
+[
+"p:Planen, eine schon unterrichtete Phase änder",
+"n-stunde-aendern"
+],
+[
+"p:Unterrichten am Unterrichtstag: Passt es, da",
+"n-tafel-stunde"
+],
+[
+"p:Handy, Planen: Ist das Schreibfeld unter der",
+"n-handy-schreiben"
+],
+[
+"p:Unterrichten, Englisch s08 starten: Unter de",
+"n-tafel-stunde"
+],
+[
+"p:Unterrichten, Auswahl der Lerngruppe: Die Ka",
+"n-tafel-fenster"
+],
+[
+"p:Editor: Oben links Titel, \"Reihe wechseln\", ",
+"n-stunde-aendern"
+],
+[
+"p:Kalender am Handy: Die Tabellen sind jetzt L",
+"n-handy-heute"
+],
+[
+"p:Mehr, Prüfung der Daten: erst \"Nur Probleme\"",
+"t-pruefung-lesbar"
+],
+[
+"p:Planen: Die Karten sind so hoch wie ihr Inha",
+"n-stunde-aendern"
+],
+[
+"p:Heute, eine Stunde öffnen: Das Kreuz zum Sch",
+"n-handy-heute"
+],
+[
+"p:Editor, Englisch s08 zugeklappt: Helfen die ",
+"n-stunde-aendern"
+],
+[
+"p:Editor, eine Phase öffnen, \"+ Folie\": Findes",
+"n-neue-stunde"
+],
+[
+"p:Editor, Vorschau oben auf \"An der Phase\": Is",
+"n-stunde-aendern"
+],
+[
+"p:Editor, unten \"+ Phase\", \"aus anderer Stunde",
+"n-neue-stunde"
+],
+[
+"p:Editor, links \"Advance Organizer bearbeiten\"",
+"t-ao-stationen"
+],
+[
+"p:Unterricht, eine Phase mit der Folie Advance",
+"n-tafel-stunde"
+],
+[
+"p:Editor, eine Phase auf 12 Minuten setzen: Er",
+"n-neue-stunde"
+],
+[
+"p:Editor, Englisch: In einem Erwartungshorizon",
+"t-erwartung-mehrzeilig"
+],
+[
+"p:Mehr, Prüfung der Daten: Stehen dort neue Wa",
+"t-pruefung-lesbar"
+],
+[
+"p:Menü oben: Findest du alles mit Heute, Plane",
+"n-stunde-aendern"
+],
+[
+"p:Planen, Karte \"Individual and Society\": Der ",
+"n-stunde-aendern"
+],
+[
+"p:Editor, Englisch s08: Reichen dir die zugekl",
+"n-stunde-aendern"
+],
+[
+"p:Editor, eine Phase öffnen: Sind Text und Erw",
+"n-stunde-aendern"
+],
+[
+"p:Editor, unten \"+ Phase\": eine neue Stunde mi",
+"n-neue-stunde"
+],
+[
+"p:Editor, Englisch s08, Phase 1: \"Aufträge an ",
+"n-tafel-stunde"
+],
+[
+"p:Editor, eine Phase ohne Folie (Haken \"Folie ",
+"n-tafel-stunde"
+],
+[
+"p:Unterricht, \"Andere Folie zeigen ...\": eine ",
+"n-tafel-lesbar"
+],
+[
+"p:Tafel-Laptop mit Fernbedienung: Pfeil rechts",
+"n-tafel-stunde"
+],
+[
+"p:Editor, Englisch s08, Phase 1: \"Neue Folie\",",
+"n-neue-stunde"
+],
+[
+"p:Unterricht, s08: Timer-Knöpfe \"Think · 3 min",
+"n-tafel-stunde"
+],
+[
+"p:Dashboard, Karte Englisch LK 11: \"Termine un",
+"n-fristen"
+],
+[
+"p:Editor, eine Stunde: Block \"Planung\" ausfüll",
+"n-neue-stunde"
+],
+[
+"p:Unterricht, Englisch s08: Startfolie, Fußzei",
+"n-tafel-lesbar"
+],
+[
+"p:Editor, \"Groß zeigen\" und Lehreransicht: Mer",
+"n-tafel-lesbar"
+],
+[
+"p:Bildfolie: Hochladen im Editor. Erscheint da",
+"n-bild-hochladen"
+],
+[
+"p:\"Tafel öffnen\": Kommt ein Fenster, oder brau",
+"n-tafel-fenster"
+],
+[
+"p:Am Tafel-Laptop: Browser, Vollbild im claude",
+"n-tafel-fenster"
+],
+[
+"p:Editor \"Groß zeigen\" und Reihenansicht: Tage",
+"n-tafel-lesbar"
+],
+[
+"p:Editor: Phase ändern, als neue Variante spei",
+"n-stunde-aendern"
+],
+[
+"p:Editor: Stunde ändern, umordnen, speichern, ",
+"n-stunde-aendern"
+],
+[
+"p:Leitfragen in Dashboard, Stundendialog, Kata",
+"n-stunde-aendern"
+],
+[
+"p:Stundenkarten und Prompt-Seite: Stimmen die ",
+"idee"
+],
+[
+"p:iPad, Reihe ohne Stunden, \"Titel der Stunde\"",
+"n-ipad-tastatur"
+]
+]
+}

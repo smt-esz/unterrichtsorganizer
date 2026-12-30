@@ -19,7 +19,6 @@ html:root { color-scheme: light only !important; }
 dialog { background:#fff; color:var(--text); }
 button, input, select, textarea { color:var(--text); }
 * { box-sizing: border-box; }
-html.tastatur-platz body { padding-bottom:60vh; }
 body { margin:0; font-family:var(--ui); color:var(--text); background:var(--bg); font-size:16px; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; }
 h1,h2,h3 { font-family:var(--ui); font-variant:normal; font-weight:500; margin:0 0 .4em; letter-spacing:-0.01em; line-height:1.25; }
 body > header { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding:4px 24px; background:#fff; color:var(--text); border-bottom:1px solid var(--line); }
@@ -439,6 +438,9 @@ button.std { cursor:pointer; } button.std:hover { background:color-mix(in srgb,v
 .minifaden .kap i { position:absolute; inset:0 auto 0 0; background:var(--fach); opacity:.35; }
 .minifaden .kap span { position:relative; }
 dialog.sd { width:min(760px,calc(100vw - 24px)); max-height:calc(100vh - 32px); border:0; border-top:4px solid var(--fach); border-radius:12px; padding:0; color:var(--text); }
+body.tastatur { padding-bottom:65vh; }
+body.tastatur :is(input, textarea, [contenteditable]) { scroll-margin-top:88px; }
+body.tastatur dialog[open] { margin-top:8px; max-height:48vh; overflow:auto; }
 dialog.sd::backdrop { background:rgb(20 18 22/.55); }
 .sd-kopf { display:flex; justify-content:space-between; gap:12px; padding:16px 20px 10px; position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); }
 .sd-kopf h2 { font-size:1.5rem; margin:4px 0; }
@@ -5305,50 +5307,28 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return wurzel;
   }
 
-  // iPad und Handy: Die Bildschirmtastatur legt sich über die untere Hälfte. In claude.ai läuft die App in einem Rahmen,
-  // dort schiebt Safari das Feld nicht von selbst nach oben. Deshalb schieben wir es selbst ins obere Drittel.
-  // Unten gibt es dafür vorübergehend Platz (Klasse tastatur-platz), sonst ließe sich ein Feld am Seitenende nicht hochschieben.
-  (function tastaturHilfe() {
-    const beruehrung = window.__UO_TOUCH === "aus" ? false : window.__UO_TOUCH === true || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-    if (!beruehrung) return;
-    const OHNE_TASTATUR = /^(checkbox|radio|button|submit|reset|file|range|color|date|time|datetime-local|month|week|hidden|image)$/;
-    const istFeld = (t) => !!t && t.nodeType === 1 && (t.tagName === 'TEXTAREA' || t.isContentEditable || (t.tagName === 'INPUT' && !OHNE_TASTATUR.test(t.type || 'text')));
-    let aktiv = null, zuTimer = 0;
-    const scrollEltern = (e) => {
-      for (let p = e.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
-        const oy = getComputedStyle(p).overflowY;
-        if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p;
-      }
-      return null;
-    };
-    function schieben() {
-      const e = aktiv;
-      if (!e || document.activeElement !== e) return;
-      const vv = window.visualViewport, ih = window.innerHeight;
-      // Meldet der Rahmen die Tastatur (sichtbare Höhe deutlich kleiner), gilt diese Höhe, sonst rechnen wir mit der halben.
-      const oben = vv ? vv.offsetTop : 0, hoch = vv && vv.height < ih * 0.85 ? vv.height : ih * 0.5;
-      const r = e.getBoundingClientRect(), rand = 16;
-      const box = scrollEltern(e), boxOben = box ? Math.max(box.getBoundingClientRect().top, oben) : oben;
-      if (r.top >= boxOben + rand && Math.min(r.bottom, r.top + 48) <= oben + hoch - rand) return;
-      const ziel = boxOben + Math.min(hoch * 0.25, 80), delta = r.top - ziel;
-      if (box) { box.scrollTop += delta; return; }
-      document.documentElement.classList.add('tastatur-platz');
-      const vor = window.scrollY;
-      window.scrollBy(0, delta);
-      if (Math.abs(window.scrollY - vor) < 2 && Math.abs(delta) > 2) { try { e.scrollIntoView({ block: 'start' }); } catch (x) { /* alte Browser */ } }
-    }
-    document.addEventListener('focusin', (ev) => {
-      if (!istFeld(ev.target)) return;
-      clearTimeout(zuTimer); aktiv = ev.target;
-      setTimeout(schieben, 60); setTimeout(schieben, 420);
-    });
-    document.addEventListener('focusout', () => {
-      clearTimeout(zuTimer);
-      zuTimer = setTimeout(() => { if (!istFeld(document.activeElement)) { aktiv = null; document.documentElement.classList.remove('tastatur-platz'); } }, 400);
-    });
-    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (aktiv) schieben(); });
-  })();
-
+  // Bildschirmtastatur (Kommentar Leonart, iPad, 27.12.2026): Sie lag über dem Textfeld. Im Rahmen von claude.ai lässt sich
+  // ihre Höhe nicht verlässlich messen. Deshalb rückt das Feld auf Touchgeräten ins obere Drittel, und unten entsteht Platz zum Rollen.
+  const istTextfeld = (n) => !!n && n.matches && n.matches('textarea, [contenteditable=""], [contenteditable="true"], input:not([type]), input[type=text], input[type=search], input[type=number], input[type=url]');
+  let tastFeld = null, tastWeg = null;
+  document.addEventListener('focusin', (e) => {
+    const f = e.target;
+    if (!istTextfeld(f) || ansicht === 'tafel' || !matchMedia('(any-pointer: coarse)').matches) return;
+    clearTimeout(tastWeg); document.body.classList.add('tastatur');
+    const kennung = f.id || f;
+    if (kennung === tastFeld) return;   // neu gezeichnet beim Tippen: nicht noch einmal rollen
+    tastFeld = kennung;
+    setTimeout(() => {
+      const n = document.activeElement; if (!istTextfeld(n)) return;
+      const b = n.getBoundingClientRect(), h = window.innerHeight;
+      if (b.top < 60 || Math.min(b.bottom, b.top + 120) > h * .4) n.scrollIntoView({ block: 'start' });
+    }, 320);
+  });
+  // Erst nach einem Moment zurück, sonst rutscht der Knopf unter dem Finger weg.
+  document.addEventListener('focusout', () => {
+    clearTimeout(tastWeg);
+    tastWeg = setTimeout(() => { if (istTextfeld(document.activeElement)) return; tastFeld = null; document.body.classList.remove('tastatur'); }, 500);
+  });
   document.getElementById('titel').addEventListener('dblclick', () => { location.hash = 'prompts'; });
   window.addEventListener('hashchange', render);
   render();

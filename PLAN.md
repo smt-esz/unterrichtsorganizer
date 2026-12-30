@@ -1,408 +1,1265 @@
 # Plan
 
-Diese Datei ist die einzige Stelle, an der steht, was als Nächstes dran ist. Gepflegt wird sie nach dem Protokoll in `CLAUDE.md`. Das Artifact "Unterrichtsorganizer Pakete" wird aus ihr gebaut (`node tools/build-arbeitsstand.mjs`) und nie von Hand geändert.
+Diese Datei ist die einzige Stelle, an der steht, was offen ist und was als Nächstes dran ist. Gepflegt wird sie nach dem Protokoll in `CLAUDE.md`. Die Seite "Unterrichtsorganizer Pakete" mit den Bereichen Pakete und Prüfen wird aus ihr gebaut (`node tools/build-arbeitsstand.mjs`) und nie von Hand geändert.
+
+Aufbau, den das Bauskript erwartet:
+
+- Jedes Paket, jede Frage und jeder Prüfschritt ist ein `###` mit fester Kennung vor dem `·`. Die Kennung bleibt, auch wenn sich der Wortlaut ändert. An ihr hängen Leonarts Häkchen, Notizen und Antworten. Fällt etwas weg, kommt die Kennung unter "Abgelegte Kennungen" und wird nie neu vergeben.
+- Darunter stehen Felder als `- Name: Wert`, Listen eingerückt mit zwei Leerzeichen.
+- Paketnummern bleiben. Die nächste freie Nummer ist 45.
+- Der Plan bis zum 30.12.2026 mit allen Bauberichten liegt in `berichte/2026-12-30-plan-vor-dem-umbau.md`.
 
 ## Stand
 
-Stand: 26.12.2026. Neu entschieden: Unterrichtet wird mit einer lokalen Datei auf dem Windows-Laptop, ohne Internet und ohne zweites Gerät, geplant weiter im Artifact (Paket 34). Dafür liegt eine Testdatei bereit, sie läuft auch in Firefox, an der Tafel ist noch nichts geprüft. Neu in der Lehreransicht: Uhrzeit und "Tafel einfrieren". Seit dem 22.12. in der App, am echten Gerät ungeprüft: Kalender (16), PDF und Sicherung (32), Suche (33), Nachbereitung (23). Dein Stundenplan als Bild steht noch aus.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
-## Als Nächstes
+## Reihenfolge
 
-Paket: 19
-Titel: Presets: fertige Stundenverläufe und Bausteine
-Modell: Opus 5.6
-Phase: vor der 1.0
-Umfang: mittel, eine bis zwei Sitzungen
-Ziel: Eine neue Stunde beginnt mit einem fertigen Verlauf, und wiederkehrende Abläufe stehen mit einem Klick in der Stunde.
-Punkte:
-- Entschieden (Leonart, 26.12.2026): Bausteine und fertige Stundenverläufe gelten für Englisch und Religion gemeinsam, mit englischem oder deutschem Text je nach Fach. Die Bibliothek liegt deshalb nicht unter `faecher/<fach>/`. Die Fachprojekte schreiben nur dort, sie ändern die Bibliothek also nicht.
-- Fertige Stundenverläufe als Leitfaden: beim Anlegen einer Stunde auswählen, dann Titel, Aufträge und Zeiten anpassen.
-- Bausteine einmal festlegen und einfügen: Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten. Aus einer vorhandenen Phase einen Baustein machen.
-- Einfügen kopiert in die Stunde. Spätere Änderungen am Baustein ändern vorhandene Stunden nicht.
-- Vorhandenes weiterverwenden: "Phase holen" (Paket 26, Teil B), die Plus-Leiste und das Anlegen von Stunden aus Paket 29. Eine neue Sammlung in `UO.SAMMLUNGEN` eintragen, sonst fehlt sie in der Sicherung.
-Abnahme:
-- Eine neue Stunde aus einem Preset angelegt und gespeichert
-- Derselbe Baustein in zwei Stunden, eine Änderung in der einen lässt die andere unberührt
-- Alle Tests grün
+Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-## Paket 34: Unterrichten ohne Internet
+1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+2. Paket 35 · Schnell gemacht. Danach arbeitet kein Chat mehr auf einem überholten Stand.
+3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+5. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
+6. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+7. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+8. Paket 18b · Setzt auf 18a auf.
+9. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
+10. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
+11. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+12. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+13. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
+14. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+15. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
-Stand: wartet auf Leonarts Tafeltest, dann kommt es unter "Als Nächstes". Modell Opus 5.6, groß, zwei Sitzungen.
+## Pakete
 
-Ziel: Auf dem Windows-Laptop läuft die Lehreransicht, die ViewSonic-Tafel zeigt als erweiterter Bildschirm nur die SuS-Ansicht, ohne Internet und ohne zweites Gerät.
-Punkte:
-- Zuerst das Ergebnis des Tafeltests von Leonart (`tafeltest/tafeltest.html`, "Zum Ausprobieren", Gruppe "Paket 34"). Zeigt die Tafel trotz "Erweitern" dasselbe wie der Laptop oder ist die Verzögerung zu groß, erst mit Leonart klären, dann bauen.
-- `tools/build.mjs` baut aus demselben `src/` zusätzlich eine Datei "Unterricht" für Firefox (Leonarts Browser), Edge und Chrome. Schriften liegen in der Datei, nichts lädt aus dem Internet. Kein eigenes Layout, damit beide Fassungen gleich aussehen.
-- Lokaler Speicher anstelle der Datenbank, mit derselben Schnittstelle, die `src/app.html` heute nutzt (Probe in `handoff.md`, Paket 34). Ein Neuladen mitten in der Stunde verliert nichts.
-- "Tafel öffnen" macht mit einem Klick das zweite Fenster auf, in Edge und Chrome wenn erlaubt gleich auf der Tafel. In Firefox zieht Leonart es einmal hinüber. Das Tafelfenster bekommt nur Schülerdaten, nicht den ganzen Bestand. Vollbild per Knopf an der Tafel oder F11.
-- Im Artifact "Für den Unterricht mitnehmen": eine Datei mit allen Daten, aufbauend auf "Alles sichern", dazu die hochgeladenen Bilder. Vorher prüfen, ob die Seite ihre Bilder unter `/_blob/` selbst auslesen darf.
-- Zurückspielen so kurz wie möglich, Leonart findet es sonst nervig (26.12.2026). Vorschlag: am Ende der Stunde "Ergebnis kopieren", im Artifact Strg + V, fertig. Nur Logbuch und Position, mit Vergleich vorher. Ist der Stand im Artifact neuer, fragt es. Mehrere Stunden gehen in einem Rutsch, dazu ein Hinweis, was noch nicht zurück ist. Eine Datei als Ausweg.
-- Hauptsächlich zum Unterrichten, dazu kleine Änderungen ad hoc (Leonart, 26.12.2026). Die laufen als "Für heute ändern" über das Logbuch, die Nachbereitung im Artifact übernimmt sie auf Wunsch in den Plan. Größeres Planen ist in der lokalen Datei ausgeblendet. Klären, ob Auftragstexte reichen oder auch Tagesziel, neue Aufträge und Folientexte (Frage unter "Unterricht und Tafel").
-- Spontan etwas zeigen: ein Bild per Strg + V oder Datei, ein Video als Datei. Erst nur in der Lehreransicht, mit einem Klick an die Tafel. Einfrieren gibt es schon. Internetvideos zeigt weiter der Browser, ob sie in der lokalen Datei laufen, ist ungeprüft.
-- Sitzung 1: lokale Datei, Speicher, Tafelfenster, Einlesen. Sitzung 2: Bilder, Zurückspielen, Hinweis auf einen alten Export.
-Abnahme:
-- An der echten Tafel per vCast: Laptop zeigt die Lehreransicht, Tafel nur die Folie, eine ganze Stunde lang
-- Dasselbe ohne Internet
-- Hin und zurück: Haken und Position stehen danach im Artifact, die Planung ist unverändert
-- Alle Tests grün, dazu ein neuer Test für die lokale Datei
+### 35 · Aufräumen: alte Zweige und kleine Tastaturreste
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Vier Chats haben denselben Tastaturfehler verschieden gelöst, und die Reste liegen noch herum. Danach gibt es einen Stand, und kein Chat greift versehentlich zum falschen.
+- Lesen:
+  - `handoff.md`: "Umbau der Projektübersicht (30.12.2026)", "Korrektur: Tastatur verdeckt Eingabefelder auf dem iPad (26.12.2026)", "Ein Tastaturfix und ein Chat für Kommentare (27.12.2026)"
+  - Zweig `claude/sleepy-franklin-nu7ysh`, nur der Bericht am Ende seiner `handoff.md`
+- Ziel: Der Bau aus main ist die App, die veröffentlicht ist, und im Repo liegen keine überholten Fassungen mehr herum.
+- Aufgaben:
+  - Vergleichen: Ist die veröffentlichte App bytegleich mit einem Bau aus main? Wenn nicht, erst mit Leonart klären, welcher Stand gilt.
+  - Den Fehler beheben, dass im Termindialog Überschrift und Titelfeld dieselbe Kennung `td-titel` tragen (`src/app.html`, `terminDialog`). Dazu ein Test, der doppelte Kennungen in den Dialogen findet.
+  - Prüfen, ob "+ Stunde" in der linken Liste des Editors auf dem iPad unter der Tastatur liegt. Ein gestoppter Chat hat das für die andere Lösung gemeldet, für die jetzige ist es offen.
+  - Eine Liste der Zweige machen, deren Inhalt vollständig in main steckt oder überholt ist, und Leonart fragen, ob sie gelöscht werden dürfen. Erst nach dem Ja löschen.
+- Grenzen:
+  - Keine neue Funktion und keine weitere Lösung für die Tastatur.
+- Tests:
+  - `test/ui.mjs` mit dem Teil zur Tastatur besteht.
+  - Der neue Test findet die doppelte Kennung, wenn man die Korrektur zurücknimmt.
+- Danach prüfen: ipad-tastatur
 
-## Paket 24, Teil 2: Planen und Menü
+### 34 · Unterrichten ohne Internet
+- Art: Plan
+- Phase: vor 1.0
+- Größe: groß
+- Modell: Opus 5.6
+- Anstrengung: xhigh
+- Wartet auf: Tafel: der Tafeltest auf deinem Laptop mit der ViewSonic-Tafel
+- Braucht Prüfschritt: tafeltest
+- Kurz: Eine Datei auf deinem Laptop zeigt dir die Lehreransicht und der Klasse nur die Folie. Du kannst unterrichten, auch wenn das WLAN streikt.
+- Lesen:
+  - `handoff.md`: "Paket 34: Unterrichten ohne Internet, Vorarbeit" samt Nachtrag, "Paket 7", "Paket 32"
+  - `tafeltest/tafeltest.html` und `test/tafeltest.mjs`
+- Ziel: Auf dem Windows-Laptop läuft die Lehreransicht, die Tafel zeigt als erweiterter Bildschirm nur die Folie, ohne Internet und ohne zweites Gerät.
+- Aufgaben:
+  - Zuerst das Ergebnis des Tafeltests lesen. Zeigt die Tafel dasselbe wie der Laptop oder ist die Verzögerung zu groß, erst mit Leonart klären, dann bauen.
+  - `tools/build.mjs` baut aus demselben `src/` zusätzlich eine Datei "Unterricht" für Firefox (Leonarts Browser), Edge und Chrome. Schriften liegen in der Datei, nichts lädt aus dem Internet. Kein eigenes Layout.
+  - Lokaler Speicher anstelle der Datenbank, mit derselben Schnittstelle, die `src/app.html` heute nutzt. Ein Neuladen mitten in der Stunde verliert nichts.
+  - "Tafel öffnen" macht mit einem Klick das zweite Fenster auf. In Firefox zieht Leonart es einmal hinüber. Das Tafelfenster bekommt nur Schülerdaten, nicht den ganzen Bestand. Vollbild per Knopf an der Tafel oder F11.
+  - Im Artifact "Für den Unterricht mitnehmen": eine Datei mit allen Daten, aufbauend auf "Alles sichern", dazu die hochgeladenen Bilder. Vorher prüfen, ob die Seite ihre Bilder unter `/_blob/` selbst auslesen darf (hat Paket 38 das schon geklärt, von dort übernehmen).
+  - Zurückspielen so kurz wie möglich, Leonart findet es sonst nervig. Vorschlag: am Ende der Stunde "Ergebnis kopieren", im Artifact Strg + V, fertig. Nur Logbuch und Position, mit Vergleich vorher. Ist der Stand im Artifact neuer, fragt es. Mehrere Stunden gehen in einem Rutsch, dazu ein Hinweis, was noch nicht zurück ist. Eine Datei als Ausweg.
+  - Kleine Änderungen in der Stunde laufen als "Für heute ändern" über das Logbuch, die Nachbereitung im Artifact übernimmt sie auf Wunsch in den Plan. Was genau änderbar ist, sagt die Frage `abweichungen`. Größeres Planen ist in der lokalen Datei ausgeblendet.
+  - Spontan etwas zeigen: ein Bild per Strg + V oder Datei, ein Video als Datei. Erst nur in der Lehreransicht, mit einem Klick an die Tafel. Internetvideos zeigt weiter der Browser, ob sie in der lokalen Datei laufen, ist ungeprüft.
+  - Aufteilen in zwei Sitzungen. Erste: lokale Datei, Speicher, Tafelfenster, Einlesen. Zweite: Bilder, Zurückspielen, Hinweis auf einen alten Export.
+- Grenzen:
+  - Der bisherige Weg über das Artifact und ein zweites Fenster bleibt.
+  - Erwartungshorizonte, Notizen und Merkzettel gehen nie an das Tafelfenster.
+- Tests:
+  - Neuer Test für die lokale Datei: hin und zurück, Haken und Position stehen danach im Artifact, die Planung ist unverändert.
+  - Abnahme an der echten Tafel per vCast eine ganze Stunde lang, einmal davon ohne Internet. Das macht Leonart.
+- Danach prüfen: offline-stunde
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Geprüft in Chromium mit echten Daten (Kopie, Englisch s08) bei 1280, 768 und 390 px Breite.
+### 36 · Unterrichten: Abschluss, Logbuch und Tasten an der Tafel
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Entscheidung: deine Antwort zu den vier Regeln für den Unterricht
+- Kurz: Ein kurzer Blick in die Stunde hinterlässt keinen Eintrag mehr, und "Stunde schließen" vergisst nichts. Weiterklicken geht dann auch an der Tafel.
+- Lesen:
+  - `handoff.md`: "Paket 7", "Paket 13", "Paket 24, Teil 1", "Paket 28", "Paket 23"
+- Ziel: Beginn, Ende und Weiterklicken einer Stunde verhalten sich so, wie Leonart es entschieden hat.
+- Aufgaben:
+  - Logbucheintrag erst beim ersten "Weiter", bei einem Haken oder einer Notiz statt schon beim Öffnen.
+  - "Stunde schließen" im Hinweis beendet heute nur die Anzeige (`tafelAus` in `src/app.html`). Künftig fragt der Knopf, ob die Stunde abgeschlossen werden soll, samt offenen Aufträgen und Position.
+  - Zurück und Weiter an der Tafel per Touch, groß genug für den Finger und ohne Text zu verdecken. Heute gibt es dort nur Menü und Timer.
+  - Endet eine Stunde ohne Exit Ticket, erinnert auch die Lehreransicht kurz daran. Bisher steht der Hinweis nur im Editor.
+  - Regel beim Abschließen an die Antwort auf `abschlussregel` anpassen, falls sie abweicht.
+- Grenzen:
+  - Was heute schon im Logbuch steht, bleibt unverändert.
+- Tests:
+  - Öffnen und wieder verlassen schreibt nichts ins Logbuch.
+  - Schließen im zweiten Fenster und danach weiterführen, einmal mit und einmal ohne Abschluss.
+  - Weiter an der Tafel und fast gleichzeitig am Laptop: kein Schritt wird doppelt gezählt.
+- Danach prüfen: tafel-tasten, tafel-stunde, stunde-ende
 
-- Menü: Heute, Planen, Unterrichten, Kalender. Unter "Mehr" stehen Prüfung der Daten, Prompts für die Fachprojekte und die Reihen im Überblick. Planen ist die Kartenansicht der Reihen, ein Klick auf eine Karte öffnet die Reihe im Editor (vorher ging es zum Überblick). Alte Adressen (#katalog, #reihen, #editor) gehen weiter.
-- Editor, Kopf: "‹ Alle Reihen" zurück zu Planen, der Titel der Reihe als Überschrift, "Reihe wechseln", dazu "Überblick" und "Unterrichten ...".
-- Verlauf: Jede Phase ist erst zugeklappt. Im Kopf Nummer, Phasenart, Titel, Sozialform, Zeit von bis, darunter die Aufträge in je einer Zeile und die Folien als Liste. Ein Klick öffnet die Phase, "Alle aufklappen" öffnet alle. Englisch s08 zugeklappt: Verlauf 1.051 px statt 15.022 px aufgeklappt, die ganze Seite 2.174 px. Das Ziel von 2.000 px für die ganze Seite ist knapp verfehlt, weil Kopf der Stunde und die Kästen darunter dazukommen.
-- Auftrag in der offenen Phase: nur Text und Erwartung in einer Zeile. Minuten, Sozialform, Ebene, Erwartung ausführlich, Unterpunkte und Kasten unter "Zeit, Sozialform, Unterpunkte, Kasten".
-- Plus-Leiste unter dem Verlauf: "+ Phase" mit Einstieg, Erarbeitung, Diskussion (neu), Sicherung, Vertiefung, Transfer, Abschluss oder ohne Art. Die neue Phase ist offen und heißt wie ihre Art, in Englisch auf Englisch.
-- In jeder Phase: "+ Aufgabe" und "+ Think-Pair-Share". Think-Pair-Share legt drei Aufträge an (THINK Einzelarbeit, PAIR Partnerarbeit, SHARE Plenum) und stellt die Tafel auf "nacheinander aufdecken". Die eigene Think-Pair-Share-Folie mit Sprachhilfen gibt es weiterhin.
-- Hinweise der Prüfung stehen oben an der Stunde, aufklappbar.
-- Nicht gebaut aus dem Plan: Vorschau neben der offenen Phase (sie steht weiter rechts), kleine Folienbilder in der zugeklappten Phase (dort stehen die Folien als Text), Folienarten als Kacheln bei "+ Folie". Steht jetzt in Paket 26, Teil B.
-- Befund: Beim Tippen in einer Phase hat die Vorschau die Klassen der Phasen neu gesetzt und dabei alle zugeklappten Phasen geöffnet. Behoben, mit Test.
+### 19 · Presets: fertige Stundenverläufe und Bausteine
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Du beginnst eine neue Stunde mit einem fertigen Verlauf und passt nur noch Aufträge und Zeiten an. Abläufe wie Think-Pair-Share stehen mit einem Klick drin.
+- Lesen:
+  - `handoff.md`: "Paket 19: Entscheidung vor dem Bau", "Paket 26, Teil B und C", "Paket 29", "Paket 24, Teil 2"
+- Ziel: Eine neue Stunde beginnt mit einem fertigen Verlauf, und wiederkehrende Abläufe stehen mit einem Klick in der Stunde.
+- Aufgaben:
+  - Entschieden (Leonart, 26.12.2026): Bausteine und fertige Verläufe gelten für Englisch und Religion gemeinsam, mit englischem oder deutschem Text je nach Fach. Die Bibliothek liegt deshalb nicht unter `faecher/<fach>/`. Die Fachprojekte ändern sie nicht.
+  - Fertige Stundenverläufe beim Anlegen einer Stunde auswählen, dann Titel, Aufträge und Zeiten anpassen.
+  - Bausteine einmal festlegen und einfügen: Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten. Aus einer vorhandenen Phase einen Baustein machen.
+  - Einfügen kopiert in die Stunde. Spätere Änderungen am Baustein ändern vorhandene Stunden nicht.
+  - Vorhandenes weiterverwenden: "Phase holen", die Plus-Leiste und das Anlegen von Stunden.
+  - Die neue Sammlung in `UO.SAMMLUNGEN` eintragen, sonst fehlt sie in der Sicherung.
+- Grenzen:
+  - Vorhandene Stunden werden nicht umgebaut.
+- Tests:
+  - Eine neue Stunde aus einem Verlauf angelegt und gespeichert.
+  - Derselbe Baustein in zwei Stunden, eine Änderung in der einen lässt die andere unberührt.
+  - Sichern und Einlesen enthält die Bibliothek.
+- Danach prüfen: preset-stunde, neue-stunde
 
-## Paket 24, Teil 1: Tafel und Unterrichten
+### 14 · Material mit Titel, Lizenz und Bild (Rest)
+- Art: Plan
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Entscheidung: wie Material gespeichert wird
+- Kurz: Material ist bisher nur eine Textzeile. Danach hat es Titel, Lizenz, Dateiname und auf Wunsch ein Bild, und du siehst vor der Stunde, was du mitbringen musst.
+- Lesen:
+  - `handoff.md`: "Datenmodell v2", "Paket 14, Teil 1", "Paket 5c" (Bilder hochladen)
+- Ziel: Material hat eigene Felder, ohne dass eine alte Stunde sich ändert.
+- Aufgaben:
+  - Felder Titel, Bild, Lizenz (freies Textfeld, Leonart 18.12.2026) und Dateiname. Aufbau nach der Antwort auf `material`.
+  - Anzeige in der Stunde, in der Lehreransicht und im PDF.
+  - Alte Textzeilen bleiben gültig und lassen sich mit einem Klick in Felder umwandeln.
+  - Beispiel zum Ansehen: Englisch s08, Phase p7.
+  - `prompts/00-projektanweisung.md` um das neue Format ergänzen.
+- Grenzen:
+  - Vorhandene Daten nicht von selbst umwandeln.
+- Tests:
+  - Stunden mit altem Material zeigen vorher und nachher dasselbe.
+  - Suche und Sicherung kennen die neuen Felder.
+- Danach prüfen: material-felder
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Geprüft in Chromium mit echten Daten (Kopie, Englisch s08), 1280 px, Tafel bei 1600 px.
+### 18a · Folienmaster: Feinschliff an den Folien
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Datei: deine beiden Dateien zum Folienmaster, dazu die Antwort zur Sozialform
+- Kurz: Die Folien in der App sehen aus wie die PowerPoint vom 15.12., die du bestätigt hast. Du musst nichts mehr nebenher in PowerPoint nachbauen.
+- Lesen:
+  - `handoff.md`: "Gestaltung", "Paket 5b", "Paket 5c", "Paket 13", "Paket 24, Teil 1", "Paket 28" (Symbole)
+  - `claude/organizer-folienmaster.md` (Punkte 32 bis 37) und `claude/organizer-luecken.md` (25, 27 bis 31) aus dem Projekt Leistungskurs Englisch. Beide liegen nicht im Repo, Leonart legt sie in den Chat.
+- Ziel: Die Stunde s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint.
+- Aufgaben:
+  - Abstände zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text mit den Punkten 32 bis 37 abgleichen. Gebaut ist das schon in Paket 28.
+  - Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig.
+  - Ein Symbol je Aufgabe: Think Glühbirne, Pair Sprechblasen, Share Gruppe. `psychology` nicht mehr für Nachdenken.
+  - Keine Minuten auf Folien (seit Paket 14 so). Bei der Sozialform gilt die Antwort auf `sozialform`, auch im Export.
+  - Schalter "Aufgabenfolie nicht zeigen".
+  - Exit Ticket 3-2-1 mit Flugzeug als Bild und drei Farben.
+  - Gut lesbare Textfolie und das Schullogo (ESZ-Logo.png).
+  - Bekannter Fehler: In Englisch s08, Phase 1, ragt der Hilfe-Kasten zu Aufgabe 2 in die Fußzeile, wenn beide Kästen sichtbar sind.
+  - Die Fragen zur Gestaltung, die bei diesem Paket stehen, nach Leonarts Antworten umsetzen.
+- Grenzen:
+  - Nur Tafelfolien. Die Arbeitsoberfläche bleibt.
+- Tests:
+  - Vergleichsbilder von s07 neben der PowerPoint.
+  - Keine Folie aus "Individual and Society" läuft über den Rand.
+- Danach prüfen: folienmaster, tafel-lesbar
 
-- Deine Entscheidungen vom 18.12.2026: Schritte einer Phase nacheinander aufdecken oder alle zeigen und den aktuellen hervorheben, beides wählbar. Phase ohne Folie: die letzte Folie bleibt stehen, dazu jederzeit Startfolie oder Tafel dunkel. Zu einer anderen Folie springen, auch aus früheren Stunden und anderen Reihen.
-- Editor, in jeder Phase oben: Haken "Folie an der Tafel" (aus: die Phase hat keine Folie, vorhandene Folien bleiben gespeichert) und "Aufträge an der Tafel": alle auf einmal, nacheinander aufdecken, alle zeigen und aktuellen hervorheben. Gilt für die Aufgabenfolie und die Think-Pair-Share-Folie.
-- Editor, an jeder Folie: "Ausblenden" und "Einblenden". Eine ausgeblendete Folie bleibt gespeichert und klappt zusammen.
-- Unterrichten: eine Leiste mit den Phasen, unter der Folie ein großer Knopf "Weiter", der sagt, was als Nächstes kommt (Schritt, Folie oder Phase). Pfeiltasten und Fernbedienung gehen denselben Weg. Beim Aufdecken zusätzlich "Alles aufdecken". Die Folien der Phase stehen als kleine Knöpfe darunter, Schritte als Zahlen.
-- Unterrichten, Tafel: "Startfolie zeigen", "Tafel dunkel", "Wo sind wir?" und "Andere Folie zeigen ..." (Reihe und Stunde wählen, Folien als kleine Bilder, antippen). Zweiter Klick auf Startfolie oder Dunkel geht zurück zur Phase.
-- Befund nebenbei: In s08, Phase 1, ragt der Hilfe-Kasten zu Aufgabe 2 unten in die Fußzeile, wenn beide Kästen zu sehen sind. Das war vorher schon so und gehört zum Folienmaster (Paket 18a).
+### 18b · Folienmaster: neue Folienarten
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Paket: 18a, dazu dieselben beiden Dateien
+- Kurz: Drei neue Folien: Sitzordnung, Text neben Aufgaben und Sprachhilfen als Tabelle. Damit zeigst du Dinge, für die du heute noch ausweichen musst.
+- Lesen:
+  - `handoff.md`: Bericht zu Paket 18a, "Paket 15" (Aufbau-Skizze), "Paket 14, Teil 1" (Sprachhilfen)
+- Ziel: Die drei Folienarten sind im Editor wählbar und stehen sauber an der Tafel.
+- Aufgaben:
+  - Sitzordnung mit einem Tisch und 15 Plätzen, aufbauend auf der Aufbau-Skizze. Ohne Namen.
+  - Text und Aufgaben nebeneinander.
+  - Sprachhilfe als Tabelle, mit denselben Wendungen wie auf der Think-Pair-Share-Folie.
+- Grenzen:
+  - Keine Schülernamen auf der Sitzordnung, auch nicht als Möglichkeit zum Eintippen.
+- Tests:
+  - Die drei Folien mit Daten aus s07 oder s08, in der Vorschau und im Tafelfenster.
+- Danach prüfen: folienmaster
 
-## Paket 14, Teil 1: Think-Pair-Share, Zeit und Sozialform je Auftrag
+### 38 · Sicherung vollständig machen
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: "Alles sichern" nimmt auch deine hochgeladenen Bilder mit. Geht etwas schief, bekommst du die Folien vollständig zurück.
+- Lesen:
+  - `handoff.md`: "Paket 32", "Paket 30" (Fassungen von Klasse und Fach), "Paket 34: Unterrichten ohne Internet, Vorarbeit"
+- Ziel: Aus einer Sicherung lässt sich alles wiederherstellen, auch in einer leeren App.
+- Aufgaben:
+  - Zuerst klären, ob die Seite ihre Bilder unter `/_blob/` selbst lesen darf. Das Ergebnis in `handoff.md` festhalten, Paket 34 braucht es auch.
+  - Bilder mitsichern und beim Einlesen wieder anlegen, mit neuen Verweisen in den Folien.
+  - Heute bricht die Sicherung ab 1.000 Dokumenten in einer Sammlung ab (`allesLesen` in `src/app.html`). Seitenweise lesen.
+  - Frühere Fassungen von Klasse und Fach werden gespeichert, lassen sich aber nirgends zurückholen. Eine kleine Liste dafür bei "Klassen und Stundenplan".
+  - Ein stiller Hinweis, wenn die letzte Sicherung länger als vier Wochen her ist. Das ist ein Vorschlag, vorher Leonart fragen.
+- Grenzen:
+  - Beim Einlesen wird weiter nie etwas gelöscht.
+- Tests:
+  - Hin und zurück mit einem Bild, in eine leere Datenbank.
+  - Mehr als 1.000 Dokumente in einer Sammlung.
+- Danach prüfen: sicherung-bilder
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### 39 · Automatisch prüfen bei jeder Änderung
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Jede Änderung läuft von selbst durch alle Tests, auch in Firefox und Safari. Fehler fallen auf, bevor du sie im Unterricht merkst.
+- Lesen:
+  - `CLAUDE.md`, Abschnitt "Ende einer Sitzung"
+  - `test/ui.mjs`, `test/kontrast.cjs`, alle `test/echt-*.mjs`
+- Ziel: Die ganze Testreihe läuft ohne echte Daten und bei jedem Push.
+- Aufgaben:
+  - Die Tests `test/echt-*.mjs` brauchen heute eine Kopie der echten Datenbank, die nicht im Repo liegt. Einen erfundenen Datenbestand bauen, mit dem sie überall laufen. Keine echten Texte, keine Namen.
+  - Prüflauf bei GitHub einrichten. Bisher gibt es dort keinen.
+  - `test/ui.mjs` zusätzlich in Firefox und WebKit laufen lassen. Bisher lief es nur in Chromium. Leonart arbeitet mit Firefox.
+  - `test/kontrast.cjs` bricht ab, wenn ein Klickziel fehlt, und prüft den Rest dann nicht. Es soll weitermachen und den Ausfall melden.
+  - Nachsehen, ob der Kalender noch einen 16 px breiten Balken hat (gemeldet auf `claude/sleepy-franklin-nu7ysh`, Ziel sind 24 px).
+- Grenzen:
+  - Die echte Datenbank wird weder kopiert noch ins Repo gelegt.
+- Tests:
+  - Ein absichtlich eingebauter Fehler lässt den Prüflauf scheitern.
+- Danach prüfen: keine
 
-- Deine Entscheidungen vom 18.12.2026: keine Minuten auf der Folie für die Schüler, Minuten nur als Timer. s08 in der echten Datenbank nicht umbauen, nur die Funktion. Lizenz beim Material als freies Textfeld (kommt mit dem Rest von Paket 14).
-- Think-Pair-Share: im Editor "Neue Folie", Art "Think-Pair-Share". Vorgabe Think (Einzelarbeit), Pair (Partnerarbeit: auf Top 2 oder 3 einigen, begründen, Kompromiss), Share (Plenum). Name, Auftrag, Sozialform und Minuten je Schritt, bis zu vier Schritte, Sprachhilfen eine Zeile je Wendung. Leerer Name oder Auftrag zeigt die Vorgabe. Die Summe der Minuten wird mit der Phase verglichen.
-- Auftrag: neben "Ebene" jetzt "Minuten" und "Sozialform" ("wie Phase" ist die Vorgabe). Unter den Aufträgen steht die Summe, mit Warnung, wenn sie die Phase übersteigt.
-- Tafel: je Auftrag und je Schritt nur die Sozialform mit Symbol. Die Minuten der Phase stehen auch nicht mehr oben neben der Sozialform. Das gilt für alle Stunden.
-- Lehreransicht: Minuten und Sozialform je Auftrag unter dem Text. Im Timer-Block zusätzlich Knöpfe je Schritt ("Think · 3 min") und je Auftrag mit Zeit ("Task 1 · 4 min").
-- Phasenkarten im Stundendialog zeigen Sozialform und Minuten je Auftrag, wenn gesetzt.
+### 26 D · Zwei Fassungen einer Phase vergleichen
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Du siehst zwei Fassungen einer Phase nebeneinander, dazu eine kurze Notiz, warum du gewechselt hast. So entscheidest du schneller, welche du nimmst.
+- Lesen:
+  - `handoff.md`: "Paket 4b", "Baukasten: Konzept zur Abnahme", "Paket 23", "Paket 28"
+- Ziel: Varianten lassen sich vergleichen, ohne sie nacheinander aktiv zu setzen.
+- Aufgaben:
+  - Zwei Fassungen einer Phase nebeneinander, Unterschiede sichtbar, auf dem Handy untereinander.
+  - Kurznotiz an der Variante, warum gewechselt wurde.
+  - Angezeigte Positionsnummer der Phase unabhängig von der Kennung. Beispiel Englisch s08: Reihenfolge p1, p6, p7, p2, p3, p5.
+- Grenzen:
+  - Freigeben von Entwürfen gehört zu Paket 20.
+- Tests:
+  - s08, Phase p1, Variante 3 neben Variante 4.
+- Danach prüfen: varianten-vergleich
 
-## Paket 15: Planung rund um die Stunde
+### 26 E · Zufallsgruppen und Timer an der Tafel
+- Art: Plan
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Du tippst eine Zahl ein und bekommst Paare oder Dreiergruppen, die immer aufgehen. Dazu ein Timer, den du an der Tafel groß bedienen kannst.
+- Lesen:
+  - `handoff.md`: "Paket 7" (Timer), "Paket 24, Teil 1", "Paket 27, Teil B" (Tafel-Werkzeuge)
+- Ziel: Gruppen und Zeit lassen sich aus der laufenden Stunde heraus starten.
+- Aufgaben:
+  - Zufallsgruppen aus einer Anzahl, nur mit Nummern.
+  - Paare oder Dreiergruppen, bei ungerader Zahl mit einer angepassten Gruppe.
+  - Timer-Werkzeuge an der Tafel ergänzen. Vorhanden sind 1, 3, 5 und 10 Minuten, Pause und eine Minute mehr.
+  - Zeigen und Ausblenden über die Tafel-Werkzeuge der Lehreransicht.
+- Grenzen:
+  - Keine Namen, auch nicht vorübergehend.
+- Tests:
+  - Alle Zahlen von 2 bis 35 gehen auf, 15 wird zu sieben Gruppen mit Paaren und zu fünf Dreiergruppen.
+- Danach prüfen: zufallsgruppen
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Auf Leonarts Wunsch vor Paket 14 gezogen.
+### 37 · Wörter und Kleinigkeiten in der Oberfläche
+- Art: Plan
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: medium
+- Wartet auf: Entscheidung: welche Wörter dir lieber sind
+- Kurz: "Läufe", "Rahmen" und "Verbunden" sagen dir wenig. Danach stehen dort Wörter, die du ohne Nachdenken verstehst.
+- Lesen:
+  - `berichte/2026-12-19-oberflaeche-impeccable.md`, Befund F6
+  - `handoff.md`: "Paket 27, Teil B"
+- Ziel: Die Wörter aus Befund F6 sind ersetzt, und die kleinen Fragen zur Oberfläche sind umgesetzt.
+- Aufgaben:
+  - Wörter nach der Antwort auf `woerter` tauschen, nur in der Anzeige. Die Felder in der Datenbank heißen weiter wie bisher.
+  - Die Fragen, die bei diesem Paket stehen, nach Leonarts Antworten umsetzen.
+- Grenzen:
+  - Menü und Aufbau bleiben.
+- Tests:
+  - Suche über `src/app.html`, dass kein altes Wort in der Anzeige übrig ist.
+- Danach prüfen: keine
 
-- Deine Entscheidungen vom 18.12.2026: Korrektur zurück zwei Wochen nach der Leistung, Ferientage zählen nicht. Noten eintragen eine Woche nach der Rückgabe. Notenschluss zwei Wochen vor Halbjahres- und Schuljahresende. Soll je Halbjahr: LK 2 Klausuren und 3 kleine Noten, GK 1 Klausur und 2 kleine Noten, Religion Klasse 5 bis 10 mindestens 2 kleine Noten. Aufbau aus Vorlagen. Kein Bewertungsbogen in der App, die bleiben in den Projekten.
-- Leistungsarten: Klausur oder Klassenarbeit, andere große Note (komplexe Leistung, Hausarbeit, Projekt), kleine Note (Test, Abfrage, Präsentation, Vortrag, Plakat, Projekt, Stundenleistung). Ein Projekt ist groß oder klein, je nachdem, was du angibst. Sobald ein Termin eine Leistungsart hat, entstehen die Fristen von selbst.
-- Schon eingetragen (18.12.2026): Exam 1 als Klausur, zurückgegeben am 02.12.; Socratic Seminar und Utopia Project als kleine Noten; Soll für Englisch LK 11 (2 und 3), Religion GK 11 (1 und 2), Religion 7 (2 kleine).
-- Termine: im Dashboard an jeder Karte "Termine und Leistungen". Dort Soll, Stand je Halbjahr, alle Termine mit ihren Fristen, "Neuer Termin" und "Bearbeiten" mit Bis, Leistungsart, Halbjahr, "Rückgabe bis" (leer: zwei Wochen automatisch), "Zurückgegeben am" und "Noten eingetragen".
-- Fristen im Dashboard: Klick öffnet den Termin, "Erledigt" setzt die Rückgabe auf heute (oder auf die Frist, wenn die früher liegt) beziehungsweise "Noten eingetragen". Liegt eine Frist nach dem Notenschluss, warnt der Termin.
-- Vor der Stunde: im Editor unter "Planung" eine Zeile je Aufgabe. Haken im Stundendialog und vor dem Start in der Unterrichtsansicht, die Karte zeigt "Vor der Stunde: 1 von 2 erledigt".
-- Aufbau: Reihen, U-Form, Gruppentische 4er und 6er, Stuhlkreis, Innen- und Außenkreis, Stationen, dazu ein Hinweis. Als Skizze ohne Namen.
-- Abhängigkeiten: "Braucht etwas aus einer anderen Stunde", beide Stunden zeigen den Hinweis, mit Warnung, wenn die Quelle nicht davor liegt.
-- Historie: "Änderungen an dieser Stunde" im Stundendialog, aus den gesicherten Fassungen des Editors, in Worten.
-- Stelle im Lauf: im Stundendialog und vor dem Start in der Unterrichtsansicht Stunde und Phase wählen, "Stelle speichern".
+### 11 · Abnahme am echten Gerät
+- Art: Plan
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Tafel: deine Prüfliste, vor allem der Teil im Klassenraum
+- Braucht Prüfschritt: tafel-fenster, tafel-stunde, stunde-ende
+- Kurz: Du gehst die Liste unter "Prüfen" durch und kopierst das Ergebnis in den Chat. Der repariert Kleines sofort und macht aus Größerem ein neues Paket.
+- Lesen:
+  - Das kopierte Ergebnis der Prüfliste
+  - `handoff.md`: die Abschnitte zu den Paketen, die bei den Prüfschritten stehen
+- Ziel: Jeder Prüfschritt ist an einem echten Gerät gemacht, und was nicht klappte, ist behoben oder eingeplant.
+- Aufgaben:
+  - Ergebnis lesen und mit Leonart sortieren: Fehler, Wunsch oder Missverständnis.
+  - Kleine Fehler nachstellen, beheben und je einen Test dazu schreiben.
+  - Aus Größerem ein neues Paket in `PLAN.md` machen.
+  - Was an der Tafel grundsätzlich nicht geht, mit Gerät und Browser in `handoff.md` festhalten.
+- Grenzen:
+  - Leonarts Notizen kommen nur nach einem Ja und in abgesprochener Form ins Repo.
+- Tests:
+  - Für jeden behobenen Fehler ein Test, der ohne die Korrektur scheitert.
+- Danach prüfen: stunde-aendern, tafel-fenster, tafel-stunde, stunde-ende
 
-## Paket 13: Unterricht auf einen Blick
+### 12 · Fachprojekte auf die Struktur umstellen
+- Art: Plan
+- Phase: vor 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Paket: 14, 18a, 18b, 19 und 34, damit die Struktur feststeht
+- Kurz: Deine Projekte für Englisch und Religion schreiben danach so, wie die App es braucht. Du musst nichts mehr nachbessern, wenn ein Projekt eine Stunde liefert.
+- Lesen:
+  - `prompts/00-projektanweisung.md` ganz
+  - `handoff.md`: "Reihenlogik und Baukasten", "Paket 4a" samt Nachtrag, "Paket 4b", "Paket 13", "Paket 28", "Paket 29"
+- Ziel: Beide Fachprojekte kennen die endgültige Struktur, und die Prüfung der Daten zeigt für beide Fächer keinen Fehler.
+- Aufgaben:
+  - Projektanweisung endgültig fassen: Varianten statt Überschreiben, Sprache der Lehrerfelder, ein Symbol je Auftrag, archivierte Stunden nicht löschen, das neue Material.
+  - Beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten"). Den Text setzt Leonart ein.
+  - Englisch "Individual and Society": Leitfragen je Unterthema ergänzen.
+  - Religion "Wirklichkeit und Wahrheit": Leitfragen prüfen, Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?").
+  - Religion schreibt in `unsicher[]` das Feld `feld` statt `text`. In s01 bis s03 sind Auftragskennungen nur je Phase eindeutig. Beides bereinigen.
+  - `phasentyp` in allen Stunden setzen, Prompt "Phasen ergänzen".
+  - Verlauf der laufenden Reihen mit dem Prompt "Verlauf abgleichen" nachtragen, zuerst eine Einheit in Englisch.
+  - Nachfragen, ob aus den ersten Tests im Religion-Projekt noch etwas offen ist.
+- Grenzen:
+  - Vor jeder Änderung an echten Daten eine Sicherung und Leonarts Ja.
+- Tests:
+  - Prüfung der Daten zeigt für beide Fächer keine Fehler.
+  - Eine Teststunde aus jedem Projekt kommt richtig in der App an.
+- Danach prüfen: stunde-aendern
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### 20 · Entwürfe aus den Fachprojekten freigeben
+- Art: Plan
+- Phase: nach 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: Paket: 26 D
+- Kurz: Neue Fassungen aus deinen Projekten kommen erst als Entwurf an. Du vergleichst sie mit deiner und nimmst sie an oder nicht.
+- Lesen:
+  - `handoff.md`: "Paket 4b", Bericht zu Paket 26 D
+  - `prompts/00-projektanweisung.md`, Regeln 2 und 8
+- Ziel: Kein Projekt ändert eine Stunde, ohne dass Leonart es gesehen hat.
+- Aufgaben:
+  - Das Fachprojekt schreibt neue Fassungen als Entwurf.
+  - Leonart sieht sie im Vergleich und gibt frei oder verwirft.
+  - Klären, wie das zu Regel 8 passt (Zurücklesen und Version melden) und zur Regel, dass Schülertexte zuerst im Chat gezeigt werden.
+- Tests:
+  - Ein Entwurf ändert weder Tafel noch Lehreransicht, solange er nicht freigegeben ist.
+- Danach prüfen: varianten-vergleich
 
-- Sprache: Unterrichtsansicht, Stundendialog, Phasenkarten, Logbuch im Dialog, Tafel, Tafelmenü, Hinweis "Eine Stunde läuft" folgen `faecher/<id>.sprache`. Phasenarten, Sozialformen und Folienarten haben englische Namen (Lead-in, Work phase, Pair work ...). Englisch bleiben nicht: Navigation oben, Dashboard, Katalog, Kalender und Editor, weil sie beide Fächer zeigen oder Arbeitswerkzeug sind. Frage dazu unten.
-- Lehrerfelder auf Englisch: Die Daten der Englisch-Reihe sind laut `aenderungen` schon übersetzt. In `prompts/00` steht jetzt die Regel für die Fachprojekte.
-- Erwartungshorizont: eine Zeile auf der Phasenkarte und in der Unterrichtsansicht, Pfeil zum Ausklappen. Neues optionales Feld `erwartungshorizontKurz`, im Editor neben dem Langtext.
-- Startfolie: vor der ersten Folie jeder Stunde, automatisch, nicht gespeichert. Einheit, Stundenthema, Frage der Stunde, Tagesziel, Unterthemen der Reihe mit dem aktuellen, Ring und "Lesson 6 of 7".
-- Fußzeile: links Einheit klein, darunter Unterthema (Leitfrage, wenn eingetragen). Rechts Frage der Stunde oder Thema, Knöpfe "Question" und "Topic" in der Unterrichtsansicht, die Tafel folgt sofort. Ohne Frage steht das Thema. Pillen und "We are asking" sind weg.
-- Ring: Stunden vor der aktuellen durch Länge von `reihe.stunden` (s08 in Individual and Society: 5 von 7). Da `stunden[]` dort unvollständig ist, steht der Ring zu weit vorn, wie angekündigt.
-- Dein Wunsch aus dem Chat: Der Hinweis "Eine Stunde läuft" hat einen Knopf "Stunde schließen". Er beendet die Stunde an der Tafel und in allen Fenstern. Haken, Notiz und Logbuch bleiben, abgeschlossen (mit Position für nächstes Mal) wird die Stunde dabei nicht.
+### 21 · Folien als PowerPoint
+- Art: Plan
+- Phase: nach 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Paket: 18a, dazu deine Antwort, ob du den Export willst
+- Kurz: Die Folien einer Stunde als PowerPoint-Datei. Damit hast du einen Ersatz, wenn an einem Tag gar nichts geht, und kannst Folien weitergeben.
+- Lesen:
+  - `handoff.md`: Bericht zu Paket 18a, "Paket 32"
+- Ziel: Die PowerPoint von s07 gleicht der Tafel.
+- Aufgaben:
+  - Dieselben Angaben wie die Tafel verwenden, damit beide nicht auseinanderlaufen.
+  - Vorher prüfen, ob die App eine Datei selbst in einen Ordner auf Leonarts Rechner legen kann oder nur einen Download anbietet.
+- Grenzen:
+  - Keine Erwartungshorizonte und keine Notizen in der Datei.
+- Tests:
+  - Jede Folienart einmal exportiert und als Bild mit der Tafel verglichen.
+- Danach prüfen: keine
 
-## Paket 5c: Drei Stufen, Boxen, leere Folie, Bild
+### 10 · Stoffverteilungsplan als PDF
+- Art: Plan
+- Phase: nach 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Entscheidung: welche Vorlage gilt
+- Kurz: Dein Jahresplan entsteht aus Kalender und Reihen als fertiges PDF. Du tippst ihn nicht mehr von Hand.
+- Lesen:
+  - `handoff.md`: "Exporte", "Schritte zum Stoffverteilungsplan", "Paket 16", "Paket 32" (PDF)
+- Ziel: Ein PDF mit Wochenzeilen im Aufbau der gewählten Vorlage.
+- Aufgaben:
+  - Wochenzeilen berechnen: Kalenderwoche, Zeitraum, Wochenstunden, Lernbereich oder Thema, Bemerkung.
+  - Lernbereichsnummer und Umfang je Reihe eintragbar machen.
+  - `pdfZeilen` und `pdfDatei` aus Paket 32 weiterverwenden.
+- Tests:
+  - Ein ganzes Schuljahr mit Ferien, Projektwoche und A- und B-Wochen gegen eine von Hand gerechnete Tabelle.
+- Danach prüfen: keine
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen. Bild hochladen in der echten Seite ungeprüft.
+### 9 · Wortspiele und Gruppenpuzzle
+- Art: Plan
+- Phase: nach 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: medium
+- Wartet auf: Entscheidung: woher die Wörter kommen
+- Kurz: Hangman, Wordle und Gruppenpuzzle für die letzten fünf Minuten, mit Wörtern aus deiner Reihe.
+- Lesen:
+  - `handoff.md`: "Vision und neuer Paketplan", Bericht zu Paket 26 E
+- Ziel: Ein Spiel startet aus der laufenden Stunde heraus.
+- Aufgaben:
+  - Wortliste je Reihe nach der Antwort auf `wortlisten`.
+  - Hangman und Wordle an der Tafel, mit Finger bedienbar.
+  - Gruppenpuzzle mit Stammgruppen und Expertengruppen, nur mit Nummern.
+- Grenzen:
+  - Keine Namen, kein Punktestand je Person.
+- Tests:
+  - Umlaute, Leerzeichen und Wörter unterschiedlicher Länge.
+- Danach prüfen: keine
 
-- Deine Entscheidungen vom 13.12.2026: Drei Stufen mit eigenem Text je Karte. Boxen auf beide Arten, als eigene Folie und als Kasten an einem Auftrag. Leere Folie und Bildfolie, das Bild lädst du im Editor hoch, je Folie wählbar als Vollbild.
-- Drei Stufen: drei Karten Basis, Standard, Experte (Englisch Basic, Standard, Expert), Namen änderbar, je Karte Auftrag und Unterpunkte. Die Namen auf Deutsch habe ich gewählt, sag Bescheid, wenn du andere willst.
-- Boxen: bis zu drei Kästen je Folie, Art Beispiel, Hilfe, Referenz, Info oder Experte, mit Rand nach dem Form-Glossar (durchgezogen, gestrichelt, lang gestrichelt, dünn, strichpunktiert). Wellige Ränder gibt es nicht.
-- Kasten am Auftrag: im Editor unter jedem Auftrag "Kasten" wählen und Text eintragen. Auf der Aufgabenfolie stehen die Kästen rechts, mit "zu 2." usw.
-- Bild: "Bild hochladen" in der Folie, Bildbeschreibung, Haken "Vollbild". Die Seite hat dafür die Fähigkeit zum Hochladen bekommen.
+### 25 · Paar-Challenge beim Pair
+- Art: Plan
+- Phase: nach 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: medium
+- Wartet auf: Entscheidung: welche Art von Aufgabe
+- Kurz: Beim Schritt Pair steht an der Tafel, wer sich mit wem zusammentut ("Pair with someone who ..."). Die Partnersuche wird lebendiger und geht für alle auf.
+- Lesen:
+  - `handoff.md`: "Paket 14, Teil 1", "Paket 24, Teil 1"
+- Ziel: In einer Think-Pair-Share-Phase lässt sich eine Paaraufgabe wählen.
+- Aufgaben:
+  - Auswahl beim Schritt Pair, nach der Antwort auf `paarart`.
+  - Bei ungerader Zahl geht es trotzdem auf.
+- Tests:
+  - Englisch s08, Phase 1, mit Aufgabe an der Tafel.
+- Danach prüfen: keine
 
-## Paket 5b: Weitere Folientypen
+### 40 · Zwei Reihen gleichzeitig in einer Klasse
+- Art: Lücke
+- Phase: nach 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Entscheidung: ob das bei dir überhaupt vorkommt
+- Kurz: Laufen in einer Klasse zwei Reihen nebeneinander, zeigt Heute nur eine, und der Kalender legt sie hintereinander. Danach stimmt beides.
+- Lesen:
+  - `handoff.md`: "Paket 29" (Befunde), "Paket 16" (Grenze)
+- Ziel: Beide Reihen sind auf Heute, beim Unterrichten und im Kalender richtig zu sehen.
+- Aufgaben:
+  - Je Unterrichtstag festlegen können, welche Reihe dran ist.
+  - Heute und Unterrichten bieten beide an.
+  - `UO.verlaufsplan` verteilt die Stunden nach dieser Zuordnung.
+- Grenzen:
+  - Klassen mit nur einer Reihe sehen keinen Unterschied.
+- Tests:
+  - Zwei laufende Reihen mit abwechselnden Tagen, dazu ein Ausfall.
+- Danach prüfen: keine
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### 41 · Kalender für das Schuljahr 2027/28
+- Art: Lücke
+- Phase: nach 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: Datei: der Schulkalender 2027/28, sobald die Schule ihn veröffentlicht hat
+- Kurz: Ferien, Feiertage und Notenschluss für das nächste Schuljahr. Du startest im August mit richtigen Daten und ohne alte Fristen.
+- Lesen:
+  - `handoff.md`: "Schulkalender", "Schuljahre und Fortschreibung", "Paket 30", "Paket 16"
+  - `tools/kalender_import.py`, `tools/feiertage_sachsen.py`
+- Ziel: Der Wechsel ins Schuljahr 2027/28 klappt ohne Handarbeit in der Datenbank.
+- Aufgaben:
+  - Die berechneten Feiertage gegen eine amtliche Quelle für Sachsen prüfen. Das geht schon jetzt und betrifft auch das Frühjahr 2027.
+  - Den Schulkalender für 2027/28 einlesen.
+  - Klären, ob die App den Kalender selbst abrufen kann. Bisher schreibt ihn immer ein Chat in die Datenbank.
+  - Unerledigte Fristen des alten Schuljahrs stehen im neuen Jahr weiter auf Heute. Sie sollen getrennt oder eingeklappt stehen.
+  - Regeln für wiederkehrende Schultermine nach der Antwort auf `kalenderregel`.
+- Grenzen:
+  - Der Freigabelink des Schulkalenders kommt nicht ins Repo.
+- Tests:
+  - Ein Durchlauf vom alten ins neue Schuljahr mit erfundenen Daten.
+- Danach prüfen: kalender
 
-- Deine Wahl vom 13.12.2026: Abschluss (Exit Ticket, Merkkasten), Struktur (Tabelle, Mindmap), Einstieg (Titel, Advance Organizer). Drei Stufen und Boxen kamen mit Paket 5c.
-- Editor: in jeder Phase ein Block "Folien" mit allen Folien in der Reihenfolge an der Tafel. "Neue Folie" plus Art wählen, Felder je Art, Pfeile nach vorn und hinten (auch für die Aufgabenfolie), "Vorschau", "Entfernen". Rechts über der Folie Knöpfe je Folie der Phase.
-- Eingabe: Tabelle mit `|` zwischen den Zellen, eine Zeile je Tabellenzeile. Mindmap: eine Zeile je Ast, Stichpunkte darunter mit "- ". Exit Ticket: Zahl vorn ("3 Dinge, die ich heute gelernt habe"), leer bleibt 3-2-1.
-- Exit Ticket fehlt: Hinweis unter den Phasen mit dem Knopf "Exit Ticket in die letzte Phase".
-- Lehreransicht: "Weiter", Pfeiltasten und Fernbedienung gehen durch die Folien der Phase, dann in die nächste Phase. Unter den Phasen die Folien als Knöpfe. "Danach" zeigt die nächste Folie, "Frühere Folie" bietet die einzelnen Folien an. Rechts bleiben die Aufträge der Phase.
-- Advance Organizer zeigt, was in der Reihe steht (Leitfrage, Stationen, Ziele). Einblenden per Klick fehlt noch, bearbeiten kommt mit Paket 8.
+### 42 · Suche auch in Logbuch und Archiv
+- Art: Lücke
+- Phase: nach 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: medium
+- Wartet auf: nichts
+- Kurz: Die Suche findet auch deine Notizen aus gehaltenen Stunden und Stunden, die du aus einer Reihe genommen hast.
+- Lesen:
+  - `handoff.md`: "Paket 33", "Paket 29" (Archiv)
+- Ziel: Was einmal geschrieben wurde, ist über die Suche wiederzufinden.
+- Aufgaben:
+  - `UO.suchIndex` um Logbuch, Hausaufgaben und Merkzettel erweitern.
+  - Archivierte Stunden mit dem Zusatz "Nicht in der Reihe" zeigen.
+  - Treffer aus dem Logbuch öffnen den richtigen Tag.
+- Grenzen:
+  - Die Suche ist im Tafelfenster nicht erreichbar.
+- Tests:
+  - Ein Wort, das nur in einer Notiz steht, und eines, das nur im Archiv steht.
+- Danach prüfen: keine
 
-## Paket 7: Diese Einheit unterrichten
+### 43 · Heute als Woche und als Tag
+- Art: Plan
+- Phase: nach 1.0
+- Größe: mittel
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Neben den Karten je Klasse gibt es deinen Stundenplan als Wochenraster und den nächsten Tag groß in einer Spalte. So hattest du es am 11.12. entschieden.
+- Lesen:
+  - `handoff.md`: "Stand Paket 1 neu", "Entscheidung zu Paket 1", "Paket 27, Teil B"
+  - `entwuerfe/index.html`, Richtungen A und B
+- Ziel: Drei Ansichten auf Heute, die sich merken, welche zuletzt offen war.
+- Aufgaben:
+  - Wochenraster nach Entwurf A.
+  - Tagesansicht nach Entwurf B.
+  - Start bleibt die Kartenansicht.
+- Grenzen:
+  - Keine neuen Daten, nur andere Anordnung.
+- Tests:
+  - A- und B-Woche, Ausfall und ein Tag ohne Unterricht in allen drei Ansichten.
+- Danach prüfen: keine
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen, Tafeltest offen (Paket 11).
+### 44 · Blatt für Fehlende
+- Art: Neue Idee
+- Phase: nach 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: medium
+- Wartet auf: nichts
+- Kurz: Ein Klick macht aus einer Stunde ein Blatt mit Aufgaben, Material und Hausaufgabe, ohne deine Notizen. Wer krank war, kann nacharbeiten.
+- Lesen:
+  - `handoff.md`: "Paket 32", "Paket 31"
+- Ziel: Ein PDF je Stunde, das man Schülern geben kann.
+- Aufgaben:
+  - `UO.stundenPdf` um eine Fassung für Schüler erweitern: Frage der Stunde, Aufträge, Material, Hausaufgabe.
+  - Sprache folgt dem Fach.
+- Grenzen:
+  - Erwartungshorizont, Notizen, Gedanken und Merkzettel dürfen nie hineinkommen. Dafür ein eigener Test.
+  - Kein Feld für einen Namen.
+- Tests:
+  - Eine Stunde mit allen Lehrerfeldern: Keines davon steht im PDF.
+- Danach prüfen: keine
 
-- Einstieg: Knopf "Unterrichten" auf der Dashboard-Karte, wenn heute Unterricht ist; Menüpunkt "Unterricht" mit allen Lerngruppen; "Jetzt unterrichten" im Stundendialog; "Diese Einheit unterrichten" in der Reihenansicht (legt bei Bedarf einen Lauf an, eine andere laufende Reihe der Gruppe wird auf Wunsch abgeschlossen).
-- Lehreransicht: Folie wie auf der Tafel, nächste Folie, Phasenleiste (auch Pfeiltasten und Bild auf/ab einer Präsentationsfernbedienung), Aufträge mit Erwartungshorizont und drei Knöpfen, "Für heute ändern" (Abweichung, der Plan bleibt), Notiz zur Stunde.
-- Tafel: "Tafel öffnen" versucht ein neues Fenster. Sonst die App ein zweites Mal öffnen (Tab, Fenster oder anderes Gerät), dort "Als Tafel zeigen". Menü auf der Tafel: Vollbild, Timer, Tafel beenden. Die Lehreransicht zeigt, ob die Tafel antwortet und mit welcher Verzögerung.
-- Timer von beiden Seiten, auf der Folie in der ersten freien Ecke. "Wo sind wir?", frühere Folien und "Noch offen" lassen sich auf die Tafel schicken.
-- Abschluss: unmarkierte Aufträge erreichter Phasen werden offen. Gibt es noch unerreichte Phasen, geht es nächstes Mal in derselben Stunde dort weiter, sonst in der nächsten. Wahl im Dialog.
+## Fragen
 
-## Paket 4b: Baukasten, Varianten je Phase
+"Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
+- Paket: 14
+- Hält auf: ja
+- Vorschlag: Direkt an der Phase. Das ist schnell gebaut und reicht für deinen Alltag.
+- Dazu: Die andere Möglichkeit ist eine Materialsammlung je Fach, auf die jede Phase verweist. Dann gilt eine geänderte Lizenz überall, es ist aber deutlich mehr Arbeit. Alte Textzeilen bleiben in beiden Fällen gültig.
 
-- Editor: je Phase Kennung der aktiven Variante (v1, v2 ...) und ein Block "Varianten" mit Ansehen, Aktiv setzen, Archivieren, Zurückholen und der Zeile "Lief mit: Grundkurs 11 am 20.11.2026".
-- Speichern: Rückfrage je geänderter Phase, "Als neue Variante" (mit optionalem Namen) oder "Diese Variante korrigieren". Ein reiner Wechsel auf eine vorhandene Variante fragt nicht.
-- "Auftrag holen" je Phase: aus anderen Varianten desselben Platzes oder aus anderen Stunden der Reihe, am Ende oder anstelle eines Auftrags.
-- "Ins Archiv" statt "Phase entfernen" für gespeicherte Phasen, "Archivierte Phasen" mit Zurückholen.
-- Logbuch schreibt `varianten`, Stundendialog zeigt Variante und frühere Nutzung.
-- Projektanweisung `prompts/00` hat den Abschnitt BAUKASTEN. Die Fachprojekte bekommen ihn mit Paket 12, bis dahin überschreiben sie Phasen noch nach alter Regel. Die App erkennt das und sichert den fremden Stand beim nächsten Speichern als eigene Variante.
+### sozialform · Soll die Sozialform ganz von den Folien verschwinden?
+- Paket: 18a
+- Hält auf: ja
+- Vorschlag: Ja, ganz weg. Bei dir in der Lehreransicht bleibt sie stehen.
+- Dazu: Die Minuten sind schon weg. "Pair work" steht noch oben, an den Aufträgen und an den Schritten von Think-Pair-Share. Dein Folienmaster sagt: keine Zeile mit Sozialform.
 
-## Paket 5: Tafelfolien-Renderer
+### folienmaster · Kannst du die beiden Dateien zum Folienmaster in den Chat legen?
+- Paket: 18a, 18b, 21
+- Hält auf: ja
+- Vorschlag: Ja, ich lege sie in den Chat, wenn Paket 18a startet.
+- Dazu: Gemeint sind claude/organizer-folienmaster.md und claude/organizer-luecken.md aus deinem Projekt Leistungskurs Englisch. Die ältere Planung heißt dort claude/organizer-arbeitspaket-bausteine-folien.md.
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### abweichungen · Was willst du in der Stunde nur für heute ändern können?
+- Paket: 34
+- Hält auf: ja
+- Vorschlag: Auftragstexte wie bisher, dazu das Tagesziel und einen neuen Auftrag. Folientexte nicht.
+- Dazu: Heute gehen nur Auftragstexte. Der Tafeltest ist wichtiger, mit dem ersten Teil von Paket 34 kann es auch ohne diese Antwort losgehen.
 
-- Aufgabenfolie und "Wo sind wir?" im Stil von Muster A. Oben klein das Tagesthema (Titel der Stunde), darunter "Unsere Frage heute" mit der Frage der Stunde. Fehlt die Frage, steht dort der Titel.
-- Editor: Felder "Frage der Stunde", je Auftrag "Unterpunkte" (eine Zeile je Punkt) und "Zählung" (a) b) c), 1. 2. 3., Bullet Points). Rechts die Live-Folie, Phase wählbar oder per Tippen in der Phase. "Groß zeigen" öffnet die Folie bildschirmbreit. Umschalter zurück auf die Stundenkarten. Warnung, wenn die Aufgaben nicht auf die Folie passen.
-- Reihenansicht: "Wo sind wir?" und die Aufgabenfolie der gewählten Stunde nebeneinander.
-- Die übrigen Folientypen kamen mit Paket 5b und 5c, Tafelfenster und Fortschritt aus dem Lauf mit Paket 7.
+### unterricht-regeln · Einverstanden mit diesen vier Regeln für den Unterricht?
+- Paket: 36
+- Hält auf: ja
+- Vorschlag: Ja zu allen vier. Der Logbucheintrag entsteht erst beim ersten "Weiter". "Stunde schließen" fragt, ob die Stunde abgeschlossen werden soll. An der Tafel gibt es Zurück und Weiter zum Tippen. Endet eine Stunde ohne Exit Ticket, erinnert mich die Lehreransicht.
+- Dazu: Bisher schreibt schon das Öffnen einen Eintrag. "Stunde schließen" beendet nur die Anzeige. Willst du eine Regel anders, schreib nur die eine auf.
 
-## Paket 4a (vorgezogen): Leitfragen je Unterthema
+### woerter · Welche Wörter sollen statt "Läufe", "Rahmen" und "Verbunden" dastehen?
+- Paket: 37
+- Hält auf: ja
+- Vorschlag: "Läufe" wird "Unterrichtet mit". Skizze, Rahmen, Ausgearbeitet werden "Idee", "Gegliedert", "Ausgearbeitet". "Verbunden" wird "Bereit".
+- Dazu: Andere Möglichkeiten: "Gruppen mit dieser Reihe", dann "Nur Titel", "Unterthemen stehen", "Stunden fertig", und "Datenbank verbunden". Oder es bleibt, wie es ist.
 
-Stand: gebaut, veröffentlicht, Reli-Reihe umgegliedert. Abnahme durch Leonart offen.
+### parallel · Laufen in einer Klasse manchmal zwei Reihen nebeneinander?
+- Paket: 40
+- Hält auf: ja
+- Vorschlag: Nein, immer eine nach der anderen. Dann entfällt Paket 40.
+- Dazu: Startest du eine neue Reihe, ist der Haken "Bisherige Reihe als abgeschlossen markieren" schon gesetzt.
 
-- Anzeige überall, wie gewünscht ("mach mal alle"). Leonart entscheidet nach dem Ansehen, wo es nötig ist.
-- Editor: Knopf "Unterthemen und Leitfragen bearbeiten" oben in der Stundenliste. Rechts die Folie "Wo sind wir?" mit dem Entwurf.
-- Religion "Wirklichkeit und Wahrheit": Wie nehmen wir wahr? (s01, s02), Was weiß die Naturwissenschaft? (s03), Glaube oder Wissen? (s04, s05), Woher kommt die Welt? (s06, s07). u02, u05, u07 liegen im Archiv der Reihe. Kurznamen und Titel unverändert.
-- Englisch "Individual and Society" hat noch keine Leitfragen, dort steht weiter der Titel.
+### pptx · Willst du deine Folien als PowerPoint-Datei bekommen?
+- Paket: 21
+- Hält auf: ja
+- Vorschlag: Ja, aber erst nach der 1.0.
+- Dazu: Du wolltest Dateien in einen Ordner legen lassen. Ob das den Export meinte, ist nicht sicher.
 
-## Paket 6 (vorgezogen): Editor mit Drag and Drop
+### jahresplan · Welche Vorlage gilt für den Jahresplan?
+- Paket: 10
+- Hält auf: ja
+- Vorschlag: Die Vorlage der Schule.
+- Dazu: Du hast zwei Beispiele geliefert, die Schulvorlage "Stoffverteilungsplan" und deinen eigenen Plan. Beide zu bauen kostet mehr Zeit.
 
-Stand: gebaut und veröffentlicht, Abnahme durch Leonart offen.
+### wortlisten · Woher kommen die Wörter für Hangman und Wordle?
+- Paket: 9
+- Hält auf: ja
+- Vorschlag: Ich trage je Reihe selbst eine kurze Liste ein.
 
-- Ansicht "Editor": Reihe wählen, Stunde links anklicken, Felder in der Mitte (Titel, Tagesziel, Minuten, Unterthema, je Phase Phasenart, Titel, Sozialform, Minuten, Aufträge mit Erwartungshorizont und Ebene, Material, Differenzierung, Vertiefung, Gedanken, private Notiz). Rechts die Stundenkarten.
-- Ziehen am Griff (sechs Punkte) mit Maus oder Finger, oder Griff anwählen und Pfeiltasten. "Rückgängig" nimmt Schritte zurück, "Verwerfen" alles Ungespeicherte.
-- Speichern prüft Pflichtfelder (zum Beispiel Auftrag ohne Text), sichert die alte Fassung und schreibt dann. Hat das Fachprojekt das Dokument inzwischen geändert, fragt der Editor nach.
-- Nicht enthalten: neue Stunden anlegen oder Stunden aus der Reihe nehmen, Folien. Unterthemen kann der Editor seit Paket 4a. Live-Folie kommt mit Paket 5.
+### paarart · Welche Art von Aufgabe soll die Paare zusammenbringen?
+- Paket: 25
+- Hält auf: ja
+- Vorschlag: Etwas, das jeder hat und das sich ordnen lässt, zum Beispiel der Geburtsmonat. Dann gehen Nachbarn zusammen.
+- Dazu: Die andere Möglichkeit sind Paarkarten aus dem Inhalt, etwa Wort und Definition. Die musst du vorbereiten.
 
-## Paket 3a (vorgezogen): Stundenkarten, Farben, Prompt-Seite
+### abschlussregel · Was passiert mit Aufträgen ohne Haken, wenn du abschließt?
+- Paket: 36
+- Hält auf: nein
+- Vorschlag: So lassen. In erreichten Phasen werden sie "offen", und nicht erreichte Phasen kommen nächstes Mal dran.
 
-Stand: gebaut, Abnahme durch Leonart offen.
+### tps-folie · Soll es Think-Pair-Share weiter auf zwei Arten geben?
+- Paket: 19
+- Hält auf: nein
+- Vorschlag: Ja. Als Baustein nehme ich die drei Aufträge, die eigene Folie bleibt für Stunden mit Sprachhilfen.
 
-- Klick auf die heutige Stunde öffnet Phasenkarten: Phasenart (Einstieg, Erarbeitung, Sicherung ...), Zeit, Sozialform, Aufträge links, Erwartungshorizont rechts, Material. Oben eine Zeitleiste und die Summe je Sozialform.
-- Knöpfe und Verlaufsskizze in der Fachfarbe (dunkle Variante), Sozialformen mit eigener Markierung, Text weiter mindestens 7:1.
-- Versteckte Seite `#prompts` (kein Menüpunkt): Lerngruppe wählen, Aufgabe wählen, kopieren. Der Prompt ist fertig ausgefüllt.
-- Neues optionales Feld `phasentyp` je Phase. Das Fachprojekt setzt es.
-- Offen: Verlauf der laufenden Reihen mit Leonart rekonstruieren (Prompt "Verlauf abgleichen" liegt in der Prompt-Seite). Erster Versuch: Englisch LK, eine Einheit.
+### phase-herkunft · Willst du an einer geholten Phase sehen, aus welcher Stunde sie stammt?
+- Paket: 19
+- Hält auf: nein
+- Vorschlag: Ja, als kleine Zeile unter "Mehr zur Phase".
 
-## Paketliste
+### lehrwerke · Willst du Seiten aus Lehrwerken hochladen?
+- Paket: 14
+- Hält auf: nein
+- Vorschlag: Nein, nur Titel und Seitenzahl eintragen. Ob du Kopien hochladen darfst, klärst du mit Schule oder Verlag.
+- Dazu: Ob das erlaubt ist, kann ein Chat nicht verbindlich sagen.
 
-Reihenfolge von oben nach unten. Paket 27 ist seit dem 20.12.2026 gebaut, die Pakete 28 bis 31 seit dem 22.12.2026. Reihenfolge nach der Durchsicht vom 22.12.2026: 16, dann 14 (Rest), 32, 33 und 23. Die Abnahme 11 kann jederzeit dazwischen. 14 (Rest) wartet auf die Materialfrage unter "Zuerst". Neu am 19.12.2026: Paket 26 fasst alles zusammen, was ohne fachlichen Input geht, und läuft neben 11 in eigenen Sitzungen. Darin aufgegangen sind 17, 8 und 24 (Rest), dazu Teile von 9, 19 und 20. 19 heißt seit dem 18.12.2026 Presets und steht vor der 1.0, 25 ist neu und wartet bis nach der 1.0. Zusammengelegt am 18.12.2026: 18 in 18a und 18b geteilt, 22 in 20 aufgegangen, 11 ist jetzt die Abnahme mit der Liste "Zum Ausprobieren", 23 ist neu (Vorschlag).
+### startfolie · Passt die Startfolie ohne Fußzeile?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: Ja. Dazu ein Schalter, um sie für einzelne Stunden auszulassen.
 
-| Nr | Titel | Inhalt | Modell | Phase | Umfang |
-| --- | --- | --- | --- | --- | --- |
-| 14 (Rest) | Material strukturiert | Material mit Titel, Bild, Lizenz (freies Textfeld) und Dateiname statt nur Freitext. Entscheidung offen: Felder direkt an der Phase oder eigene Materialsammlung je Fach, alte Textzeilen bleiben gültig. Beispiel Englisch s08, Phase p7. Abnahme: alte Stunden zeigen dasselbe wie vorher. | Opus 5.5 | vor der 1.0 | klein |
-| 11 | Abnahme am echten Gerät | Erst die Gruppen "Paket 28" und "Paket 27" unter "Zum Ausprobieren", am Tafel-Laptop zwei Fenster, Vollbild im claude.ai-Rahmen, Touch, Fernbedienung und Verzögerung, was dort nicht geht mit Gerät und Browser in `handoff.md`. Du gehst die Liste "Zum Ausprobieren" in der echten App durch, am Schreibtisch und am Tafel-Laptop (zwei Fenster, Touch, Vollbild, Verzögerung). Die Sitzung sammelt deine Rückmeldungen, repariert Kleines sofort und macht aus Größerem Pakete. Vorschlag: vor Paket 18a, damit der Folienmaster nicht auf ungeprüften Folien aufsetzt. | Sonnet 5.5 | vor der 1.0 | klein |
-| 26 | Hintergrundpaket: Technik ohne fachlichen Input | Leonart, 19.12.2026: alles, was ohne seinen fachlichen Input gebaut werden kann, in einem Paket. Läuft neben der Abnahme (11) in eigenen Sitzungen, je Teil eine Sitzung, nie zwei Teile gleichzeitig (alle ändern src/app.html). Startsatz mit "Abweichend vom Plan: Paket 26, Teil A." usw. Teil A (gebaut am 19.12.2026), Prüfung beim Speichern (früher Paket 17): die App warnt im Editor und in der Prüfansicht bei Phasenminuten außerhalb der 5er-Schritte, Summe der Phasen ungleich Stundenminuten, doppelten Phasen- und Auftrags-IDs (auch über Varianten und Archiv) und mehrzeiligem Erwartungshorizont in Englisch. Nur Warnungen, kein Sperren, bis Leonart die Frage dazu beantwortet. "Lehrerfelder auf Englisch" bleibt weg, weil die App die Sprache nur raten kann. Abnahme: Englisch s07 und s08 ohne falsche Warnung, alte Stunden unverändert. Teil B (gebaut am 19.12.2026), Planen (früher 24 Rest): "+ Folie" mit den Folienarten als Kacheln, kleine Folienbilder in der zugeklappten Phase, ein Schalter für die Vorschau neben der offenen Phase oder rechts (Standard bleibt rechts), dazu "Phase holen" aus einer anderen Stunde des Fachs als Kopie. Abnahme: s08 zugeklappt nicht höher als jetzt (Seite 2.174 px bei 1280 px), eine Phase aus s07 in s08 geholt und gespeichert. Teil C (gebaut am 19.12.2026), Advance Organizer bearbeiten (früher Paket 8): Stationen, Leitfrage, Ziele und Kompetenzen im Editor, Stationen den Unterthemen zuordnen, aktuelle Station auf der Folie hervorheben und Station für Station einblenden. Abnahme: der Organizer von "Individual and Society" im Editor geändert und an der Tafel. Teil D, Varianten vergleichen (Teil von Paket 20): zwei Fassungen einer Phase nebeneinander mit Kurznotiz, warum gewechselt wurde, und eine angezeigte Positionsnummer der Phase unabhängig von der ID (s08 steht in der Reihenfolge p1, p6, p7, p2, p3, p5). Abnahme: s08, p1 v3 neben v4. Teil E, Werkzeuge im Unterricht (Teil von Paket 9): Zufallsgruppen aus einer Anzahl (ohne Namen der Schüler) und Timer-Werkzeuge an der Tafel. Abnahme: 15 Schüler in Paare und Dreiergruppen, es geht immer auf. Was jeder Teil baut, kommt unter "Zum Ausprobieren". | Sonnet 5.5 (Teil B und C: Opus 5.5) | vor der 1.0 (Teil D und E vorgezogen) | groß, fünf Sitzungen |
-| 19 | Presets: fertige Stundenverläufe und Bausteine (unter "Als Nächstes") | Leonart, 18.12.2026: vorgefertigte Stundenverläufe als Leitfaden zum Auswählen, dann die Stunde danach planen. Dazu wiederkehrende Abläufe einmal definieren und in jede Stunde einfügen (Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten). Ganze Phasen aus anderen Stunden holen baut Paket 26, Teil B. Einfügen kopiert in die Stunde, spätere Änderungen am Preset ändern vorhandene Stunden nicht. Setzt auf dem Baukasten aus Paket 24, Teil 2 auf. Die Bibliothek gilt für beide Fächer gemeinsam (Leonart, 26.12.2026). Vorhandenes weiterverwenden: "Phase holen" (Paket 26, Teil B), die Plus-Leiste und das Anlegen von Stunden aus Paket 29. Eine neue Sammlung in `UO.SAMMLUNGEN` eintragen, sonst fehlt sie in der Sicherung. Abnahme: eine neue Stunde aus einem Preset angelegt und gespeichert, derselbe Baustein in zwei Stunden, eine Änderung in der einen lässt die andere unberührt, alle Tests grün. | Opus 5.6 | vor der 1.0 | mittel |
-| 34 | Unterrichten ohne Internet: lokale Datei mit Tafelfenster (wartet auf den Tafeltest) | Leonart, 26.12.2026: ein Windows-Laptop, die ViewSonic-Tafel kabellos per vCast, kein zweites Gerät, kein Internet nötig. Geplant wird im Artifact, unterrichtet in einer lokalen Datei aus demselben Code, das Logbuch kommt danach zurück. Kernfunktion. | Opus 5.6 | vor der 1.0 | groß |
-| 18a | Folienmaster: Feinschliff | Bestätigte Formatierung der Mittwochsfolien (15.12.2026) als feste Werte der App. Quelle: claude/organizer-folienmaster.md (Punkte 32 bis 37) und Lücken 25, 27 bis 31 in claude/organizer-luecken.md, beide im Claude-Projekt Leistungskurs Englisch, noch nicht im Repo. Inhalt: kurzer Abstand zwischen Aufzählungspunkt und Text sowie zwischen Symbol, Nummer und Text der Aufgabe (gebaut in Paket 28, mit den Punkten 32 bis 37 abgleichen); Merkkasten mit zentriertem Titel und Satz, Punkte linksbündig; ein Symbol je Aufgabe (Think Glühbirne, Pair Sprechblasen, Share Gruppe, psychology nicht mehr für Nachdenken); keine Zeile mit Sozialform und Minuten auf Folien, auch im Export (Minuten sind seit Paket 14 weg); Schalter Aufgabenfolie nicht zeigen; Exit Ticket 3-2-1 mit Flugzeug als Asset und drei Farben; gut lesbare Textfolie; Schullogo ESZ-Logo.png. Dazu die offenen Gestaltungsfragen (Startfolie, Fußzeile, Stufennamen, Boxen, Unterpunkte). Abnahme: s07 mit den Mittwochsfolien sieht in der App aus wie die bestätigte PowerPoint. | Opus 5.5 | vor der 1.0 | mittel |
-| 18b | Folienmaster: neue Folientypen | Sitzordnung (ein Tisch, 15 Plätze, aufbauend auf der Aufbau-Skizze aus Paket 15), Text mit Aufgaben nebeneinander, Sprachhilfe als Tabelle (dieselben Wendungen wie die Sprachhilfen der Think-Pair-Share-Folie). Von 18a getrennt, damit jedes Paket in eine Sitzung passt. Abnahme: die drei Folien mit Daten aus s07 oder s08. | Opus 5.5 | vor der 1.0 | mittel |
-| 12 | Fachprojekte auf die Struktur umstellen | Erst am Ende, wenn die Struktur in der App klar ist (Entscheidung Leonart, 12.12.2026). Projektanweisung `prompts/00` endgültig fassen, beide Projekte neu einrichten (Prompt-Seite, "Projekt einrichten") und anweisen, die Struktur zu übernehmen und weiterzugeben. Dabei nachziehen: Regel 2 und Abschnitt BAUKASTEN (Varianten statt Überschreiben, Paket 4b); Englisch "Individual and Society" Leitfragen; Religion "Wirklichkeit und Wahrheit" Leitfragen aus dem Entwurf prüfen und Kurznamen anpassen (zum Beispiel "Wirklichkeit" unter "Wie nehmen wir wahr?"); Reli schreibt in `unsicher[]` `feld` statt `text`; Reli s01 bis s03 Auftrags-IDs nur je Phase eindeutig; `phasentyp` in allen Stunden. Dazu die Fragen der Gruppe "Fachprojekte und Daten". Abnahme: Prüfansicht zeigt für beide Fächer keine Fehler. | Sonnet 5.5 | vor der 1.0 | mittel |
-| 20 | Varianten freigeben | Rest nach Paket 26 (Teil D baut den Vergleich zweier Fassungen und die Positionsnummer): Entwurfsstatus aus dem früheren Paket 22. Das Fachprojekt schreibt neue Fassungen als Entwurf, du siehst sie im Vergleich und gibst frei oder verwirfst. Ergänzt die Regel, dass Schülertexte zuerst im Chat gezeigt werden. Offen: Verhältnis zu Regel 8 (Zurücklesen und Version melden). | Sonnet 5.5 | nach der 1.0 | klein |
-| 21 | PPTX-Export der Folien | Folien einer Stunde als PowerPoint aus denselben Angaben wie die Tafel, mit dem Master aus Paket 18a, damit beide nicht auseinanderlaufen. Unsicher: ob die App eine Datei selbst in den Ordner auf Leonarts Rechner legen kann oder nur einen Download anbietet, vorher prüfen. Hängt an der Frage, ob ein PPTX-Export überhaupt gewünscht ist. Abnahme: PPTX von s07 gleicht der Tafel. | Opus 5.5 | nach der 1.0 | mittel |
-| 10 | Stoffverteilungsplan als PDF | Wochenzeilen berechnen, Export im Layout der Schulvorlage. | Opus 5.5 | nach der 1.0 | mittel |
-| 9 | Stundenfüller: Wortspiele | Rest nach Paket 26 (Teil E baut Zufallsgruppen und Timer): Hangman, Wordle und Gruppenpuzzle. Braucht Wortlisten und Inhalte aus dem Unterricht, offen woher. | Sonnet 5.5 | nach der 1.0 | klein |
-| 25 | Paar-Challenge beim Pair | Idee von Leonart, 18.12.2026: In einer Think-Pair-Share-Phase beim Schritt Pair eine Zuordnungsaufgabe wählen ("Pair with someone who ..."), damit das Finden der Partner interessanter wird. Es muss immer für alle aufgehen. Leonart, 19.12.2026: im Hinterkopf behalten, nicht vor der 1.0. Offen, welche Art: Merkmale, die jeder hat und die sich ordnen lassen (Geburtsmonat, dann Nachbarn zusammen), oder Paarkarten aus dem Inhalt (Wort und Definition). Abnahme: s08, Phase 1, mit Challenge an der Tafel. | Sonnet 5.5 | nach der 1.0 | klein |
+### fusszeile · Was soll in der Fußzeile der Folien stehen?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: Wie jetzt. Links Einheit und Unterthema mit dem Ring, rechts die Frage der Stunde, ohne Frage das Thema.
+- Dazu: "Lesson 6 of 7" steht bisher nur auf der Startfolie.
 
-## Offene Fragen an Leonart
+### stufennamen · Passen die Namen Basis, Standard und Experte?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: Ja.
 
-### Zuerst (hält ein Paket auf)
-- [ ] Dein Stundenplan als Bild: Schick ihn, wenn es passt. Offen ist daran auch, ob Religion Klasse 7 eine oder mehrere Klassen sind.
-- [ ] Material (Paket 14, Rest): Variante 1, Felder Titel, Lizenz, Datei, Bild direkt an der Phase (Kopie je Stunde). Variante 2, eine Materialsammlung je Fach, die Phase verweist darauf (Lizenz einmal ändern gilt überall, deutlich mehr Bau). Oder alles bleibt Text. Alte Textzeilen bleiben in beiden Varianten gültig.
-- [ ] Folien ohne Zeitangabe: Die Minuten sind weg, auch oben auf der Aufgabenfolie ("Pair work" statt "Pair work · 15 min"). Der Folienmaster (Paket 18a) sagt außerdem "keine Zeile mit Sozialform". Soll die Sozialform auch weg, oben, an den Aufträgen und an den Think-Pair-Share-Schritten?
-- [ ] Folienmaster und Lückenliste: Paket 18a, 18b und 21 brauchen claude/organizer-folienmaster.md und claude/organizer-luecken.md aus dem Projekt Leistungskurs Englisch. Bitte ins Repo legen oder in den Chat kopieren. Die ältere Planung dazu steht als claude/organizer-arbeitspaket-bausteine-folien.md im Projekt.
+### boxen · Reichen die Ränder, um die Kästen zu unterscheiden?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: Ja, ohne zusätzliche Symbole.
 
-### Noten und Fristen
-- [ ] Überfällig stehen: "Noten eintragen" für das Utopia Project und für Exam 1. Wenn das erledigt ist, bitte in der App auf "Erledigt" klicken. Die Rückgabe des Utopia Project (08.10.) steht seit dem 18.12. abends in der Datenbank.
-- [ ] Religion GK 11: Die Klausur vom 04.12. steht nicht als Termin in der Datenbank, deshalb zeigt die Karte "0 von 1" große Noten. Bitte als Termin anlegen (in der App oder über das Religion-Projekt).
-- [ ] Exam 2: Die Frist "Noten eintragen" fällt nach dem Notenschluss (22.01.2027). Termin vorziehen oder "Rückgabe bis" früher setzen?
-- [ ] Halbjahr: Grenze ist der Notenschluss des Jahrgangs (Klasse 11: 22.01.2027). Leistungen zwischen Notenschluss und Halbjahresende zählen fürs 2. Halbjahr. Passt das?
-- [ ] Englisch Klasse 5 bis 10: Du schriebst "ich glaube" 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr. Stimmt das? Dann trage ich es ein, sobald es eine solche Lerngruppe in der App gibt.
+### unterpunkte · Welche Zählung gilt, wenn du nichts wählst?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: a) b) c), wie jetzt.
 
-### Unterricht und Tafel
-- [ ] Abschluss: Unmarkierte Aufträge erreichter Phasen werden "offen". Phasen, die du gar nicht erreicht hast, halten die Stunde (nächstes Mal geht es dort weiter). Passt diese Regel?
-- [ ] "Stunde schließen" im Hinweis: Reicht das Beenden an der Tafel, oder soll der Knopf die Stunde richtig abschließen (offene Aufträge, Position für nächstes Mal)?
-- [ ] Abweichungen gibt es bisher nur für Auftragstexte. Brauchst du auch Tagesziel, neue Aufträge oder Folientexte für heute? Die Nachbereitung übernimmt Tagesziele schon, eingeben kann man sie beim Unterrichten noch nicht.
-- [ ] Exit Ticket: Reicht der Hinweis im Editor als Erinnerung, oder soll auch die Lehreransicht erinnern, wenn die Stunde ohne Exit Ticket endet?
-- [ ] Phasenwechsel von der Tafel aus per Touch fehlt noch (nur Timer und Menü). Brauchst du ihn?
-- [ ] Sprache: Englisch sind jetzt Unterrichtsansicht, Stundendialog und Tafel. Sollen auch Editor und Reihenansicht im Fach Englisch englisch sein? Navigation, Dashboard und Kalender zeigen beide Fächer und bleiben deutsch.
+### kompetenzen · Sollen Kompetenzen immer auf dem Advance Organizer stehen?
+- Paket: 18a
+- Hält auf: nein
+- Vorschlag: Nur wenn welche eingetragen sind. In Englisch heißt es "Skills".
 
-### Folien gestalten (klärt sich zum Teil mit Paket 18a)
-- [ ] Startfolie: ohne Fußzeile gebaut, weil sie dasselbe schon groß zeigt. Passt das? Und soll man sie für einzelne Stunden ausschalten können?
-- [ ] Fußzeile: Reicht links Einheit und Unterthema plus Ring, oder willst du zusätzlich "Lesson 6 of 7" unten sehen? Gebaut ist es nur auf der Startfolie.
-- [ ] Fußzeile rechts: Standard ist die Frage der Stunde, wenn es eine gibt, sonst das Thema. Andersherum lieber?
-- [ ] Drei Stufen: Passen die Namen Basis, Standard, Experte auf Deutsch?
-- [ ] Boxen: Reichen die Ränder als Unterscheidung, oder brauchst du zusätzlich Symbole je Art?
-- [ ] Unterpunkte: Alle drei Stile sind je Auftrag wählbar, ohne Wahl gilt a) b) c). Passt das, oder soll ein anderer Stil der Standard sein?
-- [ ] Symbol der Sozialform neben dem Folientitel: Plenum = Austausch, Einzelarbeit = Schreiben, Partner- und Gruppenarbeit = Gruppe. Von mir gewählt. Der Folienmaster will ein Symbol je Aufgabe. Passt das zusammen?
+### varianten-dialog · Willst du die Fassung einer Phase auch kurz vor der Stunde wechseln?
+- Paket: 26 D
+- Hält auf: nein
+- Vorschlag: Ja, auch im Fenster der Stunde auf Heute.
 
-### Bedienung (Paket 28)
-- [ ] Unterrichten startet am Unterrichtstag sofort und schreibt den Logbucheintrag. Vorschlag: erst beim ersten "Weiter" eintragen, damit ein kurzer Blick in die Ansicht nichts hinterlässt. Einverstanden?
-- [ ] Englisch, Logbuch: Für "Socratic Seminar: preparation" stehen drei Einträge, am 13.12. (Sonntag), 14.12. und 18.12. (Freitag). Am Sonntag und Freitag hat der LK laut Stundenplan keinen Unterricht. Waren das Tests und sollen sie weg?
+### danach-vorschau · Willst du die nächste Folie immer offen sehen?
+- Paket: 37
+- Hält auf: nein
+- Vorschlag: Nein, eingeklappt lassen. Der Weiter-Knopf sagt schon, was kommt.
 
-### Stunden anlegen (Paket 29)
-- [ ] Neue Reihe starten, während in der Gruppe noch eine andere läuft: Der Haken "Bisherige Reihe dieser Gruppe als abgeschlossen markieren" ist schon gesetzt. Passt das, oder laufen bei dir auch zwei Reihen nebeneinander? Heute zeigt dann bisher nur eine davon.
+### pruefung-lesbar · Brauchst du die Seite "Prüfung der Daten" selbst?
+- Paket: 37
+- Hält auf: nein
+- Vorschlag: Nein. Sie bleibt als Werkzeug für die Chats.
 
-### Editor und Baukasten
-- [ ] Prüfung der Daten (unter "Mehr"): Sie zeigt jetzt erst nur Probleme, Fehler zuerst. Reicht das als Werkzeug für die Code-Sitzungen, oder soll sie für dich lesbar werden (Sätze statt Datenbankpfade)?
-- [ ] Advance Organizer: Stationen hängen an Unterthemen. In Religion "Wirklichkeit und Wahrheit" gibt es 7 Stationen, aber nur 4 Unterthemen; Konstruktivismus, Mythos/Logos und Kreationismus haben kein eigenes Unterthema. Die Stunde zu Konstruktivismus markiert deshalb "Wirklichkeit". Reicht das, oder sollen Stationen auch einzelnen Stunden zugeordnet werden können?
-- [ ] Advance Organizer: Ich habe Kompetenzen neben den Zielen auf die Folie gesetzt (Englisch "Skills"). Passt das Wort, und sollen sie immer mit auf die Folie?
-- [ ] Phase holen: Die Kopie bekommt keinen Hinweis, woher sie stammt. Willst du an der Phase sehen, aus welcher Stunde sie kam?
-- [ ] Paket 26, Teil A: Die Regel "mehrzeiliger Erwartungshorizont in Englisch" steht ohne Begründung im Plan. Gebaut ist: Warnung, wenn ein Erwartungshorizont im Fach mit Sprache en eine Zeilenschaltung enthält. Ist das gemeint, oder sollte die Regel etwas anderes prüfen?
-- [ ] Auftragsebene (`ebene` 1 Pflicht, 2 Vertiefung laut Projektanweisung): behalten oder streichen?
-- [ ] Baukasten: Varianten wählt man bisher nur im Editor. Soll das auch im Stundendialog gehen, kurz vor der Stunde?
-- [ ] Think-Pair-Share gibt es jetzt zweimal: als drei Aufträge ("+ Think-Pair-Share" in der Phase, an der Tafel nacheinander aufgedeckt) und als eigene Folie mit Sprachhilfen. Soll die eigene Folie bleiben, oder reichen die drei Aufträge?
-- [ ] Paket 26, Teil A (früher 17): Die Prüfung warnt zunächst nur. Soll sie das Speichern bei Fehlern später auch sperren?
-- [ ] Katalog: Reicht "ausgearbeitet" als "Stunde hat mindestens eine Phase", oder soll es strenger sein (zum Beispiel Erwartungshorizont je Auftrag)?
+### editor-sprache · Soll beim Planen in Englisch auch die Oberfläche englisch sein?
+- Paket: 37
+- Hält auf: nein
+- Vorschlag: Nein. Nur Unterricht und Tafel sind englisch.
 
-### Oberfläche (Paket 27)
-- [ ] Wörter (Befund F6), bitte je Zeile eine Wahl oder ein eigenes Wort. "Läufe:" in "Reihen im Überblick" (zum Beispiel "Läufe: Leistungskurs Englisch 11 2026-27 (abgeschlossen)"): a) "Unterrichtet mit:", b) "Gruppen mit dieser Reihe:", c) bleibt.
-- [ ] Wörter (F6): Die Marken auf den Karten in Planen, "Skizze" (noch keine Unterthemen), "Rahmen" (Unterthemen stehen) und "Ausgearbeitet": a) "Idee", "Gegliedert", "Ausgearbeitet", b) "Nur Titel", "Unterthemen stehen", "Stunden fertig", c) bleibt.
-- [ ] Wörter (F6): "Verbunden" oben rechts (die App ist mit der Datenbank verbunden, danach steht dort die letzte Meldung wie "Logbuch gespeichert"): a) "Datenbank verbunden", b) "Bereit", c) bleibt.
-- [ ] Lehreransicht: Die Vorschau der nächsten Folie ("Danach", auf Englisch "Coming up") liegt jetzt auch eingeklappt unter der Folie, weil der Weiter-Knopf schon sagt, was kommt. Willst du sie lieber immer offen sehen?
+### ausgearbeitet · Ab wann gilt eine Stunde als ausgearbeitet?
+- Paket: 37
+- Hält auf: nein
+- Vorschlag: Wie jetzt, sobald sie eine Phase hat.
+- Dazu: Strenger wäre zum Beispiel ein Erwartungshorizont an jedem Auftrag.
 
-### Kalender
-- [ ] An deinen Unterrichtstagen liegen im Schulkalender noch Termine ohne klare Folge (Kalender, unten bei der Klasse, "Schultermine an deinen Unterrichtstagen"). Bis du dort "Ausfall" oder "Verkürzt" wählst, zählen sie als normaler Unterricht. Reicht das, oder willst du eine Regel (zum Beispiel "Wandertag immer Ausfall")?
-- [ ] Kann die App den Schulkalender selbst abrufen, oder schreibt immer ein Claude-Chat den Stand in die Datenbank?
-- [ ] Gesetzliche Feiertage Sachsen 2026/27 gegen eine offizielle Quelle prüfen (berechnet, ungeprüft)
+### ao-stationen · Soll eine Station im Advance Organizer auch an einer einzelnen Stunde hängen können?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Nein, das Unterthema reicht.
+- Dazu: In "Wirklichkeit und Wahrheit" gibt es 7 Stationen und 4 Unterthemen. Die Stunde zu Konstruktivismus markiert deshalb "Wirklichkeit".
 
-### Fachprojekte und Daten (für Paket 12)
-- [ ] Verlauf abgleichen: Englisch LK, eine Einheit als erster Versuch (Prompt "Verlauf abgleichen" und "Phasen ergänzen" in der Prompt-Seite)
-- [ ] "Individual and Society": 6 oder 14 Unterthemen als Lernweg? Aktuell 4 aus den Chats
-- [ ] Religion 7: Gibt es mehrere 7. Klassen (7a, 7b)? Und wann kommt die Reihe Islam aus dem Projekt?
-- [ ] Religion: Ergebnis der Tests zurückmelden
-- [ ] Klausurformat und Dauer K2 bis K4 in Englisch
-- [ ] Ist die Sommernachtstraum-Aufführung (20./25.03.2027) Teil deines LK?
-- [ ] Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt hochladen
-- [ ] Wie sehen die bestehenden Pläne in den Fachprojekten aus (Tabellen, Word, Markdown), und wie viele sind es?
-- [ ] Dürfen Texte aus Lehrwerken als Kopien hochgeladen werden?
-- [ ] Jahresplan: Gilt die Schulvorlage, dein eigener Plan, oder sollen beide erzeugt werden?
-- [ ] PPTX-Export (Paket 21): Aus deinem Wunsch, Dateien in den Ordner zu legen, lese ich, dass er gewünscht ist. Sicher bin ich nicht. Willst du ihn, oder zeigst du nur im Artifact?
-- [ ] Soll die alte Prüfansicht als internes Werkzeug in der App bleiben?
+### auftragsebene · Brauchst du die Unterscheidung Pflicht und Vertiefung je Auftrag?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Streichen. Die App wertet sie nicht aus.
+
+### erwartung-mehrzeilig · Soll die App bei mehrzeiligen Erwartungen in Englisch warnen?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Nein, Warnung entfernen.
+- Dazu: Die Regel stand ohne Begründung im alten Plan.
+
+### sperren · Soll die Prüfung das Speichern sperren, wenn etwas nicht stimmt?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Nein, nur warnen.
+- Dazu: Bei fehlenden Pflichtangaben hält das Speichern schon heute an.
+
+### unterthemen-englisch · Wie viele Unterthemen soll "Individual and Society" haben?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Bei den 4 bleiben, die jetzt drinstehen.
+- Dazu: Im Gespräch waren auch 6 oder 14.
+
+### religion-7 · Unterrichtest du eine oder mehrere 7. Klassen, und wann startet dort Islam?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Eine Klasse. Meinen Stundenplan prüfe ich selbst in der App, ein Bild ist nicht nötig.
+
+### klausuren-englisch · Wie lang sind Klausur 2 bis 4 in Englisch, und in welcher Form?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Ich trage es bei den Terminen in der App ein.
+
+### sommernachtstraum · Gehört die Aufführung am 20. und 25.03.2027 zu deinem Leistungskurs?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Nein, sie bleibt aus dem Kursplan heraus.
+
+### plaene · Welche fertigen Pläne liegen noch außerhalb der App?
+- Paket: 12
+- Hält auf: nein
+- Vorschlag: Ich lade Syllabus, Verlaufstabelle und Folien ins Englisch-Projekt, sobald Paket 12 startet.
+- Dazu: Wichtig ist auch, wie viele es sind und ob es Word, Excel oder Text ist.
+
+### kalenderregel · Wie sollen Wandertag, Praktikum und Ähnliches zählen?
+- Paket: 41
+- Hält auf: nein
+- Vorschlag: Einmal je Art entscheiden, danach gilt es für alle gleichen Termine.
+- Dazu: Heute zählen sie als normaler Unterricht, bis du bei jedem Termin "Ausfall" oder "Verkürzt" wählst.
+
+### halbjahr · Zählt eine Leistung nach dem Notenschluss schon zum 2. Halbjahr?
+- Paket: 41
+- Hält auf: nein
+- Vorschlag: Ja, wie jetzt gebaut.
+
+### noten-unterstufe · Wie viele Noten brauchst du in Englisch Klasse 5 bis 10?
+- Paket: 41
+- Hält auf: nein
+- Vorschlag: 3 Klassenarbeiten im Schuljahr und 3 kleine Noten je Halbjahr.
+- Dazu: Du warst dir nicht sicher. Eingetragen wird es erst, wenn es so eine Klasse in der App gibt.
+
+## Prüfschritte
+
+Was Leonart an echten Geräten ausprobiert. Je Ort etwa 15 Minuten. Was automatische Tests schon abdecken, steht hier nicht. "Nächste Stunde: ja" kommt am Ort zuerst. "Geht: ab Paket ..." steht auf der Seite eingeklappt und zählt noch nicht mit.
+
+Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `tafel` = Klassenraum mit Laptop und Tafel.
+
+### stunde-aendern · Nächste Stunde ändern und wiederfinden
+- Ort: schreibtisch
+- Dauer: 4
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 6, 28, 4b
+- Brauche:
+  - Laptop mit Firefox, angemeldet bei Claude
+- Öffnen: App, "Heute", deine nächste Stunde anklicken, dann "Bearbeiten"
+- Tun:
+  - Klick auf der Folie direkt in einen Auftrag und ändere ein Wort.
+  - Drück Enter und schreib einen neuen Auftrag dazu.
+  - Warte zwei Sekunden und schau, was der Kopf der Seite zum Speichern sagt.
+  - Lade die Seite neu und öffne dieselbe Stunde wieder.
+  - Lösch den neuen Auftrag und nimm mit "Rückgängig" den letzten Schritt zurück. Danach stell den Text so ein, wie du ihn haben willst.
+- Sehen:
+  - Der Text steht genau dort, wo du geklickt hast.
+  - Nach dem Neuladen ist deine Änderung noch da.
+  - "Rückgängig" holt genau den letzten Schritt zurück.
+- Sonst: Schreib auf, was oben zum Speichern stand. Lade nicht noch einmal neu, sondern kopiere deinen Text vorher heraus. Fragt die App nach der alten Fassung, lief die Phase schon einmal. Notier, ob du die Frage verstehst.
+
+### stunde-pdf · Stunde als PDF und eine Sicherung mitnehmen
+- Ort: schreibtisch
+- Dauer: 3
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 32
+- Brauche:
+  - Laptop
+  - einen Ordner für die Sicherung, am besten außerhalb von Claude
+- Öffnen: App, "Heute", deine nächste Stunde anklicken, "Als PDF". Danach "Mehr", "Sichern und einlesen"
+- Tun:
+  - Speicher die Stunde mit Erwartungshorizont als PDF und öffne die Datei.
+  - Geh zu "Sichern und einlesen" und drück "Sicherung zusammenstellen".
+  - Drück "Datei speichern" und such die Datei auf deinem Laptop.
+- Sehen:
+  - Das PDF ist vollständig und so knapp, dass du damit unterrichten könntest.
+  - Die Sicherung heißt "Unterrichtsorganizer Sicherung" mit dem heutigen Datum und ist nicht leer.
+- Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung. Hochgeladene Bilder fehlen in der Sicherung noch, das ist bekannt (Paket 38).
+
+### bild-hochladen · Eigenes Bild auf eine Folie legen
+- Ort: schreibtisch
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 5c, 26
+- Brauche:
+  - ein Bild ohne Personen, zum Beispiel ein Foto von einem Buchcover
+- Öffnen: App, "Planen", Reihe und Stunde wählen, in einer Phase "+ Folie", Kachel "Bild"
+- Tun:
+  - Lade das Bild hoch.
+  - Schalte "Vollbild" ein und wieder aus.
+  - Lade die Seite neu.
+- Sehen:
+  - Das Bild erscheint auf der Folie, scharf und nicht abgeschnitten.
+  - Nach dem Neuladen ist es noch da.
+- Sonst: Notier Dateityp und Größe und den Text der Meldung. Mit "Ausblenden" bleibt die Folie gespeichert, ohne an der Tafel zu erscheinen.
+
+### fristen · Fristen und alte Einträge aufräumen
+- Ort: schreibtisch
+- Dauer: 3
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 15, 16
+- Brauche:
+  - deinen Kopf und deinen Kalender
+- Öffnen: App, "Heute", die Liste der Fristen. Dann "Termine und Leistungen" auf der Karte einer Klasse
+- Tun:
+  - Klick "Erledigt" bei allem, was erledigt ist. Im Dezember standen "Noten eintragen" für Exam 1 und das Utopia Project noch offen.
+  - Trag beim Grundkurs Religion die Klausur vom 04.12. als Termin nach. Sie fehlte im Dezember.
+  - Schau bei Exam 2, ob die Frist nach dem Notenschluss am 22.01.2027 liegt. Wenn ja, setz "Rückgabe bis" früher.
+  - Schau im Logbuch des Leistungskurses nach "Socratic Seminar: preparation" am 13.12. und 18.12. An beiden Tagen hattest du laut Stundenplan keinen Unterricht. Waren das Tests, lösch die Einträge.
+- Sehen:
+  - Auf Heute steht nur noch, was wirklich offen ist.
+  - Die Zahl der Noten auf den Karten stimmt mit deiner eigenen Liste überein.
+- Sonst: Schreib auf, welche Frist oder Zahl nicht stimmt. Bitte ohne Namen und ohne Noten einzelner Schüler.
+
+### neue-stunde · Eine neue Stunde von Grund auf anlegen
+- Ort: schreibtisch
+- Dauer: 3
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 24, 29
+- Brauche:
+  - eine Stunde, die du ohnehin planen musst
+- Öffnen: App, "Planen", zum Beispiel "The Kite Runner", dann "+ Stunde" oder das Feld "Titel der Stunde"
+- Tun:
+  - Leg die Stunde an und schau dir Einstieg, Erarbeitung und Abschluss an.
+  - Füg in der Erarbeitung "+ Think-Pair-Share" ein.
+  - Passe die Minuten an, bis die Summe zur Stunde passt.
+- Sehen:
+  - Die Stunde steht in der Liste links, und du kommst ohne Suchen weiter.
+  - Du hast nach drei Minuten ein brauchbares Gerüst.
+- Sonst: Notier, an welcher Stelle du gesucht hast. Willst du die Stunde nicht behalten: "Mehr zur Stunde", "Aus der Reihe nehmen". Gelöscht wird dabei nichts.
+
+### kalender · Stundenplan und Einheiten im Schuljahr
+- Ort: schreibtisch
+- Dauer: 3
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 16, 30
+- Brauche:
+  - deinen gültigen Stundenplan
+- Öffnen: App, "Mehr", "Klassen und Stundenplan". Danach "Kalender"
+- Tun:
+  - Vergleich die Wochenübersicht mit deinem echten Stundenplan, auch A- und B-Woche.
+  - Such im Kalender "Einheiten im Schuljahr". Steht darunter "Noch ohne Zeitraum", gib der Einheit Beginn und Ende.
+  - Tipp im Verlauf einer Klasse auf einen Tag, wähl "Fällt aus" und lies die Vorschau. Brich danach ab.
+- Sehen:
+  - Der Stundenplan stimmt.
+  - Du erkennst auf einen Blick, welche Einheit wann läuft und wo Ferien liegen.
+  - Die Vorschau sagt richtig, welche Stunden sich verschieben.
+- Sonst: Schreib Tag, Stunde und Klasse auf, die nicht passen. Einen falschen Plan änderst du dort selbst mit "Korrigieren".
+
+### ipad-tastatur · Beim Schreiben das Feld sehen
+- Ort: ipad
+- Dauer: 4
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: Korrektur vom 27.12.2026
+- Brauche:
+  - iPad ohne angeschlossene Tastatur
+- Öffnen: App in Safari oder in der Claude-App, "Planen", eine Reihe ohne Stunden, Feld "Titel der Stunde"
+- Tun:
+  - Tipp in "Titel der Stunde" und schreib ein paar Wörter. Du musst die Stunde nicht anlegen.
+  - Dreh das iPad ins Querformat und tipp noch einmal in das Feld.
+  - Öffne eine vorhandene Stunde und tipp auf der Folie und bei "Erwartung" in den Text.
+  - Öffne auf Heute "Termine und Leistungen", "Neuer Termin", und tipp in das Titelfeld. Brich danach ab.
+- Sehen:
+  - Du siehst jedes Mal, was du schreibst, hoch und quer.
+  - Beim Weitertippen springt nichts.
+- Sonst: Notier, welches Feld verdeckt ist, ob hoch oder quer, und ob du in Safari oder in der Claude-App warst. Genau an dieser Stelle gab es den Fehler vom 26.12.
+
+### ipad-finger · Mit dem Finger verschieben und lesen
+- Ort: ipad
+- Dauer: 5
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 6, 28, 16
+- Brauche:
+  - iPad
+- Öffnen: App, "Planen", eine Reihe mit mehreren Stunden
+- Tun:
+  - Zieh einen Auftrag am Griff mit den sechs Punkten an eine andere Stelle.
+  - Nimm es mit "Rückgängig" zurück.
+  - Geh durch Heute, Unterrichten und Kalender, einmal hoch und einmal quer.
+- Sehen:
+  - Der Auftrag landet dort, wo du ihn loslässt, und die Seite rollt dabei nicht weg.
+  - Nichts ist abgeschnitten, und du triffst alle Knöpfe.
+- Sonst: Schreib auf, welche Ansicht und welche Richtung. Ein Bildschirmfoto hilft, wenn keine Namen darauf sind.
+
+### ipad-abgleich · Änderung kommt am Laptop an
+- Ort: ipad
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 7, 28
+- Brauche:
+  - iPad und Laptop, beide mit deinem Claude-Konto
+- Öffnen: Auf beiden Geräten dieselbe Stunde unter "Planen"
+- Tun:
+  - Ändere am iPad ein Wort in einem Auftrag und warte fünf Sekunden.
+  - Schau auf den Laptop, ohne neu zu laden.
+  - Stell das Wort wieder zurück.
+- Sehen:
+  - Der Laptop zeigt das neue Wort von selbst.
+- Sonst: Lade den Laptop neu. Ist das Wort dann da, notier "erst nach Neuladen". Fehlt es ganz, notier, was am iPad oben zum Speichern stand.
+
+### handy-heute · Kurz vor der Stunde aufs Handy schauen
+- Ort: handy
+- Dauer: 3
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 2, 27, 31
+- Brauche:
+  - Handy, angemeldet bei Claude
+- Öffnen: App, "Heute"
+- Tun:
+  - Such deine nächste Stunde und öffne sie.
+  - Lies Tagesziel und ersten Auftrag und schließ das Fenster wieder.
+  - Geh zu "Kalender" und schau dir die Tage einer Klasse an.
+- Sehen:
+  - Du weißt nach zehn Sekunden, was dran ist und was du mitbringen musst.
+  - Der Kalender ist als Liste lesbar, ohne seitlich zu schieben.
+- Sonst: Schreib auf, was du vermisst oder zu lange gesucht hast.
+
+### handy-schreiben · Unterwegs etwas ändern
+- Ort: handy
+- Dauer: 4
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 28, 30
+- Brauche:
+  - Handy
+- Öffnen: App, "Planen", eine Stunde
+- Tun:
+  - Tipp auf der Folie einen Auftrag an und ändere ihn im Feld darunter.
+  - Geh zu "Mehr", "Klassen und Stundenplan", öffne eine Klasse, dann "Neuer Stundenplan ab". Tipp ein paar Felder an und drück "Abbrechen".
+- Sehen:
+  - Das Schreibfeld ist groß genug, auch mit offener Tastatur.
+  - Du triffst die Felder im Stundenplan beim ersten Mal, und nach "Abbrechen" ist alles wie vorher.
+- Sonst: Notier Handy und Browser und welches Feld zu klein oder verdeckt war.
+
+### tafel-fenster · Folie auf die Tafel bringen
+- Ort: tafel
+- Dauer: 3
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 7
+- Brauche:
+  - Laptop mit Firefox, Tafel per vCast als erweiterter Bildschirm
+  - Internet, denn das hier ist die App in Claude
+- Öffnen: App, "Unterrichten", eine Klasse wählen, bei Bedarf "Stunde starten", dann "Tafel öffnen"
+- Tun:
+  - Kommt ein Fenster, zieh es auf die Tafel. Kommt keins, öffne die App in einem zweiten Fenster und drück dort "Als Tafel zeigen".
+  - Öffne an der Tafel das Menü oben links und tipp auf "Vollbild". Geht das nicht, drück F11.
+  - Klick am Laptop auf "Weiter".
+- Sehen:
+  - Die Tafel zeigt nur die Folie, der Laptop deine Ansicht mit den Erwartungen.
+  - Die Tafel folgt ohne störende Pause. Die Verzögerung steht in deiner Ansicht.
+- Sonst: Zeigen beide dasselbe, drück Windows + P und wähl "Erweitern". Notier, welcher Weg geklappt hat und welche Verzögerung dort stand.
+
+### tafel-stunde · Fünf Minuten so tun, als wäre Unterricht
+- Ort: tafel
+- Dauer: 4
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 24, 14, 26, 27
+- Brauche:
+  - alles aus dem Schritt davor
+  - deine Fernbedienung, falls du eine benutzt
+- Öffnen: die laufende Stunde aus dem Schritt davor
+- Tun:
+  - Klick dich mit "Weiter", mit der Pfeiltaste und mit der Fernbedienung durch eine Phase.
+  - Öffne "Tafel-Werkzeuge", starte einen Timer und halte ihn an der Tafel mit dem Finger an.
+  - Drück "Tafel einfrieren", klick weiter und drück dann "Das hier an der Tafel zeigen".
+  - Zeig die Startfolie und mach die Tafel dunkel.
+  - Zum Schluss: Öffne "Andere Stunde oder Start zurücknehmen" und drück "Doch nicht unterrichtet, Eintrag löschen". Das geht nur, solange du nichts abgehakt oder eingetragen hast.
+- Sehen:
+  - Jeder Klick geht genau einen Schritt weiter.
+  - Eingefroren bleibt das Bild stehen, der Timer läuft weiter.
+  - Du findest alles, ohne zu suchen, und die Uhrzeit ist gut zu lesen.
+- Sonst: Notier, bei welchem Knopf es hakte und ob Laptop, Finger oder Fernbedienung.
+
+### stunde-ende · Stunde abschließen und nächstes Mal weitermachen
+- Ort: tafel
+- Dauer: 3
+- Nächste Stunde: ja
+- Geht: jetzt
+- Gebaut in: 7, 23, 31
+- Brauche:
+  - eine echte Stunde, die gerade zu Ende geht
+- Öffnen: "Unterrichten", deine laufende Stunde
+- Tun:
+  - Trag bei "Für das nächste Mal" Hausaufgabe und Merkzettel ein.
+  - Drück bei der Hausaufgabe "Auf die Tafel".
+  - Drück "Stunde abschließen" und beantworte die Fragen.
+  - Schau nach der Stunde auf Heute und am nächsten Unterrichtstag noch einmal.
+- Sehen:
+  - Der Merkzettel ist an der Tafel nie zu sehen.
+  - Nicht Geschafftes steht nächstes Mal vorn, Hausaufgabe und Merkzettel auch.
+  - Die Fragen am Ende dauern höchstens eine Minute.
+- Sonst: Schreib auf, was falsch weitergerückt ist. Die Stelle lässt sich im Fenster der Stunde mit "Stelle speichern" korrigieren.
+
+### tafeltest · Tafeltest für den Unterricht ohne Internet
+- Ort: tafel
+- Dauer: 4
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: Vorarbeit zu 34
+- Brauche:
+  - Laptop mit Firefox und die ViewSonic-Tafel
+  - die Datei tafeltest.html, vorher am Schreibtisch gespeichert
+- Öffnen: https://raw.githubusercontent.com/smt-esz/unterrichtsorganizer/main/tafeltest/tafeltest.html mit Strg + S als tafeltest.html speichern, dann die gespeicherte Datei mit Firefox öffnen
+- Tun:
+  - Verbinde die Tafel per vCast als erweiterten Bildschirm.
+  - Geh die fünf Schritte auf der Seite durch.
+  - Trenn danach das Internet, ohne das WLAN der Tafel zu verlieren, und klick noch einmal weiter.
+  - Drück "Ergebnis kopieren" und füg den Text hier ins Notizfeld ein.
+- Sehen:
+  - Der Satz "Nur für dich" steht nur auf dem Laptop.
+  - Weiterklicken kommt sofort an, das Antippen der Tafel auch.
+  - Ohne Internet läuft es weiter.
+- Sonst: Zeigt die Tafel dasselbe wie der Laptop, drück Windows + P und wähl "Erweitern". Bleibt es dabei, stell den Schritt auf "klappt nicht". Paket 34 braucht dann einen anderen Weg.
+
+### tafel-lesbar · Von hinten lesbar
+- Ort: tafel
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: jetzt
+- Gebaut in: 5, 5b, 5c, 13, 31
+- Brauche:
+  - die Tafel und einen Platz in der letzten Reihe
+- Öffnen: Eine Folie mit drei Aufträgen, danach eine Tabelle oder Mindmap über "Andere Folie zeigen"
+- Tun:
+  - Stell dich hinten in den Raum.
+  - Lies Aufträge, Kästen und die Fußzeile.
+- Sehen:
+  - Du kannst alles lesen, was die Klasse lesen soll.
+  - Farben und Ränder sind auch bei Tageslicht zu unterscheiden.
+- Sonst: Notier die Folie und was zu klein oder zu blass ist.
+
+### offline-stunde · Eine Stunde ohne Internet halten
+- Ort: tafel
+- Dauer: 5
+- Nächste Stunde: nein
+- Geht: ab Paket 34
+- Gebaut in: 34
+- Brauche:
+  - die neue lokale Datei auf dem Laptop, vorher mit den Daten der Stunde gefüllt
+- Öffnen: die lokale Datei in Firefox
+- Tun:
+  - Trenn das Internet und starte die Stunde.
+  - Hak zwei Aufträge ab und lade die Seite einmal neu.
+  - Spiel das Ergebnis danach in die App in Claude zurück.
+- Sehen:
+  - Nach dem Neuladen geht es an derselben Stelle weiter.
+  - Haken und Position stehen danach in der App, deine Planung ist unverändert.
+- Sonst: Lösch die lokale Datei nicht. Notier, an welchem Schritt es hing.
+
+### tafel-tasten · An der Tafel weiterklicken
+- Ort: tafel
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: ab Paket 36
+- Gebaut in: 36
+- Brauche:
+  - eine laufende Stunde an der Tafel
+- Öffnen: das Tafelfenster
+- Tun:
+  - Tipp an der Tafel auf Weiter und Zurück.
+  - Tipp auf eine freie Stelle der Folie.
+- Sehen:
+  - Der Laptop geht mit, jeder Tipp zählt einmal.
+  - Die Knöpfe verdecken keinen Text.
+- Sonst: Notier, ob der Tipp doppelt zählt oder gar nicht ankommt.
+
+### zufallsgruppen · Gruppen an der Tafel würfeln
+- Ort: tafel
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: ab Paket 26 E
+- Gebaut in: 26 E
+- Brauche:
+  - die Zahl der Anwesenden
+- Öffnen: laufende Stunde, "Tafel-Werkzeuge"
+- Tun:
+  - Lass Paare und danach Dreiergruppen bilden.
+- Sehen:
+  - Niemand bleibt übrig.
+- Sonst: Notier Zahl und Gruppengröße.
+
+### folienmaster · Folien neben der PowerPoint
+- Ort: schreibtisch
+- Dauer: 4
+- Nächste Stunde: nein
+- Geht: ab Paket 18a
+- Gebaut in: 18a, 18b
+- Brauche:
+  - deine bestätigte PowerPoint vom 15.12.
+- Öffnen: App, "Planen", Englisch s07, "Groß zeigen", daneben die PowerPoint
+- Tun:
+  - Vergleich jede Folie mit ihrem Gegenstück.
+- Sehen:
+  - Abstände, Symbole und Merkkasten stimmen überein.
+- Sonst: Schreib die Nummer der Folie und den Unterschied auf.
+
+### preset-stunde · Stunde aus einem fertigen Verlauf
+- Ort: schreibtisch
+- Dauer: 3
+- Nächste Stunde: nein
+- Geht: ab Paket 19
+- Gebaut in: 19
+- Brauche:
+  - eine Stunde, die du planen musst
+- Öffnen: App, "Planen", "+ Stunde", einen Verlauf wählen
+- Tun:
+  - Pass Titel, Aufträge und Zeiten an.
+  - Füg einen Baustein ein und ändere ihn.
+- Sehen:
+  - Der Baustein in deiner anderen Stunde bleibt, wie er war.
+- Sonst: Notier Verlauf oder Baustein und was sich falsch geändert hat.
+
+### material-felder · Material eintragen und mitnehmen
+- Ort: schreibtisch
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: ab Paket 14
+- Gebaut in: 14
+- Brauche:
+  - eine Stunde mit Arbeitsblatt oder Textauszug
+- Öffnen: App, "Planen", die Phase mit dem Material
+- Tun:
+  - Trag Titel, Lizenz und Dateiname ein und speicher die Stunde als PDF.
+- Sehen:
+  - Material steht in der Stunde und im PDF, alte Einträge sind unverändert.
+- Sonst: Notier die Stunde und was fehlt.
+
+### varianten-vergleich · Zwei Fassungen nebeneinander
+- Ort: schreibtisch
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: ab Paket 26 D
+- Gebaut in: 26 D, 20
+- Brauche:
+  - eine Phase mit mindestens zwei Fassungen, zum Beispiel Englisch s08, Phase 1
+- Öffnen: App, "Planen", die Phase, dort die Varianten
+- Tun:
+  - Stell zwei Fassungen nebeneinander und such den Unterschied.
+- Sehen:
+  - Du erkennst in einer halben Minute, was anders ist und warum du gewechselt hast.
+- Sonst: Notier, welche Änderung nicht zu sehen war.
+
+### sicherung-bilder · Sicherung mit Bildern
+- Ort: schreibtisch
+- Dauer: 2
+- Nächste Stunde: nein
+- Geht: ab Paket 38
+- Gebaut in: 38
+- Brauche:
+  - eine Stunde mit eigenem Bild
+- Öffnen: App, "Mehr", "Sichern und einlesen"
+- Tun:
+  - Stell die Sicherung zusammen und speicher sie.
+  - Wähl die Datei unter "Sicherung einlesen" und lies nur den Vergleich.
+- Sehen:
+  - Der Vergleich nennt auch deine Bilder.
+- Sonst: Lies nichts ein. Notier, was fehlt.
+
+## Automatisch geprüft
+
+Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 131 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+
+- Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
+- Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
+- Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
+- Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
+- PDF, Sicherung hin und zurück, Suche
+- Nicht gelaufen: die Tests mit einer Kopie der echten Daten, dazu Firefox, Safari und jedes echte Gerät
 
 ## Kommentare aus den Artifacts
 
-Kommentare von Leonart in der App und den anderen Artifacts. Regel in CLAUDE.md (Start, Schritt 5, und Ende, Schritt 3). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
+Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md` (Start, Schritte 5 und 6, und "Die Übersichtsseite"). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
-- [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Laut Antwort einer anderen Sitzung im Kommentar (26.12., 23:43 UTC) ist ein Fix in der App eingebaut (Textfelder rücken beim Antippen nach oben), die App-Version ist seitdem neu. Auf main lag der Fix um 23:50 UTC noch nicht. Seit 27.12. liegt auf main ein eigener Fix aus Sitzung session_01Si3PjesumHxVySvUPcbCuR (`tastaturHilfe` in `src/app.html`, Test in `test/ui.mjs`, Bericht in `handoff.md`). Die App-Version mit dem anderen Fix ist nicht aus main gebaut: Wer als Nächstes veröffentlicht, nimmt nur einen der beiden Fixe. Am iPad nicht geprüft.
+- [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Die Korrektur ist in der App. Am 27.12. hast du sie laut Bericht als behoben gemeldet. Auf main liegt sie erst, wenn der Zweig mit dieser Übersicht zusammengeführt ist. Ob sie auf dem iPad in jedem Feld hilft, klärt der Prüfschritt `ipad-tastatur`.
 
-## Zum Ausprobieren
+## Abgelegte Kennungen
 
-In der echten App, nicht in einer Vorschau. Abhaken, was passt, und zu allem anderen eine kurze Notiz. Daraus wird Paket 11.
-
-### Kommentare aus den Artifacts
-- [ ] iPad, Editor einer Reihe ohne Stunden: Siehst du beim Tippen in "Titel der Stunde" das Feld über der Tastatur? Gilt das auch für andere Felder?
-
-### Lehreransicht: Uhrzeit und Einfrieren
-- [ ] Unterricht, oben: Ist die Uhrzeit groß genug und an der richtigen Stelle?
-- [ ] "Tafel einfrieren", weiterklicken, dann "Das hier an der Tafel zeigen": Bleibt das Tafelbild so lange stehen? Der Timer läuft an der Tafel weiter, passt das?
-### Paket 34: Tafeltest
-- [ ] `tafeltest.html` auf dem Laptop speichern, in Firefox öffnen, Tafel per vCast als erweiterten Bildschirm verbinden, die fünf Schritte durchgehen und das Ergebnis in den Chat kopieren. Bleibt die Lehreransicht nur auf dem Laptop?
-- [ ] Dasselbe noch einmal ohne Internet: Hält vCast die Verbindung?
-### Paket 16: Kalender
-- [ ] Kalender, "Einheiten im Schuljahr": Siehst du auf einen Blick, wann welche Einheit läuft und wo Ferien dazwischenliegen?
-- [ ] Kalender, "Noch ohne Zeitraum": Gib The Kite Runner, Gott und Jesus einen Beginn und ein Ende. Danach stehen sie auf der Zeitleiste.
-- [ ] Kalender, Verlauf einer Klasse, einen Tag antippen, "Fällt aus": Stimmt die Vorschau, welche Stunden rücken? Löschen kannst du den Termin am selben Tag wieder.
-- [ ] Kalender, 2027/28 wählen, "Ferien eintragen": Die Daten trägst du selbst ein, die App rät keine.
-
-### Paket 32: PDF und Sicherung
-- [ ] Planen, eine Stunde, "PDF": Reicht der Ausdruck für die Tasche und für eine Vertretung, oder fehlt etwas?
-- [ ] Mehr, "Sichern und einlesen", "Sicherung zusammenstellen", "Datei speichern": Kommt die Datei auf deinem Rechner an?
-
-### Paket 33: Suche
-- [ ] Oben "Suchen" oder Strg+K: Findest du damit, was du suchst, und führt der Klick an die richtige Stelle?
-
-### Paket 23: Nachbereitung
-- [ ] Nach "Stunde abschließen" fragt die App kurz nach. Hilft das nach einer Stunde, oder ist es ein Fenster zu viel?
-
-### Paket 31: Hausaufgaben und Merkzettel
-- [ ] Unterrichten, rechts unten "Für das nächste Mal": Reicht der Platz dort, oder trägst du beides lieber nur beim Abschließen ein?
-- [ ] Dort "Auf die Tafel": Ist die Hausaufgabe hinten im Raum gut lesbar?
-- [ ] In der Stunde darauf, oben rechts und auf der Karte in Heute: Siehst du Hausaufgabe und Merkzettel rechtzeitig? Beides bleibt stehen, bis du es abhakst.
-- [ ] Planen, eine Stunde, "Mehr zur Stunde", "Planung": Hausaufgabe eintragen. Beim Unterrichten steht sie als Vorschlag da, mit "Übernehmen".
-
-### Paket 30: Klassen und Stundenplan
-- [ ] Mehr, "Klassen und Stundenplan": Stimmt die Wochenübersicht mit deinem echten Stundenplan überein?
-- [ ] Dort eine Klasse, "Neuer Stundenplan ab ...": Ist das Antippen (jede Woche, A, B, frei) ohne Erklärung klar? Mit "Abbrechen" ändert sich nichts.
-- [ ] Dort am Handy: Triffst du die Felder im Stundenplan gut?
-- [ ] Der Eintrag liegt unter "Mehr", weil das Menü oben bleiben sollte. Findest du ihn dort?
-
-### Paket 29: Stunden in der App anlegen
-- [ ] Planen, "The Kite Runner": Leg die erste Stunde an. Passen Einstieg, Erarbeitung und Abschluss mit den vorgeschlagenen Minuten als Anfang?
-- [ ] Planen, Stundenliste, "Mehrere auf einmal": Tipp eine Zeile je Stunde. Reicht dir das für die Grobplanung?
-- [ ] Planen, eine Stunde öffnen, "Mehr zur Stunde": Stunde in eine andere Reihe kopieren. Findest du die Kopie dort, wo du sie erwartest?
-- [ ] Planen, "Mehr zur Stunde": Stunde aus der Reihe nehmen und unter "Nicht in der Reihe" zurückholen. Ist klar, dass nichts gelöscht wird?
-- [ ] Planen, "Individual and Society", "Nicht in der Reihe": Dort steht "Cheever: The Fourth Alarm", die du am 13.12. gestrichen hast. Ist sie dort richtig aufgehoben, oder stört sie?
-
-### Paket 28: App einfacher bedienen
-- [ ] Planen, eine Reihe antippen: Bist du sofort in der richtigen Stunde?
-- [ ] Planen, in die Folie tippen und schreiben: Steht der Text da, wo du ihn erwartest, und fühlt sich Enter für den nächsten Auftrag richtig an?
-- [ ] Planen, etwas ändern und Rückgängig drücken: Verstehst du, was gespeichert ist?
-- [ ] Planen, eine schon unterrichtete Phase ändern: Ist die Frage nach der alten Fassung verständlich?
-- [ ] Unterrichten am Unterrichtstag: Passt es, dass die Stunde ohne Zwischenseite losgeht?
-- [ ] Handy, Planen: Ist das Schreibfeld unter der Folie groß genug, wenn die Tastatur offen ist?
-
-### Paket 27: Oberfläche überarbeitet
-- [ ] Unterrichten, Englisch s08 starten: Unter der Folie stehen nur Zurück, Weiter und die Folienknöpfe. Findest du Startfolie, Tafel dunkel, Wo sind wir und Timer schnell genug im Fach "Tafel-Werkzeuge"? Das Fach bleibt offen, bis du es schließt oder die Seite neu lädst.
-- [ ] Unterrichten, Auswahl der Lerngruppe: Die Karten haben jetzt einen Kopf in Fachfarbe wie auf Heute. Passt das?
-- [ ] Editor: Oben links Titel, "Reihe wechseln", Überblick, Unterrichten, rechts Status und Rückgängig, Verwerfen, Speichern. Findest du Speichern sofort?
-- [ ] Kalender am Handy: Die Tabellen sind jetzt Listen mit Beschriftung je Zeile. Lesbar?
-- [ ] Mehr, Prüfung der Daten: erst "Nur Probleme", Fehler oben. Mit "Alle" kommt der Rest.
-- [ ] Planen: Die Karten sind so hoch wie ihr Inhalt. Wirkt das Raster unruhig?
-- [ ] Heute, eine Stunde öffnen: Das Kreuz zum Schließen sitzt oben rechts in normaler Größe.
-
-### Paket 26, Teil B und C: Planen und Advance Organizer
-- [ ] Editor, Englisch s08 zugeklappt: Helfen die kleinen Folienbilder rechts neben den Aufträgen, oder sind sie zu klein, um etwas zu erkennen?
-- [ ] Editor, eine Phase öffnen, "+ Folie": Findest du die Folienart in den Kacheln schneller als vorher in der Liste?
-- [ ] Editor, Vorschau oben auf "An der Phase": Ist die Folie neben der offenen Phase besser als rechts? Die Wahl merkt sich der Browser.
-- [ ] Editor, unten "+ Phase", "aus anderer Stunde ...": Eine Phase aus s07 in s08 holen und speichern. Ist die Liste übersichtlich genug?
-- [ ] Editor, links "Advance Organizer bearbeiten": Leitfrage, Stationen, Unterthema je Station, Ziele, Kompetenzen. Stimmt die Vorschau für verschiedene Stunden (Auswahl oben rechts)?
-- [ ] Unterricht, eine Phase mit der Folie Advance Organizer und "nacheinander aufdecken": Kommt an der Tafel Station für Station, und ist "We are here" gut zu sehen?
-### Paket 26, Teil A: Prüfung
-- [ ] Editor, eine Phase auf 12 Minuten setzen: Erscheint oben an der Stunde der Hinweis zu den 5er-Schritten? Ist er hilfreich oder nervt er?
-- [ ] Editor, Englisch: In einem Erwartungshorizont eine Zeilenschaltung einfügen. Kommt die Warnung, und ist die Regel so gemeint (siehe Frage unter "Editor und Baukasten")?
-- [ ] Mehr, Prüfung der Daten: Stehen dort neue Warnungen zu echten Stunden, und sind sie berechtigt?
-### Paket 24, Teil 2: Planen und Menü
-- [ ] Menü oben: Findest du alles mit Heute, Planen, Unterrichten, Kalender und "Mehr"? Fehlt dir etwas in der Leiste?
-- [ ] Planen, Karte "Individual and Society": Der Klick öffnet direkt den Editor. Brauchst du den Überblick der Reihe noch oft genug für einen eigenen Knopf?
-- [ ] Editor, Englisch s08: Reichen dir die zugeklappten Phasen (Art, Titel, Aufträge, Folien), um die Stunde zu überblicken? Stört, dass lange Aufträge abgeschnitten sind?
-- [ ] Editor, eine Phase öffnen: Sind Text und Erwartung genug, und findest du Minuten, Sozialform und Kasten unter "Zeit, Sozialform, Unterpunkte, Kasten"?
-- [ ] Editor, unten "+ Phase": eine neue Stunde mit Einstieg, Erarbeitung mit "+ Think-Pair-Share" und Abschluss bauen. Wie lange hat es gedauert, und was hat gefehlt?
-### Paket 24, Teil 1: Tafel und Unterrichten
-- [ ] Editor, Englisch s08, Phase 1: "Aufträge an der Tafel" auf "nacheinander aufdecken", zwei der drei Bilder ausblenden, speichern. Dann Unterricht: Weiter deckt THINK, PAIR, SHARE nacheinander auf. Fühlt sich das Durchklicken jetzt stabil an?
-- [ ] Editor, eine Phase ohne Folie (Haken "Folie an der Tafel" weg). Unterricht: bleibt die letzte Folie stehen, und sind "Startfolie zeigen" und "Tafel dunkel" da, wo du sie suchst?
-- [ ] Unterricht, "Andere Folie zeigen ...": eine Folie aus einer früheren Stunde an die Tafel und zurück zur Phase. Reicht das, oder brauchst du eine Suche nach Text?
-- [ ] Tafel-Laptop mit Fernbedienung: Pfeil rechts geht Schritt für Schritt weiter, auch über Phasen ohne Folie.
-### Paket 14: Think-Pair-Share
-- [ ] Editor, Englisch s08, Phase 1: "Neue Folie", Art Think-Pair-Share, Minuten je Schritt eintragen, "Groß zeigen". Passt die Folie?
-- [ ] Unterricht, s08: Timer-Knöpfe "Think · 3 min" usw. Startet der Timer an der Tafel?
-### Paket 15: Planung
-- [ ] Dashboard, Karte Englisch LK 11: "Termine und Leistungen" und die Fristen. Was fehlt?
-- [ ] Editor, eine Stunde: Block "Planung" ausfüllen (vor der Stunde, Aufbau, Abhängigkeit), danach Stundendialog mit Historie.
-### Paket 13: Unterricht auf einen Blick
-- [ ] Unterricht, Englisch s08: Startfolie, Fußzeile mit "Question" und "Topic", Erwartungshorizont in einer Zeile.
-### Paket 5b und 5c: Folientypen
-- [ ] Editor, "Groß zeigen" und Lehreransicht: Merkkasten, Tabelle, Mindmap, Exit Ticket, Titel, Advance Organizer, Drei Stufen, Boxen.
-- [ ] Bildfolie: Hochladen im Editor. Erscheint das Bild an der Tafel, auch auf dem zweiten Gerät?
-### Paket 7: Unterrichten mit Tafel
-- [ ] "Tafel öffnen": Kommt ein Fenster, oder brauchst du den Weg über das zweite Fenster und "Als Tafel zeigen"? Welche Verzögerung zeigt die Lehreransicht?
-- [ ] Am Tafel-Laptop: Browser, Vollbild im claude.ai-Rahmen, Touch.
-### Paket 5: Tafelfolie
-- [ ] Editor "Groß zeigen" und Reihenansicht: Tagesthema klein über der Frage, Ring unten rechts.
-### Paket 4b: Baukasten
-- [ ] Editor: Phase ändern, als neue Variante speichern, zurückwechseln, Auftrag holen, Phase ins Archiv. Nervt die Rückfrage beim Speichern?
-### Paket 6 und 4a: Editor und Leitfragen
-- [ ] Editor: Stunde ändern, umordnen, speichern, frühere Fassung zurückholen. Passt die Aufteilung in Liste, Felder, Vorschau?
-- [ ] Leitfragen in Dashboard, Stundendialog, Katalog, Reihe, Editor: Wo brauchst du sie, wo stören sie?
-### Paket 3a: Stundenkarten
-- [ ] Stundenkarten und Prompt-Seite: Stimmen die Farben der Knöpfe und der Verlaufsskizze?
+Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie werden nie neu vergeben. Eine je Zeile: `- <kennung> · <Datum> · <Grund>`.
 
 ## Erledigt
 
+- 30.12.2026 · Projektübersicht umgebaut: Seite mit den Bereichen Pakete und Prüfen, fertige Aufträge zum Kopieren, Prüfliste mit Anleitungen und gemeinsamem Speicher. `PLAN.md` hat dafür einen neuen Aufbau. Im Repo liegt jetzt wieder derselbe Stand wie in der veröffentlichten App.
+- 27.12.2026 · iPad: Textfelder rücken beim Tippen nach oben, damit die Tastatur sie nicht verdeckt (Kommentar in der App). Am iPad noch ungeprüft.
 - 26.12.2026 · Lehreransicht: Uhrzeit oben und "Tafel einfrieren". Die Tafel behält ihr Bild, während du weiterklickst, ein Klick zeigt den neuen Stand. Bleibt auch nach einer Pause eingefroren.
 - 22.12.2026 · Paket 23: Nachbereitung nach der Stunde. Nach "Stunde abschließen" zeigt die App geänderte Aufträge, die Notiz und nicht Geschafftes. Übernommenes wird eine neue Variante der Phase, die alte bleibt. Aufgeschobenes steht drei Wochen auf Heute.
 - 22.12.2026 · Paket 33: Suche. Oben "Suchen" oder Strg+K, über Stunden, Aufträge, Folien, Material, Termine und Reihen beider Fächer. Ein Treffer öffnet die Stelle.

@@ -1,126 +1,648 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de">
+<head>
+<meta charset="utf-8">
 <title>Unterrichtsorganizer Pakete</title>
+<meta name="claude:search" content="Projektübersicht zum Unterrichtsorganizer. Bereich Pakete: was noch gebaut wird, in welcher Reihenfolge, was wartet, offene Fragen und fertige Aufträge zum Kopieren. Bereich Prüfen: Prüfliste für Laptop, iPad, Handy und Tafel mit Anleitungen, Häkchen und Notizen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf8f3;--ink:#221f1b;--mut:#4a443c;--card:#fff;--line:#ddd5c6;--gelb:#F2C230;--gd:#5a4300;--gh:#FDF3D3;--ok:#1f5a2a;--okh:#e3f1df}
-@media(prefers-color-scheme:dark){:root{--bg:#1d1b18;--ink:#f0eadf;--mut:#cfc6b6;--card:#27241f;--line:#433d34;--gd:#f2d27a;--gh:#352d14;--ok:#bfe5b5;--okh:#1f3320}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 120px}
-h1{font:700 28px Georgia,serif;margin:0}
-h2{font:700 21px Georgia,serif;margin:34px 0 8px;scroll-margin-top:12px}
-.stand{margin:6px 0 0}
-.mut{color:var(--mut)}
-.klein{font-size:15px}
-nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
-nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:15px;min-height:36px;display:inline-flex;align-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0}
-.werk{border:2px solid var(--gelb);background:var(--gh)}
-.werk h3{margin:0 0 4px;font:700 19px Georgia,serif}
-.nr{font-weight:700;color:var(--gd)}
-.tag{display:inline-block;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:0 9px;margin:2px 4px 2px 0;color:var(--mut)}
-button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--gd);background:var(--gelb);color:#221a00;cursor:pointer}
-button.hell{background:transparent;color:var(--ink);border-color:var(--line)}
-button.ok{background:var(--okh);color:var(--ok);border-color:var(--ok)}
-details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
-details>summary::-webkit-details-marker{display:none}
-details>summary::before{content:"▸";color:var(--gd);width:1em}
-details[open]>summary::before{content:"▾"}
-.gruppe>summary{font-weight:700}
-.anz{font-weight:400;color:var(--mut);font-size:15px;white-space:nowrap}
-textarea::placeholder{color:var(--mut);font-style:italic;opacity:1}
-ul{margin:4px 0 4px 20px;padding:0}li{margin:3px 0}
-.frage{padding:10px 0;border-top:1px solid var(--line)}
-.frage:first-of-type{border-top:0}
-textarea{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin-top:6px}
-.probe{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.probe input{width:24px;height:24px;margin:2px 0 0}
-.probe textarea{grid-column:2}
-.paket{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
-.leiste{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--gelb);padding:10px 16px;display:none}
-.leiste.an{display:block}
-.leiste div{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.leiste span{flex:1 1 180px}
-.erl li{list-style:none;margin:0}
-.erl{margin:0;padding:0}
-footer{margin-top:40px}
-</style></head><body><main>
-<h1>Unterrichtsorganizer</h1>
-<p class="stand" id="stand"></p>
-<nav id="nav"></nav>
-
-<h2 id="s-weiter">Als Nächstes</h2><div id="werk"></div>
-
-<h2 id="s-fragen">Deine Fragen</h2>
-<p class="mut klein">Antwort ins Feld tippen oder diktieren. Unten erscheint dann ein Knopf, der alles für den nächsten Chat kopiert. Was du eintippst, bleibt nur in diesem Browser.</p>
-<div id="fragen"></div>
-
-<h2 id="s-probe">Zum Ausprobieren</h2>
-<p class="mut klein" id="probeIntro"></p>
-<div id="probe"></div>
-
-<h2 id="s-plan">Fahrplan</h2><div id="pakete"></div>
-
-<h2 id="s-idee">Neue Idee</h2>
-<div class="card"><textarea id="idee" data-k="idee" placeholder="Idee eintippen, sie kommt mit in die Rückmeldung"></textarea></div>
-
-<h2 id="s-erl">Erledigt</h2><div class="card"><details><summary id="erlSum"></summary><ul class="erl" id="erl"></ul></details></div>
-
-<h2 id="s-kat">Was die App am Ende können soll</h2><div class="card"><details><summary>Funktionskatalog</summary><div id="kat"></div></details></div>
-
-<footer class="mut klein">Gebaut aus PLAN.md (Zweig main) am <span id="gebaut"></span>.</footer>
-</main>
-<div class="leiste" id="leiste"><div><span id="leisteText"></span>
-<button id="kopStart">Mit Startsatz kopieren</button><button class="hell" id="kopNur">Nur Rückmeldung</button><button class="hell" id="leeren">Leeren</button></div></div>
-<script>
-/*DATEN*/
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KEY='uo-arbeitsstand';
-let M={};try{M=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){M={}}
-const merk=()=>{try{localStorage.setItem(KEY,JSON.stringify(M))}catch(e){}};
-const cp=async(t,b)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}const o=b.textContent;b.textContent='Kopiert';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1600)};
-const feld=(k,ph)=>`<textarea rows="1" data-k="${esc(k)}" placeholder="${esc(ph)}" aria-label="${esc(ph)}">${esc(M[k]||'')}</textarea>`;
-const anzahl=n=>n===1?'1 Frage':n+' Fragen';
-
-$('#stand').textContent=STAND;$('#gebaut').textContent=GEBAUT;
-const nFragen=FRAGEN.reduce((n,g)=>n+g[1].length,0),nProbe=PROBE.reduce((n,g)=>n+g[1].length,0);
-$('#nav').innerHTML=[['s-weiter','Als Nächstes'],['s-fragen','Fragen ('+nFragen+')'],['s-probe','Ausprobieren ('+nProbe+')'],['s-plan','Fahrplan ('+PAKETE.length+')'],['s-erl','Erledigt']].map(([i,t])=>`<a href="#${i}">${esc(t)}</a>`).join('');
-
-$('#werk').innerHTML=`<div class="card werk"><h3><span class="nr">Paket ${esc(WERK.nr)}</span> · ${esc(WERK.titel)}</h3><p>${esc(WERK.ziel)}</p>
-<details><summary>Punkte und Abnahme</summary><ul>${WERK.punkte.map(p=>'<li>'+esc(p)+'</li>').join('')}</ul>${WERK.abnahme.length?'<p><b>Abnahme</b></p><ul>'+WERK.abnahme.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':''}</details>
-<p>${WERK.tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}<span class="tag">${esc(WERK.modell)}</span></p>
-<button data-c="${esc(START)}">Startsatz kopieren</button></div>`;
-
-$('#fragen').innerHTML=FRAGEN.map(([g,l],i)=>`<details class="card gruppe"${i===0?' open':''}><summary>${esc(g)} <span class="anz">${anzahl(l.length)}</span></summary>${l.map((f,j)=>`<div class="frage">${esc(f)}${feld('f:'+f,'Deine Antwort')}</div>`).join('')}</details>`).join('');
-
-$('#probeIntro').textContent=PROBE_INTRO;
-$('#probe').innerHTML=PROBE.map(([g,l,so])=>`<details class="card gruppe"><summary>${esc(g)} <span class="anz">${l.length}</span></summary>${l.map(p=>{const k='p:'+p;return `<label class="probe"><input type="checkbox" data-k="${esc(k)}:ok"${M[k+':ok']?' checked':''}><span>${esc(p)}</span>${feld(k,'Notiz, wenn etwas nicht passt')}</label>`}).join('')}${so.length?`<details><summary class="klein">Was gebaut ist</summary><ul class="klein">${so.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`:''}</details>`).join('');
-
-const block=(titel,l)=>l.length?`<h3 class="klein mut" style="margin:14px 0 2px">${titel}</h3>`+l.map(p=>`<details class="card"><summary><span class="paket"><span class="nr">${esc(p[0])}</span><b>${esc(p[1])}</b><span class="tag">${esc(p[5])}</span></span></summary><p>${esc(p[2])}</p><p><span class="tag">${esc(p[3])}</span><span class="tag">${esc(p[4])}</span></p><button class="hell" data-c="${esc(START+' Abweichend vom Plan: Paket '+p[0]+', '+p[1]+'.')}">Stattdessen mit diesem Paket starten</button></details>`).join(''):'';
-$('#pakete').innerHTML=block('Vor der 1.0',PAKETE.filter(p=>/vor/.test(p[4])))+block('Nach der 1.0',PAKETE.filter(p=>!/vor/.test(p[4])));
-
-$('#erlSum').textContent=ERL.length+' Einträge, zuletzt '+(ERL[0]?ERL[0][1]:'');
-$('#erl').innerHTML=ERL.map(e=>`<li class="frage"><span class="mut klein">${esc(e[0])}</span> <b>${esc(e[1])}</b>${e[2]?'<br><span class="klein">'+esc(e[2])+'</span>':''}</li>`).join('');
-$('#kat').innerHTML=KAT.map(k=>`<p><b>${esc(k[0])}</b><br>${esc(k[1])}</p>`).join('');
-
-function rueckmeldung(){
-  const t=[];
-  const fa=FRAGEN.flatMap(g=>g[1]).filter(f=>(M['f:'+f]||'').trim());
-  if(fa.length)t.push('Antworten auf offene Fragen:\n'+fa.map(f=>'- Frage: '+f+'\n  Antwort: '+M['f:'+f].trim()).join('\n'));
-  const pr=PROBE.flatMap(g=>g[1]).filter(p=>M['p:'+p+':ok']||(M['p:'+p]||'').trim());
-  if(pr.length)t.push('Ausprobiert in der echten App:\n'+pr.map(p=>'- '+p+'\n  '+[M['p:'+p+':ok']?'passt':'',(M['p:'+p]||'').trim()].filter(Boolean).join('. ')).join('\n'));
-  if((M.idee||'').trim())t.push('Neue Idee: '+M.idee.trim());
-  return {text:t.length?'Rückmeldung aus dem Arbeitsstand:\n\n'+t.join('\n\n'):'',n:fa.length+pr.length+((M.idee||'').trim()?1:0)};
+/* Farben und Schrift wie in src/app.html. Die App ist immer hell, die dunkle Ansicht gibt es nur hier. */
+:root {
+  color-scheme: light dark;
+  --ui: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --text: light-dark(#141215, #f2eff4);
+  --muted: light-dark(#3f3b42, #c9c3cf);
+  --bg: light-dark(#f5f4f6, #161418);
+  --flaeche: light-dark(#fff, #211e24);
+  --grund: light-dark(#f6f5f7, #2a262e);
+  --hover: light-dark(#efedf1, #332e38);
+  --line: light-dark(#d9d5dc, #413b47);
+  --rand: light-dark(#8a838e, #8d8495);
+  --lila: light-dark(#5e3144, #e3b9cb);
+  --auf-lila: light-dark(#fff, #2a121d);
+  --lila-hell: light-dark(#f4eaef, #3a2530);
+  --gelb: #f2c230;
+  --gelb-text: light-dark(#543f00, #f6d982);
+  --gelb-hell: light-dark(#fdf3d3, #37300f);
+  --ok: light-dark(#14572e, #9fdcb4);
+  --ok-hell: light-dark(#e2f3e8, #17331f);
+  --err: light-dark(#8f1a19, #ffb9b4);
+  --err-hell: light-dark(#fde3e2, #431c1b);
+  --radius: 12px;
 }
-function leiste(){const r=rueckmeldung();$('#leiste').classList.toggle('an',r.n>0);$('#leisteText').textContent=r.n===1?'1 Rückmeldung':r.n+' Rückmeldungen';}
-const hoch=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-document.querySelectorAll('textarea[data-k]').forEach(t=>{if(t.value)hoch(t)});
-document.addEventListener('input',e=>{const x=e.target;if(!x.dataset||!x.dataset.k)return;M[x.dataset.k]=x.type==='checkbox'?x.checked:x.value;if(!M[x.dataset.k])delete M[x.dataset.k];merk();if(x.tagName==='TEXTAREA')hoch(x);leiste();});
-document.addEventListener('change',e=>{const x=e.target;if(x.type==='checkbox'&&x.dataset.k){M[x.dataset.k]=x.checked;if(!x.checked)delete M[x.dataset.k];merk();leiste();}});
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)cp(b.dataset.c,b)});
-$('#kopStart').onclick=e=>cp(START+'\n\n'+rueckmeldung().text+'\n\nBitte trag das in PLAN.md ein, bevor du mit dem Paket anfängst.',e.target);
-$('#kopNur').onclick=e=>cp(rueckmeldung().text,e.target);
-$('#leeren').onclick=()=>{if(!confirm('Alle Antworten und Haken auf dieser Seite löschen?'))return;M={};merk();document.querySelectorAll('[data-k]').forEach(x=>{if(x.type==='checkbox')x.checked=false;else{x.value='';x.style.height=''}});leiste();};
-leiste();
-</script></body></html>
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.55 var(--ui); overflow-wrap: break-word; }
+h1, h2, h3, h4, h5, p, ul, ol { margin: 0; }
+h2 { font-size: 1.5rem; font-weight: 400; line-height: 1.25; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+a { color: var(--lila); text-underline-offset: 3px; }
+code { font: 500 .9em/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+:focus-visible { outline: 3px solid var(--lila); outline-offset: 2px; }
+.kopf { position: sticky; top: 0; z-index: 5; background: var(--flaeche); border-bottom: 1px solid var(--line); }
+.kopf > div { max-width: 1120px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 8px 24px; }
+.kopf h1 { font-size: 1rem; font-weight: 600; }
+.wahl { display: flex; gap: 4px; }
+.wahl a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; color: var(--text); text-decoration: none; font-weight: 500; }
+.wahl a:hover { background: var(--hover); }
+.wahl a[aria-current] { background: var(--lila); color: var(--auf-lila); }
+.wahl span { font-size: .875rem; font-variant-numeric: tabular-nums; }
+main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 72px; }
+.block { margin-top: 48px; }
+.block:first-child { margin-top: 0; }
+.unter { margin-top: 4px; color: var(--muted); max-width: 68ch; }
+.klein { font-size: .875rem; color: var(--muted); }
+.stand { max-width: 72ch; font-size: 1.0625rem; }
+
+/* Weg zur 1.0: ein Faden mit Kapseln, wie der rote Faden einer Reihe in der App */
+.faden { list-style: none; padding: 0; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 0; }
+.faden li { display: flex; align-items: center; }
+.faden li + li::before { content: ""; width: 14px; height: 3px; background: var(--lila); }
+.faden a { min-width: 44px; height: 44px; padding: 0 12px; display: grid; place-items: center; border-radius: 22px; border: 2px solid var(--lila); background: var(--flaeche); color: var(--text); font-weight: 600; text-decoration: none; }
+.faden a:hover { background: var(--lila-hell); }
+.faden a.frei { background: var(--lila); color: var(--auf-lila); }
+.faden a.schritt { border-style: dashed; font-weight: 500; }
+.schluessel { margin-top: 10px; }
+.reihe { list-style: none; padding: 0; margin-top: 20px; border-top: 1px solid var(--line); }
+.reihe li { border-bottom: 1px solid var(--line); }
+.reihe a { display: grid; grid-template-columns: 3.4rem 1fr; gap: 12px; padding: 12px 0; min-height: 44px; color: inherit; text-decoration: none; }
+.reihe a:hover strong { text-decoration: underline; }
+.reihe strong { font-weight: 600; display: block; }
+.reihe span span { color: var(--muted); }
+.reihe b { font-weight: 600; color: var(--lila); }
+
+.stapel { display: grid; gap: 16px; margin-top: 16px; }
+@media (min-width: 860px) { .stapel { grid-template-columns: 1fr 1fr; align-items: start; } }
+.karte { min-width: 0; background: var(--flaeche); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.karte.ziel { border-color: var(--lila); box-shadow: 0 0 0 2px var(--lila); }
+.karte:focus { outline: none; }
+.karte > * + * { margin-top: 12px; }
+.karte h4 { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.oben { display: flex; gap: 12px; align-items: baseline; }
+.oben .nr { flex: none; font-weight: 600; color: var(--lila); font-variant-numeric: tabular-nums; }
+.marken { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .875rem; color: var(--muted); }
+.marken b { font-weight: 600; color: var(--text); }
+.warte { background: var(--gelb-hell); border-radius: 8px; padding: 10px 12px; color: var(--gelb-text); font-size: .9375rem; }
+.warte.da { background: var(--ok-hell); color: var(--ok); }
+.warte a { color: inherit; }
+.gruppe { margin-top: 28px; }
+
+details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 500; list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 2px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); }
+details[open] > summary::before { transform: rotate(45deg); }
+.karte details { border-top: 1px solid var(--line); margin-top: 8px; }
+.karte details + details { margin-top: 0; }
+.auftrag { margin: 0 0 8px; padding: 14px; background: var(--grund); border-radius: 8px; font: 400 .875rem/1.55 var(--ui); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 28rem; overflow: auto; }
+.knopf { min-height: 44px; padding: 8px 16px; border-radius: 9px; border: 1px solid var(--lila); background: var(--lila); color: var(--auf-lila); font: 500 1rem/1.3 var(--ui); cursor: pointer; }
+.knopf:hover { text-decoration: underline; text-underline-offset: 3px; }
+.knopf.hell { background: transparent; color: var(--lila); }
+.tun { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.meld { font-size: .9375rem; color: var(--ok); }
+.meld:empty { display: none; }
+.meld.fehler { color: var(--err); }
+
+.fragen { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 16px; }
+@media (min-width: 860px) { .fragen.breit { grid-template-columns: 1fr 1fr; align-items: start; } }
+.frage { min-width: 0; background: var(--flaeche); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 10px; }
+.frage.ziel { border-color: var(--lila); box-shadow: 0 0 0 2px var(--lila); }
+.karte .frage { border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; background: none; }
+.karte .fragen { gap: 0; margin-top: 0; }
+.karte .fragen .frage:first-child { border-top: 0; padding-top: 4px; }
+.frage strong { font-weight: 600; }
+.annehmen { width: 100%; min-height: 44px; text-align: left; display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: start; padding: 11px 14px; border-radius: 9px; border: 1px solid var(--rand); background: transparent; color: var(--text); font: 400 1rem/1.45 var(--ui); cursor: pointer; }
+.annehmen:hover { background: var(--hover); }
+.annehmen i { width: 22px; height: 22px; margin-top: 1px; border: 2px solid var(--rand); border-radius: 6px; display: grid; place-items: center; }
+.annehmen b { font-weight: 600; }
+.annehmen[aria-pressed="true"] { background: var(--ok-hell); border-color: var(--ok); }
+.annehmen[aria-pressed="true"] i { border-color: var(--ok); background: var(--ok); }
+.annehmen[aria-pressed="true"] i::after { content: ""; width: 5px; height: 10px; border: solid var(--ok-hell); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+
+.feld { display: grid; gap: 4px; font-size: .875rem; color: var(--muted); }
+.feld textarea, .feld input, .ersatz { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rand); border-radius: 9px; background: var(--flaeche); color: var(--text); font: 400 1rem/1.45 var(--ui); resize: vertical; }
+.feld ::placeholder { color: var(--muted); opacity: 1; }
+.ersatz { min-height: 12rem; margin-top: 10px; }
+
+.uebersicht { background: var(--flaeche); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 14px; }
+.zahl { font-size: 1.75rem; font-weight: 300; line-height: 1.2; }
+.balken { height: 10px; border-radius: 5px; background: var(--hover); display: flex; overflow: hidden; }
+.balken i { display: block; height: 100%; }
+.balken .ok { background: var(--ok); }
+.balken .nein { background: var(--err); }
+.sync { font-size: .9375rem; padding-left: 14px; border-left: 4px solid var(--gelb); }
+.sync[data-art="gut"] { border-color: var(--ok); }
+.sync[data-art="aus"] { border-color: var(--err); }
+.kaputt { background: var(--err-hell); color: var(--err); border-radius: 8px; padding: 12px 14px; }
+.kaputt a { color: inherit; }
+.kaputt ul { padding-left: 20px; }
+.kaputt li { padding: 4px 0; }
+.bald { list-style: none; padding: 0; margin-top: 12px; border-top: 1px solid var(--line); }
+.bald li { border-bottom: 1px solid var(--line); }
+.bald a { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 10px 0; min-height: 44px; align-items: center; color: inherit; text-decoration: none; }
+.bald a:hover strong { text-decoration: underline; }
+.bald strong { font-weight: 500; }
+.bald .wo { grid-column: 1; font-size: .875rem; color: var(--muted); }
+.bald .st { grid-row: 1 / span 2; grid-column: 2; font-size: .875rem; font-weight: 600; }
+.st.ok { color: var(--ok); } .st.nein { color: var(--err); } .st.pause { color: var(--gelb-text); }
+.orte { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.orte a { min-height: 44px; padding: 8px 14px; display: inline-flex; align-items: center; border: 1px solid var(--rand); border-radius: 9px; color: var(--text); text-decoration: none; }
+.orte a:hover { background: var(--hover); }
+.ortfeld { max-width: 30rem; margin-top: 14px; }
+.anl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 2px 0 12px; }
+.anl a { overflow-wrap: anywhere; }
+.anl h5 { font-size: .9375rem; font-weight: 600; }
+.anl ul, .anl ol { padding-left: 22px; }
+.anl li { padding: 2px 0; }
+.sehen { background: var(--lila-hell); border-radius: 8px; padding: 10px 12px; }
+.zustand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.zustand button { min-height: 48px; padding: 6px 4px; border: 1px solid var(--rand); border-radius: 9px; background: transparent; color: var(--text); font: 500 .9375rem/1.25 var(--ui); cursor: pointer; }
+.zustand button:hover { background: var(--hover); }
+.zustand [aria-pressed="true"] { border-width: 2px; font-weight: 600; }
+.zustand [data-s="ok"][aria-pressed="true"] { background: var(--ok-hell); border-color: var(--ok); color: var(--ok); }
+.zustand [data-s="nein"][aria-pressed="true"] { background: var(--err-hell); border-color: var(--err); color: var(--err); }
+.zustand [data-s="pause"][aria-pressed="true"] { background: var(--gelb-hell); border-color: var(--gelb-text); color: var(--gelb-text); }
+.fertig { list-style: none; padding: 0; }
+.fertig li { padding: 12px 0; border-bottom: 1px solid var(--line); max-width: 80ch; }
+.fertig b { font-weight: 600; font-size: .875rem; display: block; }
+.liste { padding-left: 22px; margin-top: 10px; max-width: 72ch; }
+.liste li { padding: 2px 0; }
+@media (max-width: 560px) {
+  .kopf > div { padding: 8px 14px; gap: 8px; justify-content: space-between; }
+  .kopf h1 { font-size: .9375rem; }
+  .wahl a { padding: 0 10px; }
+  main { padding: 20px 14px 56px; }
+  .karte, .frage { padding: 14px; }
+  .uebersicht { padding: 16px 14px; }
+}
+@media (max-width: 420px) { .kopf h1 { font-size: .875rem; max-width: 8.5rem; line-height: 1.2; } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media print { .kopf { position: static; } }
+</style>
+</head>
+<body>
+<header class="kopf"><div>
+  <h1>Unterrichts&shy;organizer</h1>
+  <nav class="wahl" aria-label="Bereiche"><a href="#pakete">Pakete <span id="z-pakete"></span></a><a href="#pruefen">Prüfen <span id="z-pruefen"></span></a></nav>
+</div></header>
+<main>
+  <div id="b-pakete"></div>
+  <div id="b-pruefen" hidden></div>
+</main>
+<script>
+{
+/*DATEN*/
+const D = DATEN;
+const $ = (s, w = document) => w.querySelector(s);
+const alle = (s, w = document) => [...w.querySelectorAll(s)];
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const txt = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const paket = (nr) => D.pakete.find((p) => p.nr === nr);
+const test = (id) => D.tests.find((t) => t.id === id);
+const pid = (nr) => 'paket-' + nr.toLowerCase().replace(/ /g, '-');
+const pLink = (nr) => (paket(nr) ? `<a href="#${pid(nr)}">Paket ${nr}</a>` : 'Paket ' + nr);
+const tLink = (id) => `<a href="#test-${id}">${esc(test(id).titel)}</a>`;
+const und = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]);
+const liste = (l, art = 'ul') => `<${art}>${l.map((x) => `<li>${txt(x)}</li>`).join('')}</${art}>`;
+const datum = (d) => String(d || '').split('-').reverse().join('.');
+const heute = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date());
+const jetztText = () => new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', dateStyle: 'medium', timeStyle: 'short' });
+const ZUSTAND = { ok: 'klappt', nein: 'klappt nicht', pause: 'geht gerade nicht' };
+const DRAN = D.tests.filter((t) => !t.ab);
+const rueck = (id) => D.pakete.filter((p) => p.pruefen.includes(id) || p.braucht.includes(id)).map((p) => p.nr);
+
+/* ---- Pakete ---- */
+function frageHtml(f, imPaket) {
+  return `<li class="frage" id="frage-${f.id}" tabindex="-1"><strong>${txt(f.text)}</strong>
+${f.dazu ? `<p class="klein">${txt(f.dazu)}</p>` : ''}
+<button type="button" class="annehmen" data-ja="${f.id}" aria-pressed="false"><i aria-hidden="true"></i><span><b>Vorschlag annehmen:</b> ${txt(f.vorschlag)}</span></button>
+<label class="feld"><span>Oder deine eigene Antwort</span><textarea rows="1" maxlength="8000" data-key="t-${f.id}"></textarea></label>
+${imPaket ? '' : `<p class="klein">Hält auf: ${und(f.pakete.map(pLink))}</p>`}</li>`;
+}
+const haelt = (p) => D.fragen.filter((f) => f.haelt && f.pakete.includes(p.nr));
+const neben = (p) => D.fragen.filter((f) => !f.haelt && f.pakete[0] === p.nr);
+function paketkarte(p) {
+  const n = neben(p);
+  return `<article class="karte" id="${pid(p.nr)}" tabindex="-1">
+<div class="oben"><span class="nr">${p.nr}</span><h4>${esc(p.titel)}</h4></div>
+<p>${txt(p.kurz)}</p>
+<p class="marken"><span>${p.artText}</span><span>Größe: <b>${p.groesse}</b></span><span>Modell: <b>${esc(p.modell)}</b></span><span>Anstrengung: <b>${esc(p.anstrengung)}</b></span></p>
+${p.warten ? `<div class="warte" data-warte="${p.nr}"></div>` : ''}
+${p.pruefen.length ? `<p class="klein">Danach prüfst du: ${und(p.pruefen.map(tLink))}</p>` : ''}
+<div class="tun"><button type="button" class="knopf" data-kopie="${p.nr}">Auftrag kopieren</button><span class="meld" role="status"></span></div>
+<details data-auftrag="${p.nr}"><summary>Auftrag ansehen</summary><pre class="auftrag" tabindex="0" aria-label="Auftrag zu Paket ${p.nr}"></pre></details>
+${n.length ? `<details><summary>${n.length === 1 ? 'Eine Frage' : n.length + ' Fragen'} dazu, nicht eilig</summary><ol class="fragen">${n.map((f) => frageHtml(f, true)).join('')}</ol></details>` : ''}</article>`;
+}
+const stapel = (l) => `<div class="stapel">${l.map(paketkarte).join('')}</div>`;
+const GRUND = { Paket: 'Wartet auf ein anderes Paket', Entscheidung: 'Wartet auf deine Entscheidung', Datei: 'Wartet auf eine Datei von dir', Tafel: 'Wartet auf einen Test an der Tafel' };
+function phaseHtml(phase, id, titel, text) {
+  const l = D.pakete.filter((p) => p.phase === phase);
+  l.sort((a, b) => rangVon(a.nr) - rangVon(b.nr));
+  const frei = l.filter((p) => !p.warten), offen = l.filter((p) => p.warten);
+  return `<section class="block" id="${id}"><h2>${titel}</h2><p class="unter">${text}</p>
+<h3 class="gruppe">Kann sofort starten (${frei.length})</h3>${stapel(frei)}
+<h3 class="gruppe">Offen, vorher muss noch etwas passieren (${offen.length})</h3>
+${Object.keys(GRUND).filter((g) => offen.some((p) => p.warten.art === g)).map((g) => `<p class="unter" style="margin-top:20px">${GRUND[g]}</p>${stapel(offen.filter((p) => p.warten.art === g))}`).join('')}</section>`;
+}
+const reiheZeile = (r) => {
+  const p = r.art === 'paket' ? paket(r.id) : null;
+  return `<li><a href="#${p ? pid(r.id) : 'test-' + r.id}"><b>${p ? r.id : 'Prüfen'}</b><span><strong>${esc(p ? p.titel : test(r.id).titel)}</strong><span>${txt(r.warum)}</span></span></a></li>`;
+};
+const VORN = 6;
+const rangVon = (nr) => { const i = D.reihe.findIndex((r) => r.art === 'paket' && r.id === nr); return i < 0 ? 99 : i; };
+const zuerst = D.fragen.filter((f) => f.haelt && f.pakete.some((n) => paket(n).phase === 'vor 1.0'))
+  .sort((x, y) => Math.min(...x.pakete.map(rangVon)) - Math.min(...y.pakete.map(rangVon)));
+const spaeter = D.fragen.filter((f) => f.haelt && !zuerst.includes(f));
+const KURZLISTE = 6;
+$('#b-pakete').innerHTML = `
+<section class="block"><p class="stand">${txt(D.stand)}</p></section>
+<section class="block" id="weg"><h2>Der Weg zur 1.0</h2>
+<ol class="faden">${D.reihe.map((r) => { const p = r.art === 'paket' ? paket(r.id) : null; return `<li><a href="#${p ? pid(r.id) : 'test-' + r.id}" class="${p ? (p.warten ? '' : 'frei') : 'schritt'}" aria-label="${esc(p ? 'Paket ' + r.id + ': ' + p.titel : 'Prüfen: ' + test(r.id).titel)}">${p ? r.id : 'Tafeltest'}</a></li>`; }).join('')}</ol>
+<p class="klein schluessel">Gefüllt: kann sofort starten. Nur Rand: wartet noch auf etwas. Gestrichelt: machst du selbst.</p>
+<ol class="reihe">${D.reihe.slice(0, VORN).map(reiheZeile).join('')}</ol>
+${D.reihe.length > VORN ? `<details><summary>Die weiteren ${D.reihe.length - VORN} Schritte</summary><ol class="reihe" style="margin-top:0">${D.reihe.slice(VORN).map(reiheZeile).join('')}</ol></details>` : ''}
+<p class="unter" style="margin-top:12px">So geht es: Auftrag kopieren, neuen Chat mit dem Repository öffnen, Modell und Anstrengung einstellen, einfügen. Immer nur ein Paket zur Zeit, sonst ändern zwei Chats dieselben Dateien.</p></section>
+<section class="block" id="fragen"><h2>Fragen, die etwas aufhalten</h2><p class="unter">Tipp auf den Vorschlag oder schreib etwas Eigenes. Deine Antwort steckt danach im kopierten Auftrag.</p>
+<ol class="fragen breit">${zuerst.map((f) => frageHtml(f)).join('')}</ol>
+${spaeter.length ? `<details><summary>${spaeter.length} Fragen für die Zeit nach der 1.0</summary><ol class="fragen breit" style="margin-top:4px">${spaeter.map((f) => frageHtml(f)).join('')}</ol></details>` : ''}
+<div class="tun" style="margin-top:16px"><button type="button" class="knopf hell" id="antworten">Alle Antworten kopieren</button><span class="meld" id="antworten-meld" role="status"></span></div>
+<textarea class="ersatz" id="antworten-ersatz" readonly hidden aria-label="Antworten als Text"></textarea></section>
+${phaseHtml('vor 1.0', 'vor-1-0', 'Vor der 1.0', 'Das muss fertig sein, bevor du dich im Alltag ganz auf die App verlässt.')}
+${phaseHtml('nach 1.0', 'nach-1-0', 'Nach der 1.0', 'Gute Sachen, auf die der Unterricht nicht wartet.')}
+<section class="block" id="idee"><h2>Neue Idee oder Wunsch</h2><label class="feld" style="margin-top:12px"><span>Kommt mit, wenn du alle Antworten kopierst</span><textarea rows="2" maxlength="8000" data-key="idee"></textarea></label></section>
+<section class="block" id="erledigt"><h2>Zuletzt erledigt</h2>
+<ul class="fertig">${D.erledigt.slice(0, KURZLISTE).map((e) => `<li><b>${esc(e.datum)}</b>${txt(e.text)}</li>`).join('')}</ul>
+<details><summary>${D.erledigt.length - KURZLISTE} ältere Einträge</summary><ul class="fertig">${D.erledigt.slice(KURZLISTE).map((e) => `<li><b>${esc(e.datum)}</b>${txt(e.text)}</li>`).join('')}</ul></details>
+<details><summary>Was die App am Ende können soll</summary>${D.katalog.map((k) => `<h3 class="gruppe">${esc(k.titel)}</h3><ul class="liste">${k.punkte.map((x) => `<li>${txt(x)}</li>`).join('')}</ul>`).join('')}</details>
+<p class="klein" style="margin-top:20px">Gebaut am ${datum(D.gebaut)} aus PLAN.md.</p></section>`;
+
+/* ---- Prüfen ---- */
+function testkarte(t) {
+  const r = rueck(t.id);
+  return `<article class="karte test" id="test-${t.id}" tabindex="-1"><h4 id="h-${t.id}">${esc(t.titel)}</h4>
+<p class="marken"><span>ungefähr <b>${t.dauer} Minuten</b></span>${t.bald ? '<span><b>Für die nächste Stunde</b></span>' : ''}${t.ab ? `<span>Geht erst nach ${pLink(t.ab)}</span>` : ''}</p>
+<details><summary>Anleitung</summary><div class="anl">
+<div><h5>Was brauche ich?</h5>${liste(t.brauche)}</div>
+<div><h5>Wo öffne ich es?</h5><p>${txt(t.oeffnen)}</p></div>
+<div><h5>Was mache ich der Reihe nach?</h5>${liste(t.tun, 'ol')}</div>
+<div class="sehen"><h5>Was muss ich sehen?</h5>${liste(t.sehen)}</div>
+<div><h5>Und wenn es anders aussieht?</h5><p>${txt(t.sonst)}</p></div></div></details>
+<div class="zustand" role="group" aria-labelledby="h-${t.id}">${Object.entries(ZUSTAND).map(([k, v]) => `<button type="button" data-test="${t.id}" data-s="${k}" aria-pressed="false">${v}</button>`).join('')}</div>
+<p class="klein" id="d-${t.id}" hidden></p>
+<label class="feld"><span>Notiz</span><textarea rows="1" maxlength="8000" data-key="n-${t.id}" placeholder="Was ist dir aufgefallen? Bitte keine Namen."></textarea></label>
+<p class="klein">${t.ab ? '' : /^\d/.test(t.gebaut) ? `Gebaut in Paket ${esc(t.gebaut)}. ` : esc(t.gebaut) + '. '}${r.length ? `Gehört zu ${und(r.map(pLink))}.` : ''}</p></article>`;
+}
+function ortHtml(o) {
+  const l = D.tests.filter((t) => t.ort === o.id), da = l.filter((t) => !t.ab).sort((a, b) => b.bald - a.bald), dann = l.filter((t) => t.ab);
+  const min = da.reduce((s, t) => s + t.dauer, 0), eilig = da.filter((t) => t.bald).reduce((s, t) => s + t.dauer, 0);
+  return `<section class="block" id="ort-${o.id}"><h2>${esc(o.titel)}</h2><p class="unter">${da.length} Schritte, ungefähr ${min} Minuten.${eilig && eilig < min ? ` Für die nächste Stunde reichen die ersten ${eilig} Minuten.` : ''}</p>
+<label class="feld ortfeld"><span>Womit prüfst du hier?</span><input type="text" maxlength="200" autocomplete="off" data-key="g-${o.id}" placeholder="${esc(o.bsp)}"></label>
+<div class="stapel">${da.map(testkarte).join('')}</div>
+${dann.length ? `<details><summary>${dann.length === 1 ? 'Ein Schritt kommt' : dann.length + ' Schritte kommen'} später dran</summary><div class="stapel" style="margin-top:4px">${dann.map(testkarte).join('')}</div></details>` : ''}</section>`;
+}
+$('#b-pruefen').innerHTML = `
+<section class="block"><div class="uebersicht"><p class="zahl" id="zahl" role="status"></p><div class="balken" aria-hidden="true"><i class="ok"></i><i class="nein"></i></div><p id="teile"></p>
+<div class="kaputt" id="kaputt" hidden></div>
+<div class="tun"><button type="button" class="knopf" id="ergebnis">Ergebnis kopieren</button><button type="button" class="knopf hell" id="reparatur">Nur was nicht klappt, als Auftrag</button><span class="meld" id="ergebnis-meld" role="status"></span></div>
+<textarea class="ersatz" id="ersatz" readonly hidden aria-label="Ergebnis als Text"></textarea>
+<p class="sync" id="sync" role="status"></p><p class="klein" id="alt-meld" hidden></p></div></section>
+<section class="block" id="naechste"><h2>Für deine nächste echte Stunde</h2><ul class="bald">${D.orte.flatMap((o) => DRAN.filter((t) => t.ort === o.id && t.bald).map((t) => `<li><a href="#test-${t.id}"><strong>${esc(t.titel)}</strong><span class="wo">${esc(o.titel)}, ungefähr ${t.dauer} Minuten</span><span class="st" data-st="${t.id}"></span></a></li>`)).join('')}</ul>
+<nav class="orte" aria-label="Wo bist du gerade?">${D.orte.map((o) => `<a href="#ort-${o.id}">${esc(o.titel)}</a>`).join('')}</nav></section>
+${D.orte.map(ortHtml).join('')}
+<section class="block" id="automatisch"><h2>Das prüft schon der Computer</h2><p class="unter">${txt(D.auto.text)}</p><ul class="liste">${D.auto.punkte.map((x) => `<li>${txt(x)}</li>`).join('')}</ul></section>`;
+
+/* ---- Speicher ----
+   Jeder Eintrag ist {v, t, d}: Wert, Zeit, Tag. Der jüngere gewinnt. Die Kennung hängt nie am Wortlaut.
+   a-<frage> Vorschlag angenommen, t-<frage> eigene Antwort, s-<schritt> Zustand, n-<schritt> Notiz, g-<ort> Gerät, idee. */
+const KEY = 'uo-pakete', ALT_KEY = 'uo-arbeitsstand', ALT_FERTIG = 'uo-pakete-alt-uebernommen', MAX = 8000;
+const SCHLUESSEL = new Set([...D.fragen.flatMap((f) => ['a-' + f.id, 't-' + f.id]), ...D.tests.flatMap((t) => ['s-' + t.id, 'n-' + t.id]), ...D.orte.map((o) => 'g-' + o.id), 'idee']);
+const stand = {};
+let lokal = false, sammlung = null, bereit = false, fehlt = false;
+const wartet = new Map(), laeuft = new Set();
+const wert = (k) => stand[k]?.v || '';
+function gueltig(k, e) {
+  if (!SCHLUESSEL.has(k) || !e || typeof e.v !== 'string' || !Number.isFinite(e.t) || e.v.length > MAX) return null;
+  if (k.startsWith('s-') && e.v && !Object.hasOwn(ZUSTAND, e.v)) return null;
+  if (k.startsWith('a-') && e.v && e.v !== 'ja') return null;
+  return { v: e.v, t: e.t, d: typeof e.d === 'string' ? e.d.slice(0, 10) : '' };
+}
+function uebernehmen(quelle) {
+  let neu = false;
+  for (const k of Object.keys(quelle || {})) {
+    const e = gueltig(k, quelle[k]);
+    if (e && (!stand[k] || e.t > stand[k].t)) { stand[k] = e; neu = true; }
+  }
+  return neu;
+}
+const lies = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+function merken() {
+  // Zwei offene Fenster teilen sich den Speicher: erst dazulesen, dann schreiben.
+  uebernehmen(lies(KEY));
+  try { localStorage.setItem(KEY, JSON.stringify(stand)); lokal = true; } catch { lokal = false; }
+}
+function setze(k, v) {
+  stand[k] = { v, t: Math.max(Date.now(), (stand[k]?.t || 0) + 1), d: v ? heute() : '' };
+  merken();
+  hoch(k, /^[sa]-/.test(k) ? 60 : 600);
+}
+function hoch(k, warten) {
+  if (!sammlung || !bereit) return;
+  clearTimeout(wartet.get(k));
+  wartet.set(k, setTimeout(() => senden(k), warten));
+}
+async function senden(k, versuch = 0) {
+  clearTimeout(wartet.get(k));
+  if (laeuft.has(k)) { wartet.set(k, setTimeout(() => senden(k), 300)); return; }
+  wartet.delete(k);
+  laeuft.add(k);
+  const e = { ...stand[k] };
+  let nochmal = false;
+  try {
+    await sammlung.doc(k).set(e);
+    if (!wartet.size) { fehlt = false; melde('gut'); }
+  } catch (f) {
+    if (versuch < 1 && ['unavailable', 'resource_exhausted'].includes(f?.code)) nochmal = true;
+    else { fehlt = true; melde('fehler'); }
+  }
+  laeuft.delete(k);
+  if (nochmal && !wartet.has(k)) wartet.set(k, setTimeout(() => senden(k, versuch + 1), 1500 + Math.random() * 1500));
+}
+function sofort() { if (sammlung && bereit) for (const k of [...wartet.keys()]) senden(k); }
+addEventListener('pagehide', sofort);
+document.addEventListener('visibilitychange', () => { if (document.hidden) sofort(); });
+addEventListener('storage', (e) => { if (e.key === KEY && uebernehmen(lies(KEY))) zeige(); });
+
+function melde(art) {
+  const hier = lokal ? 'Deine Einträge liegen vorerst nur auf diesem Gerät.' : 'Hier wird gerade nichts gespeichert. Kopiere das Ergebnis, bevor du die Seite schließt.';
+  const T = {
+    suche: ['halb', 'Der gemeinsame Stand wird geladen.'],
+    gut: ['gut', 'Gespeichert. Laptop, iPad und Handy zeigen denselben Stand, wenn du überall mit demselben Claude-Konto angemeldet bist.'],
+    langsam: ['halb', 'Der gemeinsame Speicher antwortet noch nicht. ' + hier],
+    ohne: [lokal ? 'halb' : 'aus', 'Kein gemeinsamer Speicher in dieser Ansicht. ' + hier],
+    fehler: ['aus', 'Das Speichern im gemeinsamen Stand hat nicht geklappt. ' + hier + (lokal ? ' Beim nächsten Öffnen versucht es die Seite noch einmal.' : '')],
+  };
+  const s = $('#sync');
+  s.dataset.art = T[art][0];
+  if (s.textContent !== T[art][1]) s.textContent = T[art][1];
+}
+
+/* Einträge der alten Seite. Sie hingen am Wortlaut und lagen nur in diesem Browser.
+   Notizen und Antworten kommen als Text herüber. Alte Häkchen werden nie zu "klappt", weil die Schritte neu geschnitten sind.
+   Der alte Speicher bleibt unangetastet. */
+function altUebernehmen() {
+  const alt = lies(ALT_KEY);
+  if (!alt || typeof alt !== 'object') return;
+  let fertig = lies(ALT_FERTIG);
+  fertig = Array.isArray(fertig) ? fertig : [];
+  const dazu = {};
+  let liegt = 0;
+  for (const [k, v] of Object.entries(alt)) {
+    if (fertig.includes(k)) continue;
+    const haken = k.startsWith('p:') && k.endsWith(':ok'), kern = haken ? k.slice(0, -3) : k;
+    const text = haken ? (v === true ? 'ja' : '') : typeof v === 'string' ? v.trim() : '';
+    if (!text) continue;
+    const ziel = k === 'idee' ? 'idee' : (D.alt.find(([a]) => kern.startsWith(a)) || [0, 'idee'])[1];
+    const frage = kern.replace(/^[fp]:/, ''), kurz = frage.length > 90 ? frage.slice(0, 90).trim() + ' ...' : frage;
+    const zeile = k === 'idee' ? text : haken ? `Früher abgehakt: ${kurz}` : `Früher ${k.startsWith('f:') ? 'geantwortet' : 'notiert'} zu "${kurz}": ${text}`;
+    (dazu[ziel] ||= []).push([k, zeile]);
+  }
+  let zahl = 0;
+  for (const [ziel, l] of Object.entries(dazu)) {
+    let neu = wert(ziel);
+    for (const [k, zeile] of l) {
+      if (!neu.includes(zeile)) {
+        const mit = neu ? neu + '\n' + zeile : zeile;
+        if (mit.length > MAX) { liegt++; continue; }
+        neu = mit;
+      }
+      zahl++;
+      fertig.push(k);
+    }
+    if (neu !== wert(ziel)) setze(ziel, neu);
+  }
+  try { localStorage.setItem(ALT_FERTIG, JSON.stringify(fertig)); } catch {}
+  if (!fertig.length && !liegt) return;
+  const m = $('#alt-meld');
+  m.hidden = false;
+  m.textContent = `${fertig.length} ${fertig.length === 1 ? 'Eintrag' : 'Einträge'} von der alten Seite aus diesem Browser übernommen, als Text bei der passenden Notiz oder Antwort. Alte Häkchen zählen nicht als geprüft.` + (liegt ? ` ${liegt} passten nicht mehr hinein und liegen noch im alten Speicher.` : '');
+  if (zahl) zeige();
+}
+
+/* ---- Anzeige ---- */
+const hoehe = (f) => { if (f.tagName === 'TEXTAREA' && f.offsetParent) { f.style.height = 'auto'; f.style.height = f.scrollHeight + 2 + 'px'; } };
+// Zustand eines Schritts. Ist seit dem Häkchen etwas umgebaut worden, zählt er wieder als offen.
+const veraltet = (t) => !!(t.seit && stand['s-' + t.id]?.v && stand['s-' + t.id].d < t.seit);
+const zustand = (t) => (veraltet(t) ? '' : wert('s-' + t.id));
+const antwort = (f) => {
+  const eigen = wert('t-' + f.id).trim(), ja = wert('a-' + f.id) === 'ja' ? 'Vorschlag angenommen: ' + f.vorschlag : '';
+  return ja && eigen ? ja + '\nDazu von mir: ' + eigen : ja || eigen;
+};
+const beantwortet = (f) => !!antwort(f);
+const geprueft = (id) => ['ok', 'nein'].includes(zustand(test(id)));
+function auftragText(p) {
+  const z = [p.auftrag];
+  const a = D.fragen.filter((f) => f.pakete.includes(p.nr) && beantwortet(f));
+  if (a.length) z.push('', 'Meine Antworten', ...a.map((f) => `- ${f.text}\n  ${antwort(f).replace(/\n/g, '\n  ')}`));
+  const t = p.braucht.filter((id) => zustand(test(id)) || wert('n-' + id).trim());
+  if (t.length) z.push('', 'Meine Prüfergebnisse dazu', ...t.map((id) => testText(test(id))));
+  const offen = haelt(p).filter((f) => !beantwortet(f));
+  if (offen.length) z.push('', 'Das habe ich noch nicht beantwortet. Frag mich zuerst danach', ...offen.map((f) => `- ${f.text} Vorschlag: ${f.vorschlag}`));
+  return z.join('\n');
+}
+function wartenHtml(p) {
+  const f = haelt(p), offen = f.filter((x) => !beantwortet(x)), t = p.braucht.filter((id) => !geprueft(id));
+  const andere = p.warten.art === 'Paket' || p.warten.art === 'Datei';
+  if (!offen.length && !t.length && !andere) return [true, 'Von dir ist alles da. Deine Antworten stecken im Auftrag, es kann losgehen.'];
+  const z = [`<b>Es fehlt:</b> ${p.warten.art === 'Paket' ? 'Paket ' : ''}${txt(p.warten.text)}.`];
+  if (offen.length) z.push('Frage: ' + offen.map((x) => `<a href="#frage-${x.id}">${esc(x.text)}</a>`).join(' '));
+  else if (f.length) z.push('Deine Antwort ist da und steckt im Auftrag.');
+  if (t.length) z.push('Prüfschritt: ' + und(t.map(tLink)) + '.');
+  return [false, z.join('<br>')];
+}
+function zeige() {
+  const z = { ok: 0, nein: 0, pause: 0 };
+  for (const t of D.tests) {
+    const v = zustand(t);
+    if (v && !t.ab) z[v]++;
+    for (const b of alle(`[data-test="${t.id}"]`)) b.setAttribute('aria-pressed', String(b.dataset.s === v));
+    const d = $('#d-' + t.id);
+    d.hidden = !wert('s-' + t.id);
+    d.textContent = veraltet(t) ? `Hier hat sich seit deinem Häkchen vom ${datum(stand['s-' + t.id].d)} etwas geändert. Bitte noch einmal prüfen.` : v ? 'Eingetragen am ' + datum(stand['s-' + t.id].d) : '';
+    for (const s of alle(`[data-st="${t.id}"]`)) { s.className = 'st ' + v; s.textContent = v ? ZUSTAND[v] : 'offen'; }
+  }
+  for (const f of alle('[data-key]')) {
+    const v = wert(f.dataset.key);
+    if (document.activeElement !== f && f.value !== v) f.value = v;
+    hoehe(f);
+  }
+  for (const b of alle('[data-ja]')) b.setAttribute('aria-pressed', String(wert('a-' + b.dataset.ja) === 'ja'));
+  for (const w of alle('[data-warte]')) { const [da, h] = wartenHtml(paket(w.dataset.warte)); w.classList.toggle('da', da); if (w.dataset.h !== h) { w.innerHTML = h; w.dataset.h = h; } }
+  for (const d of alle('details[data-auftrag]')) if (d.open) $('pre', d).textContent = auftragText(paket(d.dataset.auftrag));
+  const n = DRAN.length, fertig = z.ok + z.nein, kaputt = D.tests.filter((t) => zustand(t) === 'nein');
+  $('#zahl').textContent = `${fertig} von ${n} erledigt`;
+  $('#z-pruefen').textContent = `${fertig}/${n}`;
+  $('#z-pakete').textContent = D.pakete.length;
+  $('#teile').textContent = `${z.ok} klappt, ${z.nein} klappt nicht, ${z.pause} geht gerade nicht, ${n - fertig - z.pause} offen.`;
+  $('.balken .ok').style.width = (z.ok / n) * 100 + '%';
+  $('.balken .nein').style.width = (z.nein / n) * 100 + '%';
+  $('#kaputt').hidden = !kaputt.length;
+  $('#kaputt').innerHTML = kaputt.length ? `<b>Klappt nicht:</b><ul>${kaputt.map((t) => `<li>${tLink(t.id)}</li>`).join('')}</ul>` : '';
+}
+
+/* ---- Bedienung ---- */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-test]'), j = e.target.closest('[data-ja]');
+  if (b) {
+    const t = test(b.dataset.test), k = 's-' + t.id;
+    setze(k, zustand(t) === b.dataset.s ? '' : b.dataset.s);
+    zeige();
+  } else if (j) {
+    const k = 'a-' + j.dataset.ja;
+    setze(k, wert(k) === 'ja' ? '' : 'ja');
+    zeige();
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.dataset.key) { setze(e.target.dataset.key, e.target.value); hoehe(e.target); } });
+document.addEventListener('focusout', (e) => { if (e.target.dataset?.key) setTimeout(zeige, 0); });
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (d.tagName !== 'DETAILS' || !d.open) return;
+  if (d.dataset.auftrag) $('pre', d).textContent = auftragText(paket(d.dataset.auftrag));
+  alle('textarea[data-key]', d).forEach(hoehe);
+}, true);
+
+async function kopiere(text, feld) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  feld();
+  try { return document.execCommand('copy'); } catch { return false; }
+}
+const PECH = 'Der Browser hat das Kopieren verhindert. Der Text ist markiert: am Laptop Strg und C drücken, am iPad und Handy lange tippen und „Kopieren“ wählen.';
+function sag(m, ok, text) {
+  m.classList.toggle('fehler', !ok);
+  m.textContent = ok ? text : PECH;
+  clearTimeout(m.uhr);
+  if (ok) m.uhr = setTimeout(() => { m.textContent = ''; }, 8000);
+}
+async function kopiereFeld(text, feld, meld, danke) {
+  feld.hidden = true;
+  const ok = await kopiere(text, () => { feld.hidden = false; feld.value = text; feld.focus(); feld.select(); });
+  if (ok) feld.hidden = true;
+  sag(meld, ok, danke);
+}
+$('#b-pakete').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-kopie]');
+  if (!b) return;
+  const p = paket(b.dataset.kopie), pre = $('pre', b.closest('.karte')), text = auftragText(p);
+  pre.textContent = text;
+  const ok = await kopiere(text, () => {
+    pre.closest('details').open = true;
+    const r = document.createRange(), s = getSelection();
+    r.selectNodeContents(pre); s.removeAllRanges(); s.addRange(r);
+  });
+  sag($('.meld', b.parentElement), ok, `Kopiert. Im neuen Chat Claude ${p.modell} und Anstrengung ${p.anstrengung} einstellen.`);
+});
+$('#antworten').addEventListener('click', () => {
+  const a = D.fragen.filter(beantwortet), idee = wert('idee').trim();
+  if (!a.length && !idee) { sag($('#antworten-meld'), true, 'Es gibt noch keine Antwort.'); return; }
+  const z = ['Unterrichtsorganizer, meine Antworten', `Kopiert am ${jetztText()} Uhr`, `Repository: ${D.repo}`, '',
+    'Übertrag das in PLAN.md und handoff.md, wie es in CLAUDE.md steht. Das Repo ist öffentlich: Zeig mir vorher den Wortlaut und warte auf mein Ja.', '',
+    ...a.map((f) => `- ${f.text} (${f.id}, Paket ${f.pakete.join(', ')})\n  ${antwort(f).replace(/\n/g, '\n  ')}`)];
+  if (idee) z.push('', 'Neue Idee oder Wunsch', idee);
+  kopiereFeld(z.join('\n'), $('#antworten-ersatz'), $('#antworten-meld'), 'Kopiert. Füg es im Chat ein.');
+});
+
+function testText(t) {
+  const v = zustand(t), n = wert('n-' + t.id).trim();
+  return `- ${v ? ZUSTAND[v] + ', ' + datum(stand['s-' + t.id].d) : 'offen'}: ${t.titel} (${t.id})` + (n ? '\n  Notiz: ' + n.replace(/\n/g, '\n  ') : '');
+}
+const geraet = (o) => wert('g-' + o.id).trim() || 'nicht angegeben';
+$('#ergebnis').addEventListener('click', () => {
+  const z = ['Unterrichtsorganizer, Ergebnis der Prüfliste', `Kopiert am ${jetztText()} Uhr`, `${$('#zahl').textContent}: ${$('#teile').textContent}`];
+  const offen = [];
+  for (const o of D.orte) {
+    const l = D.tests.filter((t) => t.ort === o.id && (zustand(t) || wert('n-' + t.id).trim()));
+    offen.push(...DRAN.filter((t) => t.ort === o.id && !l.includes(t)));
+    if (l.length) z.push('', `${o.titel}, Gerät: ${geraet(o)}`, ...l.map(testText));
+  }
+  if (offen.length) z.push('', 'Noch offen, ohne Notiz', ...offen.map((t) => `- ${t.titel} (${t.id})`));
+  z.push('', 'Das Repo ist öffentlich. Notizen nur nach meinem Ja und nie wörtlich eintragen.');
+  kopiereFeld(z.join('\n'), $('#ersatz'), $('#ergebnis-meld'), 'Kopiert. Füg es im Chat ein.');
+});
+$('#reparatur').addEventListener('click', () => {
+  const l = D.tests.filter((t) => zustand(t) === 'nein');
+  if (!l.length) { $('#ersatz').hidden = true; sag($('#ergebnis-meld'), true, 'Gerade steht nichts auf „klappt nicht“.'); return; }
+  const z = ['Unterrichtsorganizer, Reparatur nach meiner Prüfung', '', `Repository: ${D.repo}`, 'Empfehlung: Claude Opus 5.6, Anstrengung high', `Stand: ${jetztText()} Uhr`, '',
+    `Bei mir ${l.length === 1 ? 'klappt ein Schritt' : 'klappen ' + l.length + ' Schritte'} nicht. Lies zuerst CLAUDE.md und PLAN.md und in handoff.md die Abschnitte zu den genannten Paketen.`];
+  l.forEach((t, i) => {
+    const o = D.orte.find((x) => x.id === t.ort);
+    z.push('', `${i + 1}. ${t.titel} (${t.id})`, `Ort und Gerät: ${o.titel}, ${geraet(o)}`, `Geprüft am: ${datum(stand['s-' + t.id].d)}`, `Gebaut in: ${/^\d/.test(t.gebaut) ? 'Paket ' : ''}${t.gebaut}`, `Geöffnet: ${t.oeffnen}`, 'Gemacht:', ...t.tun.map((x) => '- ' + x), 'Erwartet:', ...t.sehen.map((x) => '- ' + x), `Meine Notiz: ${wert('n-' + t.id).trim() || 'keine, frag mich, was genau passiert ist'}`);
+  });
+  z.push('', 'Aufgaben', '- Vergleich zuerst die veröffentlichte App mit einem Bau aus main. Passen sie nicht zusammen, melde das.', '- Stell jeden Fehler nach und nenn mir die Ursache. Lässt er sich nicht nachstellen, frag nach, statt zu raten.', '- Behebe nur diese Fehler und schreib zu jedem einen Test, der ohne die Korrektur scheitert.', '- Alles Größere kommt als neues Paket in PLAN.md.', '',
+    'Grenzen', '- Keine Daten von Schülern. Meine Notizen kommen nur nach meinem Ja und nicht wörtlich ins Repo, es ist öffentlich.', '- Echte Daten der App änderst du nur nach meinem Ja und nach einer Sicherung.', '',
+    'Übergabe', '- Arbeite auf einem eigenen Branch, lass alle Prüfungen aus CLAUDE.md laufen und zeig mir das Ergebnis.', '- Nach main erst, wenn ich Ja sage. Dann App, Übersichtsseite und main in einem Zug.', '- Trag bei den reparierten Prüfschritten in PLAN.md "Neu prüfen seit" mit dem Datum ein, damit ich sie noch einmal prüfe.');
+  kopiereFeld(z.join('\n'), $('#ersatz'), $('#ergebnis-meld'), 'Kopiert. Füg es in einem neuen Chat ein.');
+});
+
+/* ---- Bereiche und Sprungziele ---- */
+function ansicht() {
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const ziel = h && h !== 'pakete' && h !== 'pruefen' ? document.getElementById(h) : null;
+  const pruefen = h === 'pruefen' || !!ziel?.closest('#b-pruefen');
+  $('#b-pakete').hidden = pruefen;
+  $('#b-pruefen').hidden = !pruefen;
+  for (const a of alle('.wahl a')) (a.hash === '#pruefen') === pruefen ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  for (const k of alle('.ziel')) k.classList.remove('ziel');
+  if (ziel) {
+    for (let d = ziel.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    if (ziel.matches('.karte, .frage')) ziel.classList.add('ziel');
+    if (h.startsWith('test-')) $('details', ziel).open = true;
+  }
+  zeige();
+  if (ziel) { ziel.scrollIntoView({ block: 'start', behavior: 'instant' }); ziel.focus({ preventScroll: true }); }
+  else scrollTo({ top: 0, behavior: 'instant' });
+}
+addEventListener('hashchange', ansicht);
+addEventListener('resize', () => alle('textarea[data-key]').forEach(hoehe));
+
+/* ---- Start und Abgleich ---- */
+async function verbinden() {
+  melde('suche');
+  const uhr = setTimeout(() => { if (!bereit) melde('langsam'); }, 10000);
+  let uid = null, db = null;
+  try {
+    if (window.claude?.use) {
+      const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);
+      db = d;
+      uid = u && (await u.id());
+    }
+  } catch {}
+  if (!db || !uid) { clearTimeout(uhr); altUebernehmen(); melde('ohne'); return; }
+  sammlung = db.collection('data/users/' + uid);
+  sammlung.onSnapshot((snap) => {
+    const fern = {};
+    for (const d of snap.docs) fern[d.id] = d.data();
+    if (uebernehmen(fern)) { merken(); zeige(); }
+    if (snap.metadata?.fromCache) return;
+    if (!bereit) { clearTimeout(uhr); bereit = true; altUebernehmen(); if (!fehlt) melde('gut'); }
+    for (const k of SCHLUESSEL) if (stand[k] && !wartet.has(k) && !laeuft.has(k) && !fehlt && !(fern[k]?.t >= stand[k].t)) hoch(k, 400);
+  }, () => { clearTimeout(uhr); bereit = false; melde('fehler'); });
+}
+function start(alt) {
+  uebernehmen(alt?.stand);
+  merken();
+  ansicht();
+  verbinden();
+}
+try { window.claude?.hot?.snapshot?.(() => ({ stand })); } catch {}
+if (window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

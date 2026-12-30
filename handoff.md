@@ -1034,6 +1034,13 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 - Leonart: Bausteine und fertige Stundenverläufe gelten für Englisch und Religion gemeinsam. Der Text erscheint je nach Fach englisch oder deutsch.
 - Folge: Die Bibliothek braucht eine eigene Sammlung außerhalb von `faecher/<fach>/` und muss in `UO.SAMMLUNGEN`. Name und Form legt Paket 19 fest.
 
+## Kommentare in der App und Tastatur auf dem iPad (27.12.2026)
+
+- Leonart kann in claude.ai direkt an der Oberfläche der App kommentieren. Lesen mit `read_comments` (Artifact der App), antworten mit `reply_comment`. Der erste Kommentar kam mit Überschrift, Feldname und Element-ID an (`#ed-neu-text`). Welche Klasse, Reihe oder Stunde offen war, steht nicht dabei. Eine Erweiterung über die Fähigkeit `comments` (`customAnchors` mit `label` und `detail`) wäre möglich, vorerst nicht nötig.
+- Die lokale Datei aus Paket 34 hat diese Kommentare nicht.
+- Kommentar: Die Tastatur des iPads lag über dem Feld "Titel der Stunde". Vermutete Ursache: Die Seite einer Reihe ohne Stunden ist zu kurz zum Rollen. Lösung für alle Textfelder auf Touchgeräten: Klasse `tastatur` am `body` gibt unten Platz, das Feld rückt nach oben, Dialoge sind so lange höchstens 48vh hoch.
+- Geprüft in Chromium mit nachgestelltem Touch, 820 x 1180 und 1180 x 820, ohne echte Tastatur. Nicht geprüft: iPad, Safari, Claude-App, Dialoge.
+
 ## Korrektur: Tastatur verdeckt Eingabefelder auf dem iPad (26.12.2026)
 
 * Anlass: Kommentar von Leonart an der App, Feld "Titel der Stunde" in einer leeren Reihe (`#ed-neu-text`): Die Tastatur liegt über dem Text.
@@ -1043,3 +1050,23 @@ Auftrag Leonart, 22.12.2026: gleich im selben Chat nach Paket 29.
 * Geprüft: neuer Teil in `test/ui.mjs` (1180 × 820, Touch): "Minuten" und "Titel der Stunde" liegen nach dem Antippen in der oberen Hälfte, der Platz unten verschwindet wieder. Ohne die Korrektur schlägt der Test fehl (Minuten bei 497 px von 820). `node --test test/core.test.mjs` 131 bestanden, `node test/ui.mjs` bestanden. Kontrast nicht neu gemessen, keine Farbe und kein Text geändert.
 * Nicht geprüft: echtes iPad, Safari, der claude.ai-Rahmen. Ob der Rahmen selbst scrollt oder mitwächst, weiß ich nicht.
 * App nicht veröffentlicht: Das Artifact stand bei Abschluss auf einer Version, die nicht aus `main` gebaut ist (713571 statt 711857 Bytes). Laut Kommentarverlauf hat eine andere Sitzung dort schon einen eigenen Fix für denselben Kommentar eingebaut, der nicht auf `main` liegt. Beim nächsten Veröffentlichen nur einen der beiden behalten.
+
+## Ein Tastaturfix und ein Chat für Kommentare (27.12.2026)
+
+- Der iPad-Kommentar hat viele alte Chats gleichzeitig geweckt, weil jeder Chat, der ein Artifact veröffentlicht hat, dessen Kommentare bekommt. Mehrere bauten denselben Fix.
+- Auf `main` lag `tastaturHilfe` (Abschnitt "Korrektur: Tastatur verdeckt Eingabefelder"), in der App lief die Fassung mit der Klasse `tastatur` am `body`. Es bleibt die Fassung aus der App. `tastaturHilfe` ist entfernt, ihr Test auf die bleibende Fassung umgestellt.
+- Leonart am 27.12.2026: Der Fehler ist behoben. Ob das am iPad geprüft ist, steht nicht dabei, deshalb bleibt der Punkt unter "Zum Ausprobieren".
+- Entscheidung Leonart: Nur der aktuellste Chat liest Kommentare ein. Die alten Chats zum Unterrichtsorganizer sind archiviert, die Regel steht in `CLAUDE.md`.
+- Hinweis aus einem gestoppten Chat, hier nicht nachgeprüft: Mit `tastaturHilfe` blieb "+ Stunde" in der linken Liste des Editors unter der Tastatur. Ob das auch für die bleibende Fassung gilt, ist offen.
+
+## Umbau der Projektübersicht (30.12.2026)
+
+- Auftrag von Leonart: eine Seite mit den Bereichen Pakete und Prüfen nach dem Vorbild "ESZ Digital Pakete", unter dem bisherigen Link, `PLAN.md` bleibt die einzige Quelle.
+- `PLAN.md` hat einen neuen Aufbau mit festen Kennungen. Der alte Plan liegt unverändert in `berichte/2026-12-30-plan-vor-dem-umbau.md`, dort stehen auch die langen Bauberichte und die alten Prüfpunkte. Verweise in älteren Abschnitten hier auf "Als Nächstes", "Offene Fragen" oder "Zum Ausprobieren" meinen den alten Aufbau.
+- Neue Pakete aus der Durchsicht: 35, 38, 39 bis 42 (Lücken), 36 und 37 (Reste und Fragen aus dem Plan, zu Paketen gebündelt), 43 (stand im Funktionskatalog, hatte kein Paket), 44 (neue Idee).
+- Befund: Die veröffentlichte App war bytegleich mit einem Bau aus dem Zweig `claude/tender-goldberg-wshjnf`, nicht mit `main`. Leonart am 30.12.2026: Die App läuft als Artifact in Claude, der neueste Stand soll auch im Repo liegen. Deshalb sind `src/app.html` und `test/ui.mjs` aus diesem Zweig unverändert übernommen. An der App selbst ist nichts geändert. Folge für das Protokoll: `main`, App und Übersichtsseite kommen künftig in einem Zug auf denselben Stand.
+- Befunde im Code, jeweils in einem Paket: `td-titel` doppelt im Termindialog (35), "Stunde schließen" beendet nur die Anzeige (36), Sicherung ohne Bilder und mit Abbruch ab 1.000 Dokumenten je Sammlung (38), frühere Fassungen von Klasse und Fach ohne Weg zurück (38), kein Prüflauf bei GitHub (39), Heute zeigt je Gruppe nur eine laufende Reihe (40), Suche ohne Archiv und Logbuch (42).
+- Speicher der Seite: Fähigkeiten `db` und `user`, je Eintrag ein Dokument unter `data/users/<Nutzer>` mit `{v, t, d}`, der jüngere Eintrag gewinnt. Dazu eine Kopie im Browser unter `uo-pakete`. Kennungen: `a-` und `t-` je Frage, `s-` und `n-` je Prüfschritt, `g-` je Ort, `idee`.
+- Alte Einträge lagen im Browser unter `uo-arbeitsstand` und hingen am Wortlaut. Die Seite übernimmt sie beim ersten Öffnen als Text (`arbeitsstand/alte-texte.json`). Alte Häkchen zählen nicht als geprüft, weil die Schritte neu geschnitten sind. Der alte Speicher bleibt liegen. Ob der Browser ihn der neuen Fassung noch gibt, ist nur auf Leonarts Geräten zu sehen.
+- Geprüft am 30.12.2026 in Chromium unter Linux, mit nachgestellter Datenbank: `test/arbeitsstand.test.mjs` (Bau und Abgleich mit `PLAN.md`) und `test/arbeitsstand-ui.mjs` (alle Kopierknöpfe samt Ausweg bei gesperrter Zwischenablage, Neuladen, zweites und drittes Gerät, Ausfall des Speichers, Übernahme alter Einträge, 360, 390, 820, 1180 und 1366 px, hell und dunkel, Kontrast ab 7:1, Bedienflächen ab 44 px). Dazu die Tests der App.
+- Nicht geprüft: Firefox, Safari, echtes iPad und Handy, der gemeinsame Speicher zwischen zwei echten Geräten, die Tests mit echten Daten.

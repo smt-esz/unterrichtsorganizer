@@ -22,7 +22,7 @@ const browser = await chromium.launch();
 const teile = [];   // Jeder Teil hat seine eigene Seite und eigene Daten, deshalb laufen vier gleichzeitig.
 async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto, hoehe = 900, touch = false) {
   const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, hasTouch: touch });
-  if (touch) await page.addInitScript(() => { window.__UO_TOUCH = true; });
+  if (touch) await page.addInitScript(() => { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes('any-pointer: coarse') ? { matches: true } : alt(q); });
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('fonts.g')) fehler.push(m.text()); });
@@ -68,6 +68,24 @@ teile.push(async () => {
   const nach = await stand(); assert.equal(nach.L.eis, undefined); assert.notEqual(nach.L.folieId, vor.L.folieId); assert.equal(nach.L.status.a1, 'erledigt');
   assert.equal(await q.locator('#un-eis-hinweis').count(), 0);
   assert.deepEqual(fehler, []); await q.close();
+});
+// Bildschirmtastatur auf dem iPad (Kommentar Leonart, 27.12.2026): das Feld steht in der oberen Hälfte, auch auf einer kurzen Seite
+for (const [w, h] of [[820, 1180], [1180, 820]]) teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)); for (const k of Object.keys(d)) if (k.startsWith('faecher/test/reihen/r1/stunden/')) delete d[k];
+  const { page: basis, fehler } = await seite(d, 'tast', 'editor', '2026-12-10');
+  const skripte = await basis.evaluate(() => document.querySelectorAll('#ed-neu-text').length); assert.equal(skripte, 1, 'Reihe ohne Stunden zeigt das Feld');
+  const cdp = await basis.context().newCDPSession(basis);
+  await basis.setViewportSize({ width: w, height: h }); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await basis.evaluate(() => { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes('any-pointer: coarse') ? { matches: true } : alt(q); });
+  await basis.locator('#ed-neu-text').evaluate((n) => { n.blur(); }); await basis.waitForTimeout(600);
+  await basis.locator('#ed-neu-text').focus(); await basis.waitForTimeout(500);
+  const lage = () => basis.locator('#ed-neu-text').evaluate((n) => { const b = n.getBoundingClientRect(); return { oben: b.top, unten: b.bottom }; });
+  const l = await lage(); assert.ok(l.oben >= 0 && l.unten < h * .45, 'Feld bleibt über der Tastatur: ' + JSON.stringify(l));
+  await basis.keyboard.type('Neue Stunde'); assert.equal((await lage()).oben, l.oben, 'beim Tippen rollt nichts');
+  if (w === 820) await basis.screenshot({ path: out + '/ui-tastatur.png' });
+  await basis.click('#ed-neu-ok'); await basis.waitForTimeout(700);
+  assert.ok((await basis.evaluate(() => window.__writes)).some((x) => /\/stunden\//.test(x[0])), 'Stunde anlegen klappt beim ersten Tipp');
+  assert.deepEqual(fehler, []); await basis.close();
 });
 // 1) Leere Datenbank
 teile.push(async () => {
@@ -978,7 +996,7 @@ teile.push(async () => {
   assert.ok(l.top >= 0 && l.bottom <= l.h * 0.5, 'Titel über der Tastatur, ist ' + JSON.stringify(l));
   await page.screenshot({ path: out + '/tastatur-ipad.png' });
   await page.locator('#ed-neu-text').blur(); await page.waitForTimeout(600);
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('tastatur-platz')), false, 'Platz unten wieder weg');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('tastatur')), false, 'Platz unten wieder weg');
   assert.deepEqual(fehler, []); await page.close();
 });
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
