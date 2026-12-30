@@ -16,7 +16,25 @@
   --ok:#14572e; --warn:#734a00; --warn-text:#4f3500; --err:#8f1a19; }
 /* Immer hell: Ist das Gerät auf dunkles Design gestellt, würden Dialoge und Knöpfe sonst dunkle Systemfarben bekommen. */
 html:root { color-scheme: light only !important; }
-dialog { background:#fff; color:var(--text); }
+dialog { background:#fff; color:var(--text); overscroll-behavior:contain; }
+/* Bild anpassen */
+dialog.bw { width:min(760px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
+dialog.bw::backdrop { background:rgba(20,18,21,.55); }
+.bw-buehne { text-align:center; background:var(--grau); border-radius:8px; padding:12px; }
+.bw-flaeche { position:relative; display:inline-block; max-width:100%; overflow:hidden; line-height:0; touch-action:none; cursor:crosshair; }
+.bw-flaeche canvas { max-width:100%; max-height:48vh; }
+.bw-rahmen { position:absolute; border:2px solid #fff; outline:1px solid #141215; box-shadow:0 0 0 2000px rgba(20,18,21,.5); cursor:move; }
+.bw-rahmen:focus-visible { outline:3px solid var(--f); }
+.bw-ecke { position:absolute; width:28px; height:28px; background:#fff; border:1px solid #141215; }
+.bw-nw { left:0; top:0; cursor:nwse-resize; } .bw-ne { right:0; top:0; cursor:nesw-resize; } .bw-sw { left:0; bottom:0; cursor:nesw-resize; } .bw-se { right:0; bottom:0; cursor:nwse-resize; }
+.bw-zeile { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.bw-format { display:flex; align-items:center; gap:8px; }
+.bw-format select { min-height:40px; font:inherit; }
+.bw-reglerfeld { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px 16px; margin-top:10px; }
+.bw-regler { display:grid; }
+.bw-regler input { width:100%; min-height:32px; }
+/* Solange ein Pop-up offen ist, scrollt die Seite dahinter nicht mit. */
+html:has(dialog:modal) { overflow:hidden; }
 button, input, select, textarea { color:var(--text); }
 * { box-sizing: border-box; }
 body { margin:0; font-family:var(--ui); color:var(--text); background:var(--bg); font-size:16px; line-height:1.5; letter-spacing:0; -webkit-font-smoothing:antialiased; }
@@ -1738,7 +1756,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       .sort((a, b) => (a.status === 'laufend' ? 0 : 1) - (b.status === 'laufend' ? 0 : 1))[0];
     return l ? l.position : null;
   }
-  async function edOeffnen(fach, reihe, sid) {
+  async function edOeffnen(fach, reihe, sid, phaseId, folieId) {
     if (!ed || ed.fach !== fach || ed.reihe !== reihe) {
       if (ed && edSchmutzig()) {
         if (edAutoAn()) await edSpeichern(false, true);
@@ -1747,6 +1765,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       ed = edNeu(fach, reihe);
     }
     if (sid) edStundeWaehlen(sid);
+    if (phaseId) { ed.folPhase = phaseId; ed.folFolie = folieId || null; ed.folKacheln = null; }
     location.hash = 'editor';
     render();
   }
@@ -2138,15 +2157,132 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Bild über die Fähigkeit assets der Seite hochladen; die Folie speichert nur die Asset-ID.
   async function bildHochladen(input, fid, i, status) {
     const file = input.files && input.files[0]; if (!file) return;
+    input.value = '';
+    // Fotos und Grafiken erst zurechtschneiden. GIF und SVG gehen unverändert hoch, sonst wären Bewegung oder Schärfe weg.
+    if (/^image\/(png|jpeg|webp)$/.test(file.type)) {
+      try { bildWerkzeug(await createImageBitmap(file), file, fid, i, status); return; } catch (e) { /* nicht lesbar: unverändert hochladen */ }
+    }
+    await bildSpeichern(file, fid, i, status);
+  }
+  async function bildSpeichern(file, fid, i, status) {
     let assets = null;
     try { assets = await claude.use('assets'); } catch (e) { assets = null; }
-    if (!assets) { status.textContent = 'Hochladen geht in dieser Ansicht nicht (nur für Bearbeiter der Seite).'; return; }
+    if (!assets) { status.textContent = 'Hochladen geht in dieser Ansicht nicht (nur für Bearbeiter der Seite).'; return false; }
     status.textContent = 'Lädt hoch ...';
     try {
       const r = await assets.upload(file);
       if (!r || !/^[A-Za-z0-9_-]+$/.test(String(r.id || ''))) throw new Error('keine gültige ID');
       edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fid); if (f) { f.inhalt = f.inhalt || {}; f.inhalt.assetId = r.id; if (!f.inhalt.alt) f.inhalt.alt = file.name.replace(/\.[^.]+$/, ''); } ed.folFolie = fid; }, true);
-    } catch (e) { const s = document.getElementById(status.id) || status; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); }
+      return true;
+    } catch (e) { const s = document.getElementById(status.id) || status; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); return false; }
+  }
+  // Schon hochgeladenes Bild noch einmal öffnen.
+  function bildNochmal(assetId, fid, i, status) {
+    const img = new Image();
+    img.onload = () => bildWerkzeug(img, null, fid, i, status);
+    img.onerror = () => { status.textContent = 'Das Bild ließ sich nicht laden.'; };
+    img.src = '/_blob/' + assetId;
+  }
+  // Kleine Bildbearbeitung: drehen, spiegeln, gerade rücken, zuschneiden, Helligkeit und Kontrast.
+  function bildWerkzeug(quelle, file, fid, i, status) {
+    const qw = quelle.naturalWidth || quelle.width || 1200, qh = quelle.naturalHeight || quelle.height || 900;
+    const start = () => ({ dreh: 0, spiegel: false, fein: 0, hell: 0, kontrast: 0, format: 0, c: { x: 0, y: 0, w: 1, h: 1 } });
+    let z = start();
+    const maße = () => (z.dreh % 2 ? [qh, qw] : [qw, qh]);
+    const zeichne = (cv, maxSeite) => {
+      const [W, H] = maße(), s = Math.min(1, maxSeite / Math.max(W, H));
+      cv.width = Math.max(1, Math.round(W * s)); cv.height = Math.max(1, Math.round(H * s));
+      const g = cv.getContext('2d'), a = Math.abs(z.fein) * Math.PI / 180;
+      const zoom = Math.cos(a) + Math.sin(a) * Math.max(W / H, H / W);
+      g.translate(cv.width / 2, cv.height / 2);
+      g.scale(z.spiegel ? -1 : 1, 1);
+      g.rotate((z.dreh * 90 + (z.spiegel ? -z.fein : z.fein)) * Math.PI / 180);
+      g.drawImage(quelle, -qw * s * zoom / 2, -qh * s * zoom / 2, qw * s * zoom, qh * s * zoom);
+      if (z.hell || z.kontrast) {
+        const d = g.getImageData(0, 0, cv.width, cv.height), p = d.data, t = new Uint8ClampedArray(256);
+        for (let v = 0; v < 256; v++) t[v] = (v - 128) * (1 + z.kontrast / 100) + 128 + z.hell * 1.28;
+        for (let k = 0; k < p.length; k += 4) { p[k] = t[p[k]]; p[k + 1] = t[p[k + 1]]; p[k + 2] = t[p[k + 2]]; }
+        g.putImageData(d, 0, 0);
+      }
+    };
+    const cv = el('canvas', { 'aria-hidden': 'true' });
+    const rahmen = el('div', { class: 'bw-rahmen', tabindex: '0', role: 'group', 'aria-label': 'Ausschnitt. Pfeiltasten verschieben, mit Umschalttaste Größe ändern.' },
+      ['nw', 'ne', 'sw', 'se'].map((e) => el('span', { class: 'bw-ecke bw-' + e, 'data-e': e })));
+    const flaeche = el('div', { class: 'bw-flaeche' }, cv, rahmen);
+    const setzeRahmen = () => { const c = z.c; rahmen.style.left = c.x * 100 + '%'; rahmen.style.top = c.y * 100 + '%'; rahmen.style.width = c.w * 100 + '%'; rahmen.style.height = c.h * 100 + '%'; };
+    let geplant = false;
+    const neu = () => { if (geplant) return; geplant = true; requestAnimationFrame(() => { geplant = false; zeichne(cv, 900); setzeRahmen(); }); };
+    // Seitenverhältnis in Anteilen der Bildfläche (0: frei).
+    const verh = () => { const [W, H] = maße(); return z.format ? z.format * H / W : 0; };
+    const passend = () => { const r = verh(); const w = r ? Math.min(1, r) : 1, h = r ? w / r : 1; z.c = { x: (1 - w) / 2, y: (1 - h) / 2, w, h }; };
+    const klemm = (v, a, b) => Math.min(b, Math.max(a, v));
+    // Ecke ziehen: die gegenüberliegende Ecke bleibt stehen.
+    const groesse = (ax, ay, px, py) => {
+      const links = px < ax, oben = py < ay, mx = links ? ax : 1 - ax, my = oben ? ay : 1 - ay, r = verh();
+      let w = klemm(Math.abs(px - ax), 0.05, mx), h = klemm(Math.abs(py - ay), 0.05, my);
+      if (r) { w = Math.min(w, my * r); h = w / r; }
+      z.c = { x: links ? ax - w : ax, y: oben ? ay - h : ay, w, h };
+    };
+    let zug = null;
+    const punkt = (e) => { const b = cv.getBoundingClientRect(); return [klemm((e.clientX - b.left) / b.width, 0, 1), klemm((e.clientY - b.top) / b.height, 0, 1)]; };
+    flaeche.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); flaeche.setPointerCapture(e.pointerId);
+      const [px, py] = punkt(e), c = z.c, ecke = e.target.dataset && e.target.dataset.e;
+      if (ecke) zug = { ax: ecke[1] === 'w' ? c.x + c.w : c.x, ay: ecke[0] === 'n' ? c.y + c.h : c.y };
+      else if (px > c.x && px < c.x + c.w && py > c.y && py < c.y + c.h && (c.w < 1 || c.h < 1)) zug = { dx: px - c.x, dy: py - c.y };
+      else zug = { ax: px, ay: py };
+    });
+    flaeche.addEventListener('pointermove', (e) => {
+      if (!zug) return;
+      const [px, py] = punkt(e);
+      if (zug.dx !== undefined) { z.c.x = klemm(px - zug.dx, 0, 1 - z.c.w); z.c.y = klemm(py - zug.dy, 0, 1 - z.c.h); }
+      else if (Math.abs(px - zug.ax) > 0.01 || Math.abs(py - zug.ay) > 0.01) groesse(zug.ax, zug.ay, px, py);
+      setzeRahmen();
+    });
+    ['pointerup', 'pointercancel'].forEach((n) => flaeche.addEventListener(n, () => { zug = null; }));
+    rahmen.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+      e.preventDefault(); const c = z.c;
+      if (e.shiftKey) groesse(c.x, c.y, c.x + c.w + d[0] * 0.02, c.y + c.h + d[1] * 0.02);
+      else { c.x = klemm(c.x + d[0] * 0.02, 0, 1 - c.w); c.y = klemm(c.y + d[1] * 0.02, 0, 1 - c.h); }
+      setzeRahmen();
+    });
+    const regler = (label, key, min, max) => el('label', { class: 'bw-regler' }, el('span', {}, label),
+      el('input', { type: 'range', id: 'bw-' + key, min, max, step: key === 'fein' ? 0.5 : 1, value: '0', oninput: (e) => { z[key] = Number(e.target.value); neu(); } }));
+    const knopf = (id, text, fn) => el('button', { type: 'button', class: 'knopf hell', id, onclick: fn }, text);
+    const drehe = (d) => { z.dreh = (z.dreh + d + 4) % 4; passend(); neu(); };
+    const formate = el('select', { id: 'bw-format', onchange: (e) => { z.format = Number(e.target.value); passend(); setzeRahmen(); } },
+      [['0', 'frei'], [String(16 / 9), '16:9 wie die Folie'], [String(4 / 3), '4:3'], ['1', 'quadratisch'], [String(3 / 4), '3:4 hoch']].map(([v, t]) => el('option', { value: v }, t)));
+    const meldung = el('span', { class: 'klein', id: 'bw-status', role: 'status' });
+    const fertig = el('button', { type: 'button', class: 'knopf', id: 'bw-ok', onclick: async () => {
+      const c = z.c, unveraendert = !z.dreh && !z.spiegel && !z.fein && !z.hell && !z.kontrast && c.w > 0.999 && c.h > 0.999;
+      if (unveraendert && !file) { dlg.close(); return; }
+      fertig.disabled = true; meldung.textContent = 'Lädt hoch ...';
+      let datei = file;
+      if (!unveraendert) {
+        const voll = el('canvas'); zeichne(voll, Math.min(4096, 2400 / Math.max(c.w, c.h)));
+        const aus = el('canvas'); aus.width = Math.max(1, Math.round(c.w * voll.width)); aus.height = Math.max(1, Math.round(c.h * voll.height));
+        const g = aus.getContext('2d'); g.drawImage(voll, Math.round(c.x * voll.width), Math.round(c.y * voll.height), aus.width, aus.height, 0, 0, aus.width, aus.height);
+        const p = g.getImageData(0, 0, aus.width, aus.height).data;
+        let durchsichtig = false; for (let k = 3; k < p.length; k += 4) if (p[k] < 255) { durchsichtig = true; break; }
+        const typ = durchsichtig ? 'image/png' : 'image/jpeg';
+        const blob = await new Promise((ok) => aus.toBlob(ok, typ, 0.9));
+        if (!blob) { meldung.textContent = 'Das Bild ließ sich nicht speichern.'; fertig.disabled = false; return; }
+        datei = new File([blob], (file ? file.name.replace(/\.[^.]+$/, '') : 'bild') + (durchsichtig ? '.png' : '.jpg'), { type: typ });
+      }
+      if (await bildSpeichern(datei, fid, i, meldung)) dlg.close(); else fertig.disabled = false;
+    } }, 'Übernehmen');
+    const dlg = el('dialog', { class: 'bw', 'aria-label': 'Bild anpassen', onclose: () => dlg.remove() },
+      el('h2', {}, 'Bild anpassen'),
+      el('div', { class: 'bw-buehne' }, flaeche),
+      el('div', { class: 'bw-zeile' }, knopf('bw-links', '↺ Links drehen', () => drehe(z.spiegel ? 1 : -1)), knopf('bw-rechts', '↻ Rechts drehen', () => drehe(z.spiegel ? -1 : 1)),
+        knopf('bw-spiegel', '⇆ Spiegeln', () => { z.spiegel = !z.spiegel; z.c.x = 1 - z.c.x - z.c.w; neu(); }),
+        el('label', { class: 'bw-format' }, el('span', {}, 'Zuschnitt'), formate)),
+      el('div', { class: 'bw-reglerfeld' }, regler('Gerade rücken', 'fein', -15, 15), regler('Helligkeit', 'hell', -50, 50), regler('Kontrast', 'kontrast', -50, 50)),
+      el('div', { class: 'bw-zeile bw-fuss' }, fertig, knopf('bw-abbr', 'Abbrechen', () => dlg.close()),
+        knopf('bw-reset', 'Zurücksetzen', () => { z = start(); formate.value = '0'; dlg.querySelectorAll('input[type=range]').forEach((r) => { r.value = '0'; }); neu(); }), meldung));
+    // dlg.close() beim Zurücksetzen nicht nötig: der Entwurf bleibt nur im Dialog.
+    document.body.append(dlg); zeichne(cv, 900); setzeRahmen(); dlg.showModal();
   }
   // Kurzbeschreibung je Folienart für die Kacheln (Paket 26, Teil B).
   const FOLIEN_KURZ = { aufgaben: 'Die Aufträge der Phase', titel: 'Titel und Untertitel', merk: 'Merksatz mit Punkten', tabelle: 'Zum Ausfüllen oder Vergleichen',
@@ -2265,6 +2401,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         const datei = el('input', { type: 'file', id: id + '-datei', accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml', onchange: (e) => bildHochladen(e.target, f.id, i, status) });
         return [titel,
           el('label', { class: 'ed-feld' }, el('span', {}, inh.assetId ? 'Anderes Bild hochladen' : 'Bild hochladen (PNG, JPEG, GIF, WebP, SVG)'), datei), status,
+          inh.assetId ? el('button', { type: 'button', class: 'knopf hell', id: id + '-anpassen', onclick: () => bildNochmal(inh.assetId, f.id, i, status) }, 'Bild anpassen') : null,
           feld('Bildbeschreibung (für Vorlesehilfen, nicht auf der Folie)', id + '-alt', inh.alt, feldI(f.id, 'alt', '', { leerWeg: true })),
           el('label', { class: 'ed-check' }, el('input', { type: 'checkbox', id: id + '-voll', checked: inh.vollbild === true ? true : null,
             onchange: (e) => setzeI(f.id, (x) => { if (e.target.checked) x.vollbild = true; else delete x.vollbild; }) }), ' Vollbild (nur das Bild, ohne Titel und Fußzeile)')];
@@ -4248,6 +4385,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const folien = UO.folienDerPhase(s, pid);
       const daten = (x) => UO.tafelDaten({ stunde: s, sid, phaseId: pid, folieId: x, reihe: k.reihe, stunden: S.stunden[f + '/' + k.lauf.d.reiheId] || {}, sprache: sp, heute: t.datum });
       if (!folien.some((x) => x.id === fid)) fid = (folien[0] || {}).id || null;
+      box.dataset.phase = pid; box.dataset.folie = fid || '';
       const extra = [[tx('Differenzierung', 'Differentiation'), p.differenzierung], [tx('Vertiefung', 'Extension'), p.vertiefung], [tx('Gedanken', 'Thoughts'), p.gedanken], [tx('Notiz', 'Note'), p.notizPrivat]].filter((x) => typeof x[1] === 'string' && x[1].trim());
       const mat = UO.materialListe([p]), nu = nutzung(p);
       box.replaceChildren(
@@ -4285,7 +4423,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         // Paket 28: Die Wege stehen oben und bleiben beim Rollen stehen.
         el('div', { class: 'sd-wege' },
           s && !t.archiviert && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
-          s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id); } }, tx('Bearbeiten', 'Edit')) : null,
+          s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { const wo = (document.getElementById('sd-stunde') || {}).dataset || {}; zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id, wo.phase, wo.folie); } }, tx('Bearbeiten', 'Edit')) : null,
           k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null,
           s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '' }) }, tx('Als PDF', 'As PDF')) : null)),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': tx('Schließen', 'Close'), onclick: zu }, '✕'));
