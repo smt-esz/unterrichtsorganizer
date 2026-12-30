@@ -11,14 +11,14 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, nur 20 alte Zweige auf GitHub warten auf dein Ja. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, nur 20 alte Zweige auf GitHub musst du noch selbst löschen. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-2. Paket 35 · Fehlt nur noch dein Ja zum Löschen der alten Zweige.
+2. Paket 35 · Fehlt nur noch, dass du die alten Zweige auf GitHub löschst.
 3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
 4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
 5. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
@@ -41,15 +41,15 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Größe: klein
 - Modell: Sonnet 5.6
 - Anstrengung: high
-- Wartet auf: Entscheidung: ob die alten Zweige weg dürfen
-- Kurz: Die Tastaturreste sind erledigt. Auf GitHub liegen noch 20 alte Zweige, nach deinem Ja sind sie weg.
+- Wartet auf: Entscheidung: du löschst die alten Zweige auf GitHub selbst
+- Kurz: Die Tastaturreste sind erledigt. Auf GitHub liegen noch 20 alte Zweige. Eine Chat-Sitzung darf sie nicht löschen, das machst du selbst.
 - Lesen:
   - `handoff.md`: "Paket 35: Aufräumen: alte Zweige und kleine Tastaturreste (30.12.2026)"
 - Ziel: Im Repo liegen keine überholten Zweige mehr.
 - Aufgaben:
-  - Nach Leonarts Ja die 20 Zweige löschen, die mit ihrem letzten Commit in `handoff.md` stehen. Vorher mit `git ls-remote --heads origin` prüfen, dass keiner seitdem weitergegangen ist.
+  - Leonart löscht die 20 Zweige aus `handoff.md` auf GitHub von Hand (Ja liegt seit dem 30.12.2026 vor, aus einer Sitzung kam HTTP 403). Danach mit `git ls-remote --heads origin` nachsehen und das Paket als erledigt eintragen.
 - Grenzen:
-  - Nur die Zweige aus der Liste. Ist ein neuer dazugekommen oder einer weitergegangen, erst fragen.
+  - Nicht über einen anderen Weg an der Sperre vorbei löschen.
 - Tests:
   - `git ls-remote --heads origin` zeigt danach keinen Zweig aus der Liste mehr.
 - Danach prüfen: ipad-tastatur
@@ -585,11 +585,11 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
 
-### zweige · Dürfen die 20 alten Zweige auf GitHub gelöscht werden?
+### zweige · Löschst du die 20 alten Zweige auf GitHub selbst?
 - Paket: 35
 - Hält auf: ja
-- Vorschlag: Ja, alle 20. Von ihrem Inhalt fehlt auf main nichts, das noch gebraucht wird.
-- Dazu: 16 stecken vollständig in main. 4 sind verworfene Fassungen vom Tastaturfehler am 26.12. Die Liste steht in `handoff.md` bei Paket 35.
+- Vorschlag: Ja. Auf github.com/smt-esz/unterrichtsorganizer/branches bei jedem Zweig außer main auf den Papierkorb tippen.
+- Dazu: Du hast dem Löschen am 30.12.2026 zugestimmt, GitHub hat es aber aus der Sitzung heraus abgelehnt. 16 Zweige stecken vollständig in main, 4 sind verworfene Fassungen vom Tastaturfehler. Auch `claude/gracious-einstein-fmnjat` kann weg, sein Inhalt liegt auf main.
 
 ### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
 - Paket: 14

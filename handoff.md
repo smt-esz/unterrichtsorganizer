@@ -1097,7 +1097,7 @@ Gemessen: Unterkante von "Titel der Stunde" nach "+ Stunde", als Anteil der Fens
 
 Der Hinweis aus dem gestoppten Chat trifft also auf die alte Lösung zu, auf die jetzige in dieser Nachstellung nicht. Der Fall 820 x 1180 steht jetzt im Test.
 
-**Zweige (noch nicht gelöscht)**
+**Zweige (Stand beim Bericht, noch nicht gelöscht)**
 
 - 16 sind vollständig in `main` enthalten: `beautiful-euler-398teo` c391ca3, `blissful-hypatia-wx1t6j` d0e602c, `bold-mayer-o8dvpm` eb40210, `compassionate-brahmagupta-aclh0a` 27271b5, `eager-davinci-5abtlh` 53abf2d, `ecstatic-cannon-7dlpyl` 8555192, `elegant-johnson-tk83o3` c7e814c, `great-bohr-o0h23b` e1875be, `intelligent-shannon-f06wp8` ee65618, `keen-clarke-aptbn9` 1b7d9b5, `paket-26-teil-a` 8f16025, `relaxed-tesla-bey207` e1875be, `trusting-hypatia-jezghr` c4c6748, `vigilant-lamport-j0i2t0` ef31630, `youthful-euler-sihiyc` e1875be, `zen-cray-8hfnzm` a72611b.
 - 4 sind überholt:
@@ -1106,6 +1106,8 @@ Der Hinweis aus dem gestoppten Chat trifft also auf die alte Lösung zu, auf die
   - `sleepy-franklin-nu7ysh` 6027280: eigene Tastaturlösung `tastaturPlatz`, verworfen. Die Korrektur an `td-titel` ist jetzt neu gemacht, der Fund zum 16 px breiten Kalenderbalken steht in `PLAN.md`.
   - `youthful-curie-1ozo5j` ac6ee9c: eigene Tastaturlösung `feldSichtbar` samt `test/tastatur.mjs`, verworfen.
 - Beim Zählen: Die frische Kopie im Container war flach. Erst nach `git fetch --unshallow` stimmt, was in `main` steckt.
+
+**Löschen (30.12.2026):** Leonart hat Ja gesagt. `git push origin --delete` aus der Sitzung endete mit HTTP 403, gelöscht wurde nichts. Die REST-Schnittstelle ist nicht probiert, das wäre ein Umweg um dieselbe Sperre gewesen. Leonart löscht auf GitHub von Hand. Kommende Sitzungen: nicht neu versuchen, nur mit `git ls-remote --heads origin` nachsehen.
 
 **Chats:** Drei fertige Chats zum Unterrichtsorganizer archiviert. Neue Kommentare in den vier Artifacts gab es nicht.
 
