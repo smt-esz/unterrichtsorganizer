@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bei den Folien kannst du jetzt Tabellen und Merkkästen einstellen und Bilder vor dem Hochladen zuschneiden. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -569,16 +569,15 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Modell: Sonnet 5.6
 - Anstrengung: high
 - Wartet auf: Entscheidung: welche Einstellungen je Folienart
-- Kurz: Tabelle und Merkkasten lassen sich schon einstellen. Die anderen Folienarten sollen rechts neben der Folie ihre eigenen Knöpfe bekommen.
+- Kurz: Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen. Offen ist, was die übrigen Folienarten können sollen.
 - Lesen:
-  - `handoff.md`: "Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)"
-- Ziel: Was man an einer Folie an Form ändern will, steht rechts neben ihr, ohne "Mehr zur Folie" aufzuklappen.
+  - `handoff.md`: "Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)", "Anfassen auf der Folie (30.12.2026)"
+- Ziel: Was man an einer Folie an Form ändern will, geht auf der Folie selbst oder rechts daneben.
 - Aufgaben:
-  - Die Antwort auf die Frage `folien-eigenschaften` in `edFolienEigen` (`src/app.html`) umsetzen, eine Folienart nach der anderen.
+  - Die Antwort auf die Frage `folien-eigenschaften` umsetzen. Größe und Platz wie bei den anderen über `tfLage` und `edGreifbar` (`src/app.html`), eine Folienart nach der anderen.
   - Vorhandene Stunden ohne die neuen Angaben sehen aus wie vorher.
   - Neue Felder in `prompts/00-projektanweisung.md` nachtragen.
 - Grenzen:
-  - Kein freies Verschieben oder Größerziehen von Elementen auf der Folie.
   - Nur Einstellungen, die Leonart genannt oder bestätigt hat.
 - Tests:
   - Je neuer Einstellung: ändern, speichern, neu laden, Folie sieht entsprechend aus.
@@ -592,8 +591,8 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 ### folien-eigenschaften · Was willst du bei den übrigen Folienarten einstellen können?
 - Paket: 45
 - Hält auf: ja
-- Vorschlag: Dieselben drei Größen wie beim Merkkasten auch für Kästen, Mindmap und Aufgaben. Bei Stufen und Exit Ticket die Zahl der Karten und Zeilen mit Plus und Minus.
-- Dazu: Du hast am 30.12.2026 geschrieben, dass alle Folientypen anpassbare Eigenschaften brauchen. Gebaut sind bisher Spalten und Zeilen der Tabelle und die Größe des Merkkastens. Schreib je Folienart, was dir fehlt, ein Stichwort reicht.
+- Vorschlag: Aufgabenliste, Mindmap und Exit Ticket auf dieselbe Art anfassbar machen. Bei Stufen und Exit Ticket die Zahl der Karten und Zeilen mit Plus und Minus.
+- Dazu: Du hast am 30.12.2026 geschrieben, dass alle Folientypen anpassbare Eigenschaften brauchen. Bild, Merkkasten, Tabelle und Kästen lassen sich auf der Folie anfassen. Offen sind Aufgabenliste, Titel, Mindmap, Exit Ticket, Stufen, Advance Organizer und Think-Pair-Share.
 
 ### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
 - Paket: 14
@@ -855,7 +854,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### bild-hochladen · Folien dazunehmen: Tabelle, Merkkasten, eigenes Bild
 - Ort: schreibtisch
-- Dauer: 5
+- Dauer: 7
 - Nächste Stunde: nein
 - Geht: jetzt
 - Gebaut in: 5c, 26, Kommentar vom 30.12.2026
@@ -867,11 +866,13 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Nimm "Tabelle" und stell rechts mit Plus und Minus drei Spalten und vier Zeilen ein.
   - Nimm "Merkkasten", schreib einen Satz hinein und tipp rechts auf "Groß" und "Klein".
   - Nimm "Bild" und lade das Bild hoch. Im Fenster "Bild anpassen" einmal drehen, ein Stück wegschneiden und "Übernehmen".
+  - Tipp auf der Folie das Bild an. Zieh es an eine andere Stelle und an einer Ecke kleiner. Darunter "Zuschneiden", einen Rand hereinziehen, "Zuschneiden fertig".
   - Öffne "Mehr zur Folie", tipp auf "Bild anpassen" und brich wieder ab.
   - Schalte "Vollbild" ein und wieder aus.
   - Lade die Seite neu.
 - Sehen:
   - Neben der neuen Folie steht kein Auftrag, nur die Einstellungen der Folie und ein Verweis zur Aufgabenfolie.
+  - Bild, Tabelle und Merkkasten stehen an der Tafel so, wie du sie hingezogen hast ("Groß zeigen").
   - Die Tabelle hat drei Spalten und vier Zeilen, der Merkkasten ändert seine Größe.
   - Das Bild erscheint auf der Folie so, wie du es zugeschnitten hast, scharf und nicht zusätzlich beschnitten.
   - Beim zweiten "Bild anpassen" ist das hochgeladene Bild im Fenster zu sehen.
@@ -966,10 +967,12 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - iPad
 - Öffnen: App, "Planen", eine Reihe mit mehreren Stunden
 - Tun:
+  - Öffne eine Stunde mit Bild- oder Merkkasten-Folie. Roll mit dem Finger über die Folie, dann tipp das Element an und verschieb es.
   - Zieh einen Auftrag am Griff mit den sechs Punkten an eine andere Stelle.
   - Nimm es mit "Rückgängig" zurück.
   - Geh durch Heute, Unterrichten und Kalender, einmal hoch und einmal quer.
 - Sehen:
+  - Das erste Wischen rollt nur die Seite. Erst nach dem Antippen bewegt sich das Element mit dem Finger.
   - Ist ein Pop-up offen, scrollt die Seite dahinter nicht mit.
   - Der Auftrag landet dort, wo du ihn loslässt, und die Seite rollt dabei nicht weg.
   - Nichts ist abgeschnitten, und du triffst alle Knöpfe.
@@ -1255,10 +1258,11 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 133 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 134 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Alle 20 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
 - Folien: Spalten und Zeilen der Tabelle, Größe des Merkkastens, neben einer neuen Folie steht kein Auftrag, jede neue Folie lässt sich speichern
@@ -1273,7 +1277,7 @@ Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md` (Start, Schritte 5 und 6, und "Die Übersichtsseite"). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
 - [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Die Korrektur ist in der App. Am 27.12. hast du sie laut Bericht als behoben gemeldet. Seit dem 30.12. liegt sie auch auf main. Ob sie auf dem iPad in jedem Feld hilft, klärt der Prüfschritt `ipad-tastatur`.
-- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind seit dem 30.12. auf main und in der App. Es fehlt deine Bestätigung, Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
+- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind seit dem 30.12. auf main und in der App. Du hast danach gesagt, dass du die Elemente auf der Folie selbst anfassen willst: Das ist für Bild, Merkkasten, Tabelle und Kästen gebaut, liegt auf dem Zweig und wartet auf dein Ja. Danach Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
 
 ## Abgelegte Kennungen
 
@@ -1283,6 +1287,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 30.12.2026 · Anfassen auf der Folie (Ansage im Chat): Bild, Merkkasten, Tabelle und Kästen anklicken, an den Ecken größer oder kleiner ziehen, verschieben. Beim Bild dazu zuschneiden, drehen, spiegeln, Helligkeit und Kontrast, das Original bleibt erhalten. Große Querformate laufen nicht mehr unten aus der Folie.
 - 30.12.2026 · Direkt in der App entstanden und ins Repo zurückgeholt: "Bild anpassen" (drehen, spiegeln, gerade rücken, zuschneiden, Helligkeit, Kontrast), hinter Pop-ups scrollt die Seite nicht mit, "Bearbeiten" öffnet die gerade gezeigte Folie.
 - 30.12.2026 · Folien einstellen (Kommentar in der App): Tabellen bekommen Spalten und Zeilen mit Plus und Minus, der Merkkasten hat drei Größen. Neben einer neuen Folie steht kein Auftrag mehr. Eine neue Tabelle wird jetzt auch gespeichert, solange ihre Kopfzeile leer ist.
 - 30.12.2026 · Paket 35: Aufgeräumt. Der Termin-Dialog vergibt keine Kennung mehr doppelt, ein Test wacht darüber, auf GitHub liegt nur noch main.

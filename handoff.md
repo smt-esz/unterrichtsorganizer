@@ -1141,3 +1141,23 @@ Folge für den Test: PNG, JPEG und WebP öffnen jetzt erst den Dialog. `test/ui.
 
 Für künftige Sitzungen: Was direkt in der App geändert wird, steht nicht im Repo. Vor jedem Veröffentlichen die App gegen den Bau aus `main` vergleichen (CLAUDE.md, Start, Schritt 3).
 
+## Anfassen auf der Folie (30.12.2026)
+
+Leonart zum gebauten Stand: Einstellungen vorab seien nett, es gehe darum, das Bild auf der Folie anklicken und dort anpassen zu können. Rückfrage, Antwort: Größe ziehen, verschieben, zuschneiden, drehen und Helligkeit, und zwar gleich für Bild, Merkkasten, Tabelle und Kästen.
+
+Datenmodell (alles optional, ohne Angabe sieht die Folie aus wie vorher):
+- `lage { x, y, s }` an `inhalt` (bild, merk, tabelle), an `inhalt.boxen[n]` und an `auftrag.kasten`. x, y in cqw der Folie, s 0,3 bis 3.
+- Bild: `inhalt.zuschnitt { l, t, r, b }` (Anteile in der gezeigten Richtung), `dreh` 1 bis 3, `spiegel`, `hell`, `kontrast` (je -50 bis 50), `seite` (Breite durch Höhe des Originals). Nichts davon ändert die hochgeladene Datei.
+
+Entscheidungen:
+- Größe ist ein Faktor auf das ganze Element, Schrift wächst mit. Breite und Höhe getrennt ziehen geht nicht.
+- Der Rahmen (`edGreifbar`) liegt über der Folie, nicht in ihr. Die Lage setzt `tfLage`, also gilt sie für Tafel, Vorschau und Folienbilder.
+- Mit Finger oder Stift wählt die erste Berührung nur aus, damit Rollen nichts verschiebt.
+- Die Mitte eines Elements bleibt auf der Folie, der Rest darf hinausragen und wird abgeschnitten.
+- Ein neu hochgeladenes Bild verwirft Zuschnitt, Drehung, Spiegelung, Helligkeit und Kontrast. Die Lage bleibt.
+- "Bild anpassen" (Dialog, "Mehr zur Folie") bleibt. Er arbeitet auf der Datei und kennt die Verstellungen auf der Folie nicht.
+
+Befund: Ein großes Querformatfoto lief auf `main` unten aus der Folie (349 statt höchstens 220 Pixel Höhe in der Vorschau). Ursache: `.tf-bildflaeche` ohne feste Rasterspur. Behoben. Der alte Test hatte nur ein 1-Pixel-Bild.
+
+Geprüft in Chromium auf Linux mit erfundenen Daten: Maus, nachgestellte Berührung, 820x1180 und 1180x820 mit Touch-Kontext. Nicht geprüft: echtes iPad, Safari, Firefox, Stift, der Rahmen von claude.ai, echte Daten.
+

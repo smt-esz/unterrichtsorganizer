@@ -152,7 +152,28 @@ details.eh1 > p { margin:4px 0 0; }
 .pk-zeile .pk-eh { padding:4px 14px 8px 36px; background:#fcfbfc; border-top:1px dashed var(--line); }
 .ed-folien { padding:0 12px 12px; display:grid; gap:10px; justify-items:start; }
 .ed-folien .seg { flex-wrap:wrap; }
-.ed-folie { width:100%; }
+.ed-folie { width:100%; position:relative; }
+.ed-folie [data-el] { cursor:pointer; }
+.eg-rahmen { position:absolute; z-index:5; box-sizing:border-box; border:2px solid #141215; outline:1px solid #fff; pointer-events:none; }
+.eg-rahmen.eg-ganz { pointer-events:auto; cursor:move; touch-action:none; }
+.eg-rahmen:focus-visible, .eg-schnitt:focus-visible { outline:3px solid var(--fachdunkel, #5E3144); }
+.eg-ecke, .eg-kante, .eg-griff { position:absolute; pointer-events:auto; touch-action:none; box-sizing:border-box; }
+.eg-ecke { width:30px; height:30px; margin:-15px; }
+.eg-ecke::after { content:""; position:absolute; inset:8px; background:#fff; border:2px solid #141215; border-radius:3px; }
+.eg-nw { left:0; top:0; cursor:nwse-resize; } .eg-ne { left:100%; top:0; cursor:nesw-resize; } .eg-sw { left:0; top:100%; cursor:nesw-resize; } .eg-so { left:100%; top:100%; cursor:nwse-resize; }
+.eg-n { left:50%; top:0; cursor:ns-resize; } .eg-s { left:50%; top:100%; cursor:ns-resize; } .eg-w { left:0; top:50%; cursor:ew-resize; } .eg-o { left:100%; top:50%; cursor:ew-resize; }
+.eg-kante { cursor:move; }
+.eg-k-oben { left:0; right:0; top:-6px; height:12px; } .eg-k-unten { left:0; right:0; bottom:-6px; height:12px; }
+.eg-k-links { top:0; bottom:0; left:-6px; width:12px; } .eg-k-rechts { top:0; bottom:0; right:-6px; width:12px; }
+.eg-griff { left:50%; top:-40px; width:40px; height:34px; margin-left:-20px; display:grid; place-items:center; background:#141215; color:#fff; border:1px solid #fff; border-radius:8px; cursor:move; font-size:1.2rem; }
+.eg-schnitt { position:absolute; z-index:5; touch-action:none; }
+.eg-schatten { position:absolute; inset:0; overflow:hidden; }
+.eg-schatten > div { position:absolute; box-shadow:0 0 0 3000px rgba(20,18,21,.6); }
+.eg-fenster { position:absolute; border:2px solid #fff; outline:1px solid #141215; }
+.eg-leiste { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 0; padding:8px 10px; background:#fff; border:1px solid var(--line); border-radius:10px; }
+.eg-leiste[hidden] { display:none; }
+.eg-leiste .knopf { min-height:44px; }
+.eg-regler { display:flex; align-items:center; gap:6px; } .eg-regler input { width:120px; min-height:44px; }
 .ed-fol { border-top:1px solid var(--line); padding:8px 12px 0; margin-top:4px; display:grid; gap:8px; }
 .ed-fol > ol { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .ed-fol-item { border:1px solid var(--line); border-radius:8px; padding:8px 10px; background:#fff; display:grid; gap:6px; }
@@ -235,12 +256,20 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-mitkasten { display:grid; grid-template-columns:minmax(0,1fr) 30cqw; gap:2.4cqw; min-height:0; overflow:hidden; }
 .tf-kaesten { display:grid; gap:1.4cqw; align-content:start; padding:1cqw .4cqw 0; overflow:hidden; }
 .tf-kaesten .tf-kasten p, .tf-kaesten .tf-kasten ul { font-size:1.8cqw; }
-.tf-bildflaeche { height:100%; padding-bottom:1.2cqw; display:grid; place-items:center; }
+.tf-bildflaeche { height:100%; padding-bottom:1.2cqw; display:grid; grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:center; }   /* feste Spur, sonst läuft ein großes Bild unten aus der Folie */
 .tf-bildflaeche img { max-width:100%; max-height:100%; object-fit:contain; display:block; }
 .tf.tf-vollbild { background:#141215; }
 .tf.tf-vollbild::before { display:none; }
 .tf.tf-vollbild img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 .tf.tf-vollbild .tf-leer { position:absolute; inset:0; display:grid; place-items:center; color:#fff; }
+.tf.tf-vollbild .tf-bildflaeche { position:absolute; inset:0; padding:0; }
+/* Anfassen auf der Folie: verschobene Elemente dürfen aus ihrer Fläche heraus, bis an den Folienrand. */
+.tf-gelegt { position:relative; z-index:2; } .tf.tf-vollbild .tf-bildflaeche.tf-gelegt { position:absolute; }
+.tf-body:has(.tf-gelegt), .tf-mitkasten:has(.tf-gelegt), .tf-kaesten:has(.tf-gelegt) { overflow:visible; }
+.tf-bildflaeche.tf-bearb { container-type:size; }
+.tf-bild { position:relative; overflow:hidden; line-height:0; width:min(100cqw, calc(100cqh * var(--v))); aspect-ratio:var(--v); }
+.tf-bild-voll { position:absolute; }
+.tf .tf-bild img { position:absolute; inset:auto; left:50%; top:50%; max-width:none; max-height:none; object-fit:fill; }
 .tf-tps-wrap { display:grid; grid-template-columns:minmax(0,1fr); gap:2.4cqw; height:100%; min-height:0; overflow:hidden; padding-bottom:1.2cqw; }
 .tf-tps-wrap.mit { grid-template-columns:minmax(0,1fr) 28cqw; }
 .tf-tps { margin:0; padding:0; list-style:none; display:grid; align-content:center; gap:1.2cqw; min-height:0; }
@@ -1411,20 +1440,26 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return tafelRahmen(fach, d.sprache, UO.folienTypText(f.typ, d.sprache), [kopf, titel ? el('h3', { class: 'tf-titel' }, f.typ === 'ao' ? titel : el('span', tfF('f.titel', 'Überschrift'), titel)) : el('span'), el('span'),
       el('div', { class: 'tf-body tf-art-' + f.typ }, body), el('span'), tafelFuss(d)]);
   }
+  // Anfassen auf der Folie (30.12.2026): data-el macht ein Element im Editor greifbar, die Lage gilt überall.
+  function tfLage(n, name, lage) {
+    n.dataset.el = name;
+    if (lage) { n.classList.add('tf-gelegt'); n.style.translate = lage.x + 'cqw ' + lage.y + 'cqw'; n.style.scale = String(lage.s); }
+    return n;
+  }
   function tfTitel(d, f, fach) {
     return tfFeste(d, f, fach, tfNurDatum(d), null, el('div', { class: 'tf-tgross' }, el('h2', {}, el('span', tfF('f.titel', 'Titel'), f.titel)), f.untertitel || d.edit ? el('p', {}, el('span', tfF('f.untertitel', 'Untertitel'), f.untertitel)) : null));
   }
   function tfMerk(d, f, fach) {
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-merk-wrap' }, el('div', { class: 'tf-merk' + (f.dichte ? ' ' + f.dichte : '') + (f.groesse ? ' g-' + f.groesse : '') },
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-merk-wrap' }, tfLage(el('div', { class: 'tf-merk' + (f.dichte ? ' ' + f.dichte : '') + (f.groesse ? ' g-' + f.groesse : '') },
       el('span', { class: 'tf-merk-lab' }, symbol(f.symbol || 'lightbulb'), f.texte.merk),
       f.text || d.edit ? el('p', {}, el('span', tfF('f.text', 'Merksatz'), f.text)) : null,
-      f.punkte.length || d.edit ? el('ul', {}, tfPunkte(d, f.punkte, 'f.punkte')) : null)));
+      f.punkte.length || d.edit ? el('ul', {}, tfPunkte(d, f.punkte, 'f.punkte')) : null), 'merk', f.lage)));
   }
   function tfTabelle(d, f, fach) {
     const tab = el('table', { class: 'tf-tab' + (f.zeilen.length > 6 ? ' dicht' : '') },
       f.kopf.length ? el('thead', {}, el('tr', {}, f.kopf.map((c) => el('th', { scope: 'col' }, el('span', tfF('f.kopf', 'Kopf', { 'data-l': true, 'data-pos': true }), c))))) : null,
       el('tbody', {}, f.zeilen.map((z, i) => el('tr', {}, z.map((c) => el('td', {}, el('span', tfF('f.zeilen.' + i, ' ', { 'data-l': true, 'data-pos': true }), c)))))));
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-tab-wrap' }, tab));
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, tfLage(el('div', { class: 'tf-tab-wrap' }, tab), 'tabelle', f.lage));
   }
   // Mindmap: Mitte, Äste rundum auf einer Ellipse. Gerade Zahl: Äste in den Zwischenrichtungen (4 = Ecken).
   function tfMindmap(d, f, fach) {
@@ -1481,7 +1516,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       k.text || d.edit ? el('p', {}, el('span', tfF('f.karten.' + n + '.text', 'Auftrag'), k.text)) : null, k.punkte.length ? el('ul', {}, tfPunkte(d, k.punkte, 'f.karten.' + n + '.punkte')) : null))));
   }
   function tfBox(d, f, fach) {
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, f.boxen.length ? el('div', { class: 'tf-boxen' }, f.boxen.map((k, i) => kasten(k, null, 'f.boxen.' + i)))
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, f.boxen.length ? el('div', { class: 'tf-boxen' }, f.boxen.map((k, i) => tfLage(kasten(k, null, 'f.boxen.' + i), 'box-' + k.nr, k.lage)))
       : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No boxes yet.' : 'Noch keine Kästen.'));
   }
   // Think-Pair-Share (Paket 14): Schritte untereinander, je Schritt Name, Sozialform und Minuten, rechts Sprachhilfen.
@@ -1507,10 +1542,26 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
   function tfLeer(d, f, fach) { return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('span')); }
   // Bild aus dem Asset-Speicher der Seite. Vollbild zeigt nur das Bild.
+  // Das Bild selbst. Zugeschnitten oder gedreht wird nur die Ansicht, das Hochgeladene bleibt ganz.
+  function tfBildEl(f) {
+    const img = el('img', { src: '/_blob/' + f.assetId, alt: f.alt || f.titel || '' });
+    if (f.hell || f.kontrast) img.style.filter = 'brightness(' + (1 + (f.hell || 0) / 100) + ') contrast(' + (1 + (f.kontrast || 0) / 100) + ')';
+    const z = f.zuschnitt, dreh = f.dreh || 0;
+    if (!f.seite || !(z || dreh || f.spiegel)) return img;
+    const c = z || { l: 0, t: 0, r: 0, b: 0 }, quer = dreh % 2, sicht = quer ? 1 / f.seite : f.seite, bw = 1 - c.l - c.r, bh = 1 - c.t - c.b;
+    img.style.width = (quer ? 100 / sicht : 100) + '%'; img.style.height = (quer ? 100 * sicht : 100) + '%';
+    img.style.transform = 'translate(-50%,-50%)' + (f.spiegel ? ' scaleX(-1)' : '') + (dreh ? ' rotate(' + dreh * 90 + 'deg)' : '');
+    return el('div', { class: 'tf-bild', style: '--v:' + sicht * bw / bh },
+      el('div', { class: 'tf-bild-voll', style: 'left:' + (-c.l / bw * 100) + '%;top:' + (-c.t / bh * 100) + '%;width:' + (100 / bw) + '%;height:' + (100 / bh) + '%' }, img));
+  }
   function tfBild(d, f, fach) {
-    const bild = f.assetId ? el('img', { src: '/_blob/' + f.assetId, alt: f.alt || f.titel || '' }) : el('p', { class: 'tf-leer' }, f.texte.ohneBild);
+    let bild = el('p', { class: 'tf-leer' }, f.texte.ohneBild);
+    if (f.assetId) {
+      const b = tfBildEl(f);
+      bild = tfLage(el('div', { class: 'tf-bildflaeche' + (b.tagName === 'IMG' ? '' : ' tf-bearb') }, b), 'bild', f.lage);
+    }
     if (f.vollbild) return el('div', { class: 'tf tf-vollbild', style: fachStil(fach), lang: d.sprache, role: 'group', 'aria-label': 'Bild' }, bild);
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-bildflaeche' }, bild));
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, f.assetId ? bild : el('div', { class: 'tf-bildflaeche' }, bild));
   }
   // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
   function tafelAufgaben(d, fach) {
@@ -1527,7 +1578,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       tafelKopf(d),
       el('h3', { class: 'tf-titel' }, el('span', tfF('p.titel', 'Titel der Phase'), d.titel)),
       el('div', { class: 'tf-meta' }, d.sozialSymbol ? symbol(d.sozialSymbol) : null, meta ? el('span', {}, meta) : null),
-      kaesten.length ? el('div', { class: 'tf-mitkasten' }, auf, el('div', { class: 'tf-kaesten' }, kaesten.map((a) => kasten(a.kasten, zu + a.nr + '.', 'a.' + a.id + '.kasten')))) : auf,
+      kaesten.length ? el('div', { class: 'tf-mitkasten' }, auf, el('div', { class: 'tf-kaesten' }, kaesten.map((a) => tfLage(kasten(a.kasten, zu + a.nr + '.', 'a.' + a.id + '.kasten'), 'ak-' + a.id, a.kasten.lage)))) : auf,
       el('span'),
       tafelFuss(d)]);
   }
@@ -1986,13 +2037,24 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const d = edFolienDaten(s, true), k = edMiniKontext();
     const i = (s.phasen || []).findIndex((p) => p && p.id === d.phaseId), p = s.phasen[i];
     if (!p) return [];
+    if (ed.zuschnitt === d.folie.id) delete d.folie.zuschnitt;
     const folie = tafelFolie(d, ed.fach);
     folie.removeAttribute('role');
     edScharf(folie, { i, phase: p, folie: d.folie });
-    const zeige = (fid) => { ed.folPhase = p.id; ed.folFolie = fid; ed.neuUp = null; render(); };
+    const zeige = (fid) => { ed.folPhase = p.id; ed.folFolie = fid; ed.neuUp = null; ed.griff = null; ed.zuschnitt = null; render(); };
     const ohne = p.ohneFolie === true;
+    let buehne = null, leiste = null;
+    const roh = (p.folien || []).find((f) => f.id === d.folie.id);
+    if (!ohne) {
+      buehne = el('div', { class: 'ed-folie' }, folie);
+      if (folie.querySelector('[data-el]')) {
+        leiste = el('div', { class: 'eg-leiste', id: 'eg-leiste', role: 'group', 'aria-label': 'Gewähltes Element anpassen', hidden: true });
+        edGreifbar(buehne, leiste, { i, pid: p.id, fid: d.folie.id, inhalt: (roh && roh.inhalt) || {}, auftraege: p.auftraege });
+      }
+    }
     return [
-      ohne ? el('p', { class: 'hinweis ok' }, 'Diese Phase hat keine Folie. An der Tafel bleibt die letzte stehen.') : el('div', { class: 'ed-folie' }, folie),
+      ohne ? el('p', { class: 'hinweis ok' }, 'Diese Phase hat keine Folie. An der Tafel bleibt die letzte stehen.') : buehne,
+      leiste,
       el('p', { class: 'hinweis warn', id: 'ed-voll', hidden: true }, 'Die Folie ist voll: Der untere Teil wird abgeschnitten. Kürzer fassen oder auf zwei Folien verteilen.'),
       el('div', { class: 'ed-streifen', role: 'group', 'aria-label': 'Folien der Phase' },
         ohne ? null : d.folien.map((f, n) => el('button', { type: 'button', class: 'ed-daumen', id: 'ed-folf-' + f.id, 'aria-pressed': f.id === d.folie.id ? 'true' : 'false', title: f.name, onclick: () => zeige(f.id) },
@@ -2000,6 +2062,158 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         ohne ? null : el('button', { type: 'button', class: 'ed-daumen neu', id: 'ed-' + p.id + '-fo-plus', 'aria-expanded': String(ed.folKacheln === p.id), onclick: () => { ed.folKacheln = ed.folKacheln === p.id ? null : p.id; render(); } }, ed.folKacheln === p.id ? 'Schließen' : '+ Folie'),
         el('button', { type: 'button', class: 'link', id: 'ed-gross', onclick: () => tafelGross(tafelFolie(edFolienDaten(edStunde(ed.sid)), ed.fach)) }, 'Groß zeigen')),
     ];
+  }
+
+  // ---- Elemente auf der Folie anfassen (Leonart, 30.12.2026) ---------------------------
+  // Klick auf Bild, Merkkasten, Tabelle oder Kasten legt einen Rahmen darüber: Ecken ziehen ändert die Größe, der
+  // Griff (beim Bild auch das Bild selbst) verschiebt. Beim Bild kommen Zuschneiden, Drehen und Helligkeit dazu.
+  // Der Rahmen liegt über der Folie und nicht in ihr: er wird nicht mitskaliert und steht nie an der Tafel.
+  const edElementName = (n) => n === 'bild' ? 'Bild' : n === 'merk' ? 'Merkkasten' : n === 'tabelle' ? 'Tabelle' : 'Kasten';
+  function edGreifbar(buehne, leiste, c) {  // c = { i, pid, fid, inhalt, auftraege }
+    const folie = buehne.firstElementChild;
+    const klemm = (v, a, b) => Math.min(b, Math.max(a, v));
+    const knoten = (name) => folie.querySelector('[data-el="' + name + '"]');
+    const gemeint = (n) => n.querySelector('.tf-bild, img, .tf-tab') || n;     // was man sieht und anfasst
+    const teil = (inhalt, name) => name.startsWith('box-') ? (inhalt.boxen || [])[Number(name.slice(4))] : inhalt;
+    const auftragKasten = (liste, name) => ((liste || []).find((a) => a && a.id === name.slice(3)) || {}).kasten;   // ak-<Auftrag>
+    const lage = (name) => Object.assign({ x: 0, y: 0, s: 1 }, UO.lageDaten(((name.startsWith('ak-') ? auftragKasten(c.auftraege, name) : teil(c.inhalt, name)) || {}).lage));
+    const schreibe = (name, fn) => edAendern((x) => {
+      if (name.startsWith('ak-')) { const k = auftragKasten(x.phasen[c.i].auftraege, name); if (k) fn(k); ed.folPhase = c.pid; ed.folFolie = c.fid; return; }
+      const fo = (x.phasen[c.i].folien || []).find((z) => z.id === c.fid); if (!fo) return;
+      fo.inhalt = fo.inhalt && typeof fo.inhalt === 'object' ? fo.inhalt : {};
+      const ziel = teil(fo.inhalt, name); if (ziel) fn(ziel);
+      ed.folPhase = c.pid; ed.folFolie = c.fid;
+    }, true);
+    const schreibeLage = (name, neu) => schreibe(name, (z) => { const v = UO.lageDaten(neu); if (v) z.lage = v; else delete z.lage; });
+    const stil = (n, l) => { n.classList.add('tf-gelegt'); n.style.translate = l.x + 'cqw ' + l.y + 'cqw'; n.style.scale = String(l.s); };
+    let rahmen = null, beobachter = null;
+    const weg = () => { if (rahmen) rahmen.remove(); rahmen = null; if (beobachter) beobachter.disconnect(); beobachter = null; };
+    const lege = (el_, r) => { const b = buehne.getBoundingClientRect(); el_.style.left = (r.left - b.left) + 'px'; el_.style.top = (r.top - b.top) + 'px'; el_.style.width = r.width + 'px'; el_.style.height = r.height + 'px'; };
+    const setze = () => { const n = rahmen && ed.griff && knoten(ed.griff.el); if (n && buehne.isConnected) lege(rahmen, gemeint(n).getBoundingClientRect()); };
+    const loslassen = () => { ed.griff = null; ed.zuschnitt = null; ed.griffFokus = false; weg(); fuellen(); };
+
+    // Ein Zug mit Maus, Finger oder Stift: bewege(e) läuft mit, ende() einmal beim Loslassen.
+    const zug = (von, e, bewege, ende) => {
+      e.preventDefault(); e.stopPropagation();
+      if (von.isConnected) von.focus({ preventScroll: true });
+      try { von.setPointerCapture(e.pointerId); } catch (x) { /* ohne Fang geht es auch */ }
+      let bewegt = false;
+      const mit = (m) => { if (!bewegt && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 3) return; bewegt = true; bewege(m); setze(); };
+      const aus = () => { window.removeEventListener('pointermove', mit); window.removeEventListener('pointerup', aus); window.removeEventListener('pointercancel', aus); if (bewegt) ende(); };
+      window.addEventListener('pointermove', mit); window.addEventListener('pointerup', aus); window.addEventListener('pointercancel', aus);
+    };
+    // Verschieben und Größe. Die Mitte des Elements bleibt auf der Folie.
+    const ziehen = (e, ecke) => {
+      const name = ed.griff.el, n = knoten(name); if (!n) return;
+      const l0 = lage(name), neu = Object.assign({}, l0), f = folie.getBoundingClientRect(), r = gemeint(n).getBoundingClientRect();
+      const mx = r.left + r.width / 2, my = r.top + r.height / 2, d0 = Math.hypot(e.clientX - mx, e.clientY - my) || 1;
+      zug(rahmen, e, (m) => {
+        if (ecke) neu.s = klemm(l0.s * Math.hypot(m.clientX - mx, m.clientY - my) / d0, 0.3, 3);
+        else {
+          neu.x = l0.x + (klemm(mx + m.clientX - e.clientX, f.left, f.right) - mx) / f.width * 100;
+          neu.y = l0.y + (klemm(my + m.clientY - e.clientY, f.top, f.bottom) - my) / f.width * 100;
+        }
+        stil(n, neu);
+      }, () => schreibeLage(name, neu));
+    };
+    const taste = (e) => {
+      const name = ed.griff && ed.griff.el; if (!name) return;
+      const l = lage(name), d = e.shiftKey ? 5 : 1;
+      const weite = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+      if (weite) { l.x += weite[0]; l.y += weite[1]; }
+      else if (e.key === '+' || e.key === '=') l.s += 0.05;
+      else if (e.key === '-') l.s -= 0.05;
+      else if (e.key === 'Escape') { e.preventDefault(); loslassen(); return; }
+      else return;
+      e.preventDefault(); schreibeLage(name, l);
+    };
+
+    // Zuschneiden: das ganze Bild ist zu sehen, außen abgedunkelt, was wegfällt. Ränder und Ecken ziehen.
+    const schnittRahmen = (n) => {
+      const z = Object.assign({ l: 0, t: 0, r: 0, b: 0 }, UO.zuschnittDaten(c.inhalt.zuschnitt));
+      const fenster = el('div', { class: 'eg-fenster' }, ['nw', 'n', 'ne', 'o', 'so', 's', 'sw', 'w'].map((k) => el('span', { class: 'eg-ecke eg-' + k, 'data-k': k })));
+      const schatten = el('div', { class: 'eg-schatten' }, el('div'));
+      const zeige = () => [fenster, schatten.firstChild].forEach((q) => { q.style.left = z.l * 100 + '%'; q.style.top = z.t * 100 + '%'; q.style.right = z.r * 100 + '%'; q.style.bottom = z.b * 100 + '%'; });
+      zeige();
+      const box = el('div', { class: 'eg-schnitt', tabindex: '0', role: 'group', 'aria-label': 'Bild zuschneiden. Mit der Maus oder dem Finger an den Rändern ziehen, Escape beendet.' }, schatten, fenster);
+      box.addEventListener('pointerdown', (e) => {
+        const k = e.target.dataset && e.target.dataset.k; e.stopPropagation(); if (!k) return;
+        const r = gemeint(n).getBoundingClientRect();
+        zug(box, e, (m) => {
+          const px = (m.clientX - r.left) / r.width, py = (m.clientY - r.top) / r.height;
+          if (k.includes('w')) z.l = klemm(px, 0, 0.95 - z.r);
+          if (k.includes('o')) z.r = klemm(1 - px, 0, 0.95 - z.l);
+          if (k.includes('n')) z.t = klemm(py, 0, 0.95 - z.b);
+          if (k.includes('s')) z.b = klemm(1 - py, 0, 0.95 - z.t);
+          zeige();
+        }, () => { const seite = seiteVon(n); if (!seite) return; schreibe('bild', (x) => { const v = UO.zuschnittDaten(z); if (v) x.zuschnitt = v; else delete x.zuschnitt; x.seite = seite; }); });
+      });
+      box.addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); ed.zuschnitt = null; render(); } });
+      return box;
+    };
+    const seiteVon = (n) => { const img = n.querySelector('img'); if (img && img.naturalWidth) return Math.round(img.naturalWidth / img.naturalHeight * 10000) / 10000;
+      const m = document.getElementById('eg-meld'); if (m) m.textContent = 'Das Bild ist noch nicht geladen, versuch es gleich noch einmal.'; return 0; };
+
+    function zeichneRahmen() {
+      weg();
+      const name = ed.griff && ed.griff.fid === c.fid && ed.griff.el, n = name && knoten(name);
+      if (!n) return;
+      const schneiden = name === 'bild' && ed.zuschnitt === c.fid;
+      if (schneiden) rahmen = schnittRahmen(n);
+      else {
+        const istBild = name === 'bild';
+        rahmen = el('div', { class: 'eg-rahmen' + (istBild ? ' eg-ganz' : ''), tabindex: '0', role: 'group', 'aria-label': edElementName(name) + ' auf der Folie. Pfeiltasten verschieben, Plus und Minus ändern die Größe.' },
+          istBild ? null : ['oben', 'unten', 'links', 'rechts'].map((k) => el('span', { class: 'eg-kante eg-k-' + k })),
+          el('span', { class: 'eg-griff', title: 'Verschieben', 'aria-hidden': 'true' }, '✥'),
+          ['nw', 'ne', 'sw', 'so'].map((k) => el('span', { class: 'eg-ecke eg-' + k, 'data-k': k })));
+        rahmen.addEventListener('pointerdown', (e) => ziehen(e, !!(e.target.dataset && e.target.dataset.k)));
+        rahmen.addEventListener('keydown', taste);
+      }
+      buehne.append(rahmen); setze();
+      if (window.ResizeObserver) { beobachter = new ResizeObserver(setze); beobachter.observe(folie); beobachter.observe(gemeint(n)); }
+      const img = n.querySelector('img'); if (img && !img.complete) img.addEventListener('load', setze);
+      // Speichern zeichnet neu. Wer den Rahmen gerade mit der Tastatur bedient, behält ihn.
+      if (ed.griffFokus) rahmen.focus({ preventScroll: true });
+      rahmen.addEventListener('focus', () => { ed.griffFokus = true; });
+      rahmen.addEventListener('blur', (e) => { if (e.relatedTarget) ed.griffFokus = false; });
+    }
+
+    // Leiste unter der Folie: was sich am gewählten Element sonst noch einstellen lässt.
+    function fuellen() {
+      const name = ed.griff && ed.griff.fid === c.fid && ed.griff.el, n = name && knoten(name);
+      leiste.hidden = !n; leiste.replaceChildren(); if (!n) return;
+      const knopf = (id, text, fn, mehr) => el('button', Object.assign({ type: 'button', class: 'knopf hell', id: 'eg-' + id, onclick: () => { ed.fokus = 'eg-' + id; fn(); } }, mehr || {}), text);
+      const groesser = (d) => { const l = lage(name); l.s = Math.round((l.s + d) * 100) / 100; schreibeLage(name, l); };
+      const teile = [el('strong', {}, edElementName(name)),
+        knopf('kleiner', '− Kleiner', () => groesser(-0.1), { disabled: lage(name).s <= 0.3 ? true : null }),
+        knopf('groesser', '+ Größer', () => groesser(0.1), { disabled: lage(name).s >= 3 ? true : null })];
+      if (name === 'bild') {
+        const mitSeite = (fn) => { const seite = seiteVon(n); if (seite) schreibe('bild', (x) => { fn(x); x.seite = seite; }); };
+        const regler = (id, label, key) => el('label', { class: 'eg-regler' }, el('span', {}, label), el('input', { type: 'range', id: 'eg-' + id, min: -50, max: 50, step: 1, value: String(c.inhalt[key] || 0),
+          oninput: (e) => { const h = key === 'hell' ? Number(e.target.value) : c.inhalt.hell || 0, k = key === 'kontrast' ? Number(e.target.value) : c.inhalt.kontrast || 0; const img = n.querySelector('img'); if (img) img.style.filter = 'brightness(' + (1 + h / 100) + ') contrast(' + (1 + k / 100) + ')'; },
+          onchange: (e) => { const v = Number(e.target.value); ed.fokus = 'eg-' + id; schreibe('bild', (x) => { if (v) x[key] = v; else delete x[key]; }); } }));
+        teile.push(knopf('schnitt', ed.zuschnitt === c.fid ? 'Zuschneiden fertig' : 'Zuschneiden', () => { ed.zuschnitt = ed.zuschnitt === c.fid ? null : c.fid; render(); }, { 'aria-pressed': String(ed.zuschnitt === c.fid) }),
+          knopf('links', '↺ Drehen', () => mitSeite((x) => UO.bildDrehen(x, -1))), knopf('rechts', '↻ Drehen', () => mitSeite((x) => UO.bildDrehen(x, 1))),
+          knopf('spiegel', '⇆ Spiegeln', () => mitSeite((x) => UO.bildSpiegeln(x))),
+          regler('hell', 'Helligkeit', 'hell'), regler('kontrast', 'Kontrast', 'kontrast'));
+      }
+      teile.push(knopf('zurueck', 'Zurücksetzen', () => { ed.zuschnitt = null; schreibe(name, (x) => { delete x.lage; if (name === 'bild') ['zuschnitt', 'dreh', 'spiegel', 'hell', 'kontrast', 'seite'].forEach((k) => delete x[k]); }); }),
+        el('span', { class: 'klein', id: 'eg-meld', role: 'status' }));
+      leiste.append(...teile);
+    }
+
+    buehne.addEventListener('pointerdown', (e) => {
+      if (rahmen && rahmen.contains(e.target)) return;
+      const n = e.target.closest && e.target.closest('[data-el]');
+      if (!n) { if (ed.griff) loslassen(); return; }
+      const name = n.dataset.el, neu = !ed.griff || ed.griff.el !== name || ed.griff.fid !== c.fid;
+      if (neu) { ed.griff = { fid: c.fid, el: name }; ed.zuschnitt = null; zeichneRahmen(); fuellen(); }
+      // Das Bild lässt sich gleich beim ersten Zug verschieben. Bei Kästen bleibt der Klick beim Text darin.
+      // Mit Finger oder Stift wählt die erste Berührung nur aus, sonst verschöbe schon das Rollen der Seite das Bild.
+      if (name === 'bild' && rahmen && ed.zuschnitt !== c.fid && e.pointerType === 'mouse') ziehen(e, false);
+    });
+    fuellen();
+    requestAnimationFrame(zeichneRahmen);
   }
 
   // ---- Auf der Folie schreiben (Paket 28) ----------------------------------------------
@@ -2117,7 +2331,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Läuft die Aufgabenliste über ihren Platz hinaus, zeigt der Editor einen Hinweis (die Folie selbst schneidet ab).
   function edVollPruefen() {
     const l = document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
-    if (h) h.hidden = !l || l.scrollHeight <= l.clientHeight + 1;
+    if (h) h.hidden = !l || !!l.querySelector('.tf-gelegt') || l.scrollHeight <= l.clientHeight + 1;
   }
   function summeText(s) {
     const p = UO.phasenMinuten(s), m = Number(s.minuten) || 0;
@@ -2172,7 +2386,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     try {
       const r = await assets.upload(file);
       if (!r || !/^[A-Za-z0-9_-]+$/.test(String(r.id || ''))) throw new Error('keine gültige ID');
-      edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fid); if (f) { f.inhalt = f.inhalt || {}; f.inhalt.assetId = r.id; if (!f.inhalt.alt) f.inhalt.alt = file.name.replace(/\.[^.]+$/, ''); } ed.folFolie = fid; }, true);
+      edAendern((x) => { const f = (x.phasen[i].folien || []).find((z) => z.id === fid); if (f) { f.inhalt = f.inhalt || {}; f.inhalt.assetId = r.id; ['zuschnitt', 'dreh', 'spiegel', 'hell', 'kontrast', 'seite'].forEach((k) => delete f.inhalt[k]); if (!f.inhalt.alt) f.inhalt.alt = file.name.replace(/\.[^.]+$/, ''); } ed.folFolie = fid; }, true);
       return true;
     } catch (e) { const s = document.getElementById(status.id) || status; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); return false; }
   }
@@ -2304,6 +2518,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (fo.typ === 'merk') teile = [el('div', { class: 'ed-stufe', role: 'group', 'aria-label': 'Größe des Kastens' }, el('span', {}, 'Größe'),
       [['klein', 'Klein'], ['', 'Mittel'], ['gross', 'Groß']].map(([v, t]) => el('button', { type: 'button', class: 'knopf hell', id: id + '-g-' + (v || 'mittel'), 'aria-pressed': String((inh.groesse || '') === v), onclick: () => aendern((x) => { if (v) x.groesse = v; else delete x.groesse; }) }, t)))];
     return el('div', { class: 'ed-eigen', id }, el('strong', {}, 'Diese Folie: ' + UO.folienTypText(fo.typ)), teile,
+      ['merk', 'tabelle', 'box', 'bild'].includes(fo.typ) ? el('p', { class: 'klein' }, 'Größe und Platz: auf der Folie anklicken, an den Ecken ziehen oder am ✥ verschieben.') : null,
       el('p', { class: 'klein' }, 'Den Inhalt änderst du direkt auf der Folie oder unter "Mehr zur Folie".'));
   }
   // Kacheln für "+ Folie" (Paket 26, Teil B), stehen seit Paket 28 direkt unter dem Folienstreifen.

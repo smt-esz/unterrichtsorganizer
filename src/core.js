@@ -1705,7 +1705,7 @@
         nr: i + 1, id: a.id, text: txt(a.text), symbole: Array.isArray(a.symbole) ? a.symbole.filter(isS) : [],
         stil: STILE.some((x) => x.id === a.stil) ? a.stil : 'abc',
         unterpunkte: Array.isArray(a.unterpunkte) ? a.unterpunkte.map(txt).filter(Boolean) : [],
-        kasten: isO(a.kasten) && (txt(a.kasten.text) || textListe(a.kasten.punkte).length) ? kastenDaten(a.kasten, en) : null,
+        kasten: isO(a.kasten) && (txt(a.kasten.text) || textListe(a.kasten.punkte).length) ? Object.assign(kastenDaten(a.kasten, en), lageDaten(a.kasten.lage) ? { lage: lageDaten(a.kasten.lage) } : {}) : null,
         // Paket 14: nur wenn am Auftrag gesetzt. Sonst gilt, was oben bei der Phase steht.
         minuten: isN(a.minuten) && a.minuten > 0 ? a.minuten : null,
         sozialform: isS(a.sozialform) ? (en ? (SOZIAL_EN[a.sozialform.trim()] || a.sozialform.trim()) : a.sozialform.trim()) : '',
@@ -1790,6 +1790,48 @@
     i.zeilen = zeilen.slice(0, m);
     return i;
   }
+  // Anfassen auf der Folie (Leonart, 30.12.2026): Lage eines Elements, Zuschnitt und Drehung eines Bildes.
+  // lage: x und y in Hundertsteln der Folienbreite, s als Faktor. Ohne Angabe steht alles an seinem Platz.
+  const klemme = (v, a, b) => Math.min(b, Math.max(a, v));
+  const runde = (v, n) => Math.round(v * n) / n;
+  function lageDaten(l) {
+    if (!isO(l)) return null;
+    const x = isN(l.x) ? runde(klemme(l.x, -100, 100), 10) : 0, y = isN(l.y) ? runde(klemme(l.y, -100, 100), 10) : 0;
+    const s = isN(l.s) ? runde(klemme(l.s, 0.3, 3), 100) : 1;
+    return x || y || s !== 1 ? { x, y, s } : null;
+  }
+  // Zuschnitt: Anteil, der links, oben, rechts und unten wegfällt, in der gezeigten Richtung. Ein Zwanzigstel bleibt immer.
+  const BILD_REST = 0.05;
+  function zuschnittDaten(z) {
+    if (!isO(z)) return null;
+    const w = (v, max) => runde(klemme(isN(v) ? v : 0, 0, max), 10000);
+    const l = w(z.l, 1 - BILD_REST), t = w(z.t, 1 - BILD_REST), r = w(z.r, 1 - BILD_REST - l), b = w(z.b, 1 - BILD_REST - t);
+    return l || t || r || b ? { l, t, r, b } : null;
+  }
+  // Alles, was an einem Bild verstellt ist. Das hochgeladene Bild bleibt unangetastet. seite = Breite durch Höhe.
+  function bildAussehen(i) {
+    const o = {}, z = zuschnittDaten(i.zuschnitt), lage = lageDaten(i.lage);
+    if (z) o.zuschnitt = z;
+    if ([1, 2, 3].includes(i.dreh)) o.dreh = i.dreh;
+    if (i.spiegel === true) o.spiegel = true;
+    ['hell', 'kontrast'].forEach((k) => { if (isN(i[k]) && i[k]) o[k] = klemme(Math.round(i[k]), -50, 50); });
+    if (isN(i.seite) && i.seite > 0) o.seite = i.seite;
+    if (lage) o.lage = lage;
+    return o;
+  }
+  // Vierteldrehung (d = 1 im Uhrzeigersinn, -1 dagegen). Der Zuschnitt dreht mit.
+  function bildDrehen(i, d) {
+    const dreh = (((i.dreh || 0) + (i.spiegel ? -d : d)) % 4 + 4) % 4, z = zuschnittDaten(i.zuschnitt);
+    if (dreh) i.dreh = dreh; else delete i.dreh;
+    if (z) i.zuschnitt = d > 0 ? { l: z.b, t: z.l, r: z.t, b: z.r } : { l: z.t, t: z.r, r: z.b, b: z.l };
+    return i;
+  }
+  function bildSpiegeln(i) {
+    const z = zuschnittDaten(i.zuschnitt);
+    if (i.spiegel) delete i.spiegel; else i.spiegel = true;
+    if (z) i.zuschnitt = { l: z.r, t: z.t, r: z.l, b: z.b };
+    return i;
+  }
   // Folien einer Phase in der Reihenfolge, in der sie gezeigt werden.
   // Paket 24: folien[].aus = true blendet eine Folie aus (bleibt gespeichert), phase.ohneFolie = true heißt
   // "für diese Phase keine Folie". Mit { alle: true } kommen beide trotzdem zurück (für den Editor), markiert mit aus.
@@ -1841,14 +1883,14 @@
     const en = o.sprache === 'en', i = isO(f.inhalt) ? f.inhalt : {}, s = o.stunde || {}, r = o.reihe || {}, ph = o.phase || {};
     const phTitel = txt(ph.titel) || phasenTyp(ph, o.sprache) || txt(s.titel);
     if (f.typ === 'titel') return { titel: txt(i.titel) || txt(s.titel), untertitel: i.untertitel !== undefined ? txt(i.untertitel) : txt(r.titel) };
-    if (f.typ === 'merk') return Object.assign({ titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) }, MERK_GROESSEN.includes(i.groesse) ? { groesse: i.groesse } : {});
+    if (f.typ === 'merk') return Object.assign({ titel: txt(i.titel) || phTitel, text: txt(i.text), punkte: textListe(i.punkte) }, MERK_GROESSEN.includes(i.groesse) ? { groesse: i.groesse } : {}, lageDaten(i.lage) ? { lage: lageDaten(i.lage) } : {});
     if (f.typ === 'tabelle') {
       const zelle = (c) => (typeof c === 'string' ? c.trim() : '');
       const kopf = isA(i.kopf) ? i.kopf.map(zelle) : [];
       const zeilen = isA(i.zeilen) ? i.zeilen.filter(isA).map((z) => z.map(zelle)) : [];
       const n = Math.max(kopf.length, ...zeilen.map((z) => z.length), 0);
       const auf = (z) => z.concat(Array(Math.max(0, n - z.length)).fill(''));
-      return { titel: txt(i.titel) || phTitel, kopf: kopf.length ? auf(kopf) : [], zeilen: zeilen.map(auf), spalten: n };
+      return Object.assign({ titel: txt(i.titel) || phTitel, kopf: kopf.length ? auf(kopf) : [], zeilen: zeilen.map(auf), spalten: n }, lageDaten(i.lage) ? { lage: lageDaten(i.lage) } : {});
     }
     if (f.typ === 'mindmap') {
       const aeste = (isA(i.aeste) ? i.aeste : []).filter((a) => isO(a) && txt(a.text)).slice(0, MINDMAP_MAX).map((a) => ({ text: txt(a.text), punkte: textListe(a.punkte) }));
@@ -1872,7 +1914,8 @@
       const namen = FOLIEN_TEXTE[en ? 'en' : 'de'].stufen;
       return { titel: txt(i.titel) || phTitel, karten: [0, 1, 2].map((n) => { const x = isO(k[n]) ? k[n] : {}; return { name: txt(x.name) || namen[n], text: txt(x.text), punkte: textListe(x.punkte) }; }) };
     }
-    if (f.typ === 'box') return { titel: txt(i.titel) || phTitel, boxen: (isA(i.boxen) ? i.boxen : []).filter((b) => isO(b) && (txt(b.text) || textListe(b.punkte).length)).slice(0, BOX_MAX).map((b) => kastenDaten(b, en)) };
+    if (f.typ === 'box') return { titel: txt(i.titel) || phTitel, boxen: (isA(i.boxen) ? i.boxen : []).map((b, nr) => [b, nr]).filter(([b]) => isO(b) && (txt(b.text) || textListe(b.punkte).length)).slice(0, BOX_MAX)
+      .map(([b, nr]) => Object.assign(kastenDaten(b, en), { nr }, lageDaten(b.lage) ? { lage: lageDaten(b.lage) } : {})) };
     if (f.typ === 'tps') {
       const std = TPS_STANDARD[en ? 'en' : 'de'];
       const roh = isA(i.schritte) ? i.schritte.filter(isO).slice(0, TPS_MAX) : std;
@@ -1884,7 +1927,7 @@
       return { titel: txt(i.titel) || phTitel, schritte, sprachhilfen: textListe(i.sprachhilfen) };
     }
     if (f.typ === 'leer') return { titel: txt(i.titel) || phTitel };
-    if (f.typ === 'bild') return { titel: txt(i.titel) || phTitel, assetId: isS(i.assetId) && /^[A-Za-z0-9_-]+$/.test(i.assetId) ? i.assetId : '', alt: txt(i.alt), vollbild: i.vollbild === true };
+    if (f.typ === 'bild') return { titel: txt(i.titel) || phTitel, assetId: isS(i.assetId) && /^[A-Za-z0-9_-]+$/.test(i.assetId) ? i.assetId : '', alt: txt(i.alt), vollbild: i.vollbild === true, ...bildAussehen(i) };
     return {};
   }
   // Kasten (Box) mit Art, Beschriftung und Inhalt. Unbekannte Art gilt als info.
@@ -2449,7 +2492,7 @@
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
-    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge, MERK_GROESSEN, TABELLE_MAX, tabelleSpalten, tabelleGroesse,
+    FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge, lageDaten, zuschnittDaten, bildDrehen, bildSpiegeln, MERK_GROESSEN, TABELLE_MAX, tabelleSpalten, tabelleGroesse,
     PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,

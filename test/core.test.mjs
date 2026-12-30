@@ -1462,3 +1462,23 @@ test('Jede neue Folie lässt sich sofort speichern, auch leer', () => {
     assert.deepEqual(UO.pruefeStunde(UO.bereinigeStunde(s), { reihe: fx.reihe }).filter((m) => m.level === 'fehler'), [], t.id);
   }
 });
+test('Anfassen auf der Folie: Lage, Zuschnitt, Drehen und Spiegeln (30.12.2026)', () => {
+  assert.equal(UO.lageDaten({ x: 0, y: 0, s: 1 }), null, 'am alten Platz wird nichts gespeichert');
+  assert.equal(UO.lageDaten('quatsch'), null);
+  assert.deepEqual(UO.lageDaten({ x: 12.345, y: -500, s: 9 }), { x: 12.3, y: -100, s: 3 });
+  assert.deepEqual(UO.zuschnittDaten({ l: 0.9, r: 0.9 }), { l: 0.9, t: 0, r: 0.05, b: 0 }, 'ein Zwanzigstel bleibt');
+  const i = { zuschnitt: { l: 0.1, t: 0.2, r: 0.3, b: 0.4 } };
+  UO.bildDrehen(i, 1);
+  assert.deepEqual(i, { dreh: 1, zuschnitt: { l: 0.4, t: 0.1, r: 0.2, b: 0.3 } }, 'links wird oben');
+  UO.bildDrehen(i, -1);
+  assert.deepEqual(i, { zuschnitt: { l: 0.1, t: 0.2, r: 0.3, b: 0.4 } });
+  UO.bildSpiegeln(i); UO.bildDrehen(i, 1);
+  assert.equal(i.dreh, 3, 'gespiegelt dreht die Zahl andersherum, das Bild im Uhrzeigersinn');
+  UO.bildSpiegeln(i); assert.equal('spiegel' in i, false);
+  const bild = UO.folieInhalt({ typ: 'bild', inhalt: { assetId: 'a1', dreh: 7, hell: 80, seite: -1, lage: { s: 2 } } }, {});
+  assert.deepEqual([bild.dreh, bild.hell, bild.seite, bild.lage], [undefined, 50, undefined, { x: 0, y: 0, s: 2 }]);
+  const tab = UO.folieInhalt({ typ: 'tabelle', inhalt: { zeilen: [['a']], lage: { x: 3 } } }, {});
+  assert.deepEqual(tab.lage, { x: 3, y: 0, s: 1 });
+  const box = UO.folieInhalt({ typ: 'box', inhalt: { boxen: [{ art: 'info', text: '' }, { art: 'hilfe', text: 'T', lage: { y: 4 } }] } }, {});
+  assert.deepEqual([box.boxen[0].nr, box.boxen[0].lage], [1, { x: 0, y: 4, s: 1 }], 'leere Kästen zählen bei der Nummer mit');
+});

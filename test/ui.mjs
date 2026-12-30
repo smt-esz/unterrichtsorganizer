@@ -1068,6 +1068,133 @@ teile.push(async () => {
   assert.ok(await page.locator('#ed-p2-a2-ehk').count()); assert.equal(await page.locator('#ed-p2-eig').count(), 0);
   assert.deepEqual(fehler, []); await page.close();
 });
+// 30.12.2026: Bild, Merkkasten, Tabelle und Kasten direkt auf der Folie anfassen
+teile.push(async () => {
+  const S1 = 'faecher/test/reihen/r1/stunden/s01', d = JSON.parse(JSON.stringify(store));
+  d[S1].phasen[1].auftraege[0].kasten = { art: 'hilfe', text: 'Tipp am Auftrag' };
+  d[S1].phasen[1].folien = [
+    { id: 'aufgaben', typ: 'aufgaben' },
+    { id: 'f1', typ: 'bild', inhalt: { assetId: 'quer', alt: 'Testbild' } },
+    { id: 'f2', typ: 'merk', inhalt: { text: 'Merksatz zum Anfassen', punkte: ['eins'] } },
+    { id: 'f3', typ: 'tabelle', inhalt: { kopf: ['A', 'B'], zeilen: [['1', '2']] } },
+    { id: 'f4', typ: 'box', inhalt: { boxen: [{ art: 'info', text: '' }, { art: 'hilfe', text: 'Schau auf S. 14.' }] } },
+  ];
+  const { page, fehler } = await seite(d, 'anfassen', '', '2026-12-10', 1280, true);
+  // Über http, damit /_blob/ ein echtes Bild liefert: 400 x 200, linke Hälfte rot, rechte blau
+  const bild = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 400; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#c00'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#00c'; g.fillRect(200, 0, 200, 200); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  const app = readFileSync(new URL('../dist/index.html', import.meta.url));
+  await page.route('http://app.test/**', (r) => r.fulfill(r.request().url().includes('/_blob/') ? { contentType: 'image/png', body: bild } : { contentType: 'text/html', body: app }));
+  await page.goto('http://app.test/index.html#editor'); await page.waitForTimeout(700);
+  await page.click('#ed-s-s01'); await page.click('#ed-fol-p2'); await page.waitForTimeout(150);
+  const inhalt = (n) => page.evaluate(([p, k]) => window.__writes.filter(([x]) => x === p).at(-1)[1].phasen[1].folien[k].inhalt, [S1, n]);
+  const gespeichert = () => page.waitForTimeout(1700);
+  const rect = (sel) => page.locator(sel).first().boundingBox();
+  const mitte = async (sel) => { const r = await rect(sel); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  const ziehe = async ([x, y], dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await page.waitForTimeout(250); };
+  const waehle = async (fid) => { await page.click('#ed-folf-' + fid); await page.waitForTimeout(250); };
+
+  // Bild: anklicken, ziehen, an der Ecke vergrößern
+  await waehle('f1');
+  const bildSel = '#ed-karten .ed-folie [data-el="bild"] img';
+  // Ein großes Querformat bleibt in seiner Fläche (vorher lief es unten aus der Folie)
+  const gross = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 800; c.getContext('2d').fillRect(0, 0, 1200, 800); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await page.route('http://app.test/_blob/gross', (r) => r.fulfill({ contentType: 'image/png', body: gross }));
+  await page.evaluate((s) => { document.querySelector(s).src = '/_blob/gross'; }, bildSel);
+  await page.waitForFunction((s) => document.querySelector(s).naturalWidth === 1200, bildSel);
+  assert.ok((await rect(bildSel)).height <= (await rect('#ed-karten .ed-folie [data-el="bild"]')).height + 1, 'großes Bild passt in die Fläche');
+  await page.evaluate((s) => { document.querySelector(s).src = '/_blob/quer'; }, bildSel);
+  await page.waitForFunction((s) => document.querySelector(s).naturalWidth === 400, bildSel);
+  assert.equal(await page.locator('.eg-rahmen').count(), 0, 'ohne Klick kein Rahmen');
+  const vorher = await rect(bildSel);
+  await ziehe(await mitte(bildSel), 60, 30);
+  const nachher = await rect(bildSel);
+  assert.ok(Math.abs(nachher.x - vorher.x - 60) < 3 && Math.abs(nachher.y - vorher.y - 30) < 3, 'Bild folgt dem Zeiger: ' + [nachher.x - vorher.x, nachher.y - vorher.y]);
+  assert.equal(await page.locator('.eg-rahmen').count(), 1);
+  const eck = await mitte('.eg-rahmen .eg-so'), m = await mitte(bildSel);
+  await ziehe(eck, (eck[0] - m[0]) * -0.4, (eck[1] - m[1]) * -0.4);
+  await gespeichert();
+  let i = await inhalt(1);
+  assert.ok(Math.abs(i.lage.s - 0.6) < 0.05 && i.lage.x > 0 && i.lage.y > 0, 'Lage ' + JSON.stringify(i.lage));
+  const rahmenR = await rect('.eg-rahmen'), bildR = await rect(bildSel);
+  assert.ok(Math.abs(rahmenR.x - bildR.x) < 3 && Math.abs(rahmenR.width - bildR.width) < 5, 'Rahmen sitzt auf dem Bild');
+  await page.screenshot({ path: out + '/anfassen-bild.png' });
+  // Zuschneiden: rechten Rand zur Mitte ziehen, dann ist nur noch Rot zu sehen
+  await page.click('#eg-schnitt'); await page.waitForTimeout(300);
+  const fen = await rect('.eg-fenster');
+  await ziehe(await mitte('.eg-fenster .eg-o'), -fen.width / 2, 0);
+  await page.screenshot({ path: out + '/anfassen-schneiden.png' });
+  await page.click('#eg-schnitt'); await gespeichert();
+  i = await inhalt(1);
+  assert.ok(Math.abs(i.zuschnitt.r - 0.5) < 0.02 && i.zuschnitt.l === 0 && i.seite === 2, 'Zuschnitt ' + JSON.stringify(i));
+  const sicht = await rect('#ed-karten .ed-folie .tf-bild');
+  assert.ok(Math.abs(sicht.width / sicht.height - 1) < 0.05, 'übrig ist ein Quadrat: ' + sicht.width / sicht.height);
+  // Drehen, spiegeln, Helligkeit
+  await page.click('#eg-rechts'); await gespeichert();
+  i = await inhalt(1);
+  assert.equal(i.dreh, 1); assert.ok(Math.abs(i.zuschnitt.b - 0.5) < 0.02, 'rechts wird unten');
+  await page.fill('#eg-hell', '20'); await gespeichert();
+  assert.equal((await inhalt(1)).hell, 20);
+  assert.match(await page.getAttribute(bildSel, 'style'), /brightness\(1\.2\)/);
+  await page.screenshot({ path: out + '/anfassen-gedreht.png' });
+  // An der Tafel (groß) gilt dasselbe
+  await page.click('#ed-gross'); await page.waitForTimeout(300);
+  assert.match(await page.getAttribute('.tf-voll [data-el="bild"]', 'style'), /translate:.*cqw.*scale: ?0\./);
+  assert.equal(await page.locator('.tf-voll .tf-bild img').count(), 1);
+  assert.equal(await page.locator('.tf-voll .eg-rahmen').count(), 0, 'kein Rahmen an der Tafel');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  await page.click('#eg-zurueck'); await gespeichert();
+  assert.deepEqual(Object.keys(await inhalt(1)).sort(), ['alt', 'assetId'], 'Zurücksetzen räumt alles weg');
+
+  // Merkkasten: Klick wählt aus und lässt den Text schreiben, der Griff verschiebt
+  await waehle('f2');
+  await page.click('#ed-karten .ed-folie [data-f="f.text"]'); await page.keyboard.press('End'); await page.keyboard.type('!'); await page.waitForTimeout(200);
+  assert.match(await page.textContent('#ed-karten .ed-folie [data-f="f.text"]'), /Anfassen!/);
+  const merk = '#ed-karten .ed-folie [data-el="merk"]', m0 = await rect(merk);
+  await ziehe(await mitte('.eg-griff'), -80, 40);
+  const m1 = await rect(merk);
+  assert.ok(Math.abs(m1.x - m0.x + 80) < 3, 'Merkkasten verschoben: ' + (m1.x - m0.x));
+  const e2 = await mitte('.eg-rahmen .eg-ne'), mm = await mitte(merk);
+  await ziehe(e2, (e2[0] - mm[0]) * 0.3, (e2[1] - mm[1]) * 0.3);
+  await gespeichert();
+  i = await inhalt(2);
+  assert.ok(i.lage.x < 0 && Math.abs(i.lage.s - 1.3) < 0.06, 'Merkkasten ' + JSON.stringify(i.lage));
+  assert.equal(i.text, 'Merksatz zum Anfassen!');
+  await page.screenshot({ path: out + '/anfassen-merk.png' });
+  // Tastatur: Pfeile und Minus
+  await page.locator('.eg-rahmen').focus(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(250); await page.keyboard.press('-'); await gespeichert();
+  const j = await inhalt(2);
+  assert.equal(j.lage.x, Math.round((i.lage.x + 1) * 10) / 10); assert.equal(j.lage.s, Math.round((i.lage.s - 0.05) * 100) / 100);
+
+  // Tabelle
+  await waehle('f3');
+  await page.click('#ed-karten .ed-folie [data-el="tabelle"] td'); await page.waitForTimeout(150);
+  await page.click('#eg-kleiner'); await gespeichert();
+  assert.equal((await inhalt(3)).lage.s, 0.9);
+  // Kasten: der zweite in den Daten ist der erste auf der Folie
+  await waehle('f4');
+  await page.click('#ed-karten .ed-folie .tf-kasten'); await page.waitForTimeout(150);
+  await ziehe(await mitte('.eg-griff'), 50, 0); await gespeichert();
+  i = await inhalt(4);
+  assert.ok(!i.boxen[0].lage && i.boxen[1].lage.x > 0, 'Lage am richtigen Kasten: ' + JSON.stringify(i.boxen));
+  // Kasten an einem Auftrag, rechts auf der Aufgabenfolie
+  await waehle('aufgaben');
+  await page.click('#ed-karten .ed-folie .tf-kaesten .tf-kasten'); await page.waitForTimeout(150);
+  await ziehe(await mitte('.eg-griff'), -40, 20); await gespeichert();
+  const ak = await page.evaluate((p) => window.__writes.filter(([x]) => x === p).at(-1)[1].phasen[1].auftraege[0].kasten, S1);
+  assert.ok(ak.lage.x < 0 && ak.lage.y > 0 && ak.text === 'Tipp am Auftrag', JSON.stringify(ak));
+  // Finger: die erste Berührung wählt nur aus, verschoben wird erst danach
+  await waehle('f1');
+  const b0 = await rect(bildSel);
+  await page.evaluate(() => { const i = document.querySelector('#ed-karten .ed-folie [data-el="bild"] img'), r = i.getBoundingClientRect(), o = { bubbles: true, pointerType: 'touch', pointerId: 7, clientX: r.x + 20, clientY: r.y + 20 };
+    i.dispatchEvent(new PointerEvent('pointerdown', o)); window.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: o.clientX + 60 })); window.dispatchEvent(new PointerEvent('pointerup', o)); });
+  await page.waitForTimeout(250);
+  assert.equal((await rect(bildSel)).x, b0.x, 'erster Wisch verschiebt nicht'); assert.equal(await page.locator('.eg-rahmen').count(), 1);
+  // Klick auf freie Fläche hebt die Auswahl auf
+  const f = await rect('#ed-karten .ed-folie .tf');
+  await page.mouse.click(f.x + f.width - 20, f.y + 40); await page.waitForTimeout(150);
+  assert.equal(await page.locator('.eg-rahmen').count(), 0); assert.ok(await page.isHidden('#eg-leiste'));
+  assert.deepEqual(fehler, []); await page.close();
+});
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
 teile.push(async () => {
   const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'p29', 'editor', '2026-12-10', 1280, true);
