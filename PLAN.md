@@ -20,16 +20,16 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
 2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
 3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-4. Paket 45 · Dein Kommentar vom 30.12.2026: Jede Folienart soll sich einstellen lassen. Erst deine Antwort, welche Einstellungen fehlen.
-5. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
-6. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-7. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-8. Paket 18b · Setzt auf 18a auf.
-9. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-10. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
-11. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-12. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-13. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
+4. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
+5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+7. Paket 18b · Setzt auf 18a auf.
+8. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
+9. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
+10. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+11. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+12. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
+13. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
 14. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
 15. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
@@ -562,19 +562,20 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Eine Stunde mit allen Lehrerfeldern: Keines davon steht im PDF.
 - Danach prüfen: keine
 
-### 45 · Folien: Einstellungen für jede Folienart
+### 45 · Folien: Aufgabenliste, Mindmap und Exit Ticket
 - Art: Lücke
 - Phase: vor 1.0
 - Größe: mittel
 - Modell: Sonnet 5.6
 - Anstrengung: high
-- Wartet auf: Entscheidung: welche Einstellungen je Folienart
-- Kurz: Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen. Offen ist, was die übrigen Folienarten können sollen.
+- Wartet auf: nichts
+- Kurz: Aufgabenliste, Mindmap und Exit Ticket lassen sich auf der Folie anfassen wie Bild und Tabelle. Die Mindmap füllt sich nach ihrem Inhalt.
 - Lesen:
   - `handoff.md`: "Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)", "Anfassen auf der Folie (30.12.2026)"
 - Ziel: Was man an einer Folie an Form ändern will, geht auf der Folie selbst oder rechts daneben.
 - Aufgaben:
-  - Die Antwort auf die Frage `folien-eigenschaften` umsetzen. Größe und Platz wie bei den anderen über `tfLage` und `edGreifbar` (`src/app.html`), eine Folienart nach der anderen.
+  - Aufgabenliste, Mindmap und Exit Ticket über `tfLage` und `edGreifbar` (`src/app.html`) anfassbar machen.
+  - Die Äste der Mindmap verteilen sich danach, wie viele es sind und wie viel darin steht, statt auf festen Plätzen rund um die Mitte zu sitzen.
   - Vorhandene Stunden ohne die neuen Angaben sehen aus wie vorher.
   - Neue Felder in `prompts/00-projektanweisung.md` nachtragen.
 - Grenzen:
@@ -587,12 +588,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 ## Fragen
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
-
-### folien-eigenschaften · Was willst du bei den übrigen Folienarten einstellen können?
-- Paket: 45
-- Hält auf: ja
-- Vorschlag: Aufgabenliste, Mindmap und Exit Ticket auf dieselbe Art anfassbar machen. Bei Stufen und Exit Ticket die Zahl der Karten und Zeilen mit Plus und Minus.
-- Dazu: Du hast am 30.12.2026 geschrieben, dass alle Folientypen anpassbare Eigenschaften brauchen. Bild, Merkkasten, Tabelle und Kästen lassen sich auf der Folie anfassen. Offen sind Aufgabenliste, Titel, Mindmap, Exit Ticket, Stufen, Advance Organizer und Think-Pair-Share.
 
 ### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
 - Paket: 14
@@ -1284,6 +1279,7 @@ Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md
 Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie werden nie neu vergeben. Eine je Zeile: `- <kennung> · <Datum> · <Grund>`.
 
 - zweige · 30.12.2026 · beantwortet, die alten Zweige auf GitHub sind gelöscht
+- folien-eigenschaften · 30.12.2026 · beantwortet, die übrigen Folienarten stehen in Paket 45
 
 ## Erledigt
 

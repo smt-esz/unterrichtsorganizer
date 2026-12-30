@@ -1161,3 +1161,7 @@ Befund: Ein großes Querformatfoto lief auf `main` unten aus der Folie (349 stat
 
 Geprüft in Chromium auf Linux mit erfundenen Daten: Maus, nachgestellte Berührung, 820x1180 und 1180x820 mit Touch-Kontext. Nicht geprüft: echtes iPad, Safari, Firefox, Stift, der Rahmen von claude.ai, echte Daten.
 
+## Folien: was noch anfassbar werden soll (30.12.2026)
+
+Leonart zum Vorschlag, Aufgabenliste, Mindmap und Exit Ticket ebenfalls anfassbar zu machen: im Hinterkopf behalten. Die Mindmap soll sich nach ihrem Inhalt organisch füllen. Steht als Paket 45 weit hinten in der Reihenfolge, die Frage `folien-eigenschaften` ist damit abgelegt.
+
