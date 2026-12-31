@@ -1288,6 +1288,21 @@ teile.push(async () => {
   const h = await seite(JSON.parse(JSON.stringify(store)), 'p19-handy', 'heute', '2026-12-10', 390, true); await h.page.evaluate(() => { location.hash = 'editor'; }); await h.page.waitForTimeout(400); await h.page.click('#ed-phase-neu'); await h.page.click('#ed-phase-baustein'); await h.page.waitForTimeout(150);
   assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await h.page.screenshot({ path: out + '/p19-handy.png', fullPage: true }); assert.deepEqual(h.fehler, []); await h.page.close();
 });
+// Paket 44: Blatt für Fehlende aus einer gehaltenen Stunde, mit dem Auftrag und der Hausaufgabe von diesem Tag
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)), S1 = 'faecher/test/reihen/r1/stunden/s01';
+  d[S1].notizPrivat = 'GEHEIM'; d[S1].phasen[0].gedanken = 'GEHEIM'; d[S1].phasen[0].material = ['Buch S. 14'];
+  d['faecher/test/laeufe/l1/stunden/2026-12-09'] = { schemaVersion: 2, datum: '2026-12-09', stundeId: 's01', abgeschlossen: true, nachbereitet: true, notiz: 'GEHEIM', auftraege: {}, abweichungen: [{ ziel: { typ: 'auftrag', id: 'a1' }, neu: 'Heute anders' }], hausaufgabe: { text: 'Seite 15 lesen', bis: '2026-12-16' }, merkzettel: { text: 'GEHEIM' } };
+  const { page, fehler } = await seite(d, 'p44', 'heute', '2026-12-10', 1280, true);
+  await page.click('#std-test-g1-2026-12-09'); await page.click('#sd-pdf'); await page.waitForSelector('#pdf-dialog[open]');
+  assert.ok(await page.isVisible('#pdf-eh')); assert.ok(await page.isHidden('#pdf-schueler'));
+  await page.selectOption('#pdf-fuer', 'schueler'); assert.ok(await page.isHidden('#pdf-eh')); assert.ok(await page.isVisible('#pdf-schueler')); assert.match(await page.textContent('#pdf-info'), /1 Seite A4/);
+  await page.screenshot({ path: out + '/p44-dialog.png' }); await page.click('#pdf-dialog-ok'); await page.waitForTimeout(300);
+  const f = await page.evaluate(() => { const x = window.__dateien.at(-1); return { name: x.filename, text: Array.from(x.data, (c) => String.fromCharCode(c)).join('') }; });
+  assert.equal(f.name, '2026-12-09 Nacharbeiten Stunde 1.pdf'); writeFileSync(out + '/p44-blatt.pdf', Buffer.from(f.text, 'latin1'));
+  assert.ok(!/GEHEIM|EH 1|Erwartung/.test(f.text)); for (const x of ['Heute anders', 'Auftrag 2', 'Buch S. 14', 'Seite 15 lesen', 'bis 16.12.2026']) assert.ok(f.text.includes(x), x);
+  assert.deepEqual(fehler, []); await page.close();
+});
 // Paket 35: Alle Dialoge öffnen, die die anderen Teile auslassen. Die Prüfung selbst steckt in dialogWache.
 teile.push(async () => {
   const d = JSON.parse(JSON.stringify(store));

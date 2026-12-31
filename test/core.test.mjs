@@ -1418,6 +1418,31 @@ test('Paket 32: Sicherung liest nur bekannte Pfade und vergleicht', () => {
   assert.deepEqual(UO.vergleicheSicherung({ 'faecher/e': { a: 1 }, 'kalendereigen/2026-27': { c: 2 }, 'faecher/x': {} }, s.dokumente), { neu: ['faecher/e/reihen/r/stunden/s1/varianten/p1-v1'], anders: ['kalendereigen/2026-27'], gleich: 1, nurHier: 1 });
   ['x', '{}', JSON.stringify({ art: 'unterrichtsorganizer-sicherung', version: 2, dokumente: dok })].forEach((t) => assert.ok(UO.leseSicherung(t).fehler));
 });
+// ---- Paket 44: Blatt für Fehlende ----
+test('Paket 44: auf dem Blatt für Fehlende steht kein Lehrerfeld, auch kein unbekanntes', () => {
+  // Jedes Feld für Leonart trägt GEHEIM, jedes für die Klasse SICHTBAR.
+  const s = { titel: 'SICHTBAR1', frage: 'SICHTBAR2', tagesziel: 'GEHEIM', minuten: 45, notizPrivat: 'GEHEIM', unsicher: ['GEHEIM'], quelle: 'GEHEIM', neuesFeld: 'GEHEIM', merkzettel: { text: 'GEHEIM' }, vorbereitung: [{ id: 'v1', text: 'GEHEIM' }], aufbau: { vorlage: 'reihen', text: 'GEHEIM' }, braucht: [{ stundeId: 's1', text: 'GEHEIM' }],
+    hausaufgabe: { text: 'SICHTBAR3', notiz: 'GEHEIM' }, phasenArchiv: [{ id: 'p9', titel: 'GEHEIM', auftraege: [{ id: 'a9', text: 'GEHEIM' }] }],
+    phasen: [{ id: 'p1', titel: 'SICHTBAR4', sozialform: 'GEHEIM', minuten: 10, material: ['SICHTBAR5'], differenzierung: 'GEHEIM', vertiefung: 'GEHEIM', gedanken: 'GEHEIM', notizPrivat: 'GEHEIM', diskussionsfragen: ['GEHEIM'], herkunft: { reiheId: 'r', stundeId: 's', phaseId: 'p', stunde: 'GEHEIM' }, neuesFeld: 'GEHEIM',
+      auftraege: [{ id: 'a1', ebene: 1, text: 'SICHTBAR6', unterpunkte: ['SICHTBAR7'], erwartungshorizont: 'GEHEIM', erwartungshorizontKurz: 'GEHEIM', hilfe: 'GEHEIM', experte: 'GEHEIM', neuesFeld: 'GEHEIM', kasten: { art: 'hilfe', titel: 'SICHTBAR8', text: 'SICHTBAR9', notiz: 'GEHEIM' } }],
+      folien: [{ id: 'f1', typ: 'tps', inhalt: { schritte: [{ name: 'Think', text: 'SICHTBAR10' }], sprachhilfen: ['SICHTBAR11'], notiz: 'GEHEIM' } }, { id: 'f2', typ: 'tps', aus: true, inhalt: { schritte: [{ name: 'Think', text: 'GEHEIM' }] } }] },
+      { id: 'p2', titel: 'GEHEIM ohne Auftrag', minuten: 5, auftraege: [], gedanken: 'GEHEIM' }] };
+  for (const sprache of ['de', 'en']) {
+    const t = lat(UO.stundenPdf({ stunde: s, reihe: { titel: 'Reihe', leitfrage: 'GEHEIM', ziele: ['GEHEIM'] }, fach: 'Fach', kurs: 'GEHEIM Kurs', sprache, datum: '2026-12-16', schueler: true, erwartung: true, notizen: true }).daten);
+    assert.ok(!t.includes('GEHEIM'), sprache); for (let i = 1; i <= 11; i += 1) assert.match(t, new RegExp('SICHTBAR' + i + '\\b'), sprache + ' ' + i);
+    assert.ok(t.includes(sprache === 'en' ? 'Homework:' : 'Hausaufgabe:')); assert.ok(!/Name|_{4}/.test(t), 'kein Feld für einen Namen');
+  }
+  // Gegenprobe: Dieselbe Stunde für Leonart enthält die Felder, der Test sucht also an der richtigen Stelle
+  assert.ok(lat(UO.stundenPdf({ stunde: s, sprache: 'de', notizen: true }).daten).includes('GEHEIM'));
+});
+test('Paket 44: Hausaufgabe aus dem Logbuch geht vor, leere Stunde bricht nicht', () => {
+  const s = { titel: 'T', hausaufgabe: { text: 'geplant' }, phasen: [] };
+  assert.deepEqual([UO.schuelerBlatt(s, {}).hausaufgabe, UO.schuelerBlatt(s, { hausaufgabe: { text: 'wirklich', bis: '2026-12-18' } }).hausaufgabe, UO.schuelerBlatt(s, { hausaufgabe: { text: ' ' } }).hausaufgabe], ['geplant', 'wirklich', 'geplant']);
+  assert.ok(lat(UO.stundenPdf({ stunde: s, sprache: 'de', schueler: true, hausaufgabe: { text: 'wirklich', bis: '2026-12-18' } }).daten).includes('bis 18.12.2026'));
+  assert.equal(UO.stundenPdf({ stunde: {}, sprache: 'en', schueler: true }).seiten, 1); assert.equal(UO.stundenPdf({ stunde: null, sprache: 'de', schueler: true }).seiten, 1);
+  const lang = { titel: 'L', phasen: Array.from({ length: 25 }, (_, i) => ({ id: 'p' + i, titel: 'P' + i + 'X', auftraege: Array.from({ length: 3 }, (_, j) => ({ id: 'a' + j, text: 'Auftrag '.repeat(20) + 'E' + i + 'x' + j + 'Y' })) })) }, t = lat(UO.stundenPdf({ stunde: lang, sprache: 'de', schueler: true }).daten);
+  for (let i = 0; i < 25; i += 1) for (let j = 0; j < 3; j += 1) assert.ok(t.includes('E' + i + 'x' + j + 'Y'));
+});
 // ---- Paket 33: Suche ----
 test('Paket 33: Suche über alle Arten, Umlaute egal, Titel zuerst', () => {
   const st = (t, x) => Object.assign({ titel: t, phasen: [] }, x);

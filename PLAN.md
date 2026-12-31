@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe und Bausteine zum Einsetzen. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -514,27 +514,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - A- und B-Woche, Ausfall und ein Tag ohne Unterricht in allen drei Ansichten.
 - Danach prüfen: keine
 
-### 44 · Blatt für Fehlende
-- Art: Neue Idee
-- Phase: nach 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: medium
-- Wartet auf: nichts
-- Kurz: Ein Klick macht aus einer Stunde ein Blatt mit Aufgaben, Material und Hausaufgabe, ohne deine Notizen. Wer krank war, kann nacharbeiten.
-- Lesen:
-  - `handoff.md`: "Paket 32", "Paket 31"
-- Ziel: Ein PDF je Stunde, das man Schülern geben kann.
-- Aufgaben:
-  - `UO.stundenPdf` um eine Fassung für Schüler erweitern: Frage der Stunde, Aufträge, Material, Hausaufgabe.
-  - Sprache folgt dem Fach.
-- Grenzen:
-  - Erwartungshorizont, Notizen, Gedanken und Merkzettel dürfen nie hineinkommen. Dafür ein eigener Test.
-  - Kein Feld für einen Namen.
-- Tests:
-  - Eine Stunde mit allen Lehrerfeldern: Keines davon steht im PDF.
-- Danach prüfen: keine
-
 ### 45 · Folien: Aufgabenliste, Mindmap und Exit Ticket
 - Art: Lücke
 - Phase: vor 1.0
@@ -793,20 +772,23 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### stunde-pdf · Stunde als PDF und eine Sicherung mitnehmen
 - Ort: schreibtisch
-- Dauer: 3
+- Dauer: 5
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 32
+- Gebaut in: 32, 44
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - Laptop
   - einen Ordner für die Sicherung, am besten außerhalb von Claude
 - Öffnen: App, "Heute", deine nächste Stunde anklicken, "Als PDF". Danach "Mehr", "Sichern und einlesen"
 - Tun:
   - Speicher die Stunde mit Erwartungshorizont als PDF und öffne die Datei.
+  - Drück noch einmal "Als PDF", wähl "Für Schüler, die gefehlt haben" und lies das Blatt mit den Augen eines Schülers.
   - Geh zu "Sichern und einlesen" und drück "Sicherung zusammenstellen".
   - Drück "Datei speichern" und such die Datei auf deinem Laptop.
 - Sehen:
   - Das PDF ist vollständig und so knapp, dass du damit unterrichten könntest.
+  - Auf dem Blatt für Schüler steht nichts, was nur für dich gedacht ist, auch nicht unter Material.
   - Die Sicherung heißt "Unterrichtsorganizer Sicherung" mit dem heutigen Datum und ist nicht leer.
 - Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung. Hochgeladene Bilder fehlen in der Sicherung noch, das ist bekannt (Paket 38).
 
@@ -1220,7 +1202,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 139 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 141 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
@@ -1233,6 +1215,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 - Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
 - PDF, Sicherung hin und zurück, Suche
+- Blatt für Fehlende: Aus einer Stunde mit allen Lehrerfeldern steht keines davon im PDF
 - Nicht gelaufen: die Tests mit einer Kopie der echten Daten, dazu Firefox, Safari und jedes echte Gerät
 
 ## Kommentare aus den Artifacts
@@ -1253,6 +1236,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 44: Blatt für Fehlende. Unter "PDF" wählst du "Für Schüler, die gefehlt haben". Darauf stehen Frage der Stunde, Aufträge mit Hilfen, Material und Hausaufgabe, in der Sprache des Fachs. Deine Erwartungen, Notizen und Gedanken kommen nie mit.
 - 31.12.2026 · Paket 19: Fertige Stundenverläufe und Bausteine. Beim Anlegen einer Stunde wählst du einen von vier Verläufen (noch Entwürfe), die Zeiten passen sich der Stundenlänge an. Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket und Merkkasten setzt du als neue Phase oder in eine vorhandene ein, eigene Bausteine machst du aus einer Phase. An einer geholten Phase steht, aus welcher Stunde sie kommt.
 - 30.12.2026 · Anfassen auf der Folie (Ansage im Chat): Bild, Merkkasten, Tabelle und Kästen anklicken, an den Ecken größer oder kleiner ziehen, verschieben. Beim Bild dazu zuschneiden, drehen, spiegeln, Helligkeit und Kontrast, das Original bleibt erhalten. Große Querformate laufen nicht mehr unten aus der Folie.
 - 30.12.2026 · Direkt in der App entstanden und ins Repo zurückgeholt: "Bild anpassen" (drehen, spiegeln, gerade rücken, zuschneiden, Helligkeit, Kontrast), hinter Pop-ups scrollt die Seite nicht mit, "Bearbeiten" öffnet die gerade gezeigte Folie.

@@ -890,11 +890,24 @@
     s += 'xref\n0 ' + obj.length + '\n0000000000 65535 f \n' + ab.slice(1).map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<< /Size ' + obj.length + ' /Root 1 0 R /Info 5 0 R >>\nstartxref\n' + x + '\n%%EOF\n';
     return Uint8Array.from(s, (c) => c.charCodeAt(0));
   }
+  // Blatt für Fehlende (Paket 44): nur, was die Klasse ohnehin gesehen hat. Jedes Feld ist hier einzeln aufgezählt, damit ein
+  // neues Feld für Leonart nie von selbst auf dem Blatt landet. hausaufgabe: die aus dem Logbuch, sonst gilt die geplante.
+  function schuelerBlatt(stunde, o) {
+    const s = isO(stunde) ? stunde : {}, sp = (o || {}).sprache, ha = [(o || {}).hausaufgabe, s.hausaufgabe].find((x) => isO(x) && txt(x.text)) || {};
+    const phasen = (isA(s.phasen) ? s.phasen : []).filter(isO).map((p) => ({ titel: txt(p.titel) || phasenTyp(p, sp),
+      auftraege: (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a) => { const k = isO(a.kasten) ? kastenDaten(a.kasten, sp === 'en') : null;
+        return { text: txt(a.text), vertiefung: a.ebene === 2, unterpunkte: textListe(a.unterpunkte), hilfe: k && (k.text || k.punkte.length) ? { name: k.titel || k.name, text: k.punkte.concat(k.text || []).join(' · ') } : null }; })
+        // Think-Pair-Share als Folie enthält Aufträge, die sonst nirgends stehen.
+        .concat(folienFolge(p).filter((f) => f.typ === 'tps').flatMap((f) => { const i = folieInhalt(f, { sprache: sp, stunde: s, phase: p }); return i.schritte.map((x, n) => ({ text: x.name + ': ' + x.text, vertiefung: false, unterpunkte: [], hilfe: n === 0 && i.sprachhilfen.length ? { name: FOLIEN_TEXTE[sp === 'en' ? 'en' : 'de'].sprachhilfen, text: i.sprachhilfen.join(' · ') } : null })); })) }))
+      .filter((p) => p.auftraege.length);
+    return { titel: txt(s.titel), frage: txt(s.frage), phasen, material: materialListe(s.phasen), hausaufgabe: txt(ha.text), bis: isDatum(ha.bis) ? ha.bis : null };
+  }
   // Stundenverlauf auf möglichst zwei Seiten. Die Schrift wird in Stufen kleiner, nie unter 8 Punkt.
   // o = { stunde, reihe, fach, kurs, datum, stunden (Text), nr, gesamt, sprache, erwartung: true|false, notizen: true|false }
+  // Mit schueler: true wird es das Blatt für Fehlende, dazu hausaufgabe aus dem Logbuch. Gedruckt wird dann nur schuelerBlatt().
   // Ergebnis: { daten: Uint8Array, seiten, schrift }
   function stundenPdf(o) {
-    const s = o.stunde || {}, en = o.sprache === 'en', tx = (d, e) => (en ? e : d), L = 45, R = 550.28, OBEN = 797, UNTEN = 50, SPALTE = 78;
+    const blatt = o.schueler ? schuelerBlatt(o.stunde, o) : null, s = blatt ? { titel: blatt.titel } : o.stunde || {}, en = o.sprache === 'en', tx = (d, e) => (en ? e : d), L = 45, R = 550.28, OBEN = 797, UNTEN = 50, SPALTE = 78;
     const setze = (gr) => {
       const seiten = [[]]; let y = OBEN;
       const b = () => seiten[seiten.length - 1], neu = () => { seiten.push([]); y = OBEN; };
@@ -906,38 +919,59 @@
         const g = k.gr || gr, vor = k.vor ? pdfCodes(k.vor) : null, rueck = vor ? (k.rueck || pdfBreite(vor, g, true) + 4) : 0;
         pdfZeilen(text, g, R - x - rueck, k.fett).forEach((z, i) => { if (y - hoehe(g) < UNTEN) neu(); y -= hoehe(g); if (!i && vor) schreibe(vor, x, g, true); schreibe(z, x + rueck, g, k.fett, k.grau); });
       };
-      absatz([o.fach, o.kurs, (o.reihe || {}).titel, o.nr ? tx('Stunde ', 'Lesson ') + o.nr + (o.gesamt ? tx(' von ', ' of ') + o.gesamt : '') : ''].filter(Boolean).join(' · '), L, { gr: gr - .5, grau: true });
-      absatz(s.titel || '', L, { gr: gr + 6, fett: true });
-      absatz([o.datum ? (en ? datumEn(o.datum) : datumDe(o.datum)) : '', o.stunden, s.minuten ? s.minuten + ' min' : ''].filter(Boolean).join(' · '), L, { gr });
-      y -= 4;
-      if (s.tagesziel) absatz(s.tagesziel, L, { vor: tx('Tagesziel:', "Today's goal:") });
-      if (s.frage) absatz(s.frage, L, { vor: tx('Leitfrage:', 'Question:') });
-      const vb = (isA(s.vorbereitung) ? s.vorbereitung : []).map((x) => x && x.text).filter(isS); if (vb.length) absatz(vb.join(' · '), L, { vor: tx('Vorbereiten:', 'Prepare:') });
-      if (isO(s.aufbau) && isS(s.aufbau.text)) absatz(s.aufbau.text, L, { vor: tx('Raum:', 'Room:') });
-      let zeit = 0; const x0 = L + SPALTE;
-      (isA(s.phasen) ? s.phasen : []).filter(isO).forEach((p, i) => {
-        const min = Number(p.minuten) || 0, k = isA(p.auftraege) ? p.auftraege.filter(isO) : [];
-        if (y - hoehe(gr) * 4 - 12 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; }
-        const oben = y, links = [[zeit + ' ' + tx('bis', 'to') + ' ' + (zeit + min) + ' min', true], [phasenTyp(p, o.sprache), false], [p.sozialform ? sozialformText(p.sozialform, o.sprache) : '', false]];
-        links.filter((z) => z[0]).forEach(([z, fett]) => pdfZeilen(z, gr - .5, SPALTE - 6, fett).forEach((c) => { y -= hoehe(gr - .5); schreibe(c, L, gr - .5, fett); }));
-        const linksUnten = y, seite = seiten.length; y = oben; zeit += min;
-        absatz((i + 1) + '. ' + (p.titel || phasenTyp(p, o.sprache) || p.id), x0, { fett: true, gr: gr + .5 });
-        k.forEach((a, j) => {
-          absatz((a.text || '') + (a.ebene === 2 ? tx(' (Vertiefung)', ' (extension)') : '') + (Number(a.minuten) > 0 ? ' (' + a.minuten + ' min)' : ''), x0, { vor: (j + 1) + '.', rueck: 14 });
-          textListe(a.unterpunkte).forEach((u) => absatz(u, x0 + 14, { vor: '•', rueck: 9 }));
-          if (isO(a.kasten)) { const pt = textListe(a.kasten.punkte).concat(isS(a.kasten.text) ? [a.kasten.text] : []); if (pt.length) absatz(pt.join(' · '), x0 + 14, { vor: (a.kasten.titel || tx('Hilfe', 'Help')) + ':', gr: gr - .5 }); }
-          const eh = erwartung(a); if (o.erwartung !== false && eh.zeile) absatz(eh.lang || eh.zeile, x0 + 14, { vor: tx('Erwartung:', 'Expected:'), gr: gr - .5 });
+      const fuerSchueler = () => {
+        absatz([o.fach, (o.reihe || {}).titel].filter(Boolean).join(' · '), L, { gr: gr - .5, grau: true });
+        absatz(blatt.titel, L, { gr: gr + 6, fett: true });
+        absatz([tx('Zum Nacharbeiten', 'To catch up on'), o.datum ? (en ? datumEn(o.datum) : datumDe(o.datum)) : ''].filter(Boolean).join(' · '), L, { gr });
+        y -= 4;
+        if (blatt.frage) absatz(blatt.frage, L, { vor: tx('Frage der Stunde:', "Today's question:") });
+        if (blatt.material.length) absatz(blatt.material.join(' · '), L, { vor: 'Material:' });
+        blatt.phasen.forEach((p) => {
+          if (y - hoehe(gr) * 3 - 12 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; }
+          absatz(p.titel, L, { fett: true, gr: gr + .5 });
+          p.auftraege.forEach((a, j) => {
+            absatz(a.text + (a.vertiefung ? tx(' (Vertiefung)', ' (extension)') : ''), L, { vor: (j + 1) + '.', rueck: 14 });
+            a.unterpunkte.forEach((u) => absatz(u, L + 14, { vor: '•', rueck: 9 }));
+            if (a.hilfe) absatz(a.hilfe.text, L + 14, { vor: a.hilfe.name + ':', gr: gr - .5 });
+          });
         });
-        const mat = materialListe([p]); if (mat.length) absatz(mat.join(' · '), x0, { vor: 'Material:' });
-        if (isS(p.differenzierung)) absatz(p.differenzierung, x0, { vor: tx('Differenzierung:', 'Differentiation:') });
-        if (isS(p.vertiefung)) absatz(p.vertiefung, x0, { vor: tx('Vertiefung:', 'Extension:') });
-        if (o.notizen) { if (isS(p.gedanken)) absatz(p.gedanken, x0, { vor: tx('Gedanken:', 'Thoughts:') }); if (isS(p.notizPrivat)) absatz(p.notizPrivat, x0, { vor: tx('Notiz:', 'Note:') }); }
-        if (seiten.length === seite) y = Math.min(y, linksUnten);
-      });
-      const ha = isO(s.hausaufgabe) && isS(s.hausaufgabe.text) ? s.hausaufgabe.text : '';
-      if (ha || (o.notizen && isS(s.notizPrivat))) { if (y - 30 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; } }
-      if (ha) absatz(ha, L, { vor: tx('Hausaufgabe:', 'Homework:') });
-      if (o.notizen && isS(s.notizPrivat)) absatz(s.notizPrivat, L, { vor: tx('Notiz zur Stunde:', 'Notes on the lesson:') });
+        if (blatt.hausaufgabe) { if (y - 30 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; } absatz(blatt.hausaufgabe + (blatt.bis ? tx(' (bis ', ' (due ') + (en ? datumEn(blatt.bis) : datumDe(blatt.bis)) + ')' : ''), L, { vor: tx('Hausaufgabe:', 'Homework:') }); }
+      };
+      const fuerMich = () => {
+        absatz([o.fach, o.kurs, (o.reihe || {}).titel, o.nr ? tx('Stunde ', 'Lesson ') + o.nr + (o.gesamt ? tx(' von ', ' of ') + o.gesamt : '') : ''].filter(Boolean).join(' · '), L, { gr: gr - .5, grau: true });
+        absatz(s.titel || '', L, { gr: gr + 6, fett: true });
+        absatz([o.datum ? (en ? datumEn(o.datum) : datumDe(o.datum)) : '', o.stunden, s.minuten ? s.minuten + ' min' : ''].filter(Boolean).join(' · '), L, { gr });
+        y -= 4;
+        if (s.tagesziel) absatz(s.tagesziel, L, { vor: tx('Tagesziel:', "Today's goal:") });
+        if (s.frage) absatz(s.frage, L, { vor: tx('Leitfrage:', 'Question:') });
+        const vb = (isA(s.vorbereitung) ? s.vorbereitung : []).map((x) => x && x.text).filter(isS); if (vb.length) absatz(vb.join(' · '), L, { vor: tx('Vorbereiten:', 'Prepare:') });
+        if (isO(s.aufbau) && isS(s.aufbau.text)) absatz(s.aufbau.text, L, { vor: tx('Raum:', 'Room:') });
+        let zeit = 0; const x0 = L + SPALTE;
+        (isA(s.phasen) ? s.phasen : []).filter(isO).forEach((p, i) => {
+          const min = Number(p.minuten) || 0, k = isA(p.auftraege) ? p.auftraege.filter(isO) : [];
+          if (y - hoehe(gr) * 4 - 12 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; }
+          const oben = y, links = [[zeit + ' ' + tx('bis', 'to') + ' ' + (zeit + min) + ' min', true], [phasenTyp(p, o.sprache), false], [p.sozialform ? sozialformText(p.sozialform, o.sprache) : '', false]];
+          links.filter((z) => z[0]).forEach(([z, fett]) => pdfZeilen(z, gr - .5, SPALTE - 6, fett).forEach((c) => { y -= hoehe(gr - .5); schreibe(c, L, gr - .5, fett); }));
+          const linksUnten = y, seite = seiten.length; y = oben; zeit += min;
+          absatz((i + 1) + '. ' + (p.titel || phasenTyp(p, o.sprache) || p.id), x0, { fett: true, gr: gr + .5 });
+          k.forEach((a, j) => {
+            absatz((a.text || '') + (a.ebene === 2 ? tx(' (Vertiefung)', ' (extension)') : '') + (Number(a.minuten) > 0 ? ' (' + a.minuten + ' min)' : ''), x0, { vor: (j + 1) + '.', rueck: 14 });
+            textListe(a.unterpunkte).forEach((u) => absatz(u, x0 + 14, { vor: '•', rueck: 9 }));
+            if (isO(a.kasten)) { const pt = textListe(a.kasten.punkte).concat(isS(a.kasten.text) ? [a.kasten.text] : []); if (pt.length) absatz(pt.join(' · '), x0 + 14, { vor: (a.kasten.titel || tx('Hilfe', 'Help')) + ':', gr: gr - .5 }); }
+            const eh = erwartung(a); if (o.erwartung !== false && eh.zeile) absatz(eh.lang || eh.zeile, x0 + 14, { vor: tx('Erwartung:', 'Expected:'), gr: gr - .5 });
+          });
+          const mat = materialListe([p]); if (mat.length) absatz(mat.join(' · '), x0, { vor: 'Material:' });
+          if (isS(p.differenzierung)) absatz(p.differenzierung, x0, { vor: tx('Differenzierung:', 'Differentiation:') });
+          if (isS(p.vertiefung)) absatz(p.vertiefung, x0, { vor: tx('Vertiefung:', 'Extension:') });
+          if (o.notizen) { if (isS(p.gedanken)) absatz(p.gedanken, x0, { vor: tx('Gedanken:', 'Thoughts:') }); if (isS(p.notizPrivat)) absatz(p.notizPrivat, x0, { vor: tx('Notiz:', 'Note:') }); }
+          if (seiten.length === seite) y = Math.min(y, linksUnten);
+        });
+        const ha = isO(s.hausaufgabe) && isS(s.hausaufgabe.text) ? s.hausaufgabe.text : '';
+        if (ha || (o.notizen && isS(s.notizPrivat))) { if (y - 30 < UNTEN) neu(); else { y -= 7; linie(y); y -= 2; } }
+        if (ha) absatz(ha, L, { vor: tx('Hausaufgabe:', 'Homework:') });
+        if (o.notizen && isS(s.notizPrivat)) absatz(s.notizPrivat, L, { vor: tx('Notiz zur Stunde:', 'Notes on the lesson:') });
+      };
+      if (blatt) fuerSchueler(); else fuerMich();
       seiten.forEach((q, i) => { const c = pdfCodes((s.titel || '').slice(0, 70) + ' · ' + tx('Seite ', 'Page ') + (i + 1) + tx(' von ', ' of ') + seiten.length); q.push('0.3 g BT /F1 8 Tf ' + (R - pdfBreite(c, 8)).toFixed(2) + ' 30 Td ' + pdfText(c) + ' Tj ET'); });
       return seiten;
     };
@@ -2645,7 +2679,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
-    stundenPdf, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, suchIndex, suche, nachbereitung, uebernehme,
+    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

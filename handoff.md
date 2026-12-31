@@ -1190,3 +1190,14 @@ Nicht gebaut: eine eigene Stunde als Verlauf sichern. Das stand nicht im Auftrag
 Befund: Die Datenbankregeln der App sind leer (gelesen mit `db_rules_get`), eine neue Sammlung ist also nicht gesperrt. Geschrieben wurde in die echte Datenbank nichts.
 
 Geprüft in Chromium auf Linux mit erfundenen Daten: alle Verläufe in sieben Längen und beiden Sprachen durch `pruefeStunde`, Anlegen, Anpassen, Speichern, derselbe Baustein in zwei Stunden, Ersetzen mit alter Fassung, Weglegen und Zurückholen, Sichern und Einlesen in eine leere App, 390 px Breite, Kontrast der neuen Ansichten (0 unter 7:1), keine der Verlaufsfolien läuft über. Nicht geprüft: echte Daten, das Schreiben in die neue Sammlung in claude.ai, iPad, Firefox, Safari, Tafel.
+
+## Paket 44: Blatt für Fehlende (31.12.2026)
+
+- `UO.schuelerBlatt(stunde, { sprache, hausaufgabe })` zählt jedes Feld einzeln auf, das auf das Blatt darf. `UO.stundenPdf({ schueler: true })` druckt nur dieses Ergebnis. Ein neues Feld für Leonart landet deshalb nie von selbst auf dem Blatt. Der Test füllt alle bekannten Lehrerfelder und ein erfundenes mit einem Kennwort und sucht es im PDF.
+- Drauf kommen: Fach, Reihe, Titel der Stunde, Datum, Frage der Stunde, Aufträge mit Unterpunkten und Kasten, Material, Hausaufgabe. Phasen ohne Auftrag fallen weg. Eine Think-Pair-Share-Folie zählt als Aufträge, weil die sonst nirgends stehen.
+- Nicht drauf: Tagesziel, Minuten, Sozialform, Kursname, Merkkästen und andere Folien. Die Aufgabe nennt nur Frage, Aufträge, Material und Hausaufgabe, dabei ist es geblieben.
+- Aus einer gehaltenen Stunde ("Als PDF" im Dialog der Stunde) gilt der Auftrag so, wie er an dem Tag hieß, und die Hausaufgabe aus dem Logbuch samt Termin. Vom Editor aus gilt der Plan.
+- Grenze: Was Leonart selbst in einen Auftrag oder ins Material schreibt, steht auf dem Blatt. Den Inhalt dieser Felder kann die App nicht beurteilen.
+- Der Weg ist ein Auswahlfeld "Für wen" im vorhandenen PDF-Dialog, Vorgabe bleibt "Für mich oder eine Vertretung".
+
+Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, Dialog aus einer gehaltenen Stunde mit gespeicherter Datei, PDF mit Poppler gelesen, Kontrast des Dialogs. Nicht geprüft: Drucken, Speichern in claude.ai, echte Stunden, iPad.

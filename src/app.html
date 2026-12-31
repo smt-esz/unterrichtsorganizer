@@ -4299,12 +4299,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function pdfDialog(o) {
     const sp = (S.faecher[o.f] || {}).sprache, reihe = (S.reihen[o.f] || {})[o.reiheId] || {}, liste = reihe.stunden || [], i = liste.indexOf(o.sid);
     const eh = el('input', { type: 'checkbox', id: 'pdf-eh', checked: true }), no = el('input', { type: 'checkbox', id: 'pdf-notiz' }), info = el('p', { class: 'klein', id: 'pdf-info', role: 'status' });
-    const baue = () => UO.stundenPdf({ stunde: o.s, reihe, fach: (S.faecher[o.f] || {}).name || o.f, kurs: o.kurs, datum: o.datum, stunden: o.stunden, nr: i >= 0 ? i + 1 : null, gesamt: liste.length, sprache: sp, erwartung: eh.checked, notizen: no.checked });
-    const zeige = () => { const p = baue(); info.textContent = p.seiten + (p.seiten === 1 ? ' Seite' : ' Seiten') + ' A4, Schrift ' + String(p.schrift).replace('.', ',') + ' Punkt'; };
-    eh.addEventListener('change', zeige); no.addEventListener('change', zeige); zeige();
-    klDialog({ id: 'pdf-dialog', titel: 'Stunde als PDF', ok: 'PDF speichern', text: 'Phasen mit Zeit, Aufträge, Hilfen und Material. Folienbilder sind nicht dabei.',
-      felder: [el('label', { class: 'td-haken' }, eh, el('span', {}, 'Erwartungshorizont mit drucken')), el('label', { class: 'td-haken' }, no, el('span', {}, 'Meine Notizen und Gedanken mit drucken (für eine Vertretung besser aus)')), info],
-      speichern: () => dateiSpeichern(UO.dateiName((o.datum ? o.datum + ' ' : '') + (o.s.titel || o.sid)) + '.pdf', baue().daten) });
+    const fuer = el('select', { id: 'pdf-fuer' }, el('option', { value: 'ich' }, 'Für mich oder eine Vertretung'), el('option', { value: 'schueler' }, 'Für Schüler, die gefehlt haben'));
+    const schInfo = el('p', { class: 'klein', id: 'pdf-schueler' }, 'Darauf stehen Frage der Stunde, Aufträge mit ihren Hilfen, Material und Hausaufgabe. Erwartungen, Notizen, Gedanken und Merkzettel kommen nie mit.');
+    const haken = el('div', { id: 'pdf-haken' }, el('label', { class: 'td-haken' }, eh, el('span', {}, 'Erwartungshorizont mit drucken')), el('label', { class: 'td-haken' }, no, el('span', {}, 'Meine Notizen und Gedanken mit drucken (für eine Vertretung besser aus)')));
+    const baue = () => UO.stundenPdf({ stunde: o.s, reihe, fach: (S.faecher[o.f] || {}).name || o.f, kurs: o.kurs, datum: o.datum, stunden: o.stunden, nr: i >= 0 ? i + 1 : null, gesamt: liste.length, sprache: sp, erwartung: eh.checked, notizen: no.checked,
+      // Blatt für Fehlende: so, wie der Auftrag an diesem Tag wirklich hieß, mit der Hausaufgabe aus dem Logbuch.
+      ...(fuer.value === 'schueler' ? { schueler: true, stunde: UO.mitAbweichungen(o.s, (o.log || {}).abweichungen), hausaufgabe: (o.log || {}).hausaufgabe } : {}) });
+    const zeige = () => { const p = baue(), sch = fuer.value === 'schueler'; haken.hidden = sch; schInfo.hidden = !sch; if (sch && !UO.schuelerBlatt(o.s, { sprache: sp }).phasen.length) { info.textContent = 'In dieser Stunde steht noch kein Auftrag.'; return; } info.textContent = p.seiten + (p.seiten === 1 ? ' Seite' : ' Seiten') + ' A4, Schrift ' + String(p.schrift).replace('.', ',') + ' Punkt'; };
+    eh.addEventListener('change', zeige); no.addEventListener('change', zeige); fuer.addEventListener('change', zeige); zeige();
+    klDialog({ id: 'pdf-dialog', titel: 'Stunde als PDF', ok: 'PDF speichern', text: 'Folien und Bilder sind nicht dabei.',
+      felder: [el('label', {}, 'Für wen', fuer), haken, schInfo, info],
+      speichern: () => dateiSpeichern(UO.dateiName((o.datum ? o.datum + ' ' : '') + (fuer.value === 'schueler' ? (sp === 'en' ? 'Catch up ' : 'Nacharbeiten ') : '') + (o.s.titel || o.sid)) + '.pdf', baue().daten) });
   }
   // Liest alle Dokumente der Datenbank. fortschritt(n) nach jeder Sammlung.
   async function allesLesen(fortschritt) {
@@ -4744,7 +4749,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           s && !t.archiviert && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
           s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { const wo = (document.getElementById('sd-stunde') || {}).dataset || {}; zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id, wo.phase, wo.folie); } }, tx('Bearbeiten', 'Edit')) : null,
           k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null,
-          s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '' }) }, tx('Als PDF', 'As PDF')) : null)),
+          s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '', log: (((l) => (l && l.stundeId === t.stunde.id ? l : null))(((S.logbuch[k.g.f] || {})[k.lauf.id] || {})[t.datum])) }) }, tx('Als PDF', 'As PDF')) : null)),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': tx('Schließen', 'Close'), onclick: zu }, '✕'));
     d.append(kopf);
     const mitK = mitKasten(k.g.f, mitgebrachtAm(k.g.f, k.g.id, t.datum, k.naechst && k.naechst.datum === t.datum ? {} : { genau: true }), 'sd-mit', sp);
