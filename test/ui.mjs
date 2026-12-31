@@ -758,7 +758,8 @@ teile.push(async () => {
   assert.match(await ta.page.textContent('#tafel .tf-aufgaben'), /Auftrag 1/);
   const wt = await ta.page.evaluate(() => window.__writes);
   assert.ok(wt.some((x) => x[0] === 'live/tafel-da'), 'Tafel quittiert über die Datenbank');
-  await ta.page.click('#tf-timer-pause'); await ta.page.waitForTimeout(200);
+  // Seit Paket 48 zeigt die kleine Uhr nur die Zeit, ein Tipp darauf öffnet die Knöpfe
+  assert.equal(await ta.page.locator('#tf-timer-pause').count(), 0); await ta.page.click('#tf-timer-auf'); await ta.page.click('#tf-timer-pause'); await ta.page.waitForTimeout(200);
   assert.ok((await ta.page.evaluate(() => window.__writes)).some((x) => x[0] === 'live/timer' && x[1].rest > 0), 'Timer von der Tafel anhalten');
   // Paket 26 E: große Uhr an der Tafel, von beiden Seiten
   const tim = () => ta.page.evaluate(() => window.__writes.filter((x) => x[0] === 'live/timer').at(-1)[1]);
@@ -1637,14 +1638,14 @@ teile.push(async () => {
 teile.push(async () => {
   const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'gruppen', 'unterricht', '2026-12-10', 1280, true), tafel = () => page.evaluate(() => window.__writes.filter((x) => x[0] === 'live/tafel').at(-1)[1]);
   await page.click('#un-start-test-g1'); await page.waitForTimeout(400); await page.click('#un-werkzeuge > summary'); await page.waitForTimeout(100);
-  await page.click('#un-gr-2'); assert.match(await page.textContent('#un-gr-meld'), /Zahl von 2 bis 35/); await page.fill('#un-gr-zahl', '36'); await page.click('#un-gr-3'); assert.match(await page.textContent('#un-gr-meld'), /2 bis 35/);
+  await page.click('#un-gr-2'); assert.match(await page.textContent('#un-gr-meld'), /Zahl von 2 bis 35/); await page.fill('#un-gr-zahl', '36'); await page.click('#un-gr-3'); assert.match(await page.textContent('#un-gr-meld'), /2 bis 35/); await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); assert.match(await page.textContent('#un-gr-meld'), /2 bis 35/, 'bleibt beim Neuzeichnen');
   await page.fill('#un-gr-zahl', '15'); await page.click('#un-gr-2'); await page.waitForTimeout(300);
   const L = await tafel(); assert.equal(L.ansicht, 'gruppen'); assert.equal(L.gruppen.liste.length, 7); assert.equal(await page.locator('.un-links .tf-gr li').count(), 7); await page.screenshot({ path: out + '/p26e-gruppen.png' });
   await page.click('#un-gr-3'); await page.waitForTimeout(300); assert.equal((await tafel()).gruppen.liste.length, 5); const wurf = (await tafel()).gruppen;
   await page.click('#un-gr-zeigen'); await page.waitForTimeout(300); assert.equal((await tafel()).ansicht, 'aufgaben'); assert.equal(await page.locator('.un-links .tf-gr').count(), 0); assert.match(await page.textContent('#un-gr-zeigen'), /Wieder zeigen/);
   await page.click('#un-gr-zeigen'); await page.waitForTimeout(300); assert.deepEqual((await tafel()).gruppen, wurf, 'dieselben Gruppen noch einmal');
   // Jede Anzahl passt auf die Folie, auch mit Timer daneben
-  await page.click('#un-timer-5'); for (const n of [2, 8, 19, 24, 30, 35]) for (const g of [2, 3]) { await page.fill('#un-gr-zahl', String(n)); await page.click('#un-gr-' + g); await page.waitForTimeout(150);
+  await page.click('#un-uhrknopf'); await page.click('#un-timer-5'); for (const n of [2, 8, 19, 24, 30, 35]) for (const g of [2, 3]) { await page.fill('#un-gr-zahl', String(n)); await page.click('#un-gr-' + g); await page.waitForTimeout(150);
     const zu = await page.evaluate(() => { const tf = document.querySelector('.un-links .tf').getBoundingClientRect(), fuss = document.querySelector('.un-links .tf .tf-fuss').getBoundingClientRect(), t = document.querySelector('.un-links .tf .timer').getBoundingClientRect(); return [...document.querySelectorAll('.tf-gr li')].filter((li) => { const b = li.getBoundingClientRect(), s = li.querySelector('span'), r = document.createRange(); r.selectNodeContents(s); const w = r.getBoundingClientRect(); return b.bottom > fuss.top + 1 || b.right > tf.right || w.right > b.right || (w.right > t.left && w.left < t.right && w.bottom > t.top && w.top < t.bottom); }).length; });
     assert.equal(zu, 0, n + ' zu ' + g + ' passt'); if (n === 35 && g === 2) await page.screenshot({ path: out + '/p26e-35.png' }); }
   // Weiter führt zurück zur Folie, nichts davon steht im Logbuch
@@ -1703,6 +1704,37 @@ teile.push(async () => {
   danach[LF + 'g7-leer'].status = 'laufend'; const { page: w, fehler: f3 } = await seite(danach, 'einheit3', 'unterricht', '2026-12-15', 390, true); w.setDefaultTimeout(5000);
   await w.click('#un-start-test-g7'); assert.equal(await w.inputValue('#ud-gruppe'), 'g7'); assert.match(await w.textContent('#ud-andere'), /Gerade läuft in der Gruppe noch: Nur eine Idee/); assert.ok(await w.isVisible('#ud-beenden')); assert.equal((await w.evaluate(() => window.__writes)).filter((x) => x[0].includes('/laeufe/')).length, 0);
   assert.ok(await w.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(f3, []); await w.close();
+});
+// Paket 48: Die Uhr steht auf jeder Folie an derselben Stelle, nichts liegt darunter, rückwärts und als Stoppuhr
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)), lang = 'Ein ziemlich langer Titel, der über die ganze Breite der Folie reicht und noch ein Stück weiter geht';
+  const p1 = d['faecher/test/reihen/r1/stunden/s01'].phasen[0]; p1.titel = lang; p1.schrittweise = 'alles'; p1.auftraege = Array.from({ length: 4 }, (_, i) => ({ id: 'u' + i, text: 'Lies den Abschnitt ' + (i + 1) + ' und markiere alles, was mit der Frage der Stunde zu tun hat. Notiere drei Stichworte dazu.', ebene: 1, symbole: [], unterpunkte: [], stil: 'abc' }));
+  p1.folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'tabelle', inhalt: { titel: 'T', spalten: ['A', 'B'], zeilen: [['1', '2'], ['3', '4']], lage: { x: 0, y: -9, s: 1 } } }, { id: 'f2', typ: 'mindmap', inhalt: { titel: 'M', mitte: 'Mitte', verteilung: 'inhalt', aeste: [{ text: 'Oben rechts', punkte: ['eins', 'zwei'], platz: { x: 90, y: 3, s: 1.6 } }, { text: 'B', punkte: [] }] } },
+    { id: 'f3', typ: 'merk', inhalt: { titel: lang, text: 'Kurz.', punkte: [] } }, { id: 'f4', typ: 'bild', inhalt: { titel: '', assetId: 'asset_1', vollbild: true } }, { id: 'f5', typ: 'exit', inhalt: { titel: lang, punkte: [{ anzahl: 1, text: 'Frage' }] } }];
+  Object.keys(d).filter((k) => k.startsWith('faecher/test/laeufe/') && k.includes('/stunden/')).forEach((k) => delete d[k]); Object.keys(d).filter((k) => /^faecher\/test\/laeufe\/[^/]+$/.test(k) && d[k].reiheId === 'r1').forEach((k) => { d[k].position = { stundeId: 's01', phaseId: 'p1' }; });
+  const orte = new Set(), fehlt = [];
+  for (const breite of [1280, 390]) {
+    const { page, fehler } = await seite(d, 'uhr', 'unterricht', '2026-12-10', breite, true); page.setDefaultTimeout(5000); await page.click('#un-start-test-g1'); await page.click('#un-ph-p1');
+    const uhr = () => page.evaluate(() => window.__writes.filter((x) => x[0] === 'live/timer').at(-1)[1]), sicht = (q) => page.locator(q).isVisible();
+    await page.click('#un-fo-aufgaben'); assert.ok(await page.evaluate(() => { const a = document.querySelector('.un-links .tf-aufgaben'); return a.scrollHeight - a.clientHeight < 4; }), 'ohne Uhr passt alles');
+    assert.equal(await sicht('#un-timer-5'), false, 'zu, bis man die Uhr braucht'); await page.click('#un-uhrknopf'); assert.equal(await page.locator('#un-timer-pause').count(), 0); await page.click('#un-timer-5'); assert.equal(await sicht('#un-timer-5'), false, 'nach dem Start wieder zu'); assert.match(await page.textContent('#un-uhrknopf'), /[45]:\d\d/);
+    for (const f of ['aufgaben', 'f1', 'f2', 'f3', 'f4', 'f5']) { await page.click('#un-fo-' + f); await page.waitForFunction(() => /tf-uhr|tf-platz/.test((document.querySelector('.un-links .tf') || {}).className)); await page.waitForTimeout(100);
+      const m = await page.evaluate(() => { const tf = document.querySelector('.un-links .tf'), b = tf.getBoundingClientRect(), a = tf.querySelector('.timer').getBoundingClientRect(), trifft = (r) => r.width && r.height && r.right > a.left + .5 && r.left < a.right - .5 && r.bottom > a.top + .5 && r.top < a.bottom - .5;
+        const texte = []; const w = document.createTreeWalker(tf, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || n.parentElement.closest('.timer')) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(trifft)) texte.push(n.data); }
+        const auf = tf.querySelector('.tf-aufgaben'); return { ort: [a.left - b.left, a.top - b.top, a.width, a.height].map((x) => Math.round(x / b.width * 200) / 2).join(' '), texte, bild: [...tf.querySelectorAll('img, .tf-bildflaeche, .tf-tab, .tf-mm-ast')].some((n) => trifft(n.getBoundingClientRect())), voll: auf ? auf.scrollHeight - auf.clientHeight : 0 }; });
+      orte.add(m.ort); if (m.texte.length || m.bild || m.voll > 3) fehlt.push([breite, f, m]); if (breite === 1280) await page.screenshot({ path: out + '/p48-' + f + '.png' }); }
+    // Stoppuhr: vorwärts, anhalten, weiter, groß, beenden
+    await page.click('#un-uhrknopf'); await page.click('#un-timer-plus'); assert.ok((await uhr()).ende > Date.now() + 300000); await page.click('#un-stoppuhr'); let T = await uhr(); assert.ok(T.seit > 0 && !T.ende && !T.dauer); await page.waitForFunction(() => document.querySelector('.un-links .tf [data-timer]').textContent === '0:01');
+    await page.click('#un-uhrknopf'); assert.equal(await page.locator('#un-timer-plus').count(), 0, 'eine Minute mehr gibt es nur rückwärts'); await page.click('#un-timer-pause'); T = await uhr(); assert.ok(T.lief >= 1000 && !T.seit); const steht = await page.textContent('.un-links .tf [data-timer]'); await page.waitForTimeout(1200); assert.equal(await page.textContent('.un-links .tf [data-timer]'), steht);
+    await page.click('#un-timer-gross'); T = await uhr(); assert.ok(T.gross && T.lief >= 1000); await page.click('#un-timer-gross'); await page.click('#un-timer-pause'); assert.ok((await uhr()).seit <= Date.now() - 1000);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); const danach = await page.evaluate(() => window.__uoStore());
+    await page.click('#un-timer-stopp'); await page.waitForTimeout(100); assert.equal(await page.locator('.un-links .tf .timer').count(), 0); assert.equal(await page.locator('.un-links .tf-uhr, .un-links .tf-platz').count(), 0, 'ohne Uhr wie vorher'); assert.deepEqual(fehler.filter((x) => !/_blob|Failed to load resource/.test(x)), []); await page.close();
+    // Zweites Fenster nach dem Neuladen: läuft weiter, Tipp auf die Uhr öffnet die Knöpfe
+    if (breite === 1280) { danach['live/tafel'].t = Date.now(); const { page: t, fehler: f2 } = await seite(danach, 'uhr-tafel', 'tafel', '2026-12-10', 1280, true); t.setDefaultTimeout(5000); await t.waitForFunction(() => /^0:0[1-9]|^0:[1-9]/.test((document.querySelector('#tafel [data-timer]') || {}).textContent));
+      const tim = () => t.evaluate(() => window.__writes.filter((x) => x[0] === 'live/timer').at(-1)[1]); await t.click('#tf-timer-auf'); assert.equal(await t.locator('#tf-timer-plus').count(), 0); assert.ok((await t.locator('#tf-timer-pause').boundingBox()).height >= 44); await t.click('#tf-timer-pause'); assert.ok((await tim()).lief > 0);
+      await t.click('#tf-timer-gross'); await t.click('#tf-timer-neu'); T = await tim(); assert.ok(T.gross && T.seit > Date.now() - 3000); await t.click('#tf-timer-weg'); await t.waitForFunction(() => !document.querySelector('#tafel .timer')); await t.click('.tf-menue > summary'); await t.click('#tf-stoppuhr'); assert.ok((await tim()).seit); assert.deepEqual(f2.filter((x) => !/_blob|Failed to load resource/.test(x)), []); await t.close(); }
+  }
+  assert.deepEqual(fehlt, [], 'etwas liegt unter der Uhr oder fehlt'); assert.equal(orte.size, 1, [...orte].join(' | '));
 });
 // Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
 const fehlschlaege = [];

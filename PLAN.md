@@ -17,42 +17,16 @@ Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: eine eigene Einhe
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-1. Paket 48 · Stoppuhr mit festem Platz auf der Folie (Wunsch vom 31.12.2026).
-2. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-7. Paket 18b · Setzt auf 18a auf.
-8. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-9. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+6. Paket 18b · Setzt auf 18a auf.
+7. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+8. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
-
-### 48 · Stoppuhr mit festem Platz auf der Folie
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Die Uhr steht klein oben rechts auf der Folie und bleibt dort. Du startest sie mit einem Tipp, rückwärts oder als Stoppuhr vorwärts.
-- Lesen:
-  - `handoff.md`: "Paket 26 E: Zufallsgruppen und Timer (31.12.2026)", "Paket 7"
-- Ziel: Uhr und Aufgaben sind gleichzeitig lesbar, und die Uhr steht auf jeder Folie an derselben Stelle.
-- Aufgaben:
-  - Fester Platz oben rechts unter dem Datum. Heute sucht `platziereTimer` auf jeder Folie eine freie Stelle, die Uhr kann also springen.
-  - Der Titel macht Platz und bricht früher um. Kein Text liegt unter der Uhr.
-  - Stoppuhr, die vorwärts zählt, neben den vorhandenen Minuten.
-  - Knopf "Uhr" beim Unterrichten direkt bei Zurück und Weiter, ohne erst "Tafel-Werkzeuge" zu öffnen.
-  - Die große Uhr bleibt als Möglichkeit, die kleine ist die Vorgabe.
-- Grenzen:
-  - Ohne laufende Uhr sehen alle Folien aus wie vorher.
-- Tests:
-  - Jede Folienart mit laufender Uhr: gleiche Stelle, kein Text verdeckt.
-  - Anhalten, Weiter, Neuladen und zweites Fenster, vorwärts und rückwärts.
-  - Kontrast.
-- Danach prüfen: zufallsgruppen
 
 ### 34 · Unterrichten ohne Internet
 - Art: Plan
@@ -822,7 +796,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Öffnen: die laufende Stunde aus dem Schritt davor
 - Tun:
   - Klick dich mit "Weiter", mit der Pfeiltaste und mit der Fernbedienung durch eine Phase.
-  - Öffne "Tafel-Werkzeuge", starte einen Timer und halte ihn an der Tafel mit dem Finger an.
+  - Starte neben "Weiter" die Uhr und halte sie an der Tafel mit dem Finger an (erst auf die Uhr tippen).
   - Drück "Tafel einfrieren", klick weiter und drück dann "Das hier an der Tafel zeigen".
   - Zeig die Startfolie und mach die Tafel dunkel.
   - Zum Schluss: Öffne "Andere Stunde oder Start zurücknehmen" und drück "Doch nicht unterrichtet, Eintrag löschen". Das geht nur, solange du nichts abgehakt oder eingetragen hast.
@@ -927,19 +901,22 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### zufallsgruppen · Gruppen würfeln und die große Uhr
 - Ort: tafel
-- Dauer: 3
+- Dauer: 4
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 26 E
+- Gebaut in: 26 E, 48
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - die Zahl der Anwesenden
 - Öffnen: laufende Stunde, "Tafel-Werkzeuge"
 - Tun:
   - Zahl eintippen, "Paare", danach "Dreiergruppen".
-  - Timer mit 3 Minuten starten, "Uhr groß", dann an der Tafel "+1" und "Anhalten" tippen.
+  - Neben "Weiter" auf "Uhr" tippen, 3 Minuten starten und ein paar Folien weiterklicken.
+  - Danach "Stoppuhr" starten. An der Tafel auf die Uhr tippen, dann "Anhalten" und "Groß".
 - Sehen:
   - Niemand bleibt übrig, die Nummern sind von hinten lesbar.
-  - Die große Uhr lässt sich an der Tafel bedienen, ohne dass du zum Laptop musst.
+  - Die kleine Uhr bleibt auf jeder Folie an derselben Stelle, und kein Text liegt darunter. Von hinten ist sie lesbar.
+  - Die Uhr lässt sich an der Tafel bedienen, ohne dass du zum Laptop musst.
 - Sonst: Notier Zahl und Gruppengröße, bei der Uhr den Knopf.
 
 ### folienmaster · Folien neben der PowerPoint
@@ -1072,6 +1049,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 48: Die Uhr steht auf jeder Folie klein oben rechts unter dem Datum und bleibt dort, der Titel macht ihr Platz. Du startest sie mit dem Knopf "Uhr" neben "Weiter", rückwärts mit Minuten oder als Stoppuhr vorwärts. An der Tafel öffnet ein Tipp auf die Uhr die Knöpfe.
 - 31.12.2026 · Paket 47: Eine eigene Einheit entsteht ganz in der App. Unterthemen und Stunden schreibst du in ein Feld, die Reihe planst du für eine Klasse ab einem Datum ein, und an jeder Stunde steht ihr Termin. Reihen lassen sich umbenennen, kopieren und weglegen. Heute zeigt die neue Reihe am ersten Termin von selbst.
 - 31.12.2026 · Paket 45: Aufgabenliste, Exit Ticket und Mindmap lassen sich auf der Folie anfassen, ziehen und in der Größe ändern. Neue Mindmaps verteilen ihre Äste nach dem Inhalt.
 - 31.12.2026 · Paket 26 D: Zwei Varianten einer Phase nebeneinander, Unterschiede markiert, mit kurzer Notiz warum. Wechseln geht auch im Fenster der Stunde auf Heute.

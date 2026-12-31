@@ -1389,3 +1389,17 @@ Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: ziehen, Größe, 
 **Test angepasst.** Beim Bild drehen wartete ein Test fest 0,5 Sekunden und las unter Last noch das vorige Bild. Er wartet jetzt auf das zweite Hochladen.
 
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, der Durchlauf in Chromium auch bei 820 und 390 Pixeln. Nicht geprüft: echte Daten, iPad, Handy.
+
+## Paket 48: Stoppuhr mit festem Platz auf der Folie (31.12.2026)
+
+**Anlass.** Wunsch Leonart: Die Uhr soll einen festen Platz haben und klein sein, damit die Aufgaben lesbar bleiben. Vorher suchte `platziereTimer` auf jeder Folie eine freie Ecke, die Uhr konnte springen.
+
+**Platz.** Oben rechts unter dem Datum, immer 9,4 mal 4 cqw, auch bei "Zeit um". Der Titel bekommt rechts einen Rand (`tf-uhr`). Läge danach noch etwas unter der Uhr oder liefe die Folie dadurch über, zeigt `tf-platz` den Inhalt auf 84 Prozent verkleinert und lässt rechts einen Streifen frei, Datum und Fußzeile bleiben breit. Beim Bild im Vollbild rückt nur das Bild. Ohne laufende Uhr gibt es keine der beiden Klassen, die Folien sehen aus wie vorher.
+
+**Stoppuhr.** Neue Felder in `live/timer`: `seit` (Beginn in Millisekunden) und angehalten `lief` (gelaufene Millisekunden). `UO.uhrStand` liest beide Richtungen, `timerRest` bleibt für rückwärts. "+1" gibt es nur rückwärts.
+
+**Bedienung.** Der Block mit den Minuten ist aus den Tafel-Werkzeugen in einen eigenen Knopf "Uhr" neben "Weiter" gezogen, damit es ihn nur einmal gibt. Nach dem Start klappt er zu, die Zeit steht im Knopf. An der Tafel zeigt die kleine Uhr nur die Zeit, ein Tipp öffnet die Knöpfe für 8 Sekunden. In der App heißt es "Uhr" und "Stoppuhr" statt "Timer".
+
+**Tests angepasst.** Die Tests tippen an der Tafel erst auf die Uhr und suchen die Minuten hinter dem Knopf "Uhr". Neu: sechs schwierige Folien (langer Titel mit voller Aufgabenliste, Tabelle und Ast nach oben rechts gezogen, Vollbild) bei 1280 und 390 Pixeln, gemessen an jeder Textzeile.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit. Nicht geprüft: echte Tafel, Lesbarkeit aus der letzten Reihe, iPad, echte Daten.

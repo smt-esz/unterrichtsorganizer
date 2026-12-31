@@ -2364,6 +2364,15 @@
     if (isN(t.ende)) return Math.max(0, Math.ceil((t.ende - jetzt) / 1000));
     return null;
   }
+  // Paket 48: Stand der Uhr. Rückwärts wie bisher, dazu vorwärts mit { seit (ms) } oder angehalten { lief (ms) }.
+  // Liefert { sek, hoch, halt } oder null, wenn keine Uhr läuft.
+  function uhrStand(t, jetzt) {
+    if (!isO(t)) return null;
+    if (isN(t.lief)) return { sek: Math.floor(t.lief / 1000), hoch: true, halt: true };
+    if (isN(t.seit)) return { sek: Math.max(0, Math.floor((jetzt - t.seit) / 1000)), hoch: true, halt: false };
+    const sek = t.ende || t.rest ? timerRest(t, jetzt) : null;
+    return sek === null ? null : { sek, hoch: false, halt: !!t.rest };
+  }
   const timerText = (sek) => (sek === null || sek === undefined) ? '' : Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
 
   // ---- Paket 15: Leistungen, Fristen, Vorbereitung, Abhängigkeiten, Historie --------
@@ -2920,7 +2929,7 @@
     verschiebe, neueId, neuePhase, neuerAuftrag, verschiebeAuftrag, ordneStunden, fassungsId, fassung, bereinigeStunde, phasenMinuten, gleich, stabil, pfadText, neueFehler,
     pruefeVariante, varianteVon, variantenDocId, phaseInhalt, gleichePhase, variantenDoc, variantenListe, variantenSchritte, setzeVariante,
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
-    AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
+    AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, uhrStand, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
     stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, mindmapPlaetze, mindmapMass, platzDaten, MINDMAP_FLAECHE, phasenVergleich, wortVergleich, phasenName, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,

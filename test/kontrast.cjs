@@ -57,7 +57,7 @@ store[f0+'/reihen/weggelegt-x']={schemaVersion:2,titel:'Weggelegt',jahrgang:9,zi
 faelle.push(['plan-weg-zu','katalog','#k-weg > summary'],['plan-termin-zu','editor','#ed-termin-aendern|#kz-ende:=2026-12-01'],['plan-unterthema-zu','editor','.ed-ut-kopf .link >> nth=0'],['plan-mehrere-zu','editor','#ed-stunden-neu|#ed-neu-text:=# Thema'],['plan-reihe-zu','editor','#ed-reihe-mehr > summary|#ed-reihe-aendern'],['plan-gesperrt-zu','editor','#ed-reihe-mehr > summary|#ed-reihe-weg']);
 if(frei)faelle.push(['plan-leer-zu','katalog','#kat-'+frei[1]+'-'+frei[3]],['plan-zuweisen-zu','katalog','#kat-'+frei[1]+'-'+frei[3]+'|#ed-zuweisen']);}
 // Paket 26 E: Zufallsgruppen und große Uhr
-{const u=process.env.KUNT||'#un-start-test-g1|?#un-los';faelle.push(['unterricht-gruppen','unterricht',u+'|#un-gr-zahl:=23|#un-gr-2|#un-timer-5'],['unterricht-uhr','unterricht',u+'|#un-timer-5|#un-timer-gross']);}
+{const u=process.env.KUNT||'#un-start-test-g1|?#un-los';faelle.push(['unterricht-gruppen','unterricht',u+'|#un-gr-zahl:=23|#un-gr-2|#un-timer-5'],['unterricht-uhr','unterricht',u+'|#un-timer-5|#un-timer-gross'],['unterricht-stoppuhr-zu','unterricht',u+'|#un-uhrknopf|#un-stoppuhr|#un-uhrknopf|#un-timer-pause']);}
 (async()=>{const b=await chromium.launch();let schlecht=0;const ausfall=[];
 // NUR=Muster prüft nur passende Fälle, zum Beispiel NUR='editor-(stunde|archiv)'
 const rest=faelle.filter(f=>!process.env.NUR||new RegExp(process.env.NUR).test(f[0]));

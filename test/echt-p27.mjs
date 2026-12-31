@@ -91,10 +91,12 @@ if (!nurMessen) {
     await page.click('#un-ph-p1'); await page.waitForTimeout(1500);
     const sichtbar = async (sel) => page.locator(sel).first().isVisible();
     for (const id of ['#un-zurueckphase', '#un-weiter', '#un-fo-start']) assert.ok(await sichtbar(id), id + ' sichtbar');
-    for (const id of ['#un-start-folie', '#un-dunkel', '#un-wo', '#un-suchen', '#un-fuss-frage', '#un-timer-3']) assert.equal(await sichtbar(id), false, id + ' eingeklappt');
+    for (const id of ['#un-start-folie', '#un-dunkel', '#un-wo', '#un-suchen', '#un-fuss-frage', '#un-timer-3', '#un-stoppuhr']) assert.equal(await sichtbar(id), false, id + ' eingeklappt');
     assert.equal(await page.locator('#un-danach .un-naechste').isVisible(), false, 'Vorschau eingeklappt');
     await page.click('#un-werkzeuge > summary'); await page.waitForTimeout(200);
-    for (const id of ['#un-start-folie', '#un-dunkel', '#un-wo', '#un-suchen', '#un-timer-3']) assert.ok(await sichtbar(id), id + ' nach dem Öffnen sichtbar');
+    for (const id of ['#un-start-folie', '#un-dunkel', '#un-wo', '#un-suchen']) assert.ok(await sichtbar(id), id + ' nach dem Öffnen sichtbar');
+    // Seit Paket 48 hat die Uhr einen eigenen Knopf neben Weiter
+    await page.click('#un-uhrknopf'); for (const id of ['#un-timer-3', '#un-stoppuhr']) assert.ok(await sichtbar(id), id + ' nach dem Öffnen sichtbar'); await page.click('#un-uhrknopf');
     // Das Fach bleibt nach einem Klick offen (die Ansicht wird dabei neu gebaut)
     await page.click('#un-dunkel'); await page.waitForTimeout(300);
     assert.ok(await page.locator('#un-werkzeuge').evaluate((n) => n.open), 'Fach bleibt offen');

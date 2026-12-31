@@ -401,18 +401,26 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .ab-inhalt label { display:grid; gap:4px; }
 .ab-wahl { border:1px solid var(--line); border-radius:8px; display:grid; gap:8px; }
 .ab-wahl label { display:flex; gap:8px; align-items:center; min-height:40px; }
-/* Timer: auf der Folie in cqw, damit er mit der Folie wächst. Ecke wählt platziereTimer. */
-.tf .timer { position:absolute; z-index:3; display:flex; align-items:center; gap:1cqw; background:#fff; border:.3cqw solid var(--tf-fd); border-radius:1cqw; padding:.4cqw 1.2cqw; font:600 3.4cqw/1 "Source Sans 3","Segoe UI",sans-serif; color:var(--tf-ink); font-variant-numeric:tabular-nums; }
-.tf .timer[data-ecke="or"] { top:5cqw; right:2.5cqw; } .tf .timer[data-ecke="ur"] { bottom:9.5cqw; right:2.5cqw; }
-.tf .timer[data-ecke="ul"] { bottom:9.5cqw; left:4cqw; } .tf .timer[data-ecke="rm"] { top:22cqw; right:2.5cqw; }
-.tf .timer.um { background:#7a1210; border-color:#7a1210; color:#fff; }
+/* Uhr auf der Folie in cqw, damit sie mit der Folie wächst. Seit Paket 48 immer oben rechts unter dem Datum, immer gleich breit. */
+.tf .timer { position:absolute; z-index:3; top:4.7cqw; right:5cqw; box-sizing:border-box; width:9.4cqw; height:4cqw; display:flex; align-items:center; justify-content:center; gap:1cqw; white-space:nowrap; background:#fff; border:.25cqw solid var(--tf-fd); border-radius:.9cqw; padding:0; font:600 2.7cqw/1 "Source Sans 3","Segoe UI",sans-serif; color:var(--tf-ink); font-variant-numeric:tabular-nums; }
+.tf .timer.um { background:#7a1210; border-color:#7a1210; color:#fff; } .tf .timer.um:not(.gross) { font-size:1.9cqw; }
 .tf .timer.pausiert { border-style:dashed; }
-.tf .timer.gross { inset:6cqw 8cqw; flex-direction:column; justify-content:center; gap:3cqw; font-size:17cqw; border-width:.6cqw; }
+.tf .timer.gross { inset:6cqw 8cqw; width:auto; height:auto; flex-direction:column; justify-content:center; gap:3cqw; font-size:17cqw; border-width:.6cqw; }
 .timer.gross .timer-knoepfe { flex-wrap:wrap; justify-content:center; gap:1cqw; } .timer.gross .timer-knoepfe button { font-size:2.2cqw; min-height:6cqw; min-width:7cqw; padding:0 1.6cqw; }
-.tf.tf-platz .tf-in { padding-right:20cqw; }
+/* Der Titel macht der Uhr Platz. Reicht das nicht, wird der Inhalt etwas kleiner, Datum und Fußzeile bleiben an ihrem Platz. */
+.tf.tf-uhr .tf-titel { margin-right:11cqw; }
+.tf.tf-platz .tf-in { bottom:auto; height:calc(100% / .84); transform:scale(.84); transform-origin:0 0; }
+.tf.tf-platz .tf-kopf { margin-right:-18.1cqw; } .tf.tf-platz .tf-datum { font-size:1.786cqw; }
+.tf.tf-platz .tf-fuss { margin-right:-24.05cqw; padding-right:24.05cqw; }
+.tf.tf-platz.tf-vollbild .tf-bildflaeche { right:15.5cqw; }
+/* An der Tafel: Tipp auf die Uhr öffnet die Knöpfe darunter. */
+.tf .timer .timer-auf { all:unset; box-sizing:border-box; width:100%; height:100%; display:flex; align-items:center; justify-content:center; cursor:pointer; border-radius:.7cqw; } .tf .timer .timer-auf:focus-visible { outline:.3cqw solid var(--tf-fd); outline-offset:.4cqw; }
 .timer-knoepfe { display:flex; gap:.5cqw; }
-.timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.6cqw; min-height:3.6cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
-.tf .timer.um .timer-knoepfe button { border-color:#fff; }
+.timer:not(.gross) .timer-knoepfe { position:absolute; top:calc(100% + .6cqw); right:-.25cqw; background:#fff; border:.25cqw solid var(--tf-fd); border-radius:.9cqw; padding:.6cqw; }
+.timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.8cqw; min-height:3.8cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
+.tf .timer.gross.um .timer-knoepfe button { border-color:#fff; }
+.un-uhr-knopf { min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:84px; padding:4px 14px; } .un-uhr-knopf .klein-timer { border:0; padding:0; }
+.un-uhrfach { border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:10px 12px; margin:0 0 10px; } .un-uhrfach .un-werkzeug { margin:0; } .un-uhrfach .un-werkzeug + .un-werkzeug { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
 .klein-timer { font-weight:600; font-variant-numeric:tabular-nums; border:1px solid var(--fachdunkel); border-radius:8px; padding:2px 8px; }
 body.tafelmodus { background:var(--text); }
 body.tafelmodus > header { display:none; }
@@ -1058,6 +1066,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   .ed-leiste-knoepfe #ed-unterrichten { flex:1 1 auto; justify-content:center; }
   /* Weiter bleibt beim Rollen unten im Bild. */
   .un-steuer { position:sticky; bottom:0; z-index:5; background:var(--bg); padding:8px 0; margin:8px 0; flex-wrap:nowrap; }
+  .un-steuer .un-zurueck-knopf { padding:4px 10px; white-space:nowrap; } .un-steuer .un-weiter-knopf { flex:1 1 0; min-width:0; } .un-steuer .un-uhr-knopf { min-width:64px; padding:4px 8px; }
 }
 /* F11: Karten auf Planen so hoch wie ihr Inhalt. */
 .k-karten { align-items:start; }
@@ -1090,7 +1099,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const UO = window.UO;
   const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, eigen: {}, feiertage: {}, bausteine: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'heute', dashModus = null, dashTag = null, dashGenau = false, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
+  let db = null, ansicht = 'heute', dashModus = null, dashTag = null, dashGenau = false, nurProbleme = true, unFach = { werkzeuge: null, danach: null, uhr: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -3999,7 +4008,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
   // ---- Timer (von Lehrer- und Tafelseite) -----------------------------------------------
   function timerSetzen(T) {
-    liveTimer = Object.assign({ schemaVersion: 2, t: Date.now(), von: FENSTER }, timerAktiv() && liveTimer.gross ? { gross: true } : {}, T);
+    liveTimer = Object.assign({ schemaVersion: 2, t: Date.now(), von: FENSTER, seit: null, lief: null }, timerAktiv() && liveTimer.gross ? { gross: true } : {}, T);
     if (kanal) { try { kanal.postMessage({ typ: 'timer', T: liveTimer }); } catch (e) { /* */ } }
     if (db) db.doc('live/timer').set(liveTimer).catch(() => {});
     timerZeichnen();
@@ -4009,31 +4018,34 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (!T) return;
     if (liveTimer && Number(liveTimer.t) > Number(T.t)) return;
     // Neu gezeichnet wird nur, wenn sich die Form ändert: an oder aus, angehalten, groß.
-    const form = (x) => (x && (x.ende || x.rest) ? 'an' + (x.rest ? ' halt' : '') + (x.gross ? ' gross' : '') : ''), war = form(liveTimer);
+    const form = (x) => { const st = UO.uhrStand(x, 0); return st ? 'an' + (st.hoch ? ' hoch' : '') + (st.halt ? ' halt' : '') + (x.gross ? ' gross' : '') : ''; }, war = form(liveTimer);
     liveTimer = T; timerZeichnen();
     if (war !== form(T)) { if (ansicht === 'tafel') render(); else if (ansicht === 'unterricht') planRender(); }
   }
   const TIMER_MIN = [1, 2, 3, 5, 10, 15];
   const timerStart = (min) => timerSetzen({ ende: Date.now() + min * 60000, rest: null, dauer: min * 60000 });
-  const timerPause = () => { const r = UO.timerRest(liveTimer, Date.now()); if (r !== null && liveTimer.ende) timerSetzen({ ende: null, rest: r * 1000, dauer: liveTimer.dauer }); };
-  const timerWeiter = () => { if (liveTimer && liveTimer.rest) timerSetzen({ ende: Date.now() + liveTimer.rest, rest: null, dauer: liveTimer.dauer }); };
-  const timerPlus = (min) => { const r = UO.timerRest(liveTimer, Date.now()) || 0; if (min < 0 && r <= -min * 60) return; if (liveTimer && liveTimer.rest) timerSetzen({ ende: null, rest: (r + min * 60) * 1000, dauer: liveTimer.dauer }); else timerSetzen({ ende: Date.now() + (r + min * 60) * 1000, rest: null, dauer: (liveTimer && liveTimer.dauer) || min * 60000 }); };
+  // Paket 48: Stoppuhr, zählt vorwärts. seit = Beginn, angehalten steht in lief, wie lange sie schon gelaufen ist.
+  const stoppuhrStart = () => timerSetzen({ ende: null, rest: null, dauer: null, seit: Date.now() });
+  const timerPause = () => { const st = UO.uhrStand(liveTimer, Date.now()); if (!st || st.halt) return;
+    if (st.hoch) timerSetzen({ ende: null, rest: null, dauer: null, lief: Date.now() - liveTimer.seit }); else timerSetzen({ ende: null, rest: st.sek * 1000, dauer: liveTimer.dauer }); };
+  const timerWeiter = () => { const st = UO.uhrStand(liveTimer, Date.now()); if (!st || !st.halt) return;
+    if (st.hoch) timerSetzen({ ende: null, rest: null, dauer: null, seit: Date.now() - liveTimer.lief }); else timerSetzen({ ende: Date.now() + liveTimer.rest, rest: null, dauer: liveTimer.dauer }); };
+  const timerPlus = (min) => { const st = UO.uhrStand(liveTimer, Date.now()); if (st && st.hoch) return; const r = st ? st.sek : 0; if (min < 0 && r <= -min * 60) return; if (liveTimer && liveTimer.rest) timerSetzen({ ende: null, rest: (r + min * 60) * 1000, dauer: liveTimer.dauer }); else timerSetzen({ ende: Date.now() + (r + min * 60) * 1000, rest: null, dauer: (liveTimer && liveTimer.dauer) || min * 60000 }); };
   const timerStopp = () => timerSetzen({ ende: null, rest: null, dauer: null, gross: null });
-  const timerVonVorn = () => { if (liveTimer && liveTimer.dauer) timerStart(liveTimer.dauer / 60000); };
+  const timerVonVorn = () => { if (uhrHoch()) stoppuhrStart(); else if (liveTimer && liveTimer.dauer) timerStart(liveTimer.dauer / 60000); };
   // Groß heißt: Die Uhr füllt die Folie, an der Tafel mit großen Knöpfen. Gilt für beide Seiten (Paket 26 E).
-  const timerGross = (an) => { if (timerAktiv()) timerSetzen({ ende: liveTimer.ende || null, rest: liveTimer.rest || null, dauer: liveTimer.dauer, gross: an || null }); };
-  const timerAktiv = () => !!(liveTimer && (liveTimer.ende || liveTimer.rest));
+  const timerGross = (an) => { if (timerAktiv()) timerSetzen({ ende: liveTimer.ende || null, rest: liveTimer.rest || null, dauer: liveTimer.dauer || null, seit: liveTimer.seit || null, lief: typeof liveTimer.lief === 'number' ? liveTimer.lief : null, gross: an || null }); };
+  const timerAktiv = () => !!UO.uhrStand(liveTimer, 0), uhrHoch = () => !!(UO.uhrStand(liveTimer, 0) || {}).hoch, uhrHalt = () => !!(UO.uhrStand(liveTimer, 0) || {}).halt;
   function timerZeichnen() {
-    const r = UO.timerRest(liveTimer, Date.now());
+    const st = UO.uhrStand(liveTimer, Date.now()), um = !!st && !st.hoch && st.sek === 0;
     document.querySelectorAll('[data-timer]').forEach((n) => {
-      const aus = r === null || !timerAktiv();
-      n.textContent = aus ? '' : r === 0 ? (n.dataset.timer === 'en' ? 'Time is up' : 'Zeit um') : UO.timerText(r);
-      n.closest('.timer') && n.closest('.timer').classList.toggle('um', !aus && r === 0);
-      n.closest('.timer') && n.closest('.timer').classList.toggle('pausiert', !!(liveTimer && liveTimer.rest));
+      const text = !st ? '' : um ? (n.dataset.timer === 'en' ? 'Time is up' : 'Zeit um') : UO.timerText(st.sek), box = n.closest('.timer');
+      if (n.textContent !== text) n.textContent = text;
+      if (box) { box.classList.toggle('um', um); box.classList.toggle('pausiert', !!st && st.halt); }
     });
   }
   const uhrText = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-  setInterval(() => { const uhr = document.getElementById('un-uhr'); if (uhr && uhr.textContent !== uhrText()) uhr.textContent = uhrText(); if (timerAktiv()) timerZeichnen(); const n = document.getElementById('un-tafelstatus'); if (n && tafelDa) n.textContent = tafelStatusText(); }, 1000);
+  setInterval(() => { const uhr = document.getElementById('un-uhr'); if (uhr && uhr.textContent !== uhrText()) uhr.textContent = uhrText(); if (timerAktiv()) timerZeichnen(); if (uhrAuf && uhrAuf <= Date.now()) uhrAufklappen(false); const n = document.getElementById('un-tafelstatus'); if (n && tafelDa) n.textContent = tafelStatusText(); }, 1000);
 
   // ---- Folie, wie die Tafel sie zeigt -------------------------------------------------------
   // Aus einem live-Stand und den Daten der Datenbank. Liefert null, wenn etwas fehlt.
@@ -4074,34 +4086,38 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     }
     return tafelFolie(d, L.fach);
   }
-  // Timer auf der Folie: erste Ecke, in der kein Text liegt. Sonst rückt der Inhalt nach links.
+  // Paket 48: Die Uhr steht immer an derselben Stelle. Der Titel lässt ihr Platz. Läge dann noch etwas darunter oder
+  // passte der Inhalt nicht mehr auf die Folie, wird er etwas kleiner gezeigt (tf-platz), und rechts bleibt ein Streifen frei.
   function platziereTimer(tf) {
     const t = tf && tf.querySelector('.timer');
     if (!t || t.classList.contains('gross')) return;
-    const ecken = ['or', 'ur', 'ul', 'rm'];
-    const texte = [...tf.querySelectorAll('.tf-frage, .tf-start > *, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer, .tf-tgross > *, .tf-merk, .tf-tab, .tf-mm-mitte, .tf-mm-ast, .tf-exit li > span, .tf-ao-frage, .tf-ao-weg li, .tf-ao-ziele, .tf-stufe, .tf-kasten, .tf-gr p, .tf-gr li, .tf-bildflaeche img')];
-    const zeilen = texte.flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; });
-    const frei = (ecke) => {
-      t.dataset.ecke = ecke;
-      const a = t.getBoundingClientRect();
-      return !zeilen.some((z) => z.right > a.left && z.left < a.right && z.bottom > a.top && z.top < a.bottom);
-    };
-    tf.classList.remove('tf-platz');
-    if (ecken.some(frei)) return;
-    tf.classList.add('tf-platz'); t.dataset.ecke = 'rm';
+    const teile = '.tf-frage, .tf-start > *, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer, .tf-tgross > *, .tf-merk, .tf-tab, .tf-mm-mitte, .tf-mm-ast, .tf-exit li > span, .tf-ao-frage, .tf-ao-weg li, .tf-ao-ziele, .tf-stufe, .tf-kasten, .tf-gr p, .tf-gr li, .tf-tps li, .tf-body > *';
+    const drunter = () => { const a = t.getBoundingClientRect(), z = [...tf.querySelectorAll(teile)].flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; })
+      .concat([...tf.querySelectorAll('.tf-bildflaeche, .tf-kasten, .tf-mm-ast, .tf-mm-mitte, .tf-tab')].map((n) => n.getBoundingClientRect()));
+      return z.some((x) => x.width && x.height && x.right > a.left && x.left < a.right && x.bottom > a.top && x.top < a.bottom); };
+    const voll = () => [...tf.querySelectorAll('.tf-in > *, .tf-body > *')].filter((n) => n.scrollHeight > n.clientHeight + 2 && getComputedStyle(n).display !== 'inline').length;
+    tf.classList.remove('tf-platz', 'tf-uhr');
+    const vorher = voll(); tf.classList.add('tf-uhr');
+    if (!drunter() && voll() <= vorher) return;
+    tf.classList.remove('tf-uhr'); tf.classList.add('tf-platz');
   }
+  let uhrAuf = 0;   // Tafel: Knöpfe unter der kleinen Uhr, bis zu diesem Zeitpunkt offen
+  function uhrAufklappen(an) { uhrAuf = an ? Date.now() + 8000 : 0; if (ansicht === 'tafel') render(); }
   function timerKnoten(en, tafel) {
     if (!timerAktiv()) return null;
-    const gross = !!liveTimer.gross, tx = tr(en ? 'en' : 'de'), halt = !!liveTimer.rest;
-    const box = el('div', { class: 'timer' + (gross ? ' gross' : ''), role: 'timer', 'aria-label': 'Timer' }, el('span', { 'data-timer': en ? 'en' : 'de' }));
-    if (tafel) {
+    const gross = !!liveTimer.gross, tx = tr(en ? 'en' : 'de'), halt = uhrHalt(), hoch = uhrHoch(), auf = gross || uhrAuf > Date.now();
+    const zahl = el('span', { 'data-timer': en ? 'en' : 'de' });
+    const box = el('div', { class: 'timer' + (gross ? ' gross' : ''), role: 'timer', 'aria-label': hoch ? tx('Stoppuhr', 'Stopwatch') : tx('Uhr', 'Clock') },
+      tafel && !gross ? el('button', { type: 'button', class: 'timer-auf', id: 'tf-timer-auf', 'aria-expanded': String(auf), title: tx('Knöpfe zeigen', 'Show buttons'), onclick: () => uhrAufklappen(!auf) }, zahl) : zahl);
+    const kn = (id, name, text, fn) => el('button', { type: 'button', id, 'aria-label': name, onclick: () => { if (uhrAuf) uhrAuf = Date.now() + 8000; fn(); } }, text);
+    if (tafel && auf) {
       box.append(el('span', { class: 'timer-knoepfe' },
-        el('button', { type: 'button', id: 'tf-timer-pause', 'aria-label': halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause'), onclick: () => (liveTimer && liveTimer.rest ? timerWeiter() : timerPause()) }, gross ? (halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : halt ? '▶' : '❚❚'),
-        gross ? el('button', { type: 'button', id: 'tf-timer-minus', 'aria-label': tx('Eine Minute weniger', 'One minute less'), onclick: () => timerPlus(-1) }, '−1') : null,
-        el('button', { type: 'button', id: 'tf-timer-plus', 'aria-label': tx('Eine Minute mehr', 'One minute more'), onclick: () => timerPlus(1) }, '+1'),
-        gross ? el('button', { type: 'button', id: 'tf-timer-neu', onclick: timerVonVorn }, tx('Von vorn', 'Restart')) : null,
-        el('button', { type: 'button', id: 'tf-timer-gross', 'aria-label': gross ? tx('Uhr klein zeigen', 'Show small clock') : tx('Uhr groß zeigen', 'Show big clock'), onclick: () => timerGross(!gross) }, gross ? tx('Klein', 'Small') : tx('Groß', 'Big')),
-        el('button', { type: 'button', id: 'tf-timer-weg', 'aria-label': tx('Timer beenden', 'Stop timer'), onclick: timerStopp }, gross ? tx('Beenden', 'Stop') : '✕')));
+        kn('tf-timer-pause', halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause'), gross ? (halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : halt ? '▶' : '❚❚', () => (uhrHalt() ? timerWeiter() : timerPause())),
+        gross && !hoch ? kn('tf-timer-minus', tx('Eine Minute weniger', 'One minute less'), '−1', () => timerPlus(-1)) : null,
+        hoch ? null : kn('tf-timer-plus', tx('Eine Minute mehr', 'One minute more'), '+1', () => timerPlus(1)),
+        gross ? kn('tf-timer-neu', tx('Von vorn', 'Restart'), tx('Von vorn', 'Restart'), timerVonVorn) : null,
+        kn('tf-timer-gross', gross ? tx('Uhr klein zeigen', 'Show small clock') : tx('Uhr groß zeigen', 'Show big clock'), gross ? tx('Klein', 'Small') : tx('Groß', 'Big'), () => { uhrAuf = 0; timerGross(!gross); }),
+        kn('tf-timer-weg', tx('Uhr beenden', 'Stop clock'), gross ? tx('Beenden', 'Stop') : '✕', () => { uhrAuf = 0; timerStopp(); })));
     }
     return box;
   }
@@ -4109,7 +4125,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (!knoten) return knoten;
     const en = (S.faecher[(L || {}).fach] || {}).sprache === 'en';
     const t = timerKnoten(en, tafel);
-    if (t) { knoten.append(t); requestAnimationFrame(() => { platziereTimer(knoten); timerZeichnen(); }); }
+    if (t) { knoten.append(t); requestAnimationFrame(() => { timerZeichnen(); platziereTimer(knoten); }); }
     return knoten;
   }
 
@@ -4122,7 +4138,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('button', { type: 'button', class: 'knopf hell', id: 'tf-vollbild', onclick: async () => {
           try { await document.documentElement.requestFullscreen(); } catch (e) { const m = document.getElementById('tf-meld'); if (m) m.textContent = tx('Vollbild ist hier gesperrt. Im Browser mit F11 (Mac: Ctrl+Cmd+F).', 'Full screen is blocked here. Use F11 in the browser (Mac: Ctrl+Cmd+F).'); }
         } }, tx('Vollbild', 'Full screen')),
-        el('span', { class: 'tf-menue-zeile' }, 'Timer', TIMER_MIN.map((m) => el('button', { type: 'button', class: 'knopf hell', id: 'tf-timer-' + m, onclick: () => timerStart(m) }, m + ' min'))),
+        el('span', { class: 'tf-menue-zeile' }, tx('Uhr', 'Clock'), TIMER_MIN.map((m) => el('button', { type: 'button', class: 'knopf hell', id: 'tf-timer-' + m, onclick: () => timerStart(m) }, m + ' min')), el('button', { type: 'button', class: 'knopf hell', id: 'tf-stoppuhr', onclick: stoppuhrStart }, tx('Stoppuhr', 'Stopwatch'))),
         el('button', { type: 'button', class: 'knopf hell', id: 'tf-ende', onclick: () => { location.hash = 'heute'; } }, tx('Tafel beenden', 'Close board')),
         el('span', { id: 'tf-meld', class: 'klein', role: 'status' })));
     const buehne = el('div', { class: 'tf-buehne' });
@@ -4207,10 +4223,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function gruppenWerkzeug(u, tx) {
     const k = u.f + '/' + ((unLauf(u) || {}).lerngruppeId || ''), an = u.tafel.ansicht === 'gruppen';
     if (u.zahl === undefined) u.zahl = zahlLesen(k) || '';
-    const feld = el('input', { type: 'number', id: 'un-gr-zahl', min: UO.GRUPPEN_MIN, max: UO.GRUPPEN_MAX, inputmode: 'numeric', value: u.zahl, oninput: (e) => { u.zahl = e.target.value; } }), meld = el('span', { class: 'klein', id: 'un-gr-meld', role: 'status' });
+    const feld = el('input', { type: 'number', id: 'un-gr-zahl', min: UO.GRUPPEN_MIN, max: UO.GRUPPEN_MAX, inputmode: 'numeric', value: u.zahl, oninput: (e) => { u.zahl = e.target.value; u.grMeld = meld.textContent = ''; } }), meld = el('span', { class: 'klein', id: 'un-gr-meld', role: 'status' }, u.grMeld || '');
     const wuerfeln = (groesse) => () => {
       const liste = UO.zufallsgruppen(u.zahl === '' ? NaN : u.zahl, groesse);
-      if (!liste) { meld.textContent = tx('Bitte eine Zahl von 2 bis 35 eintragen.', 'Please enter a number from 2 to 35.'); feld.focus(); return; }
+      if (!liste) { u.grMeld = meld.textContent = tx('Bitte eine Zahl von 2 bis 35 eintragen.', 'Please enter a number from 2 to 35.'); feld.focus(); return; }
       zahlMerken(k, Number(u.zahl)); u.gruppen = { groesse, liste }; unTafel('gruppen');
     };
     return el('div', { class: 'un-werkzeug un-gruppenwahl', role: 'group', 'aria-label': tx('Gruppen', 'Groups') }, el('b', {}, tx('Gruppen', 'Groups')),
@@ -4354,12 +4370,29 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '')
         + (typeof u.schritt === 'number' ? tx(', Schritt ', ', step ') + (u.schritt + 1) + tx(' von ', ' of ') + UO.schrittZahl(phase, fAkt, sp, reihe) : '');
     const schrittZahl = fAkt && phase ? UO.schrittZahl(phase, fAkt, sp, reihe) : 0;
+    const uhrOffen = unFach.uhr === null ? edAllesAuf() : unFach.uhr;
     const steuerung = el('div', { class: 'un-steuer' },
       el('button', { type: 'button', class: 'knopf hell un-zurueck-knopf', id: 'un-zurueckphase', 'aria-label': tx('Zurück', 'Back'), disabled: vor ? null : true, onclick: () => unSchritt(-1) }, '‹ ' + tx('Zurück', 'Back')),
       el('button', { type: 'button', class: 'knopf un-weiter-knopf', id: 'un-weiter', disabled: nach ? null : true, onclick: () => unSchritt(1) },
         el('span', {}, tx('Weiter', 'Next') + ' ›'), nach ? el('small', {}, haltName(nach)) : el('small', {}, tx('Ende der Stunde', 'End of lesson'))),
       schrittZahl && phase.schrittweise === 'aufdecken' && typeof u.schritt === 'number' && u.schritt < schrittZahl - 1
-        ? el('button', { type: 'button', class: 'knopf hell', id: 'un-alles', onclick: () => unPhase(phase.id, fAkt.id, schrittZahl - 1) }, tx('Alles aufdecken', 'Reveal all')) : null);
+        ? el('button', { type: 'button', class: 'knopf hell', id: 'un-alles', onclick: () => unPhase(phase.id, fAkt.id, schrittZahl - 1) }, tx('Alles aufdecken', 'Reveal all')) : null,
+      // Paket 48: die Uhr direkt bei Weiter. Läuft sie, steht die Zeit im Knopf.
+      el('button', { type: 'button', class: 'knopf hell un-uhr-knopf', id: 'un-uhrknopf', 'aria-expanded': String(uhrOffen), 'aria-controls': 'un-uhrfach', onclick: () => { unFach.uhr = !uhrOffen; render(); } },
+        el('span', {}, tx('Uhr', 'Clock')), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': sp })) : el('span', { 'aria-hidden': 'true' }, uhrOffen ? '▴' : '▾')));
+    const uhrTun = (fn, zu) => () => { fn(); if (zu && !edAllesAuf()) unFach.uhr = false; render(); };
+    const uhrFach = uhrOffen ? el('div', { class: 'un-uhrfach', id: 'un-uhrfach' },
+      timerAktiv() ? el('div', { class: 'un-werkzeug', role: 'group', 'aria-label': tx('Laufende Uhr', 'Running clock') },
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: uhrTun(() => (uhrHalt() ? timerWeiter() : timerPause())) }, uhrHalt() ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')),
+        uhrHoch() ? null : el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-plus', onclick: uhrTun(() => timerPlus(1)) }, tx('+1 Minute', '+1 minute')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-gross', 'aria-pressed': String(!!liveTimer.gross), onclick: uhrTun(() => timerGross(!liveTimer.gross)) }, tx('Uhr groß', 'Big clock')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: uhrTun(timerStopp, true) }, tx('Beenden', 'Stop'))) : null,
+      el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': tx('Uhr starten', 'Start clock') },
+        TIMER_MIN.concat(phase && Number(phase.minuten) > 0 && !TIMER_MIN.includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
+          el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + m, onclick: uhrTun(() => timerStart(m), true) }, m + ' min')),
+        // Paket 14: Zeiten der Schritte (Think-Pair-Share) und der Aufträge, ein Klick startet die Uhr mit genau dieser Zeit.
+        unTimerZeiten(phase, fAkt, sp).map((z) => el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + z.id, onclick: uhrTun(() => timerStart(z.min), true) }, z.name + ' · ' + z.min + ' min')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'un-stoppuhr', onclick: uhrTun(stoppuhrStart, true) }, tx('Stoppuhr, zählt vorwärts', 'Stopwatch, counts up')))) : null;
     // Halte der Phase als kleine Knöpfe (nur wenn es mehr als einen gibt).
     const halteLeiste = haltePhase.length > 1 ? el('nav', { class: 'un-folien', 'aria-label': tx('In dieser Phase', 'In this phase') },
       haltePhase.map((h) => {
@@ -4380,13 +4413,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       phase && !folge.length && u.tafel.ansicht === 'aufgaben' ? el('p', { class: 'hinweis ok', id: 'un-ohne-folie' }, tx('Diese Phase hat keine Folie. Die Tafel zeigt weiter die letzte Folie. Du kannst auch die Startfolie zeigen oder die Tafel dunkel schalten.', 'This phase has no slide. The board keeps showing the last slide. You can also show the start slide or switch the board to dark.')) : null,
       u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, u.eis ? tx('Bei dir steht nicht die laufende Phase. ', 'You are not looking at the current phase. ') : tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
       jetzt || el('div', { class: 'leer' }, tx('Keine Folie', 'No slide')),
-      steuerung, halteLeiste,
+      steuerung, uhrFach, halteLeiste,
       // Paket 27 (Entscheidung Leonart 19.12.2026): unter der Folie nur Zurück, Weiter und Folienknöpfe.
       // Die übrigen Tafelwerkzeuge liegen eingeklappt in einem Fach. Auf oder zu bleibt, solange die Seite offen ist.
       el('details', { class: 'un-fach', id: 'un-werkzeuge', open: (unFach.werkzeuge === null ? edAllesAuf() : unFach.werkzeuge) || null, ontoggle: (e) => { unFach.werkzeuge = e.target.open; } },
         el('summary', {}, el('span', {}, tx('Tafel-Werkzeuge', 'Board tools')),
-          el('span', { class: 'klein un-fach-was' }, tx('Startfolie, dunkel, Wo sind wir, andere Folie, Fußzeile, Gruppen, Timer', 'Start slide, dark, where are we, other slide, footer, groups, timer')),
-          timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null),
+          el('span', { class: 'klein un-fach-was' }, tx('Startfolie, dunkel, Wo sind wir, andere Folie, Fußzeile, Gruppen', 'Start slide, dark, where are we, other slide, footer, groups'))),
       el('div', { class: 'un-werkzeug', role: 'group', 'aria-label': tx('Tafel', 'Board') },
         tafelKnopf('un-start-folie', 'start', tx('Startfolie zeigen', 'Show start slide')),
         tafelKnopf('un-dunkel', 'dunkel', tx('Tafel dunkel', 'Board dark')),
@@ -4398,16 +4430,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             disabled: w === 'frage' && !String(s.frage || '').trim() ? true : null, title: w === 'frage' && !String(s.frage || '').trim() ? tx('Die Stunde hat keine Frage.', 'This lesson has no question.') : null,
             'aria-pressed': String((String(s.frage || '').trim() && u.fuss !== 'thema' ? 'frage' : 'thema') === w),
             onclick: () => { u.fuss = w; sendeTafel(); render(); } }, name)))),
-      u.gestartet ? gruppenWerkzeug(u, tx) : null,
-      el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': tx('Timer', 'Timer') },
-        el('b', {}, tx('Timer', 'Timer')), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null,
-        TIMER_MIN.concat(phase && Number(phase.minuten) > 0 && !TIMER_MIN.includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
-          el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + m, onclick: () => { timerStart(m); render(); } }, m + ' min')),
-        // Paket 14: Zeiten der Schritte (Think-Pair-Share) und der Aufträge, ein Klick startet den Timer mit genau dieser Zeit.
-        unTimerZeiten(phase, fAkt, sp).map((z) => el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + z.id, onclick: () => { timerStart(z.min); render(); } }, z.name + ' · ' + z.min + ' min')),
-        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: () => { liveTimer.rest ? timerWeiter() : timerPause(); render(); } }, liveTimer.rest ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : null,
-        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-gross', 'aria-pressed': String(!!liveTimer.gross), onclick: () => { timerGross(!liveTimer.gross); render(); } }, tx('Uhr groß', 'Big clock')) : null,
-        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, tx('Beenden', 'Stop')) : null)),
+      u.gestartet ? gruppenWerkzeug(u, tx) : null),
       el('details', { class: 'un-fach', id: 'un-danach', open: (unFach.danach === null ? edAllesAuf() : unFach.danach) || null, ontoggle: (e) => { unFach.danach = e.target.open; } },
         el('summary', {}, el('span', {}, tx('Danach', 'Coming up')), el('span', { class: 'klein un-fach-was' }, nach ? tx('Vorschau der nächsten Folie', 'Preview of the next slide') : tx('Letzte Folie der Stunde', 'Last slide of the lesson'))),
         naechste ? el('div', { class: 'un-naechste' }, naechste) : el('p', { class: 'klein' }, tx('Letzte Folie der Stunde.', 'Last slide of the lesson.'))));
@@ -4739,7 +4762,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       ['Sehen, was als Nächstes dran ist', 'heute', 'Heute. Ein Klick auf die Stunde zeigt sie ganz.'],
       ['Den Stundenplan mit den Themen der Woche sehen', 'heute', 'Heute, oben "Woche". "Tag" zeigt nur den nächsten Unterrichtstag, "Karten" alles nach Klassen.'],
       ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte.'],
-      ['Gruppen auslosen oder eine Zeit laufen lassen', 'unterricht', 'Beim Unterrichten unter der Folie, "Tafel-Werkzeuge".'],
+      ['Eine Zeit oder die Stoppuhr laufen lassen', 'unterricht', 'Beim Unterrichten der Knopf "Uhr" neben "Weiter". An der Tafel tippst du auf die Uhr.'],
+      ['Gruppen auslosen', 'unterricht', 'Beim Unterrichten unter der Folie, "Tafel-Werkzeuge".'],
       ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
       ['Nachsehen, was letztes Mal lief', 'heute', 'Heute, in der Karte "Rückblick, Termine, Noten" aufklappen.']]],
     ['Planen', [

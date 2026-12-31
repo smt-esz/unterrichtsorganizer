@@ -704,6 +704,10 @@ test('Logbuch mit Abhaken wird geprüft, Lauf-ID, Timer', () => {
   assert.ok(UO.laufId('g'.repeat(40), 'r'.repeat(40), []).length <= 60);
   assert.equal(UO.timerRest({ ende: 10500 }, 1000), 10); assert.equal(UO.timerRest({ rest: 61000 }, 0), 61);
   assert.equal(UO.timerRest({ ende: 0 }, 5000), 0); assert.equal(UO.timerRest(null, 0), null);
+  // Paket 48: Stoppuhr vorwärts, laufend und angehalten
+  assert.deepEqual(UO.uhrStand({ seit: 1000 }, 62500), { sek: 61, hoch: true, halt: false }); assert.deepEqual(UO.uhrStand({ lief: 0 }, 9e9), { sek: 0, hoch: true, halt: true }); assert.equal(UO.uhrStand({ seit: 5000 }, 0).sek, 0, 'nie unter null');
+  assert.deepEqual(UO.uhrStand({ ende: 10500, seit: null, lief: null }, 1000), { sek: 10, hoch: false, halt: false }); assert.deepEqual(UO.uhrStand({ rest: 61000 }, 0), { sek: 61, hoch: false, halt: true });
+  for (const x of [null, {}, { ende: null, rest: null, seit: null, lief: null }]) assert.equal(UO.uhrStand(x, 0), null);
   assert.equal(UO.timerText(61), '1:01'); assert.equal(UO.timerText(null), '');
 });
 test('Auftrags-IDs nur je Phase eindeutig: Schlüssel mit Phase, Abschluss und Abweichung treffen nur den einen', () => {
