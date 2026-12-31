@@ -995,20 +995,37 @@
     return true;
   }
   const SICHERUNG_ART = 'unterrichtsorganizer-sicherung';
-  const baueSicherung = (dokumente, zeit) => ({ art: SICHERUNG_ART, version: 1, erstellt: (zeit || new Date()).toISOString(), dokumente });
-  // Liest den Text einer Sicherungsdatei. Ergebnis: { fehler } oder { erstellt, dokumente, unbekannt: [Pfade] }
+  // Bilder (Paket 38): Die Folien tragen nur Kennungen (assetId). bildIds sammelt sie, bildIdsTauschen setzt nach dem Hochladen neue ein.
+  const istBildId = (x) => isS(x) && /^[A-Za-z0-9_-]+$/.test(x);
+  function bildIds(x, menge) {
+    const m = menge || new Set();
+    if (isA(x)) x.forEach((y) => bildIds(y, m)); else if (isO(x)) Object.entries(x).forEach(([k, y]) => { if (k === 'assetId') { if (istBildId(y)) m.add(y); } else bildIds(y, m); });
+    return menge ? m : [...m].sort();
+  }
+  function bildIdsTauschen(x, karte) {
+    if (isA(x)) return x.map((y) => bildIdsTauschen(y, karte));
+    if (!isO(x)) return x;
+    return Object.fromEntries(Object.entries(x).map(([k, y]) => [k, k === 'assetId' && isS(y) && Object.prototype.hasOwnProperty.call(karte, y) ? karte[y] : bildIdsTauschen(y, karte)]));
+  }
+  const BILD_TYP = /^image\/(png|jpeg|gif|webp|svg\+xml)$/;
+  // bilder: { <assetId>: { typ, daten (Base64), weg } }. Eine Datei ohne Bilder sieht aus wie vor Paket 38.
+  const baueSicherung = (dokumente, zeit, bilder) => ({ art: SICHERUNG_ART, version: 1, erstellt: (zeit || new Date()).toISOString(), dokumente, ...(bilder && Object.keys(bilder).length ? { bilder } : {}) });
+  // Liest den Text einer Sicherungsdatei. Ergebnis: { fehler } oder { erstellt, dokumente, unbekannt: [Pfade], bilder }
   function leseSicherung(text) {
     let d; try { d = JSON.parse(text); } catch (e) { return { fehler: 'Das ist keine lesbare Sicherungsdatei.' }; }
     if (!isO(d) || d.art !== SICHERUNG_ART || !isO(d.dokumente)) return { fehler: 'Die Datei stammt nicht aus "Alles sichern".' };
     if (d.version !== 1) return { fehler: 'Die Sicherung hat ein neueres Format, das diese App nicht kennt.' };
     const dokumente = {}, unbekannt = [];
     Object.entries(d.dokumente).forEach(([p, x]) => { if (isO(x) && pfadBekannt(p)) dokumente[p] = x; else unbekannt.push(p); });
-    return Object.keys(dokumente).length ? { erstellt: d.erstellt, dokumente, unbekannt } : { fehler: 'In der Sicherung steht kein Dokument.' };
+    const bilder = {};
+    Object.entries(isO(d.bilder) ? d.bilder : {}).forEach(([id, b]) => { if (istBildId(id) && isO(b) && BILD_TYP.test(b.typ) && isS(b.daten) && b.daten.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(b.daten)) bilder[id] = { typ: b.typ, daten: b.daten }; });
+    return Object.keys(dokumente).length ? { erstellt: d.erstellt, dokumente, unbekannt, bilder } : { fehler: 'In der Sicherung steht kein Dokument.' };
   }
-  function vergleicheSicherung(da, sicherung) {
-    const neu = [], anders = []; let gleiche = 0;
-    Object.keys(sicherung).sort().forEach((p) => { if (!da[p]) neu.push(p); else if (gleich(da[p], sicherung[p])) gleiche += 1; else anders.push(p); });
-    return { neu, anders, gleich: gleiche, nurHier: Object.keys(da).filter((p) => !sicherung[p]).length };
+  // bilderNeu: Kennungen, deren Bild hier fehlt. Ein sonst gleiches Dokument mit so einem Bild steht unter nurBild.
+  function vergleicheSicherung(da, sicherung, bilderNeu) {
+    const neu = [], anders = [], nurBild = [], fehlt = new Set(bilderNeu || []); let gleiche = 0;
+    Object.keys(sicherung).sort().forEach((p) => { if (!da[p]) neu.push(p); else if (!gleich(da[p], sicherung[p])) anders.push(p); else if (fehlt.size && bildIds(sicherung[p]).some((id) => fehlt.has(id))) nurBild.push(p); else gleiche += 1; });
+    return { neu, anders, ...(bilderNeu ? { nurBild } : {}), gleich: gleiche, nurHier: Object.keys(da).filter((p) => !sicherung[p]).length };
   }
 
   // ---- Suche (Paket 33) ----------------------------------------------------------------
@@ -2693,7 +2710,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
-    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, suchIndex, suche, nachbereitung, uebernehme,
+    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

@@ -595,6 +595,8 @@ dialog.kl-breit { width:min(640px,calc(100vw - 16px)); }
 .kl-farben { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:4px 12px; margin-top:4px; }
 .neu-dlg .kl-farben label { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; min-height:44px; font-weight:400; cursor:pointer; }
 .neu-dlg .kl-farben input { width:22px; height:22px; min-height:0; padding:0; accent-color:var(--dunkel); }
+.fa-liste { display:grid; gap:2px; max-height:50vh; overflow:auto; } .neu-dlg .fa-liste label { display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:6px 4px; font-weight:400; cursor:pointer; border-bottom:1px solid var(--line); }
+.neu-dlg .fa-liste input { width:24px; height:24px; min-height:0; padding:0; flex:none; margin:0; accent-color:var(--dunkel); } .fa-liste small { display:block; font-size:.95rem; color:var(--muted); }
 .kl-farbe { background:var(--fach); color:var(--fachtext); border-radius:6px; padding:4px 10px; }
 .kl-farben small { color:var(--muted); flex-basis:100%; }
 .kl-gitter { border-collapse:separate; border-spacing:4px; width:100%; table-layout:fixed; }
@@ -1095,7 +1097,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         if (d.id === 'tafel') liveEmpfangen(x, 'datenbank');
         else if (d.id === 'tafel-da') quittung(x);
         else if (d.id === 'timer') timerEmpfangen(x);
+        else if (d.id === 'sicherung' && (S.sicherung || {}).tag !== x.tag) { S.sicherung = x; planRender(); }
       });
+      if (!S.liveDa) { S.liveDa = true; planRender(); }
     });
     sub('feiertage', db.collection('feiertage'), (snap) => { S.feiertage = {}; snap.docs.forEach((d) => { S.feiertage[d.id] = daten(d); }); planRender(); });
   }
@@ -4337,25 +4341,83 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       felder: [el('label', {}, 'Für wen', fuer), haken, schInfo, info],
       speichern: () => dateiSpeichern(UO.dateiName((o.datum ? o.datum + ' ' : '') + (fuer.value === 'schueler' ? (sp === 'en' ? 'Catch up ' : 'Nacharbeiten ') : '') + (o.s.titel || o.sid)) + '.pdf', baue().daten) });
   }
+  async function frageHolen(frage) {
+    for (let v = 0; ; v += 1) {
+      try { const s = await frage.get(); if (!(s.metadata && s.metadata.fromCache)) return s.docs; if (v > 4) throw { code: 'keine Verbindung' }; }
+      catch (e) { if (v > 4 || !['unavailable', 'resource_exhausted'].includes(e && e.code)) throw e; }
+      await new Promise((r) => setTimeout(r, 400 * (v + 1)));
+    }
+  }
+  // Liest eine Sammlung ganz. Eine Anfrage liefert höchstens 1.000 Dokumente, und die Datenbank kennt kein "weiter ab hier".
+  // Weiter geht es deshalb über ein Feld, das in jedem Dokument steht. So groß werden nur die früheren Fassungen, dort ist es
+  // der Zeitpunkt (UO.fassung schreibt ihn immer). Fehlt das Feld irgendwo, bricht die App ab, statt still etwas auszulassen.
+  const SEITE = 1000;
+  async function sammlungLesen(pfad) {
+    const erste = await frageHolen(db.collection(pfad).limit(SEITE)); if (erste.length < SEITE) return erste;
+    const feld = 'gesichert', zuViel = { code: 'zu viele Dokumente in ' + pfad };
+    if (!pfad.endsWith('/fassungen') || erste.some((d) => typeof (d.data() || {})[feld] !== 'string')) throw zuViel;
+    const alle = new Map(erste.map((d) => [d.id, d])); let ab = null;
+    for (;;) {
+      const q = ab === null ? db.collection(pfad) : db.collection(pfad).where(feld, '>=', ab), l = await frageHolen(q.orderBy(feld).limit(SEITE));
+      l.forEach((d) => alle.set(d.id, d)); if (l.length < SEITE) return [...alle.values()];
+      const letzter = (l[l.length - 1].data() || {})[feld]; if (typeof letzter !== 'string' || letzter === ab) throw zuViel;
+      ab = letzter;
+    }
+  }
   // Liest alle Dokumente der Datenbank. fortschritt(n) nach jeder Sammlung.
   async function allesLesen(fortschritt) {
     const out = {}; let n = 0;
-    const holen = async (pfad) => {
-      for (let v = 0; ; v += 1) {
-        try { const s = await db.collection(pfad).limit(1000).get(); if (!(s.metadata && s.metadata.fromCache)) { if (s.docs.length >= 1000) throw { code: 'zu viele Dokumente in ' + pfad }; return s.docs; } if (v > 4) throw { code: 'keine Verbindung' }; }
-        catch (e) { if (v > 4 || !['unavailable', 'resource_exhausted'].includes(e && e.code)) throw e; }
-        await new Promise((r) => setTimeout(r, 400 * (v + 1)));
-      }
-    };
     const gehe = async (baum, vor) => {
       for (const [name, unter] of Object.entries(baum)) {
-        const docs = await holen(vor + name); docs.forEach((d) => { out[vor + name + '/' + d.id] = kopie(d.data()); n += 1; }); fortschritt(n);
+        const docs = await sammlungLesen(vor + name); docs.forEach((d) => { out[vor + name + '/' + d.id] = kopie(d.data()); n += 1; }); fortschritt(n);
         // Vier Dokumente gleichzeitig, das bleibt unter der Grenze für Aufrufe.
         if (Object.keys(unter).length) for (let i = 0; i < docs.length; i += 4) await Promise.all(docs.slice(i, i + 4).map((d) => gehe(unter, vor + name + '/' + d.id + '/')));
       }
     };
     await gehe(UO.SAMMLUNGEN, ''); return out;
   }
+  // ---- Bilder in der Sicherung (Paket 38) ----
+  const alsBase64 = (blob) => new Promise((ja, nein) => { const r = new FileReader(); r.onload = () => ja(String(r.result).split(',')[1] || ''); r.onerror = () => nein(r.error); r.readAsDataURL(blob); });
+  const ausBase64 = (b) => new Blob([Uint8Array.from(atob(b.daten), (c) => c.charCodeAt(0))], { type: b.typ });
+  // Liest ein hochgeladenes Bild. Erst die Datei selbst, sonst den Umweg über ein geladenes Bild und eine Zeichenfläche (wird PNG).
+  // weg hält in der Datei fest, was geklappt hat. Ergebnis: { typ, daten, weg } oder null.
+  async function bildLesen(id, nurDirekt) {
+    try {
+      const r = await fetch('/_blob/' + id); if (!r.ok) throw r.status;
+      const blob = await r.blob(), typ = String(blob.type).split(';')[0]; if (!/^image\//.test(typ) || !blob.size) throw typ;
+      return { typ, daten: await alsBase64(blob), weg: 'direkt' };
+    } catch (e) { if (nurDirekt) return null; }
+    try {
+      const img = new Image(); await new Promise((ja, nein) => { const t = setTimeout(nein, 20000); img.onload = () => { clearTimeout(t); ja(); }; img.onerror = () => { clearTimeout(t); nein(); }; img.src = '/_blob/' + id; });
+      const c = document.createElement('canvas'); c.width = img.naturalWidth || 1200; c.height = img.naturalHeight || 900; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return { typ: 'image/png', daten: c.toDataURL('image/png').split(',')[1], weg: 'kopie' };
+    } catch (e) { return null; }
+  }
+  async function assetsHolen() { try { return await claude.use('assets') || null; } catch (e) { return null; } }
+  // Ein Aufruf der Bildablage, mit Pausen bei Überlastung.
+  async function assetsTun(fn) {
+    for (let v = 0; ; v += 1) { try { return await fn(); } catch (e) { if (v > 4 || !['rate_limited', 'store_unavailable'].includes(e && e.code)) throw e; await new Promise((r) => setTimeout(r, 1500 * (v + 1))); } }
+  }
+  // Welche Bilder der Datei gibt es hier schon? Gleiche Kennung oder gleicher Inhalt zählt (dieselbe Datei zweimal eingelesen).
+  // Ergebnis: { assets, karte: { alte Kennung: neue }, neu: [Kennungen zum Hochladen], da, fehlt }
+  async function bilderAbgleichen(s) {
+    const gebraucht = UO.bildIds(s.dokumente), r = { assets: null, karte: {}, neu: [], da: 0, fehlt: 0 }; if (!gebraucht.length) return r;
+    r.assets = await assetsHolen();
+    const hier = r.assets ? (await assetsTun(() => r.assets.list())).assets : [], ids = new Set(hier.map((a) => a.id)), gelesen = new Map();
+    for (const id of gebraucht) {
+      if (ids.has(id)) { r.da += 1; continue; }
+      const b = s.bilder[id]; if (!b) { r.fehlt += 1; continue; }
+      const groesse = b.daten.length / 4 * 3 - (b.daten.match(/=*$/)[0].length); let treffer = null;
+      for (const a of hier) {
+        if (a.sizeBytes !== groesse || a.contentType !== b.typ) continue;
+        if (!gelesen.has(a.id)) gelesen.set(a.id, await bildLesen(a.id, true));
+        if ((gelesen.get(a.id) || {}).daten === b.daten) { treffer = a.id; break; }
+      }
+      if (treffer) { r.karte[id] = treffer; r.da += 1; } else r.neu.push(id);
+    }
+    return r;
+  }
+  const bildWort = (n) => n + (n === 1 ? ' Bild' : ' Bilder');
   const sichern = { laeuft: false, text: '', fehler: false, datei: null };
   function sicherMelden(text, fehler) { sichern.text = text; sichern.fehler = !!fehler; const m = document.getElementById('si-meld'); if (m) { m.textContent = text; m.className = text ? 'hinweis ' + (fehler ? 'err' : 'ok') : ''; } }
   async function sicherTun(fn) {
@@ -4366,27 +4428,52 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function allesSichern() {
     return sicherTun(async () => {
       const dok = await allesLesen((n) => sicherMelden(n + ' Dokumente gelesen ...')), zeit = new Date(), name = 'Unterrichtsorganizer Sicherung ' + HEUTE() + '.json';
-      sichern.fertig = { name, text: JSON.stringify(UO.baueSicherung(dok, zeit)), n: Object.keys(dok).length };
-      sicherMelden(sichern.fertig.n + ' Dokumente gelesen. Die Datei ist bereit.');
+      const ids = UO.bildIds(dok), bilder = {}, ohne = [];
+      for (const id of ids) { sicherMelden('Bild ' + (Object.keys(bilder).length + ohne.length + 1) + ' von ' + ids.length + ' ...'); const x = await bildLesen(id); if (x) bilder[id] = x; else ohne.push(id); }
+      sichern.fertig = { name, text: JSON.stringify(UO.baueSicherung(dok, zeit, bilder)), n: Object.keys(dok).length, bilder: ids.length - ohne.length, ohne: ohne.length };
+      const mb = sichern.fertig.text.length / 1048576;
+      sicherMelden(sichern.fertig.n + ' Dokumente' + (ids.length ? ' und ' + bildWort(ids.length - ohne.length) : '') + ' gelesen. Die Datei ist bereit' + (mb >= 1 ? ' (etwa ' + Math.round(mb) + ' MB)' : '') + '.'
+        + (ohne.length ? ' ' + bildWort(ohne.length) + (ohne.length === 1 ? ' ließ' : ' ließen') + ' sich nicht lesen und ' + (ohne.length === 1 ? 'fehlt' : 'fehlen') + ' darin.' : ''), ohne.length > 0);
     });
   }
   function sicherungWaehlen(file) {
+    sichern.datei = null;   // der alte Vergleich verschwindet sofort
     return sicherTun(async () => {
-      sichern.datei = null; const s = UO.leseSicherung(await file.text()); if (s.fehler) { sicherMelden(s.fehler, true); return; }
+      const s = UO.leseSicherung(await file.text()); if (s.fehler) { sicherMelden(s.fehler, true); return; }
       const da = await allesLesen((n) => sicherMelden('Vergleiche mit dem jetzigen Stand, ' + n + ' Dokumente ...'));
-      sichern.datei = Object.assign(s, { name: file.name, v: UO.vergleicheSicherung(da, s.dokumente) }); sicherMelden('');
+      const bild = await bilderAbgleichen(s); s.dokumente = UO.bildIdsTauschen(s.dokumente, bild.karte);
+      sichern.datei = Object.assign(s, { name: file.name, bild, v: UO.vergleicheSicherung(da, s.dokumente, bild.assets ? bild.neu : []) }); sicherMelden('');
     });
   }
   function sicherungEinlesen(pfade) {
-    const d = sichern.datei.dokumente;
+    const z = sichern.datei; let d = z.dokumente;
     return sicherTun(async () => {
-      let n = 0;
+      let n = 0, hoch = 0;
+      // Zuerst die Bilder, dann die Dokumente mit den neuen Kennungen. Bricht es dazwischen ab, ist noch kein Dokument geändert.
+      const bilder = z.bild.assets ? UO.bildIds(pfade.map((p) => d[p])).filter((id) => z.bild.neu.includes(id)) : [], karte = {};
+      for (const id of bilder) {
+        sicherMelden('Bild ' + (hoch + 1) + ' von ' + bilder.length + ' wird hochgeladen ...');
+        try { const b = z.bilder[id], r = await assetsTun(() => z.bild.assets.upload(ausBase64(b), { type: b.typ })); if (!r || !/^[A-Za-z0-9_-]+$/.test(String(r.id || ''))) throw { code: 'keine gültige Kennung' }; karte[id] = r.id; hoch += 1; }
+        catch (e) { sicherMelden(hoch + ' von ' + bildWort(bilder.length) + 'n hochgeladen, dann abgebrochen (' + (e && e.code || 'Fehler') + '). An deinen Stunden ist noch nichts geändert. Wähl dieselbe Datei noch einmal, die App macht dort weiter.', true); sichern.datei = null; return; }
+      }
+      d = UO.bildIdsTauschen(d, karte);
       for (const p of pfade) {
         for (let v = 0; ; v += 1) { try { await db.doc(p).set(d[p]); break; } catch (e) { if (v > 5 || !['unavailable', 'resource_exhausted'].includes(e && e.code)) { sicherMelden(n + ' von ' + pfade.length + ' Dokumenten eingelesen, dann abgebrochen (' + (e && e.code || 'Fehler') + '). Du kannst dieselbe Datei noch einmal wählen, die App macht dort weiter.', true); sichern.datei = null; return; } await new Promise((r) => setTimeout(r, 600 * (v + 1))); } }
         n += 1; if (n % 10 === 0) sicherMelden(n + ' von ' + pfade.length + ' eingelesen ...');
       }
-      sichern.datei = null; sicherMelden(n + (n === 1 ? ' Dokument' : ' Dokumente') + ' eingelesen.');
+      sichern.datei = null; sicherMelden(n + (n === 1 ? ' Dokument' : ' Dokumente') + (hoch ? ' und ' + bildWort(hoch) : '') + ' eingelesen.');
     });
+  }
+  // Nach dem Speichern merkt sich die App den Tag, unter live/ und damit für alle Geräte. live/ steht nie in der Sicherung.
+  async function sicherungMerken(f) {
+    S.sicherung = { schemaVersion: 2, tag: HEUTE(), zeit: new Date().toISOString(), dokumente: f.n, bilder: f.bilder };
+    try { await db.doc('live/sicherung').set(S.sicherung); } catch (e) { /* nur der Hinweis auf Heute */ }
+  }
+  // Stiller Hinweis unten auf Heute, wenn die letzte Sicherung länger als vier Wochen her ist (Leonart, 31.12.2026).
+  function sicherHinweis() {
+    if (!db || !S.liveDa || !Object.values(S.reihen).some((r) => Object.keys(r || {}).length)) return null;
+    const tag = (S.sicherung || {}).tag; if (tag && tag >= UO.plusTage(HEUTE(), -28)) return null;
+    return el('p', { class: 'klein', id: 'si-hinweis' }, tag ? 'Deine letzte Sicherung ist vom ' + UO.datumDe(tag) + '. ' : 'Du hast noch keine Sicherung mit Bildern. ', el('a', { href: '#sichern' }, 'Jetzt sichern'));
   }
   // Paket 46: Wegweiser. Jede Zeile ist ein Ziel in Leonarts Worten und führt mit einem Klick hin.
   const WEGE = [
@@ -4405,8 +4492,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     ['Ab und zu', [
       ['Etwas wiederfinden', 'suche', 'Oben "Suchen" oder Strg+K. Findet auch Notizen und weggelegte Stunden.'],
       ['Eine Stunde drucken oder für Fehlende ausgeben', 'planen', 'Stunde öffnen, oben rechts "PDF".'],
-      ['Stundenplan oder Klasse ändern', 'klassen', 'Mehr, "Klassen und Stundenplan".'],
-      ['Alles sichern', 'sichern', 'Mehr, "Sichern und einlesen".']]]];
+      ['Stundenplan oder Klasse ändern', 'klassen', 'Mehr, "Klassen und Stundenplan". Unter "Klasse ändern" stehen auch die früheren Fassungen.'],
+      ['Alles sichern, auch die Bilder', 'sichern', 'Mehr, "Sichern und einlesen".']]]];
   function ansichtHilfe() {
     return el('div', { class: 'hilfe' }, el('h2', {}, 'Wo finde ich was?'), el('p', { class: 'klein' }, 'Klick auf das, was du vorhast.'),
       WEGE.map(([titel, zeilen]) => el('section', {}, el('h3', {}, titel), el('ul', {}, zeilen.map(([was, wohin, wie]) => el('li', {},
@@ -4416,19 +4503,20 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const w = el('div', { class: 'kal' }, el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Sichern und einlesen')))), aus = sichern.laeuft || null, z = sichern.datei, fertig = sichern.fertig;
     if (!db) return el('div', { class: 'leer' }, 'Ohne Datenbank gibt es nichts zu sichern.');
     w.append(el('div', { id: 'si-meld', role: 'status', class: sichern.text ? 'hinweis ' + (sichern.fehler ? 'err' : 'ok') : '' }, sichern.text));
-    w.append(el('section', { class: 'kal-block' }, el('h3', {}, 'Alles sichern'), el('p', {}, 'Eine Datei mit allen Reihen, Stunden, Klassen, Terminen und dem Logbuch, auch mit deinen privaten Notizen. Heb sie an einem Ort auf, an den nur du kommst.'),
-      el('p', { class: 'klein' }, 'Hochgeladene Bilder sind nicht in der Datei, nur ihr Verweis. In dieser App erscheinen sie nach dem Einlesen wieder, in einer neuen App nicht.'),
+    w.append(el('section', { class: 'kal-block' }, el('h3', {}, 'Alles sichern'), el('p', {}, 'Eine Datei mit allen Reihen, Stunden, Klassen, Terminen und dem Logbuch, auch mit deinen Bildern und privaten Notizen. Heb sie an einem Ort auf, an den nur du kommst.'),
+      el('p', { class: 'klein' }, (S.sicherung || {}).tag ? 'Zuletzt gesichert am ' + UO.datumDe(S.sicherung.tag) + '.' : 'Nach vier Wochen ohne Sicherung steht unten auf Heute ein Hinweis.'),
       el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (fertig ? ' hell' : ''), id: 'si-los', disabled: aus, onclick: allesSichern }, fertig ? 'Neu zusammenstellen' : 'Sicherung zusammenstellen'),
-        fertig ? el('button', { type: 'button', class: 'knopf', id: 'si-speichern', disabled: aus, onclick: async () => { const f = await dateiSpeichern(fertig.name, fertig.text); if (!f) sichern.fertig = null; sicherMelden(f || 'Gespeichert: ' + fertig.name, !!f); render(); } }, 'Datei speichern') : null)));
+        fertig ? el('button', { type: 'button', class: 'knopf', id: 'si-speichern', disabled: aus, onclick: async () => { const f = await dateiSpeichern(fertig.name, fertig.text); if (!f) { await sicherungMerken(fertig); sichern.fertig = null; } sicherMelden(f || 'Gespeichert: ' + fertig.name, !!f); render(); } }, 'Datei speichern') : null)));
     const datei = el('input', { type: 'file', id: 'si-datei', accept: '.json,application/json', disabled: aus, onchange: (e) => { if (e.target.files[0]) sicherungWaehlen(e.target.files[0]); } });
     const b = el('section', { class: 'kal-block' }, el('h3', {}, 'Sicherung einlesen'), el('p', {}, 'Nach der Auswahl siehst du zuerst, was sich ändern würde. Gelöscht wird beim Einlesen nie etwas.'), el('label', { class: 'si-datei' }, 'Datei wählen ', datei));
     if (z) {
-      const { neu, anders, gleich, nurHier } = z.v; let sicher = false;
-      const alles = el('button', { type: 'button', class: 'knopf hell', id: 'si-alles', disabled: aus, onclick: () => { if (!sicher) { sicher = true; alles.textContent = 'Wirklich ' + anders.length + ' überschreiben'; return; } sicherungEinlesen(neu.concat(anders)); } }, 'Fehlendes ergänzen und ' + anders.length + ' überschreiben');
+      const { neu, anders, gleich, nurHier, nurBild } = z.v, bi = z.bild, dazu = neu.concat(nurBild); let sicher = false;
+      const alles = el('button', { type: 'button', class: 'knopf hell', id: 'si-alles', disabled: aus, onclick: () => { if (!sicher) { sicher = true; alles.textContent = 'Wirklich ' + anders.length + ' überschreiben'; return; } sicherungEinlesen(dazu.concat(anders)); } }, 'Fehlendes ergänzen und ' + anders.length + ' überschreiben');
       b.append(el('div', { id: 'si-vergleich' }, el('p', {}, el('b', {}, z.name), z.erstellt ? ' vom ' + UO.datumDe(String(z.erstellt).slice(0, 10)) : ''),
-        el('ul', {}, el('li', {}, neu.length + ' Dokumente fehlen hier und kommen dazu'), el('li', {}, anders.length + ' sehen hier anders aus als in der Datei'), el('li', {}, gleich + ' sind gleich'), nurHier ? el('li', {}, nurHier + ' gibt es nur hier, sie bleiben') : null, z.unbekannt.length ? el('li', {}, z.unbekannt.length + ' Einträge kennt die App nicht und lässt sie aus') : null),
+        el('ul', {}, el('li', {}, neu.length + ' Dokumente fehlen hier und kommen dazu'), el('li', {}, anders.length + ' sehen hier anders aus als in der Datei'), nurBild.length ? el('li', {}, nurBild.length + ' sind gleich, aber ihr Bild fehlt hier') : null, el('li', {}, gleich + ' sind gleich'), nurHier ? el('li', {}, nurHier + ' gibt es nur hier, sie bleiben') : null, z.unbekannt.length ? el('li', {}, z.unbekannt.length + ' Einträge kennt die App nicht und lässt sie aus') : null,
+          bi.neu.length + bi.da + bi.fehlt ? el('li', { id: 'si-bilder' }, 'Bilder in den Folien: ' + [bi.da ? bi.da + (bi.da === 1 ? ' ist' : ' sind') + ' schon hier' : '', bi.neu.length ? bi.neu.length + (bi.neu.length === 1 ? ' fehlt hier und wird' : ' fehlen hier und werden') + (bi.assets ? ' mit hochgeladen' : ' nicht hochgeladen, weil diese Ansicht das nicht darf') : '', bi.fehlt ? bi.fehlt + (bi.fehlt === 1 ? ' fehlt' : ' fehlen') + ' auch in der Datei' : ''].filter(Boolean).join(', ')) : null),
         anders.length ? el('p', { class: 'klein' }, 'Vor dem Überschreiben am besten oben den jetzigen Stand sichern.') : null,
-        el('div', { class: 'zeile' }, neu.length ? el('button', { type: 'button', class: 'knopf', id: 'si-neu', disabled: aus, onclick: () => sicherungEinlesen(neu) }, neu.length + ' fehlende ergänzen') : null, anders.length ? alles : null, el('button', { type: 'button', class: 'knopf hell', id: 'si-abbrechen', onclick: () => { sichern.datei = null; render(); } }, 'Abbrechen'))));
+        el('div', { class: 'zeile' }, dazu.length ? el('button', { type: 'button', class: 'knopf', id: 'si-neu', disabled: aus, onclick: () => sicherungEinlesen(dazu) }, neu.length ? dazu.length + ' fehlende ergänzen' : 'Fehlende Bilder ergänzen') : null, anders.length ? alles : null, el('button', { type: 'button', class: 'knopf hell', id: 'si-abbrechen', onclick: () => { sichern.datei = null; render(); } }, 'Abbrechen'))));
     }
     w.append(b); return w;
   }
@@ -5263,6 +5351,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         : el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)));
     if (ohnePlan.length) wurzel.append(el('p', { class: 'hinweis', id: 'dash-ohne-plan' }, 'Ohne Stundenplan und deshalb hier nicht zu sehen: ' + ohnePlan.map((k) => gruppeMitFach(k.g)).join(', ') + '. Unter "Karten" kannst du ihn eintragen.'));
     wurzel.append(el('div', { class: 'd-raster' + (dashModus === 'woche' ? ' breit' : '') }, links, fristenSpalte(fl)));
+    const sh = sicherHinweis(); if (sh) wurzel.append(sh);
     return wurzel;
   }
 
@@ -5319,6 +5408,24 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return k;
   }
 
+  // Frühere Fassungen einer Klasse oder eines Fachs (Paket 38). klSchreiben legt sie an und sichert beim Zurückholen auch den jetzigen Stand.
+  // o: { pfad, titel, jetzt, text(Dokument) -> [Zeilen], pruefe }
+  async function fassungenDialog(o) {
+    let docs; try { docs = await sammlungLesen(o.pfad + '/fassungen'); } catch (e) { status('Frühere Fassungen nicht erreichbar (' + (e && e.code || 'Fehler') + ')'); return; }
+    const jetzt = kopie(o.jetzt); delete jetzt.id;
+    const liste = docs.map((d) => Object.assign({}, d.data(), { id: d.id })).filter((x) => x.dokument && !UO.gleich(x.dokument, jetzt)).sort((a, b) => String(b.id).localeCompare(String(a.id))).slice(0, 30);
+    let wahl = null;
+    const d = klDialog({ id: 'fassungen-dialog', titel: o.titel, ok: 'Zurückholen', text: liste.length ? 'So sah es vor einer Änderung aus. Der jetzige Stand bleibt beim Zurückholen als Fassung erhalten.' : 'Es gibt noch keine frühere Fassung. Bei jeder Änderung legt die App die vorige hier ab.',
+      felder: liste.length ? [el('div', { class: 'fa-liste', role: 'radiogroup', 'aria-label': 'Frühere Fassungen' }, liste.map((x, i) => el('label', {}, el('input', { type: 'radio', name: 'fa', id: 'fa-' + i, onchange: () => { wahl = x; } }),
+        el('span', {}, el('b', {}, x.gesichert ? new Date(x.gesichert).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : x.id), o.text(x.dokument).map((z) => el('small', {}, z))))))] : [],
+      speichern: async () => (wahl ? klSchreiben(o.pfad, () => kopie(wahl.dokument), o.pruefe, 'Frühere Fassung zurückgeholt') : 'Bitte erst eine Fassung wählen.') });
+    if (!liste.length) d.querySelector('#fassungen-dialog-ok').hidden = true;
+  }
+  const farbName = (c) => (FACHFARBEN.find(([, x]) => x.toUpperCase() === String(c).toUpperCase()) || [c])[0];
+  const fachFassungen = (f) => fassungenDialog({ pfad: 'faecher/' + f, titel: 'Frühere Fassungen von ' + (S.faecher[f].name || f), jetzt: S.faecher[f], text: (d) => [(d.name || f) + ', ' + (d.sprache === 'en' ? 'Englisch' : 'Deutsch') + ', Farbe ' + farbName(d.farbe)], pruefe: (d) => UO.pruefeFach(d, { fach: f }) });
+  const klasseFassungen = (g) => fassungenDialog({ pfad: lgPfad(g.f, g.id), titel: 'Frühere Fassungen von ' + (g.d.name || g.id), jetzt: g.d, pruefe: (d) => UO.pruefeLerngruppe(d, { fach: g.f }),
+    text: (d) => [(d.name || g.id) + ', Jahrgang ' + d.jahrgang].concat(UO.planListe(d).map((x) => (x.ab ? 'Ab ' + UO.datumDe(x.ab) + ': ' : '') + (UO.rasterText(x.raster).join(', ') || 'kein Unterricht'))) });
+
   function fachDialog(f, danach) {
     const alt = f ? S.faecher[f] : null, benutzt = new Map(Object.entries(S.faecher).filter(([id]) => id !== f).map(([, d]) => [String(d.farbe).toUpperCase(), d.name]));
     const farben = FACHFARBEN.slice();
@@ -5330,7 +5437,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('input', { type: 'radio', name: 'kfa-farbe', id: 'kfa-farbe-' + i, value: c, checked: String(farbe).toUpperCase() === c.toUpperCase(), onchange: () => { farbe = c; } }),
       el('span', { class: 'kl-farbe', style: fachStil(null, c) }, n), benutzt.has(c.toUpperCase()) ? el('small', {}, 'schon ' + benutzt.get(c.toUpperCase())) : null)));
     klDialog({ id: 'fach-dialog', titel: f ? 'Fach ändern' : 'Neues Fach', ok: f ? 'Speichern' : 'Fach anlegen', danach,
-      felder: [el('label', {}, 'Name', name), el('label', {}, 'Sprache an der Tafel und in der Unterrichtsansicht', sprache), el('div', {}, el('b', {}, 'Farbe'), wahl)],
+      felder: [el('label', {}, 'Name', name), el('label', {}, 'Sprache an der Tafel und in der Unterrichtsansicht', sprache), el('div', {}, el('b', {}, 'Farbe'), wahl), f ? el('div', {}, el('button', { type: 'button', class: 'link', id: 'kfa-fassungen', onclick: () => { document.getElementById('fach-dialog').close(); fachFassungen(f); } }, 'Frühere Fassungen')) : null],
       speichern: async () => {
         const n = name.value.trim(); if (!n) { name.focus(); return 'Bitte einen Namen eingeben, zum Beispiel Geschichte.'; }
         const doppelt = Object.entries(S.faecher).find(([id, d]) => id !== f && String(d.name || '').trim().toLowerCase() === n.toLowerCase());
@@ -5527,6 +5634,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           klVerlauf(g),
           ((knoepfe) => (l.length ? el('details', { class: 'kl-mehr', id: 'kl-mehr-' + k, open: edAllesAuf() || klAuf.has(k) || null, ontoggle: (e) => { if (e.target.open) klAuf.add(k); else klAuf.delete(k); } }, el('summary', {}, 'Klasse ändern'), knoepfe) : knoepfe))(el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (l.length ? ' hell' : ''), id: 'kl-plan-' + k, onclick: () => planDialog(g.f, g.id, l.length ? undefined : null) }, l.length ? 'Neuer Stundenplan ab ...' : 'Stundenplan eintragen'),
             el('button', { type: 'button', class: 'knopf hell', id: 'kl-aendern-' + k, onclick: () => gruppeDialog({ f: g.f, id: g.id }) }, 'Name ändern'),
+            el('button', { type: 'button', class: 'knopf hell', id: 'kl-fassungen-' + k, onclick: () => klasseFassungen(g) }, 'Frühere Fassungen'),
             weiter ? el('span', { class: 'klein' }, 'Ins nächste Schuljahr übernommen') : el('button', { type: 'button', class: 'knopf hell', id: 'kl-weiter-' + k, onclick: () => gruppeDialog({ f: g.f, von: g.id }) }, 'Ins nächste Schuljahr')))));
     })));
     wurzel.append(el('section', { class: 'kl-faecher', 'aria-labelledby': 'kl-faecher-h' }, el('h3', { id: 'kl-faecher-h' }, 'Fächer'), el('div', { class: 'zeile' },

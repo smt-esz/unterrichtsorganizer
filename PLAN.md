@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -23,12 +23,11 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
 5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
 6. Paket 18b · Setzt auf 18a auf.
-7. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-8. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-9. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-10. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-11. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-12. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+7. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+8. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+9. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+10. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+11. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -50,7 +49,7 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - `tools/build.mjs` baut aus demselben `src/` zusätzlich eine Datei "Unterricht" für Firefox (Leonarts Browser), Edge und Chrome. Schriften liegen in der Datei, nichts lädt aus dem Internet. Kein eigenes Layout.
   - Lokaler Speicher anstelle der Datenbank, mit derselben Schnittstelle, die `src/app.html` heute nutzt. Ein Neuladen mitten in der Stunde verliert nichts.
   - "Tafel öffnen" macht mit einem Klick das zweite Fenster auf. In Firefox zieht Leonart es einmal hinüber. Das Tafelfenster bekommt nur Schülerdaten, nicht den ganzen Bestand. Vollbild per Knopf an der Tafel oder F11.
-  - Im Artifact "Für den Unterricht mitnehmen": eine Datei mit allen Daten, aufbauend auf "Alles sichern", dazu die hochgeladenen Bilder. Vorher prüfen, ob die Seite ihre Bilder unter `/_blob/` selbst auslesen darf (hat Paket 38 das schon geklärt, von dort übernehmen).
+  - Im Artifact "Für den Unterricht mitnehmen": eine Datei mit allen Daten, aufbauend auf "Alles sichern", dazu die hochgeladenen Bilder. Lesen der Bilder: `bildLesen` aus Paket 38 übernehmen. Ob es in der echten App klappt, sagt der Prüfschritt `sicherung-bilder`.
   - Zurückspielen so kurz wie möglich, Leonart findet es sonst nervig. Vorschlag: am Ende der Stunde "Ergebnis kopieren", im Artifact Strg + V, fertig. Nur Logbuch und Position, mit Vergleich vorher. Ist der Stand im Artifact neuer, fragt es. Mehrere Stunden gehen in einem Rutsch, dazu ein Hinweis, was noch nicht zurück ist. Eine Datei als Ausweg.
   - Kleine Änderungen in der Stunde laufen als "Für heute ändern" über das Logbuch, die Nachbereitung im Artifact übernimmt sie auf Wunsch in den Plan. Was genau änderbar ist, sagt die Frage `abweichungen`. Größeres Planen ist in der lokalen Datei ausgeblendet.
   - Spontan etwas zeigen: ein Bild per Strg + V oder Datei, ein Video als Datei. Erst nur in der Lehreransicht, mit einem Klick an die Tafel. Internetvideos zeigt weiter der Browser, ob sie in der lokalen Datei laufen, ist ungeprüft.
@@ -161,30 +160,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Tests:
   - Die drei Folien mit Daten aus s07 oder s08, in der Vorschau und im Tafelfenster.
 - Danach prüfen: folienmaster
-
-### 38 · Sicherung vollständig machen
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: "Alles sichern" nimmt auch deine hochgeladenen Bilder mit. Geht etwas schief, bekommst du die Folien vollständig zurück.
-- Lesen:
-  - `handoff.md`: "Paket 32", "Paket 30" (Fassungen von Klasse und Fach), "Paket 34: Unterrichten ohne Internet, Vorarbeit"
-- Ziel: Aus einer Sicherung lässt sich alles wiederherstellen, auch in einer leeren App.
-- Aufgaben:
-  - Zuerst klären, ob die Seite ihre Bilder unter `/_blob/` selbst lesen darf. Das Ergebnis in `handoff.md` festhalten, Paket 34 braucht es auch.
-  - Bilder mitsichern und beim Einlesen wieder anlegen, mit neuen Verweisen in den Folien.
-  - Heute bricht die Sicherung ab 1.000 Dokumenten in einer Sammlung ab (`allesLesen` in `src/app.html`). Seitenweise lesen.
-  - Frühere Fassungen von Klasse und Fach werden gespeichert, lassen sich aber nirgends zurückholen. Eine kleine Liste dafür bei "Klassen und Stundenplan".
-  - Ein stiller Hinweis, wenn die letzte Sicherung länger als vier Wochen her ist. Das ist ein Vorschlag, vorher Leonart fragen.
-- Grenzen:
-  - Beim Einlesen wird weiter nie etwas gelöscht.
-- Tests:
-  - Hin und zurück mit einem Bild, in eine leere Datenbank.
-  - Mehr als 1.000 Dokumente in einer Sammlung.
-- Danach prüfen: sicherung-bilder
 
 ### 26 D · Zwei Fassungen einer Phase vergleichen
 - Art: Plan
@@ -673,7 +648,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Das PDF ist vollständig und so knapp, dass du damit unterrichten könntest.
   - Auf dem Blatt für Schüler steht nichts, was nur für dich gedacht ist, auch nicht unter Material.
   - Die Sicherung heißt "Unterrichtsorganizer Sicherung" mit dem heutigen Datum und ist nicht leer.
-- Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung. Hochgeladene Bilder fehlen in der Sicherung noch, das ist bekannt (Paket 38).
+- Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung.
 
 ### bild-hochladen · Folien dazunehmen: Tabelle, Merkkasten, eigenes Bild
 - Ort: schreibtisch
@@ -1073,19 +1048,21 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### sicherung-bilder · Sicherung mit Bildern
 - Ort: schreibtisch
-- Dauer: 2
+- Dauer: 3
 - Nächste Stunde: nein
-- Geht: ab Paket 38
+- Geht: jetzt
 - Gebaut in: 38
 - Brauche:
   - eine Stunde mit eigenem Bild
 - Öffnen: App, "Mehr", "Sichern und einlesen"
 - Tun:
-  - Stell die Sicherung zusammen und speicher sie.
-  - Wähl die Datei unter "Sicherung einlesen" und lies nur den Vergleich.
+  - Drück "Sicherung zusammenstellen" und lies die Zeile darüber.
+  - Speicher die Datei.
+  - Wähl sie unter "Sicherung einlesen" und lies nur den Vergleich.
 - Sehen:
-  - Der Vergleich nennt auch deine Bilder.
-- Sonst: Lies nichts ein. Notier, was fehlt.
+  - In der Zeile steht, wie viele Bilder gelesen wurden. Keines "ließ sich nicht lesen".
+  - Der Vergleich nennt deine Bilder als "schon hier". 0 Dokumente fehlen und 0 sehen anders aus.
+- Sonst: Lies nichts ein. Notier die Zeile im Wortlaut, daran hängt auch das Unterrichten ohne Internet (Paket 34).
 
 ## Automatisch geprüft
 
@@ -1094,7 +1071,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jed
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
 - Heute zugeklappt und aufgeklappt, alle Links auf "Wo finde ich was?", am Laptop und in Handybreite
-- Alle 22 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Alle 23 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
@@ -1102,6 +1079,8 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jed
 - Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
 - Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
+- Sicherung mit Bildern in eine leere App, mit über 1.000 Dokumenten in einer Sammlung, und was bei einem abgebrochenen Hochladen passiert
+- Frühere Fassungen von Klasse und Fach zurückholen
 - PDF, Sicherung hin und zurück, Suche auch in Logbuch und Archiv, am Tafelfenster nicht erreichbar
 - Blatt für Fehlende: Aus einer Stunde mit allen Lehrerfeldern steht keines davon im PDF
 - Zwei absichtlich eingebaute Fehler, beide müssen auffallen
@@ -1130,6 +1109,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 38: Die Sicherung nimmt deine hochgeladenen Bilder mit und legt sie beim Einlesen wieder an. Nach vier Wochen ohne Sicherung steht unten auf Heute ein kleiner Hinweis. Bei Klassen und Fächern kannst du frühere Fassungen zurückholen.
 - 31.12.2026 · Paket 39: Jede Änderung läuft auf GitHub von selbst durch alle Prüfungen, die Oberfläche auch in Firefox und in WebKit, dem Kern von Safari. Zur Kontrolle baut ein eigener Lauf zwei Fehler ein und schaut, ob die Prüfungen sie finden.
 - 31.12.2026 · Paket 43: Heute gibt es jetzt als Karten, als Woche und als Tag. Oben steht dafür eine einzige Auswahl. Die Woche ist dein Stundenplan mit Themen, Terminen und Ausfall, der Tag zeigt den nächsten Unterrichtstag groß.
 - 31.12.2026 · Paket 37: Klarere Wörter. Statt "Läufe" steht "Unterrichtet mit", statt "Skizze" "Idee", statt "Rahmen" "Gegliedert" und oben rechts "Bereit" statt "Verbunden". Auch "Lauf" ist aus allen Meldungen verschwunden.

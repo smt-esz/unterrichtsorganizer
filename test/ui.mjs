@@ -54,8 +54,17 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
+    // Abfragen wie in der echten Datenbank: höchstens 1000 je Anfrage, ohne orderBy nach Kennung sortiert, ohne das Feld ans Ende
+    const frage = (col, q) => ({
+      where: (feld, op, wert) => { if (op !== '>=') throw new Error('Attrappe kennt nur >='); return frage(col, { ...q, ab: [feld, wert] }); }, orderBy: (feld) => frage(col, { ...q, nach: feld }),
+      limit: (n) => { if (!(n >= 1 && n <= 1000)) throw { code: 'invalid_argument' }; return frage(col, { ...q, n }); },
+      get: async () => {
+        window.__fragen = (window.__fragen || 0) + 1; const x = (p, f) => (store[p] || {})[f], vgl = (a, b) => (a === b ? 0 : a === undefined ? 1 : b === undefined ? -1 : a < b ? -1 : 1);
+        let l = kinder(col).sort(); if (q.ab) l = l.filter((p) => x(p, q.ab[0]) !== undefined && x(p, q.ab[0]) >= q.ab[1]); if (q.nach) l.sort((a, b) => vgl(x(a, q.nach), x(b, q.nach)) || vgl(a, b));
+        return { docs: l.slice(0, q.n || 1000).map(snapDoc), metadata: { fromCache: false } };
+      } });
     window.claude = { use: async (n) => n === 'assets' ? (window.__assets || null) : n === 'downloads' ? { save: async (x) => { (window.__dateien = window.__dateien || []).push(x); } } : n !== 'db' ? null : {
-      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; }, limit: (n) => ({ get: async () => ({ docs: kinder(col).map(snapDoc).slice(0, n), metadata: { fromCache: false } }) }) }),
+      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; }, ...frage(col, {}) }),
       doc: (p) => ({
         get: async () => ({ exists: p in store, data: () => store[p], id: p.split('/').pop() }),
         set: async (v) => { window.__writes.push([p, JSON.parse(JSON.stringify(v))]); store[p] = v; melde(p.split('/').slice(0, -1).join('/')); },
@@ -1442,6 +1451,81 @@ teile.push(async () => {
   const h = await seite(schule(), 'heute-handy', 'heute', '2026-12-14', 390);
   for (const m of ['karten', 'woche', 'tag']) { await h.page.click('#dash-' + m); await h.page.waitForTimeout(200); assert.equal(await h.page.evaluate(() => document.documentElement.scrollWidth), 390, m); }
   assert.deepEqual(h.fehler, []); await h.page.close();
+});
+// Paket 38: Sicherung mit Bildern, hin und zurück in eine leere App, mehr als 1000 Dokumente, Hinweis, frühere Fassungen
+teile.push(async () => {
+  const app = readFileSync(new URL('../dist/index.html', import.meta.url)), S1 = 'faecher/test/reihen/r1/stunden/s01', warteMeld = (p, r) => p.waitForFunction((x) => new RegExp(x).test(document.getElementById('si-meld').textContent), r);
+  // Eine App mit eigener Bildablage: ablage = Map(Kennung -> { typ, body }). o.fetchZu: Bilder lassen sich nur anzeigen, nicht als Datei lesen. o.voll: Hochladen scheitert ab dem n-ten Bild.
+  const appSeite = async (daten, name, hash, ablage, o = {}) => {
+    const { page, fehler } = await seite(daten, name, hash, o.tag || '2026-12-10', o.breite || 1280, true); let nr = 0;
+    await page.route('http://app.test/**', (r) => {
+      const u = new URL(r.request().url()), id = u.pathname.split('/_blob/')[1]; if (!id) return r.fulfill({ contentType: 'text/html', body: app });
+      if (o.fetchZu && r.request().resourceType() === 'fetch') return r.abort();
+      const b = ablage.get(id); return b ? r.fulfill({ contentType: b.typ, body: b.body }) : r.fulfill({ status: 404, body: '' });
+    });
+    await page.exposeFunction('__ablegen', (typ, b64) => { nr += 1; if (o.voll && nr >= o.voll) return null; const id = name + '-neu' + nr; ablage.set(id, { typ, body: Buffer.from(b64, 'base64') }); return id; });
+    await page.exposeFunction('__liste', () => [...ablage].map(([id, b]) => ({ id, url: '/_blob/' + id, contentType: b.typ, sizeBytes: b.body.length, createdAt: '' })));
+    if (!o.ohneAssets) await page.addInitScript(() => { window.__assets = {
+      upload: async (blob, opt) => { const b64 = await new Promise((ja) => { const r = new FileReader(); r.onload = () => ja(String(r.result).split(',')[1]); r.readAsDataURL(blob); }); const id = await window.__ablegen((opt && opt.type) || blob.type, b64); if (!id) throw { code: 'quota_or_state' }; return { id, url: '/_blob/' + id, sizeBytes: blob.size, contentType: blob.type }; },
+      list: async () => ({ assets: await window.__liste(), usage: {} }) }; });
+    await page.goto('http://app.test/index.html#' + hash); await page.waitForTimeout(700);
+    return { page, fehler: () => fehler.filter((x) => !/_blob|Failed to load resource|ERR_FAILED|NetworkError|access control/.test(x)), stand: () => page.evaluate(() => { const l = {}; window.__writes.forEach(([p, v]) => { l[p] = v; }); return l; }) };
+  };
+  const lies = async (x, text) => { assert.ok(await x.page.locator('#si-datei').isEnabled()); await x.page.setInputFiles('#si-datei', { name: 'sicherung.json', mimeType: 'application/json', buffer: Buffer.from(text) }); await x.page.waitForSelector('#si-vergleich'); };
+  const daten = JSON.parse(JSON.stringify(store)), bildFolie = (id, a) => ({ id, typ: 'bild', titel: 'Bild', inhalt: { assetId: a, alt: 'Farben' } });
+  daten[S1].phasen[0].folien = (daten[S1].phasen[0].folien || []).concat(bildFolie('f91', 'rot'), bildFolie('f92', 'blau'), bildFolie('f93', 'verloren'));
+  daten[S1 + '/fassungen/a'] = { schemaVersion: 2, gesichert: '2026-01-01T00:00:00.000Z', grund: 'x', dokument: JSON.parse(JSON.stringify(daten[S1])) };
+  // 2300 Fassungen, je drei mit demselben Zeitpunkt, die Kennungen laufen gegen die Zeit
+  for (let i = 0; i < 2300; i += 1) daten['faecher/test/reihen/r1/fassungen/z' + String(9999 - i)] = { schemaVersion: 2, gesichert: new Date(Date.UTC(2026, 0, 1, 0, Math.floor(i / 3))).toISOString(), grund: 'Test', dokument: { nr: i } };
+  const leerSeite = await seite({}, 'p38-bilder', 'heute'), male = async (f) => Buffer.from(await leerSeite.page.evaluate((c) => { const k = document.createElement('canvas'); k.width = 40; k.height = 30; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 40, 30); return k.toDataURL('image/png').split(',')[1]; }, f), 'base64');
+  const rot = await male('#c00'), blau = await male('#00c'); await leerSeite.page.close();
+  const ablage = new Map([['rot', { typ: 'image/png', body: rot }], ['blau', { typ: 'image/png', body: blau }]]);
+  const a = await appSeite(JSON.parse(JSON.stringify(daten)), 'p38', 'heute', ablage);
+  assert.match(await a.page.textContent('#si-hinweis'), /noch keine Sicherung mit Bildern/); await a.page.click('#si-hinweis a'); await a.page.waitForTimeout(300);
+  await a.page.click('#si-los'); await a.page.waitForSelector('#si-speichern:enabled'); assert.match(await a.page.textContent('#si-meld'), /und 2 Bilder gelesen\. Die Datei ist bereit\. 1 Bild ließ sich nicht lesen und fehlt darin/);
+  await a.page.screenshot({ path: out + '/p38-sichern.png' }); await a.page.click('#si-speichern'); await a.page.waitForTimeout(200);
+  const text = (await a.page.evaluate(() => window.__dateien.at(-1))).data, roh = JSON.parse(text);
+  assert.deepEqual(roh.dokumente, daten, 'jedes Dokument, auch über 1000 in einer Sammlung');
+  assert.deepEqual(Object.keys(roh.bilder).sort(), ['blau', 'rot']); assert.equal(roh.bilder.rot.weg, 'direkt'); assert.ok(Buffer.from(roh.bilder.rot.daten, 'base64').equals(rot));
+  assert.equal((await a.stand())['live/sicherung'].tag, '2026-12-10'); assert.match(await a.page.textContent('main'), /Zuletzt gesichert am 10\.12\.2026/);
+  await a.page.evaluate(() => { location.hash = 'heute'; }); await a.page.waitForTimeout(300); assert.equal(await a.page.locator('#si-hinweis').count(), 0, 'nach dem Sichern ist der Hinweis weg');
+  // Dieselbe App: nichts zu tun, nichts hochzuladen
+  await a.page.evaluate(() => { location.hash = 'sichern'; }); await a.page.waitForTimeout(200); await lies(a, text);
+  assert.match(await a.page.textContent('#si-vergleich'), /^.*0 Dokumente fehlen[\s\S]*0 sehen hier anders[\s\S]*2 sind schon hier, 1 fehlt auch in der Datei/); assert.equal(await a.page.locator('#si-neu, #si-alles').count(), 0);
+  assert.deepEqual(a.fehler(), []); await a.page.close();
+  // Leere App mit eigener Ablage: neue Kennungen in Folie und Fassung, dasselbe Bild dahinter
+  const neu = new Map(), b = await appSeite({}, 'p38-leer', 'sichern', neu); await lies(b, text);
+  assert.match(await b.page.textContent('#si-bilder'), /2 fehlen hier und werden mit hochgeladen, 1 fehlt auch in der Datei/); await b.page.screenshot({ path: out + '/p38-einlesen.png' });
+  await b.page.click('#si-neu'); await warteMeld(b.page, 'und 2 Bilder eingelesen\\.$'); const st = await b.stand(), fol = (d) => d.phasen[0].folien.slice(-3).map((f) => f.inhalt.assetId);
+  assert.equal(neu.size, 2); const [r1, b1, v1] = fol(st[S1]); assert.ok(neu.get(r1).body.equals(rot) && neu.get(b1).body.equals(blau) && v1 === 'verloren'); assert.deepEqual(fol(st[S1 + '/fassungen/a'].dokument), [r1, b1, v1]);
+  assert.equal(Object.keys(st).length, Object.keys(daten).length); assert.ok((await b.page.evaluate(() => window.__writes)).every(([, v]) => v !== null), 'gelöscht wird nichts');
+  // Noch einmal dieselbe Datei: Die Bilder werden am Inhalt erkannt, es entsteht nichts doppelt
+  await lies(b, text); assert.match(await b.page.textContent('#si-vergleich'), /0 Dokumente fehlen[\s\S]*0 sehen hier anders[\s\S]*2 sind schon hier/); assert.equal(await b.page.locator('#si-neu, #si-alles').count(), 0);
+  // Ein Bild ist aus der Ablage verschwunden: Die Stunde ist gleich, bekommt aber ihr Bild zurück
+  neu.delete(r1); const datei2 = JSON.stringify({ ...roh, dokumente: { [S1]: st[S1] }, bilder: { [r1]: roh.bilder.rot } }); await lies(b, datei2); assert.match(await b.page.textContent('#si-vergleich'), /1 sind gleich, aber ihr Bild fehlt hier/);
+  await b.page.click('#si-neu'); await warteMeld(b.page, 'und 1 Bild eingelesen\\.$'); assert.ok(neu.get(fol((await b.stand())[S1])[0]).body.equals(rot)); assert.deepEqual(b.fehler(), []); await b.page.close();
+  // Hochladen scheitert beim zweiten Bild: kein Dokument geändert, zweiter Anlauf macht weiter
+  const voll = new Map(), c = await appSeite({}, 'p38-voll', 'sichern', voll, { voll: 2 }); await lies(c, text); await c.page.click('#si-neu'); await warteMeld(c.page, 'An deinen Stunden ist noch nichts geändert');
+  assert.deepEqual(await c.stand(), {}); assert.equal(voll.size, 1); await lies(c, text); assert.match(await c.page.textContent('#si-bilder'), /1 ist schon hier, 1 fehlt hier und wird mit hochgeladen/); await c.page.close();
+  // Bilder nur anzeigbar: Umweg über die Zeichenfläche. Ohne Upload-Recht sagt der Vergleich es vorher.
+  const d = await appSeite(JSON.parse(JSON.stringify(store0(daten))), 'p38-umweg', 'sichern', ablage, { fetchZu: true, ohneAssets: true }); await d.page.click('#si-los'); await d.page.waitForSelector('#si-speichern:enabled'); await d.page.click('#si-speichern'); await d.page.waitForTimeout(200);
+  const um = JSON.parse((await d.page.evaluate(() => window.__dateien.at(-1))).data).bilder; assert.equal(um.rot.weg, 'kopie'); assert.ok(um.rot.daten.length > 50);
+  await d.page.close(); const e = await appSeite({}, 'p38-ohne', 'sichern', new Map(), { ohneAssets: true, breite: 390 }); await lies(e, text); assert.match(await e.page.textContent('#si-bilder'), /nicht hochgeladen, weil diese Ansicht das nicht darf/); assert.equal(await e.page.evaluate(() => document.documentElement.scrollWidth), 390); await e.page.close();
+  function store0(x) { return Object.fromEntries(Object.entries(x).filter(([p]) => !p.includes('/fassungen/'))); }
+});
+// Paket 38: der Hinweis nach vier Wochen und die früheren Fassungen von Klasse und Fach
+teile.push(async () => {
+  for (const [tag, da] of [['2026-11-12', false], ['2026-11-11', true]]) { const x = await seite({ ...JSON.parse(JSON.stringify(store)), 'live/sicherung': { tag } }, 'p38-hinweis', 'heute', '2026-12-10', 1280, true); assert.equal(await x.page.locator('#si-hinweis').count(), da ? 1 : 0, tag); if (da) assert.match(await x.page.textContent('#si-hinweis'), /vom 11\.11\.2026/); await x.page.close(); }
+  const l = await seite({}, 'p38-hinweis-leer', 'heute', '2026-12-10'); assert.equal(await l.page.locator('#si-hinweis').count(), 0, 'leere App: kein Hinweis'); await l.page.close();
+  const d = JSON.parse(JSON.stringify(store)), { page, fehler } = await seite(d, 'p38-fassungen', 'klassen', '2026-12-10', 1280, true), G = 'faecher/test/lerngruppen/g1', letzt = (p) => page.evaluate((x) => (window.__writes.filter(([y]) => y === x).at(-1) || [])[1], p);
+  const auf = async () => { if (!await page.locator('#kl-fassungen-test-g1').isVisible()) await page.click('#kl-mehr-test-g1 > summary'); };
+  await auf(); await page.click('#kl-fassungen-test-g1'); await page.waitForSelector('#fassungen-dialog[open]'); assert.match(await page.textContent('#fassungen-dialog'), /noch keine frühere Fassung/); assert.equal(await page.locator('#fassungen-dialog-ok').isVisible(), false); await page.click('#fassungen-dialog-zu');
+  const vorher = store[G].name; await auf(); await page.click('#kl-aendern-test-g1'); await page.locator('#gruppe-dialog input[type=text]').first().fill('Neuer Name'); await page.click('#gruppe-dialog-ok'); await page.waitForTimeout(400); assert.equal((await letzt(G)).name, 'Neuer Name');
+  await auf(); await page.click('#kl-fassungen-test-g1'); await page.waitForSelector('#fa-0'); assert.ok((await page.textContent('.fa-liste')).includes(vorher)); await page.click('#fassungen-dialog-ok'); assert.match(await page.textContent('#fassungen-dialog-meld'), /erst eine Fassung/);
+  await page.check('#fa-0'); await page.screenshot({ path: out + '/p38-fassungen.png' }); await page.click('#fassungen-dialog-ok'); await page.waitForTimeout(400); assert.deepEqual(await letzt(G), store[G], 'die Klasse ist wieder wie vorher');
+  await auf(); await page.click('#kl-fassungen-test-g1'); await page.waitForSelector('#fa-0'); assert.match(await page.textContent('.fa-liste'), /Neuer Name/, 'auch der abgelöste Stand bleibt'); await page.click('#fassungen-dialog-zu');
+  await page.click('#kl-fach-test'); await page.fill('#kfa-name', 'Anderes Fach'); await page.click('#fach-dialog-ok'); await page.waitForTimeout(400); await page.click('#kl-fach-test'); await page.click('#kfa-fassungen'); await page.waitForSelector('#fa-0'); await page.check('#fa-0'); await page.click('#fassungen-dialog-ok'); await page.waitForTimeout(400);
+  assert.equal((await letzt('faecher/test')).name, store['faecher/test'].name); assert.deepEqual(fehler, []); await page.close();
 });
 // Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
 const fehlschlaege = [];

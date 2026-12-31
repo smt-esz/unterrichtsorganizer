@@ -1281,3 +1281,17 @@ Befunde:
 - Die Gegenprobe scheiterte beim ersten Lauf auf GitHub, weil ihre Kopie das dort im Repo-Ordner installierte Playwright nicht fand. Behoben.
 
 Geprüft: alle 21 Prüfungen in Chromium, die Oberfläche in Firefox 155 und WebKit 26.6, hier und auf GitHub.
+
+## Paket 38: Sicherung mit Bildern (31.12.2026)
+
+**Darf die Seite ihre Bilder unter `/_blob/` selbst lesen?** Wahrscheinlich ja, in der echten App aber nicht ausprobiert. Die Beschreibung der Fähigkeit `assets` (Vertrag 0.2.114, gelesen am 31.12.2026) sagt für Textdateien ausdrücklich, dass eine Seite sie über ihre Adresse zurückliest, und nennt die Adresse "same-origin". Für Bilder steht es dort nicht. `bildLesen(id)` hat deshalb zwei Wege: zuerst `fetch('/_blob/' + id)`, und wenn das nicht geht, das angezeigte Bild auf eine Zeichenfläche malen und als PNG auslesen. Welcher Weg geklappt hat, steht in der Datei bei jedem Bild (`weg: "direkt"` oder `"kopie"`). Auflösen kann es der Prüfschritt `sicherung-bilder`. Paket 34 braucht dieselbe Funktion.
+
+- Format: `bilder: { <assetId>: { typ, daten, weg } }` neben `dokumente`, Daten als Base64. Die Nummer des Formats bleibt 1, alte Dateien ohne Bilder lassen sich weiter einlesen. Gesichert wird jedes Bild, auf das ein Dokument verweist, auch aus früheren Fassungen.
+- Einlesen: Zuerst gehen die Bilder hoch, dann die Dokumente mit den neuen Kennungen (`UO.bildIdsTauschen`). Bricht das Hochladen ab, ist noch kein Dokument geändert.
+- Dieselbe Datei zweimal: Die Kennungen sind in einer anderen App andere. `bilderAbgleichen` erkennt ein Bild deshalb auch am Inhalt (gleiche Größe und Art, dann Byte für Byte). So entsteht nichts doppelt. SVG säubert die Plattform beim Hochladen, dort kann der Inhalt abweichen und ein Bild ein zweites Mal hochgehen.
+- Ein Dokument, das gleich ist, dessen Bild hier aber fehlt, zählt als "gleich, aber ihr Bild fehlt hier" und wird mit ergänzt.
+- Mehr als 1.000 Dokumente: Die Datenbank liefert höchstens 1.000 je Anfrage und hat kein "weiter ab hier", nur `where`, `orderBy` und `limit`. `sammlungLesen` blättert deshalb über das Feld `gesichert`, das jede frühere Fassung trägt. Nur dort sind so viele Dokumente denkbar. Jede andere Sammlung bricht ab 1.000 weiter mit einer Meldung ab, damit nichts still fehlt.
+- Hinweis nach vier Wochen (Leonart: ja): `live/sicherung` mit `{ tag, zeit, dokumente, bilder }`, geschrieben nach dem Speichern der Datei. Er gilt damit auf allen Geräten. `live/` steht nie in der Sicherung. Auf Heute ganz unten, eine graue Zeile mit Link. Wer noch nie mit Bildern gesichert hat, sieht ihn sofort.
+- Frühere Fassungen: bei der Klasse unter "Klasse ändern", beim Fach im Fenster "Fach ändern". Zurückholen läuft über `klSchreiben`, der jetzige Stand landet also selbst in der Liste. Gezeigt werden die letzten 30, die vom jetzigen Stand abweichen.
+
+Geprüft mit erfundenen Daten und nachgestellter Bildablage in Chromium, Firefox und WebKit. Nicht geprüft: das Lesen und Hochladen in der echten App, sehr große Dateien, iPad.

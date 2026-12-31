@@ -1418,6 +1418,16 @@ test('Paket 32: Sicherung liest nur bekannte Pfade und vergleicht', () => {
   assert.deepEqual(UO.vergleicheSicherung({ 'faecher/e': { a: 1 }, 'kalendereigen/2026-27': { c: 2 }, 'faecher/x': {} }, s.dokumente), { neu: ['faecher/e/reihen/r/stunden/s1/varianten/p1-v1'], anders: ['kalendereigen/2026-27'], gleich: 1, nurHier: 1 });
   ['x', '{}', JSON.stringify({ art: 'unterrichtsorganizer-sicherung', version: 2, dokumente: dok })].forEach((t) => assert.ok(UO.leseSicherung(t).fehler));
 });
+test('Paket 38: Bilder in der Sicherung, Kennungen sammeln und tauschen', () => {
+  const s1 = { phasen: [{ folien: [{ inhalt: { assetId: 'a1' } }, { inhalt: { assetId: 'b_2-x' } }, { inhalt: { assetId: '../weg' } }, { inhalt: { assetId: '' } }] }], assetId: 5 };
+  assert.deepEqual(UO.bildIds({ x: s1, y: { dokument: s1 } }), ['a1', 'b_2-x']);
+  const n = UO.bildIdsTauschen(s1, { a1: 'neu' }); assert.equal(n.phasen[0].folien[0].inhalt.assetId, 'neu'); assert.equal(n.phasen[0].folien[1].inhalt.assetId, 'b_2-x'); assert.equal(s1.phasen[0].folien[0].inhalt.assetId, 'a1', 'das Original bleibt');
+  assert.equal(UO.bildIdsTauschen({ assetId: 'constructor' }, {}).assetId, 'constructor');
+  const dok = { 'faecher/e': { a: 1 } }, bilder = { a1: { typ: 'image/png', daten: 'AAAA', weg: 'direkt' }, 'x/y': { typ: 'image/png', daten: 'AAAA' }, html: { typ: 'text/html', daten: 'AAAA' }, krumm: { typ: 'image/png', daten: 'A!' } };
+  assert.deepEqual(UO.leseSicherung(JSON.stringify(UO.baueSicherung(dok, null, bilder))).bilder, { a1: { typ: 'image/png', daten: 'AAAA' } });
+  assert.equal('bilder' in UO.baueSicherung(dok, null, {}), false); assert.deepEqual(UO.leseSicherung(JSON.stringify(UO.baueSicherung(dok))).bilder, {}, 'alte Dateien ohne Bilder gehen weiter');
+  const p = 'faecher/e/reihen/r/stunden/s1'; assert.deepEqual(UO.vergleicheSicherung({ [p]: s1, 'faecher/e': { a: 1 } }, { [p]: s1, 'faecher/e': { a: 1 } }, ['a1']), { neu: [], anders: [], nurBild: [p], gleich: 1, nurHier: 0 });
+});
 // ---- Paket 44: Blatt für Fehlende ----
 test('Paket 44: auf dem Blatt für Fehlende steht kein Lehrerfeld, auch kein unbekanntes', () => {
   // Jedes Feld für Leonart trägt GEHEIM, jedes für die Klasse SICHTBAR.
