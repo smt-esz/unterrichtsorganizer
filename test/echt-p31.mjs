@@ -87,6 +87,7 @@ async function lauf(name, breite) {
   s = await seite(ende, '2026-12-17', breite, name); assert.match(await s.page.textContent(KARTE), /Rugged Individual/); await s.page.close();
   // Nachtragen im Logbuch und Planen im Editor
   s = await seite(kopie(nach), '2026-12-17', breite, name);
+  await s.klick('#mehr-englisch-lk11-2026-27 > summary');   // seit Paket 46 liegt der Rückblick in der Klappe
   await s.klick('#std-englisch-lk11-2026-27-2026-12-16'); assert.equal(await s.page.inputValue('#lb-ha'), HA);
   await s.page.fill('#lb-merk', ''); await s.page.selectOption('#lb-ha-bis', { index: 1 }); await s.bild('7-nachtragen'); await s.klick('#lb-speichern'); await s.warte();
   const l = await s.st(LOG('2026-12-16')); assert.equal(l.merkzettel, undefined); assert.ok(l.hausaufgabe.bis > '2026-12-17'); assert.equal(l.abgeschlossen, true); assert.equal(await s.page.locator(KARTE).count(), 0, 'erst später fällig');

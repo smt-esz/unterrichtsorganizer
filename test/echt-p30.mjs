@@ -67,8 +67,8 @@ async function daten(name, breite) {
   const heuteVorher = await page.textContent('.d-spalten');
   await klick('#nav-mehr > summary'); await klick('#hauptnav a[href="#klassen"]');
   assert.match(await page.textContent('.kl-woche'), /A-Woche|B-Woche/); await bild('echt-1-klassen');
-  // Halbjahr: neuer Plan ab 01.02.2027
-  await klick('#kl-plan-englisch-lk11-2026-27'); await page.fill('#kp-ab', '2027-02-01'); await page.dispatchEvent('#kp-ab', 'change');
+  // Halbjahr: neuer Plan ab 01.02.2027. Der Knopf liegt seit Paket 46 unter "Klasse ändern".
+  await klick('#kl-mehr-englisch-lk11-2026-27 > summary'); await klick('#kl-plan-englisch-lk11-2026-27'); await page.fill('#kp-ab', '2027-02-01'); await page.dispatchEvent('#kp-ab', 'change');
   assert.equal(await page.locator('#kp-anker').count(), 1);
   for (let i = 0; i < 2; i += 1) { await page.click('#kp-Mo3'); await page.click('#kp-Mo4'); }   // A, B, frei
   await page.click('#kp-Fr1'); assert.match(await page.textContent('#kp-info'), /Schon belegt: Fr 1\. Stunde: Grundkurs 11/); await bild('echt-2-plan'); await klick('#plan-dialog-ok');
