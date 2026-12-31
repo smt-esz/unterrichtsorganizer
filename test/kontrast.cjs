@@ -22,6 +22,9 @@ faelle.push(['editor-eigen-tabelle-zu','editor',eig+'tabelle'],['editor-eigen-me
 // Paket 15: Termine, Termin bearbeiten, Stundendialog mit Planung (KTERMINE: Lerngruppe als fach-id, KTERMIN: Termin-ID)
 // Paket 29: Stunden anlegen, kopieren, archivieren. KLEER: Kennung einer Reihe ohne Stunden, zum Beispiel englisch-the-kite-runner
 faelle.push(['editor-stunde-neu','editor','#ed-stunde-neu|#ed-neu-ok'],['editor-stunden-neu','editor','#ed-stunden-neu'],['editor-archiviert','editor','#ed-stunde-archiv|=~Warten|#ed-starchiv > summary']);
+// Paket 19: fertiger Verlauf beim Anlegen, Bausteine als neue Phase und in einer Phase, sichern
+const kp='#ed-'+(process.env.KPHASE||'p2');
+faelle.push(['editor-verlauf-zu','editor','#ed-stunde-neu|#ed-neu-verlauf:=text|#ed-neu-verlauf-mehr > summary'],['editor-bausteine-zu','editor','#ed-phase-neu|#ed-phase-baustein|#ed-bs-merk-aendern|=~Warten|.ed-bs-weg > summary'],['editor-baustein-phase-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-baustein'],['editor-baustein-sichern-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-bssichern']);
 // Paket 30: Klassen und Stundenplan. KKLASSE: Lerngruppe als fach-id
 faelle.push(['klassen','klassen','']);if(process.env.KKLASSE)faelle.push(['klassen-plan','klassen','#kl-plan-'+process.env.KKLASSE],['klassen-aendern','klassen','#kl-aendern-'+process.env.KKLASSE],['klassen-weiter','klassen','#kl-weiter-'+process.env.KKLASSE],['klassen-verlauf','klassen','#kl-verlauf-'+process.env.KKLASSE+' > summary'],['klassen-fach','klassen','#kl-fach-neu']);
 // Paket 31: Hausaufgabe und Merkzettel. KMIT: Lerngruppe als fach-id mit Unterricht am 11.12.2026, offener Hausaufgabe und Merkzettel davor

@@ -690,6 +690,14 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-starchiv { margin-top:12px; }
 .ed-starchiv li small { display:block; color:var(--muted); }
 .ed-grund { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 10px; }
+.ed-verlauf { display:grid; gap:6px; min-width:0; } .ed-grund .ed-verlauf { flex:1 1 300px; }
+.ed-verlauf > div:empty { display:none; }
+.ed-verlauf summary, .ed-bs-weg summary { cursor:pointer; font-weight:500; min-height:36px; padding-top:6px; }
+.ed-verlauf ol { margin:4px 0 0; padding:0 0 0 1.4em; display:grid; gap:6px; } .ed-verlauf ul { margin:2px 0 0; padding:0 0 0 1.1em; }
+.ed-verlauf li b { font-weight:600; }
+.entwurf { display:inline-block; font-size:.88rem; font-weight:600; border:1px solid #6b6470; border-radius:6px; padding:0 6px; background:#fff; color:var(--dunkel); }
+.ed-bs .knoepfe { display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; } .ed-bs li > div:first-child { flex:1 1 200px; min-width:0; } .ed-bs li { flex-wrap:wrap; }
+.ed-bs-fuss { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 14px; } .ed-bs-fuss p { margin:0; }
 .ed-nachricht { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; }
 .ed-wege-zeile { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:8px 14px; }
 .ed-wege-zeile > :first-child { flex:1 1 220px; min-width:0; }
@@ -1024,7 +1032,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 (function () {
   'use strict';
   const UO = window.UO;
-  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, eigen: {}, feiertage: {}, fehler: [], geladen: false };
+  const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, eigen: {}, feiertage: {}, bausteine: {}, fehler: [], geladen: false };
   const subs = new Map();
   let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
@@ -1056,6 +1064,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     });
     sub('kalender', db.collection('kalender'), (snap) => { S.kalender = {}; snap.docs.forEach((d) => { S.kalender[d.id] = daten(d); }); planRender(); });
     sub('kalendereigen', db.collection('kalendereigen'), (snap) => { S.eigen = {}; snap.docs.forEach((d) => { S.eigen[d.id] = daten(d); }); planRender(); });
+    sub('bausteine', db.collection('bausteine'), (snap) => { S.bausteine = {}; snap.docs.forEach((d) => { S.bausteine[d.id] = daten(d); }); planRender(); });
     sub('live', db.collection('live'), (snap) => {
       snap.docs.forEach((d) => {
         const x = d.data() || {};
@@ -1726,11 +1735,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const r = edRD(), vdocs = edVarDocs(ed.sid) || [];
       let neu = null;
       edAendern((st) => {
-        const h = UO.phaseHolen(st, ph, { extraPhasenIds: vdocs.map((d) => d && d.phaseId).filter(Boolean), extraAuftragIds: edVarAuftragIds(), utIds: (r.unterthemen || []).map((u) => u.id) });
+        const h = UO.phaseHolen(st, ph, { extraPhasenIds: vdocs.map((d) => d && d.phaseId).filter(Boolean), extraAuftragIds: edVarAuftragIds(), utIds: (r.unterthemen || []).map((u) => u.id), herkunft: UO.herkunftVon(rid, q.sid, stunden[rid][q.sid], ph) });
         neu = h.phaseId; ed.folPhase = neu; ed.folFolie = null; ed.phHolen = false;
         return h.stunde;
       }, true);
-      status('Phase aus "' + q + '" geholt. ' + (edAutoAn() ? '' : 'Speichern nicht vergessen.') + '');
+      status('Phase aus "' + q.titel + '" geholt. ' + (edAutoAn() ? '' : 'Speichern nicht vergessen.') + '');
     };
     const ansehen = (st, ph) => {
       const r = rr[rid] || {};
@@ -1752,8 +1761,97 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
               x.folien.length ? 'Folien: ' + x.folien.join(', ') : ''].filter(Boolean).join(' · '))),
           el('div', { class: 'knoepfe' },
             el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-' + q.sid + '-' + x.phase.id + '-sehen', onclick: () => ansehen(stunden[rid][q.sid], x.phase) }, 'Ansehen'),
-            el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-' + q.sid + '-' + x.phase.id, onclick: () => holen(q.titel, x.phase) }, 'Holen')))))))
+            el('button', { type: 'button', class: 'knopf hell', id: 'ed-ph-' + q.sid + '-' + x.phase.id, onclick: () => holen(q, x.phase) }, 'Holen')))))))
         : el('p', { class: 'klein' }, 'In dieser Reihe gibt es keine andere Stunde mit Phasen.'));
+  }
+  // ---- Bausteine und fertige Verläufe (Paket 19) --------------------------------------
+  // Ohne Wahl der schlichte Rahmen aus Einstieg, Erarbeitung und Abschluss.
+  const verlaufPhasen = (id, minuten, sprache) => UO.verlaufPhasen(id, minuten, sprache) || UO.grundPhasen(minuten, sprache);
+  // Auswahl des Verlaufs mit Vorschau darunter. neu() zeichnet nur die Vorschau, damit das Feld für die Minuten den Fokus behält.
+  function edVerlaufWahl(id, wert, setze, minuten) {
+    const info = el('div', { id: id + '-info' }), sp = (S.faecher[ed.fach] || {}).sprache;
+    const neu = () => {
+      const v = UO.VERLAEUFE.find((x) => x.id === wert()), m = minuten(); if (!v) { info.replaceChildren(); return; }
+      const l = UO.verlaufPhasen(v.id, m > 0 ? m : 80, sp);
+      info.replaceChildren(el('p', { class: 'klein' }, v.entwurf ? el('span', { class: 'entwurf' }, 'Entwurf') : null, v.entwurf ? ' von dir noch nicht geprüft' : v.kurz),
+        el('details', { id: id + '-mehr', open: ed.verlaufAuf || null, ontoggle: (e) => { ed.verlaufAuf = e.target.open; } }, el('summary', {}, l.length + ' Phasen ansehen'),
+          v.entwurf ? el('p', { class: 'klein' }, v.kurz + '.') : null,
+          el('ol', { class: 'klein' }, l.map((p) => el('li', {}, el('b', {}, p.titel), ', ' + p.minuten + ' min, ' + p.sozialform,
+            p.auftraege.length ? el('ul', {}, p.auftraege.map((a) => el('li', {}, a.text))) : null)))));
+    };
+    const w = el('div', { class: 'ed-verlauf' }, feld('Verlauf', id, wert(), (v) => { setze(v); neu(); }, { auswahl: [['', 'Einstieg, Erarbeitung, Abschluss']].concat(UO.VERLAEUFE.map((v) => [v.id, v.name + (v.entwurf ? ' (Entwurf)' : '')])) }), info);
+    w.neu = neu; neu(); return w;
+  }
+  // Setzt eine Kopie des Bausteins ein: in die Phase pid oder, ohne pid, als neue Phase ans Ende.
+  function edBausteinEinsetzen(b, pid) {
+    const q = UO.bausteinPhase(b, (S.faecher[ed.fach] || {}).sprache); if (!q) return;
+    edAendern((st) => {
+      const o = { extraPhasenIds: (edVarDocs(ed.sid) || []).map((d) => d && d.phaseId).filter(Boolean), extraAuftragIds: edVarAuftragIds(), utIds: [] };
+      ed.bsAuf = null; ed.plusAuf = false;
+      if (pid) { const r = UO.phaseErgaenzen(st, pid, q.phase, o); ed.folPhase = pid; ed.folFolie = r.folieId || aufgabenFolieId(r.stunde.phasen.find((x) => x.id === pid)); return r.stunde; }
+      const h = UO.phaseHolen(st, q.phase, o); ed.folPhase = h.phaseId; ed.folFolie = null; return h.stunde;
+    }, true);
+    status('"' + b.name + '" eingesetzt');
+  }
+  // Liste der Bausteine. p: Phase, in die eingesetzt wird, sonst entsteht am Ende eine neue.
+  function edBausteinBlock(p) {
+    const pre = p ? 'ed-' + p.id + '-bs-' : 'ed-bs-', sp = (S.faecher[ed.fach] || {}).sprache, alle = UO.bausteinListe(S.bausteine), da = alle.filter((b) => !b.archiviert), weg = alle.filter((b) => b.archiviert);
+    const ansehen = (b) => { const q = UO.bausteinPhase(b, sp);
+      tafelGross(tafelFolie(UO.tafelDaten({ stunde: { titel: b.name, phasen: [{ id: 'davor', ohneFolie: true }, Object.assign(q.phase, { id: 'bs' })] }, sid: null, phaseId: 'bs', reihe: {}, stunden: {}, sprache: q.sprache, heute: HEUTE() }), ed.fach)); };
+    const zeile = (b) => { const q = UO.bausteinPhase(b, sp), n = (q.phase.auftraege || []).length, f = UO.folienFolge(q.phase).filter((x) => x.typ !== 'aufgaben').map((x) => UO.folienTypText(x.typ, 'de'));
+      return el('li', {}, el('div', {}, el('span', {}, b.name), el('div', { class: 'klein' }, [b.kurz || [n ? n + (n === 1 ? ' Auftrag' : ' Aufträge') : '', f.length ? 'Folien: ' + f.join(', ') : ''].filter(Boolean).join(' · '), q.fremd ? 'nur auf ' + (q.sprache === 'en' ? 'Englisch' : 'Deutsch') : ''].filter(Boolean).join(' · '))),
+        el('div', { class: 'knoepfe' },
+          el('button', { type: 'button', class: 'knopf hell', id: pre + b.id + '-sehen', 'aria-label': b.name + ' ansehen', onclick: () => ansehen(b) }, 'Ansehen'),
+          db ? el('button', { type: 'button', class: 'knopf hell', id: pre + b.id + '-aendern', 'aria-label': b.name + (b.eigen ? ' ändern' : ' weglegen'), onclick: () => (b.eigen ? bausteinAendern(b) : bausteinWeg(b.id, true)) }, b.eigen ? 'Ändern' : 'Weglegen') : null,
+          el('button', { type: 'button', class: 'knopf hell', id: pre + b.id, 'aria-label': b.name + ' einsetzen', onclick: () => edBausteinEinsetzen(b, p ? p.id : null) }, 'Einsetzen'))); };
+    return el('div', { class: 'ed-holen ed-bs', id: pre + 'block' },
+      el('div', { class: 'ed-auftrag-kopf' }, el('strong', {}, p ? 'Baustein in diese Phase einsetzen' : 'Neue Phase aus einem Baustein'),
+        el('button', { type: 'button', class: 'knopf hell', id: pre + 'zu', onclick: () => { ed.bsAuf = null; render(); } }, 'Schließen')),
+      el('p', { class: 'klein', style: 'margin:2px 0' }, (p ? 'Aufträge und Folien kommen ans Ende dieser Phase. ' : '') + 'Eingesetzt wird eine Kopie. Änderst du später den Baustein, bleiben deine Stunden, wie sie sind.'),
+      el('ul', {}, da.map(zeile)),
+      weg.length ? el('details', { class: 'ed-bs-weg', open: ed.bsWeg || null, ontoggle: (e) => { ed.bsWeg = e.target.open; } }, el('summary', {}, 'Weggelegt (' + weg.length + ')'),
+        el('ul', {}, weg.map((b) => el('li', {}, el('div', {}, b.name), el('button', { type: 'button', class: 'knopf hell', id: pre + b.id + '-her', onclick: () => bausteinWeg(b.id, false) }, 'Zurückholen'))))) : null);
+  }
+  // Schreibt einen Baustein. fn(alt) liefert das neue Dokument. Die bisherige Fassung bleibt unter fassungen/. Ergebnis: Fehlertext oder null.
+  function bausteinSchreiben(id, fn, meldung) {
+    let fehler = null;
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const ref = db.doc('bausteine/' + id), snap = await ref.get(), alt = snap.exists ? kopie(snap.data()) : null, neu = fn(alt), zeit = new Date();
+        if (alt && alt.phase && !UO.gleich(alt.phase, neu.phase)) await db.doc('bausteine/' + id + '/fassungen/' + UO.fassungsId(zeit)).set(UO.fassung(alt, 'Baustein ersetzt', zeit));
+        await ref.set(neu); S.bausteine[id] = Object.assign({ id }, kopie(neu)); status(meldung);
+      } catch (e) { fehler = 'Nicht gespeichert (' + (e && e.code || 'Fehler') + '). Bitte noch einmal versuchen.'; status(fehler); }
+    });
+    return schreibKette.then(() => fehler);
+  }
+  function bausteinWeg(id, weg) {
+    return bausteinSchreiben(id, (alt) => { const d = alt || { schemaVersion: 2 }; if (weg) d.archiviert = true; else delete d.archiviert; return d; }, weg ? 'Baustein weggelegt' : 'Baustein zurückgeholt').then((f) => { render(); return f; });
+  }
+  function bausteinAendern(b) {
+    const name = el('input', { id: 'bsa-name', type: 'text', autocomplete: 'off', value: b.name });
+    klDialog({ id: 'baustein-aendern', titel: 'Baustein ändern', ok: 'Speichern', text: 'Den Inhalt änderst du in einer Stunde: einsetzen, anpassen, dann unter "Mehr zur Phase" als Baustein sichern und diesen hier ersetzen.',
+      felder: el('label', {}, 'Name', name),
+      speichern: async () => (name.value.trim() ? bausteinSchreiben(b.id, (alt) => Object.assign(alt || {}, { name: name.value.trim() }), 'Baustein umbenannt') : 'Bitte einen Namen eingeben.'),
+      weg: { id: 'bsa-weg', text: 'Weglegen', sicher: 'Wirklich weglegen', tun: () => bausteinWeg(b.id, true) } });
+  }
+  // Aus der Phase, wie sie gerade im Editor steht, einen Baustein machen oder einen eigenen ersetzen.
+  function bausteinDialog(pid) {
+    const s = edStunde(ed.sid), p = (s.phasen || []).find((x) => x.id === pid), sp = (S.faecher[ed.fach] || {}).sprache === 'en' ? 'en' : 'de', eigene = UO.bausteinListe(S.bausteine).filter((b) => b.eigen && !b.archiviert);
+    const name = el('input', { id: 'bs-name', type: 'text', autocomplete: 'off', value: p.titel || UO.phasenTyp(p) || '' });
+    const ziel = el('select', { id: 'bs-ziel', onchange: () => { const b = eigene.find((x) => x.id === ziel.value); if (b) name.value = b.name; } }, el('option', { value: '' }, 'Neuer Baustein'),
+      eigene.map((b) => el('option', { value: b.id }, '"' + b.name + '" ' + (b.phase[sp] ? 'ersetzen' : (sp === 'en' ? 'um die englische' : 'um die deutsche') + ' Fassung ergänzen'))));
+    klDialog({ id: 'baustein-dialog', titel: 'Als Baustein sichern', ok: 'Sichern', text: 'Aufträge, Erwartung, Folien und Material dieser Phase stehen danach in allen Fächern zum Einsetzen bereit. Deine private Notiz bleibt nur hier.',
+      felder: [eigene.length ? el('label', {}, 'Wohin', ziel) : null, el('label', {}, 'Name', name)],
+      speichern: async () => {
+        if (!name.value.trim()) return 'Bitte einen Namen eingeben.';
+        const id = ziel.value || UO.bausteinId(name.value, Object.keys(S.bausteine));
+        return bausteinSchreiben(id, (alt) => UO.bausteinAusPhase(p, { name: name.value, sprache: sp, alt: ziel.value ? alt : null }), 'Baustein gesichert');
+      } });
+  }
+  // Titel der Stunde, aus der eine Phase kam: der heutige, wenn es sie noch gibt, sonst der von damals.
+  function edHerkunft(h) {
+    const st = ((S.stunden[ed.fach + '/' + h.reiheId] || {})[h.stundeId] || {}).titel || h.stunde || h.stundeId, r = (S.reihen[ed.fach] || {})[h.reiheId];
+    return '"' + st + '"' + (r && h.reiheId !== ed.reihe ? ' aus der Reihe "' + (r.titel || h.reiheId) + '"' : '');
   }
   // Rückfrage beim Speichern: je geänderter Phase neue Variante oder Korrektur der aktiven.
   function edVarWahlBlock() {
@@ -1820,7 +1918,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     location.hash = 'editor';
     render();
   }
-  function edStundeWaehlen(sid) { if (ed.sid !== sid) { ed.folPhase = null; ed.folFolie = null; ed.folKacheln = null; ed.phHolen = false; ed.plusAuf = false; } ed.sid = sid; ed.gewaehlt = true; ed.modus = 'stunde'; ed.meld = []; ed.nachricht = null; }
+  function edStundeWaehlen(sid) { if (ed.sid !== sid) { ed.folPhase = null; ed.folFolie = null; ed.folKacheln = null; ed.phHolen = false; ed.plusAuf = false; ed.bsAuf = null; } ed.sid = sid; ed.gewaehlt = true; ed.modus = 'stunde'; ed.meld = []; ed.nachricht = null; }
   function edReihe() { return (S.reihen[ed.fach] || {})[ed.reihe]; }
   function edDbStunde(sid) { const d = (S.stunden[ed.fach + '/' + ed.reihe] || {})[sid]; return d ? ohneId(d) : null; }
   // Entwurf einer Stunde. Ohne eigene Änderung folgt er der Datenbank.
@@ -2781,7 +2879,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         ende: el('button', { type: 'button', class: 'pl-neu', id: 'ed-phase-neu', 'aria-expanded': String(!!plusAuf), onclick: () => { ed.plusAuf = !plusAuf; render(); } }, '+ Phase') }));
       const plusPlatz = el('div', { class: 'ed-plus-platz' }); form.append(plusPlatz);
       if (!phasen.length) plusPlatz.append(el('div', { class: 'ed-grund' }, el('p', { class: 'klein' }, 'Diese Stunde ist bisher nur ein Rahmen ohne Phasen.'),
-        el('button', { type: 'button', class: 'knopf', id: 'ed-grund', onclick: () => edAendern((x) => { x.phasen = []; UO.grundPhasen(Number(x.minuten), fachDoc.sprache).forEach((g) => x.phasen.push(Object.assign(g, { id: UO.neuePhase(x).id }))); }, true) }, 'Einstieg, Erarbeitung und Abschluss anlegen')));
+        edVerlaufWahl('ed-grund-verlauf', () => ed.grundVerlauf || '', (v) => { ed.grundVerlauf = v; }, () => Number(s.minuten)),
+        el('button', { type: 'button', class: 'knopf', id: 'ed-grund', onclick: () => edAendern((x) => verlaufPhasen(ed.grundVerlauf, Number(x.minuten), fachDoc.sprache).reduce((n, g) => UO.phaseHolen(n, g, { extraAuftragIds: edVarAuftragIds() }).stunde, Object.assign(x, { phasen: [] })), true) }, 'Phasen anlegen')));
       phasen.forEach((p, i) => {
         const setzeP = (k) => (v) => edAendern((x) => { x.phasen[i][k] = v; });
         const aListe = el('ol', { class: 'ed-auftraege', 'data-ablage': 'auftrag', 'data-phase': p.id });
@@ -2872,14 +2971,13 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             el('button', { type: 'button', class: 'knopf hell', id: 'ed-' + p.id + '-frueher', disabled: i ? null : true, onclick: () => tastenP(-1) }, '‹ Phase nach vorn'),
             el('button', { type: 'button', class: 'knopf hell', id: 'ed-' + p.id + '-spaeter', disabled: i < phasen.length - 1 ? null : true, onclick: () => tastenP(1) }, 'Phase nach hinten ›'),
             el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-tps', title: 'Legt drei Aufträge an: Think (Einzelarbeit), Pair (Partnerarbeit), Share (Plenum), an der Tafel nacheinander aufgedeckt',
-              onclick: () => edAendern((x) => { const ph = x.phasen[i]; ph.auftraege = ph.auftraege || [];
-                const std = UO.TPS_STANDARD[(S.faecher[ed.fach] || {}).sprache === 'en' ? 'en' : 'de'];
-                std.forEach((z) => { const a = UO.neuerAuftrag(x, edVarAuftragIds()); a.text = z.name.toUpperCase() + ': ' + z.text; a.sozialform = z.sozialform; ph.auftraege.push(a); });
-                if (!ph.schrittweise) ph.schrittweise = 'aufdecken'; ed.folPhase = ph.id; ed.folFolie = aufgabenFolieId(ph); }, true) }, '+ Think-Pair-Share'),
+              onclick: () => edBausteinEinsetzen(UO.BAUSTEINE.find((x) => x.id === 'tps'), p.id) }, '+ Think-Pair-Share'),
+            el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-baustein', 'aria-expanded': ed.bsAuf === p.id ? 'true' : 'false', onclick: () => { ed.bsAuf = ed.bsAuf === p.id ? null : p.id; render(); } }, '+ Baustein'),
             el('button', { type: 'button', class: 'knopf hell ed-plus', id: 'ed-' + p.id + '-holen', 'aria-expanded': ed.holen === p.id ? 'true' : 'false', onclick: () => { ed.holen = ed.holen === p.id ? null : p.id; render(); } }, 'Auftrag holen'),
             inDb.has(p.id)
               ? el('button', { type: 'button', class: 'ed-weg', id: 'ed-' + p.id + '-archiv', 'aria-label': 'Phase ' + (i + 1) + ' ins Archiv', onclick: () => edAendern((x) => UO.phaseArchivieren(x, p.id), true) }, 'Phase ins Archiv')
               : el('button', { type: 'button', class: 'ed-weg', id: 'ed-' + p.id + '-entfernen', 'aria-label': 'Phase ' + (i + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen.splice(i, 1); }, true) }, 'Phase entfernen')),
+          ed.bsAuf === p.id ? edBausteinBlock(p) : null,
           ed.holen === p.id ? edHolenBlock(p, s) : null,
           matText || p.material === undefined
             ? feld('Material (eine Zeile je Material)', 'ed-' + p.id + '-mat', (p.material || []).join('\n'), (v) => edAendern((x) => { x.phasen[i].material = v.split('\n'); }), { mehrzeilig: true })
@@ -2887,7 +2985,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           el('details', { class: 'ed-extra', open: ed.offen && ed.offen[p.id] ? true : null, ontoggle: (e) => { ed.offen = ed.offen || {}; ed.offen[p.id] = e.target.open; } },
             el('summary', {}, 'Differenzierung, Vertiefung, Gedanken, Notiz' + (extraGefuellt ? ' (' + extraGefuellt + ' ausgefüllt)' : '')),
             extra.map(([k, t]) => feld(t, 'ed-' + p.id + '-' + k, p[k], setzeP(k), { mehrzeilig: true }))),
-          edVariantenBlock(p, s)))));
+          edVariantenBlock(p, s),
+          el('div', { class: 'ed-bs-fuss' },
+            p.herkunft && p.herkunft.stundeId ? el('p', { class: 'klein', id: 'ed-' + p.id + '-herkunft' }, 'Geholt aus der Stunde ' + edHerkunft(p.herkunft) + '.') : null,
+            db ? el('button', { type: 'button', class: 'link', id: 'ed-' + p.id + '-bssichern', onclick: () => bausteinDialog(p.id) }, 'Diese Phase als Baustein sichern') : null)))));
       });
       form.append(pListe);
       if (phasen.length && !UO.hatExitTicket(s) && (alleAuf || ed.folPhase === phasen[phasen.length - 1].id)) form.append(el('p', { class: 'hinweis warn', id: 'ed-exit-fehlt' }, 'Diese Stunde hat noch kein Exit Ticket. ',
@@ -2903,8 +3004,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('span', { class: 'lab' }, 'Neue Phase am Ende:'),
         UO.PHASENTYPEN.map((t) => el('button', { type: 'button', class: 'chip', id: 'ed-phase-plus-' + t.id, onclick: () => neuP(t.id) }, t.text)),
         el('button', { type: 'button', class: 'chip', id: 'ed-phase-plus', onclick: () => neuP(null) }, 'ohne Art'),
-        el('button', { type: 'button', class: 'chip', id: 'ed-phase-holen', 'aria-expanded': ed.phHolen ? 'true' : 'false', onclick: () => { ed.phHolen = !ed.phHolen; render(); } }, 'aus anderer Stunde ...')));
+        el('button', { type: 'button', class: 'chip', id: 'ed-phase-holen', 'aria-expanded': ed.phHolen ? 'true' : 'false', onclick: () => { ed.phHolen = !ed.phHolen; render(); } }, 'aus anderer Stunde ...'),
+        el('button', { type: 'button', class: 'chip', id: 'ed-phase-baustein', 'aria-expanded': ed.bsAuf === 'neu' ? 'true' : 'false', onclick: () => { ed.bsAuf = ed.bsAuf === 'neu' ? null : 'neu'; render(); } }, 'aus Baustein ...')));
       if (ed.phHolen) plusPlatz.append(edPhaseHolenBlock(s));
+      if (ed.bsAuf === 'neu') plusPlatz.append(edBausteinBlock(null));
       const pArchiv = Array.isArray(s.phasenArchiv) ? s.phasenArchiv : [];
       if (pArchiv.length) mehr.push(el('details', { class: 'ed-fassungen', id: 'ed-parchiv' },
         el('summary', {}, 'Archivierte Phasen (' + pArchiv.length + ')'),
@@ -3010,11 +3113,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const gruppe = l ? lg[l.lerngruppeId] : Object.values(lg).find((g) => String(g.jahrgang) === String((edReihe() || {}).jahrgang));
     return UO.standardMinuten({ gruppe, gruppen: Object.values(S.lerngruppen).flatMap((x) => Object.values(x)), stunden: Object.values(S.stunden[ed.fach + '/' + ed.reihe] || {}), heute: HEUTE() });
   }
-  async function edStundenAnlegen(titel, utId, minuten, mitPhasen) {
+  async function edStundenAnlegen(titel, utId, minuten, mitPhasen, verlauf) {
     const sp = (S.faecher[ed.fach] || {}).sprache, neu = [], k = ed.fach + '/' + ed.reihe;
     const ok = await edReiheUmbauen(ed.reihe, titel.length === 1 ? 'Stunde "' + titel[0] + '" im Editor der App angelegt' : titel.length + ' Stunden im Editor der App angelegt', async (alt) => {
       const reihe = UO.mitUnterthema(alt), ut = reihe.unterthemen.some((u) => u.id === utId) ? utId : reihe.unterthemen[reihe.unterthemen.length - 1].id, stunden = {};
-      for (const x of titel) { const id = await freieStundenId(ed.reihe, reihe, neu); neu.push(id); stunden[id] = UO.neueStunde(x, ut, minuten, mitPhasen ? UO.grundPhasen(minuten, sp) : []); }
+      for (const x of titel) { const id = await freieStundenId(ed.reihe, reihe, neu); neu.push(id); stunden[id] = UO.neueStunde(x, ut, minuten, mitPhasen ? verlaufPhasen(verlauf, minuten, sp) : []); }
       return { stunden, reihe: UO.stundenEinfuegen(reihe, S.stunden[k] || {}, neu, { unterthemaId: ut }) };
     });
     if (!ok) return;
@@ -3092,20 +3195,21 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const n = ed.neuSt = ed.neuSt || { modus: 'eine', text: '', ut: null, min: null }, viele = n.modus === 'mehrere';
     const min = n.min === null ? edMinutenVorschlag() : n.min, ut = n.ut || (akt && akt.unterthemaId) || (uts[uts.length - 1] || {}).id || '';
     const meld = el('p', { class: 'klein ed-warn', id: 'ed-neu-meld', role: 'alert' });
+    const verlauf = edVerlaufWahl('ed-neu-verlauf', () => n.verlauf || '', (v) => { n.verlauf = v; }, () => Number(n.min === null ? min : n.min));
     return el('form', { class: 'ed-neu' + (leer ? ' leer-neu' : ''), id: 'ed-neu', onsubmit: (e) => {
       e.preventDefault();
       const l = viele ? UO.stundenTitel(n.text) : [n.text.trim()].filter(Boolean), m = Number(n.min === null ? min : n.min);
       if (!l.length) { meld.textContent = viele ? 'Bitte mindestens eine Zeile schreiben.' : 'Bitte einen Titel eingeben.'; document.getElementById('ed-neu-text').focus(); return; }
       if (!(m > 0)) { meld.textContent = 'Bitte die Minuten eingeben, zum Beispiel 80.'; document.getElementById('ed-neu-min').focus(); return; }
-      edStundenAnlegen(l, ut, m, !viele);
+      edStundenAnlegen(l, ut, m, !viele, n.verlauf);
     } },
       leer ? el('h3', {}, 'Diese Reihe hat noch keine Stunden') : null,
-      leer ? el('p', { class: 'klein' }, viele ? 'Schreib die Titel untereinander. Phasen legst du später in jeder Stunde an.' : 'Gib der ersten Stunde einen Titel. Sie ist dann sofort offen, mit Einstieg, Erarbeitung und Abschluss als Vorschlag.') : null,
+      leer ? el('p', { class: 'klein' }, viele ? 'Schreib die Titel untereinander. Phasen legst du später in jeder Stunde an.' : 'Gib der ersten Stunde einen Titel. Sie ist dann sofort offen, mit den Phasen, die du unter Verlauf wählst.') : null,
       feld(viele ? 'Titel, eine Zeile je Stunde' : 'Titel der Stunde', 'ed-neu-text', n.text, (v) => { n.text = v; }, viele ? { mehrzeilig: true, zeilen: 6 } : {}),
       el('div', { class: 'ed-neu-zeile' },
         uts.length > 1 ? feld('Ans Ende von', 'ed-neu-ut', ut, (v) => { n.ut = v; }, { auswahl: uts.map((u) => [u.id, UO.utName(u)]) }) : null,
-        feld('Minuten', 'ed-neu-min', min, (v) => { n.min = v; }, { typ: 'number', klasse: 'schmal' })),
-      meld,
+        feld('Minuten', 'ed-neu-min', min, (v) => { n.min = v; verlauf.neu(); }, { typ: 'number', klasse: 'schmal' })),
+      viele ? null : verlauf, meld,
       el('div', { class: 'ed-knopfreihe' },
         el('button', { type: 'submit', class: 'knopf', id: 'ed-neu-ok' }, viele ? 'Stunden anlegen' : 'Stunde anlegen'),
         leer ? el('button', { type: 'button', class: 'link', id: 'ed-neu-modus', onclick: () => auf(viele ? 'eine' : 'mehrere') }, viele ? 'Nur eine Stunde' : 'Mehrere auf einmal')

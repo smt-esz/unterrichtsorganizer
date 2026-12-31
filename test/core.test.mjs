@@ -1482,3 +1482,59 @@ test('Anfassen auf der Folie: Lage, Zuschnitt, Drehen und Spiegeln (30.12.2026)'
   const box = UO.folieInhalt({ typ: 'box', inhalt: { boxen: [{ art: 'info', text: '' }, { art: 'hilfe', text: 'T', lage: { y: 4 } }] } }, {});
   assert.deepEqual([box.boxen[0].nr, box.boxen[0].lage], [1, { x: 0, y: 4, s: 1 }], 'leere Kästen zählen bei der Nummer mit');
 });
+// ---- Paket 19: Bausteine und fertige Verläufe ----
+test('Paket 19: jeder Verlauf ergibt in jeder Länge und Sprache eine gültige Stunde mit Exit Ticket', () => {
+  for (const v of UO.VERLAEUFE) for (const sp of ['de', 'en']) {
+    assert.equal(v.entwurf, true, 'noch nicht von Leonart geprüft'); assert.equal(v.phasen.de.length, v.phasen.en.length);
+    assert.equal(v.phasen[sp].reduce((a, p) => a + p.minuten, 0), 80, v.id + ' ist für 80 Minuten gerechnet');
+    assert.deepEqual(v.phasen.de.map((p) => [p.minuten, p.sozialform, p.phasentyp, p.auftraege.length]), v.phasen.en.map((p) => [p.minuten, p.sozialform, p.phasentyp, p.auftraege.length]), v.id + ': beide Sprachen gleich gebaut');
+    for (const m of [90, 80, 45, 40, 43, 30, 12]) {
+      const s = UO.neueStunde('T', 'u1', m, UO.verlaufPhasen(v.id, m, sp)); s.tagesziel = 'Z';
+      const l = UO.pruefeStunde(s, { sprache: sp });
+      assert.deepEqual(l.filter((x) => m % 5 || m < 30 ? x.level === 'fehler' : true), [], v.id + ' ' + sp + ' ' + m); assert.equal(UO.phasenMinuten(s), m); assert.ok(UO.hatExitTicket(s));
+      if (m === 80) assert.deepEqual(s.phasen.map((p) => p.minuten), v.phasen[sp].map((p) => p.minuten), 'bei 80 Minuten wie entworfen');
+    }
+  }
+  assert.equal(UO.verlaufPhasen('gibtsnicht', 45, 'de'), null);
+  // Die Vorlage bleibt, wie sie ist
+  const a = UO.verlaufPhasen('text', 80, 'de'); a[0].auftraege[0].text = 'anders'; assert.notEqual(UO.verlaufPhasen('text', 80, 'de')[0].auftraege[0].text, 'anders');
+  assert.deepEqual(UO.verteileMinuten([10, 20, 15, 15, 15, 5], 45), [5, 10, 10, 10, 5, 5]); assert.deepEqual(UO.verteileMinuten([1, 1], 1), [1, 1]);
+});
+test('Paket 19: derselbe Baustein in zwei Stunden, eine Änderung lässt die andere und den Baustein unberührt', () => {
+  const b = UO.bausteinListe({}).find((x) => x.id === 'tps'), q = UO.bausteinPhase(b, 'de').phase;
+  const s1 = UO.phaseHolen(klon(fx.stunden.s01), q, {}), s2 = UO.phaseHolen(klon(fx.stunden.s02), q, {}), vor = klon(s2.stunde), bVor = klon(UO.BAUSTEINE);
+  const p1 = s1.stunde.phasen.find((p) => p.id === s1.phaseId);
+  assert.deepEqual(p1.auftraege.map((a) => a.text.split(':')[0]), ['THINK', 'PAIR', 'SHARE']); assert.equal(p1.schrittweise, 'aufdecken'); assert.deepEqual(fehler(UO.pruefeStunde(s1.stunde, {})), []);
+  p1.auftraege[0].text = 'Geändert'; p1.titel = 'Neu';
+  assert.deepEqual(s2.stunde, vor); assert.deepEqual(UO.BAUSTEINE, bVor);
+  // Dasselbe mit einem eigenen Baustein, der danach ersetzt wird
+  const doc = UO.bausteinAusPhase(fx.stunden.s01.phasen[1], { name: 'Meiner', sprache: 'de' }), l = UO.bausteinListe({ meiner: doc }), e = l.find((x) => x.id === 'meiner');
+  const s3 = UO.phaseHolen(klon(fx.stunden.s02), UO.bausteinPhase(e, 'de').phase, {}).stunde, s3Vor = klon(s3);
+  doc.phase.de.auftraege[0].text = 'Baustein geändert'; assert.deepEqual(s3, s3Vor);
+});
+test('Paket 19: Baustein aus einer Phase, zweite Sprache, weggelegt, freie Kennung', () => {
+  const p = Object.assign(klon(fx.stunden.s01.phasen[1]), { variante: 'v3', unterthemaId: 'u1', notizPrivat: 'nur für mich', gedanken: 'bleibt', herkunft: { reiheId: 'r1', stundeId: 's09', phaseId: 'p1', stunde: 'X' } });
+  const d = UO.bausteinAusPhase(p, { name: ' Lesen zu zweit ', sprache: 'de', zeit: new Date('2026-12-31T00:00:00Z') });
+  assert.equal(d.name, 'Lesen zu zweit'); assert.deepEqual(['variante', 'unterthemaId', 'notizPrivat', 'herkunft'].filter((k) => k in d.phase.de), []); assert.equal(d.phase.de.gedanken, 'bleibt'); assert.equal(p.variante, 'v3');
+  const e = UO.bausteinAusPhase(Object.assign(klon(p), { titel: 'Reading' }), { name: 'Lesen zu zweit', sprache: 'en', alt: d }); assert.equal(e.phase.de.titel, 'Arbeit'); assert.equal(e.phase.en.titel, 'Reading'); assert.equal(e.erstellt, d.erstellt);
+  const l = UO.bausteinListe({ x: d, exit: { archiviert: true }, kaputt: { name: 'ohne Phase' } });
+  assert.deepEqual(l.map((b) => b.id), ['tps', 'sprachhilfe', 'exit', 'merk', 'x']); assert.equal(l.find((b) => b.id === 'exit').archiviert, true);
+  assert.deepEqual([UO.bausteinPhase(l[4], 'en').fremd, UO.bausteinPhase(l[4], 'de').fremd, UO.bausteinPhase({ phase: {} }, 'de')], [true, false, null]);
+  assert.equal(UO.bausteinId('Exit', []), 'exit-2'); assert.equal(UO.bausteinId('Lesen zu zweit', ['lesen-zu-zweit']), 'lesen-zu-zweit-2');
+});
+test('Paket 19: Baustein in eine vorhandene Phase einsetzen', () => {
+  const s = klon(fx.stunden.s01), b = (id) => UO.bausteinPhase(UO.bausteinListe({}).find((x) => x.id === id), 'en').phase;
+  const e = UO.phaseErgaenzen(s, 'p2', b('exit'), {}), p = e.stunde.phasen[1];
+  assert.equal(e.stunde.phasen.length, 2); assert.equal(p.titel, 'Arbeit'); assert.equal(p.minuten, 30); assert.equal(p.auftraege.length, 2); assert.deepEqual(p.folien.map((f) => f.typ), ['aufgaben', 'exit']); assert.equal(p.folien[1].id, e.folieId);
+  const t = UO.phaseErgaenzen(e.stunde, 'p2', b('tps'), { extraAuftragIds: ['a4'] }).stunde.phasen[1]; assert.deepEqual(t.auftraege.map((a) => a.id), ['a2', 'a3', 'a5', 'a6', 'a7']); assert.equal(t.folien.length, 2);
+  const leer = UO.phaseErgaenzen({ phasen: [{ id: 'p1', titel: 'X', minuten: 5, auftraege: [], folien: [] }] }, 'p1', b('merk'), {}).stunde.phasen[0]; assert.deepEqual(leer.folien.map((f) => f.typ), ['merk']);
+  assert.deepEqual(s, fx.stunden.s01); assert.equal(UO.phaseErgaenzen(s, 'weg', b('tps'), {}).stunde, s);
+});
+test('Paket 19: geholte Phase kennt ihre Herkunft, die Sicherung kennt die Bibliothek', () => {
+  const q = fx.stunden.s02.phasen[0], h = UO.phaseHolen(klon(fx.stunden.s01), q, { herkunft: UO.herkunftVon('r1', 's02', fx.stunden.s02, q) }), p = h.stunde.phasen.find((x) => x.id === h.phaseId);
+  assert.deepEqual(p.herkunft, { reiheId: 'r1', stundeId: 's02', phaseId: q.id, stunde: 'Stunde 2' }); assert.deepEqual(fehler(UO.pruefeStunde(h.stunde, {})), []);
+  assert.equal(UO.phaseHolen(klon(fx.stunden.s03), p, {}).stunde.phasen.at(-1).herkunft, undefined);
+  assert.ok(!JSON.stringify(UO.tafelDaten({ stunde: h.stunde, sid: 's01', phaseId: p.id, reihe: fx.reihe, stunden: {}, sprache: 'de' })).includes('herkunft'), 'nichts davon an die Tafel');
+  const dok = { 'bausteine/lesen': { schemaVersion: 2, name: 'Lesen', phase: { de: q } }, 'bausteine/lesen/fassungen/x': { grund: 'x' } };
+  const s = UO.leseSicherung(JSON.stringify(UO.baueSicherung(dok))); assert.deepEqual(s.dokumente, dok); assert.deepEqual(s.unbekannt, []);
+});

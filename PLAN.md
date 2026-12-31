@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 30.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Die Reste vom Tastaturfehler sind weg, die alten Zweige auf GitHub auch. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe und Bausteine zum Einsetzen. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -20,18 +20,17 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
 2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
 3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-4. Paket 19 · Spart dir beim Planen am meisten Zeit. Steht der Tafeltest noch aus, nimm es vor 34.
-5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-7. Paket 18b · Setzt auf 18a auf.
-8. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-9. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
-10. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-11. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-12. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
-13. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-14. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-15. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+6. Paket 18b · Setzt auf 18a auf.
+7. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
+8. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
+9. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+10. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+11. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
+12. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+13. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+14. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -90,32 +89,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Schließen im zweiten Fenster und danach weiterführen, einmal mit und einmal ohne Abschluss.
   - Weiter an der Tafel und fast gleichzeitig am Laptop: kein Schritt wird doppelt gezählt.
 - Danach prüfen: tafel-tasten, tafel-stunde, stunde-ende
-
-### 19 · Presets: fertige Stundenverläufe und Bausteine
-- Art: Plan
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Du beginnst eine neue Stunde mit einem fertigen Verlauf und passt nur noch Aufträge und Zeiten an. Abläufe wie Think-Pair-Share stehen mit einem Klick drin.
-- Lesen:
-  - `handoff.md`: "Paket 19: Entscheidung vor dem Bau", "Paket 26, Teil B und C", "Paket 29", "Paket 24, Teil 2"
-- Ziel: Eine neue Stunde beginnt mit einem fertigen Verlauf, und wiederkehrende Abläufe stehen mit einem Klick in der Stunde.
-- Aufgaben:
-  - Entschieden (Leonart, 26.12.2026): Bausteine und fertige Verläufe gelten für Englisch und Religion gemeinsam, mit englischem oder deutschem Text je nach Fach. Die Bibliothek liegt deshalb nicht unter `faecher/<fach>/`. Die Fachprojekte ändern sie nicht.
-  - Fertige Stundenverläufe beim Anlegen einer Stunde auswählen, dann Titel, Aufträge und Zeiten anpassen.
-  - Bausteine einmal festlegen und einfügen: Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket 3-2-1, Merkkasten. Aus einer vorhandenen Phase einen Baustein machen.
-  - Einfügen kopiert in die Stunde. Spätere Änderungen am Baustein ändern vorhandene Stunden nicht.
-  - Vorhandenes weiterverwenden: "Phase holen", die Plus-Leiste und das Anlegen von Stunden.
-  - Die neue Sammlung in `UO.SAMMLUNGEN` eintragen, sonst fehlt sie in der Sicherung.
-- Grenzen:
-  - Vorhandene Stunden werden nicht umgebaut.
-- Tests:
-  - Eine neue Stunde aus einem Verlauf angelegt und gespeichert.
-  - Derselbe Baustein in zwei Stunden, eine Änderung in der einen lässt die andere unberührt.
-  - Sichern und Einlesen enthält die Bibliothek.
-- Danach prüfen: preset-stunde, neue-stunde
 
 ### 14 · Material mit Titel, Lizenz und Bild (Rest)
 - Art: Plan
@@ -333,7 +306,7 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Größe: mittel
 - Modell: Opus 5.6
 - Anstrengung: high
-- Wartet auf: Paket: 14, 18a, 18b, 19 und 34, damit die Struktur feststeht
+- Wartet auf: Paket: 14, 18a, 18b und 34, damit die Struktur feststeht
 - Kurz: Deine Projekte für Englisch und Religion schreiben danach so, wie die App es braucht. Du musst nichts mehr nachbessern, wenn ein Projekt eine Stunde liefert.
 - Lesen:
   - `prompts/00-projektanweisung.md` ganz
@@ -659,16 +632,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Hält auf: nein
 - Vorschlag: So lassen. In erreichten Phasen werden sie "offen", und nicht erreichte Phasen kommen nächstes Mal dran.
 
-### tps-folie · Soll es Think-Pair-Share weiter auf zwei Arten geben?
-- Paket: 19
-- Hält auf: nein
-- Vorschlag: Ja. Als Baustein nehme ich die drei Aufträge, die eigene Folie bleibt für Stunden mit Sprachhilfen.
-
-### phase-herkunft · Willst du an einer geholten Phase sehen, aus welcher Stunde sie stammt?
-- Paket: 19
-- Hält auf: nein
-- Vorschlag: Ja, als kleine Zeile unter "Mehr zur Phase".
-
 ### lehrwerke · Willst du Seiten aus Lehrwerken hochladen?
 - Paket: 14
 - Hält auf: nein
@@ -898,12 +861,13 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 3
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 24, 29
+- Gebaut in: 24, 29, 19
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - eine Stunde, die du ohnehin planen musst
 - Öffnen: App, "Planen", zum Beispiel "The Kite Runner", dann "+ Stunde" oder das Feld "Titel der Stunde"
 - Tun:
-  - Leg die Stunde an und schau dir Einstieg, Erarbeitung und Abschluss an.
+  - Lass das Feld "Verlauf" auf "Einstieg, Erarbeitung, Abschluss", leg die Stunde an und schau dir die drei Phasen an.
   - Füg in der Erarbeitung "+ Think-Pair-Share" ein.
   - Passe die Minuten an, bis die Summe zur Stunde passt.
 - Sehen:
@@ -1191,19 +1155,22 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### preset-stunde · Stunde aus einem fertigen Verlauf
 - Ort: schreibtisch
-- Dauer: 3
+- Dauer: 5
 - Nächste Stunde: nein
-- Geht: ab Paket 19
+- Geht: jetzt
 - Gebaut in: 19
 - Brauche:
   - eine Stunde, die du planen musst
-- Öffnen: App, "Planen", "+ Stunde", einen Verlauf wählen
+- Öffnen: App, "Planen", eine Reihe, "+ Stunde", dann das Feld "Verlauf"
 - Tun:
-  - Pass Titel, Aufträge und Zeiten an.
-  - Füg einen Baustein ein und ändere ihn.
+  - Geh die vier Verläufe durch und klapp jeweils die Phasen auf. Es sind Entwürfe von Claude. Passen Phasen, Zeiten und Aufträge zu deinem Unterricht?
+  - Leg eine Stunde mit einem Verlauf an und pass Aufträge und Zeiten an.
+  - Setz mit "+ Phase", "aus Baustein ..." einen Baustein ein und ändere ihn in der Stunde.
+  - Mach aus einer eigenen Phase einen Baustein ("Mehr zur Phase", ganz unten).
 - Sehen:
-  - Der Baustein in deiner anderen Stunde bleibt, wie er war.
-- Sonst: Notier Verlauf oder Baustein und was sich falsch geändert hat.
+  - Die Phasen ergeben zusammen die Minuten der Stunde.
+  - Setzt du denselben Baustein noch einmal ein, steht dort die Fassung ohne deine Änderung.
+- Sonst: Notier Verlauf und Phase und wie es stattdessen heißen soll.
 
 ### material-felder · Material eintragen und mitnehmen
 - Ort: schreibtisch
@@ -1253,10 +1220,11 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 30.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 134 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 139 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
-- Alle 20 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
+- Alle 22 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
@@ -1279,10 +1247,13 @@ Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md
 Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie werden nie neu vergeben. Eine je Zeile: `- <kennung> · <Datum> · <Grund>`.
 
 - zweige · 30.12.2026 · beantwortet, die alten Zweige auf GitHub sind gelöscht
+- tps-folie · 31.12.2026 · beantwortet, der Baustein legt drei Aufträge an, die eigene Folie bleibt
+- phase-herkunft · 31.12.2026 · beantwortet, die Herkunft steht unter "Mehr zur Phase"
 - folien-eigenschaften · 30.12.2026 · beantwortet, die übrigen Folienarten stehen in Paket 45
 
 ## Erledigt
 
+- 31.12.2026 · Paket 19: Fertige Stundenverläufe und Bausteine. Beim Anlegen einer Stunde wählst du einen von vier Verläufen (noch Entwürfe), die Zeiten passen sich der Stundenlänge an. Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket und Merkkasten setzt du als neue Phase oder in eine vorhandene ein, eigene Bausteine machst du aus einer Phase. An einer geholten Phase steht, aus welcher Stunde sie kommt.
 - 30.12.2026 · Anfassen auf der Folie (Ansage im Chat): Bild, Merkkasten, Tabelle und Kästen anklicken, an den Ecken größer oder kleiner ziehen, verschieben. Beim Bild dazu zuschneiden, drehen, spiegeln, Helligkeit und Kontrast, das Original bleibt erhalten. Große Querformate laufen nicht mehr unten aus der Folie.
 - 30.12.2026 · Direkt in der App entstanden und ins Repo zurückgeholt: "Bild anpassen" (drehen, spiegeln, gerade rücken, zuschneiden, Helligkeit, Kontrast), hinter Pop-ups scrollt die Seite nicht mit, "Bearbeiten" öffnet die gerade gezeigte Folie.
 - 30.12.2026 · Folien einstellen (Kommentar in der App): Tabellen bekommen Spalten und Zeilen mit Plus und Minus, der Merkkasten hat drei Größen. Neben einer neuen Folie steht kein Auftrag mehr. Eine neue Tabelle wird jetzt auch gespeichert, solange ihre Kopfzeile leer ist.

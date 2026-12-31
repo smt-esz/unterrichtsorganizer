@@ -50,8 +50,8 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
-    window.claude = { use: async (n) => n === 'assets' ? (window.__assets || null) : n !== 'db' ? null : {
-      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; } }),
+    window.claude = { use: async (n) => n === 'assets' ? (window.__assets || null) : n === 'downloads' ? { save: async (x) => { (window.__dateien = window.__dateien || []).push(x); } } : n !== 'db' ? null : {
+      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; }, limit: (n) => ({ get: async () => ({ docs: kinder(col).map(snapDoc).slice(0, n), metadata: { fromCache: false } }) }) }),
       doc: (p) => ({
         get: async () => ({ exists: p in store, data: () => store[p], id: p.split('/').pop() }),
         set: async (v) => { window.__writes.push([p, JSON.parse(JSON.stringify(v))]); store[p] = v; melde(p.split('/').slice(0, -1).join('/')); },
@@ -1227,6 +1227,66 @@ teile.push(async () => {
   await h.page.fill('#ed-tagesziel', 'offen'); await h.page.click('#ed-stunde-archiv'); await h.page.waitForTimeout(200);
   assert.match(await h.page.textContent('#ed-nachricht'), /zuerst speichern/); assert.equal((await h.page.evaluate(() => window.__writes)).length, 0);
   assert.deepEqual(h.fehler, []); await h.page.close();
+});
+// Paket 19: Stunde aus einem fertigen Verlauf, Bausteine einsetzen, eigenen anlegen, ersetzen, weglegen, Herkunft, Sicherung
+teile.push(async () => {
+  const R = 'faecher/test/reihen/r1', { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'p19', 'editor', '2026-12-10', 1280, true);
+  const st = (p) => page.evaluate((x) => window.__writes.filter(([q]) => q === x).at(-1)?.[1], p), warte = (n = 1700) => page.waitForTimeout(n);
+  await page.click('#ed-stunde-neu'); await page.fill('#ed-neu-text', 'Aus dem Verlauf'); await page.fill('#ed-neu-min', '45');
+  assert.equal(await page.locator('#ed-neu-verlauf-mehr').count(), 0, 'ohne Wahl keine Vorschau');
+  await page.selectOption('#ed-neu-verlauf', 'text'); assert.match(await page.textContent('#ed-neu-verlauf-info'), /Entwurf/);
+  await page.click('#ed-neu-verlauf-mehr > summary'); await page.fill('#ed-neu-min', '80');
+  assert.match(await page.textContent('#ed-neu-verlauf-info'), /Lesen, 20 min/, 'die Vorschau rechnet mit'); assert.equal(await page.evaluate(() => document.activeElement.id), 'ed-neu-min');
+  await page.screenshot({ path: out + '/p19-anlegen.png' });
+  await page.click('#ed-neu-ok'); await warte(600);
+  const neu = (await st(R)).stunden.find((x) => !fx.reihe.stunden.includes(x)), pfad = R + '/stunden/' + neu;
+  let s = await st(pfad); assert.deepEqual(s.phasen.map((p) => p.minuten), [10, 20, 15, 15, 15, 5]); assert.match(s.phasen[0].auftraege[0].text, /Überschrift/);
+  // Anpassen und speichern
+  const pid = s.phasen[0].id; await page.fill('#ed-' + pid + '-min', '5'); await page.click('#ed-folf-aufgaben'); await page.click('.ed-folie [data-f$=".text"]'); await page.keyboard.press('Control+A'); await page.keyboard.type('Mein Auftrag'); await warte();
+  s = await st(pfad); assert.equal(s.phasen[0].minuten, 5); assert.equal(s.phasen[0].auftraege[0].text, 'Mein Auftrag');
+  // Denselben Baustein in zwei Stunden
+  const einsetzen = async (sid) => { await page.click('#ed-s-' + sid); await page.click('#ed-phase-neu'); await page.click('#ed-phase-baustein'); await page.waitForTimeout(100); };
+  await einsetzen('s01'); await page.screenshot({ path: out + '/p19-bausteine.png' });
+  await page.click('#ed-bs-sprachhilfe-sehen'); await page.waitForTimeout(200); assert.match(await page.textContent('.tf-voll'), /Das will ich tun/); await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  await page.click('#ed-bs-tps'); await warte(); await einsetzen('s02'); await page.click('#ed-bs-tps'); await warte();
+  const s2 = await st(R + '/stunden/s02'); assert.deepEqual(s2.phasen.at(-1).auftraege.map((a) => a.sozialform), ['Einzelarbeit', 'Partnerarbeit', 'Plenum']);
+  await page.click('#ed-s-s01'); const p1 = (await st(R + '/stunden/s01')).phasen.at(-1).id; await page.click('#ed-fol-' + p1); await page.click('.ed-folie [data-f$=".text"]'); await page.keyboard.press('Control+A'); await page.keyboard.type('Nur hier anders'); await warte();
+  assert.equal((await st(R + '/stunden/s01')).phasen.at(-1).auftraege[0].text, 'Nur hier anders'); assert.deepEqual(await st(R + '/stunden/s02'), s2, 'die andere Stunde bleibt');
+  // Einsetzen in eine vorhandene Phase: Exit Ticket ans Ende von p2
+  await page.click('#ed-fol-p2'); await page.click('#ed-p2-mehr > summary'); await page.click('#ed-p2-baustein'); await page.waitForTimeout(100); await page.click('#ed-p2-bs-exit'); await warte();
+  assert.deepEqual((await st(R + '/stunden/s01')).phasen[1].folien.map((f) => f.typ), ['aufgaben', 'exit']);
+  // Eigener Baustein aus der Phase, dann geändert ersetzen: die alte Fassung bleibt, die Stunde mit der ersten Kopie auch
+  await page.click('#ed-p2-bssichern'); await page.waitForSelector('#baustein-dialog[open]'); await page.fill('#bs-name', ''); await page.click('#baustein-dialog-ok'); assert.match(await page.textContent('#baustein-dialog-meld'), /Namen/);
+  await page.fill('#bs-name', 'Arbeit mit Exit'); await page.screenshot({ path: out + '/p19-sichern.png' }); await page.click('#baustein-dialog-ok'); await warte(400);
+  const B = 'bausteine/arbeit-mit-exit', b1 = await st(B); assert.equal(b1.phase.de.auftraege.length, 2); assert.equal('variante' in b1.phase.de, false);
+  await einsetzen('s03'); await page.click('#ed-bs-arbeit-mit-exit'); await warte(); const s3 = await st(R + '/stunden/s03'); assert.equal(s3.phasen.at(-1).titel, 'Arbeit');
+  await page.click('#ed-s-s01'); await page.click('#ed-fol-p2'); if (!await page.isVisible('#ed-p2-titel')) await page.click('#ed-p2-mehr > summary');
+  await page.fill('#ed-p2-titel', 'Anders'); await warte(); await page.click('#ed-p2-bssichern'); await page.selectOption('#bs-ziel', 'arbeit-mit-exit'); await page.click('#baustein-dialog-ok'); await warte(400);
+  assert.equal((await st(B)).phase.de.titel, 'Anders'); assert.deepEqual(await st(R + '/stunden/s03'), s3, 'eingesetzte Kopie bleibt');
+  assert.equal(await page.evaluate(() => window.__writes.filter(([p]) => p.startsWith('bausteine/arbeit-mit-exit/fassungen/')).at(-1)[1].dokument.phase.de.titel), 'Arbeit');
+  // Umbenennen, weglegen, zurückholen
+  await einsetzen('s04'); await page.click('#ed-bs-arbeit-mit-exit-aendern'); await page.fill('#bsa-name', 'Umbenannt'); await page.click('#baustein-aendern-ok'); await warte(400); assert.match(await page.textContent('#ed-bs-block'), /Umbenannt/);
+  await page.click('#ed-bs-arbeit-mit-exit-aendern'); await page.click('#bsa-weg'); await page.click('#bsa-weg'); await warte(400); await page.click('#ed-bs-merk-aendern'); await warte(400);
+  assert.equal(await page.locator('#ed-bs-merk').count(), 0); assert.deepEqual(await st('bausteine/merk'), { schemaVersion: 2, archiviert: true });
+  await page.click('.ed-bs-weg > summary'); await page.click('#ed-bs-merk-her'); await warte(400); assert.equal(await page.locator('#ed-bs-merk').count(), 1); assert.equal((await st(B)).archiviert, true);
+  // Herkunft an einer geholten Phase, mit dem heutigen Titel der Stunde
+  await page.click('#ed-phase-holen'); await page.waitForTimeout(100); await page.click('#ed-ph-s02-p1'); await warte();
+  const g = (await st(R + '/stunden/s04')).phasen.at(-1); assert.deepEqual([g.herkunft.stundeId, g.herkunft.reiheId, g.herkunft.stunde], ['s02', 'r1', 'Stunde 2']);
+  if (!await page.isVisible('#ed-' + g.id + '-herkunft')) await page.click('#ed-' + g.id + '-mehr > summary'); assert.equal(await page.textContent('#ed-' + g.id + '-herkunft'), 'Geholt aus der Stunde "Stunde 2".');
+  await page.locator('#ed-' + g.id + '-herkunft').scrollIntoViewIfNeeded(); await page.screenshot({ path: out + '/p19-herkunft.png' });
+  // Stunde ohne Phasen: Verlauf nachträglich
+  await page.click('#ed-stunden-neu'); await page.fill('#ed-neu-text', 'Rahmen'); await page.click('#ed-neu-ok'); await warte(600);
+  await page.selectOption('#ed-grund-verlauf', 'gruppenpuzzle'); await page.click('#ed-grund'); await warte(); const rid = (await st(R)).stunden.find((x) => !fx.reihe.stunden.includes(x) && x !== neu);
+  assert.equal((await st(R + '/stunden/' + rid)).phasen[1].titel, 'Expertengruppen');
+  // Sichern enthält die Bibliothek, Einlesen in eine leere App bringt sie zurück
+  const sicher = async (x) => { await x.evaluate(() => { location.hash = 'sichern'; }); await x.waitForTimeout(300); };
+  await sicher(page); await page.click('#si-los'); await page.waitForSelector('#si-speichern:enabled'); await page.click('#si-speichern'); const datei = await page.evaluate(() => window.__dateien.at(-1));
+  assert.ok(JSON.parse(datei.data).dokumente[B]); assert.deepEqual(fehler, []); await page.close();
+  const leer = await seite({}, 'p19-leer', 'sichern', '2026-12-10', 1280, true); await leer.page.setInputFiles('#si-datei', { name: 's.json', mimeType: 'application/json', buffer: Buffer.from(datei.data) }); await leer.page.waitForSelector('#si-neu'); await leer.page.click('#si-neu'); await leer.page.waitForFunction(() => /eingelesen\.$/.test(document.getElementById('si-meld').textContent));
+  const da = await leer.page.evaluate(() => window.__writes.map(([p]) => p)); assert.ok(da.includes(B) && da.includes('bausteine/merk') && da.some((p) => p.startsWith(B + '/fassungen/'))); assert.deepEqual(leer.fehler, []); await leer.page.close();
+  // Handybreite: nichts läuft seitlich über
+  const h = await seite(JSON.parse(JSON.stringify(store)), 'p19-handy', 'heute', '2026-12-10', 390, true); await h.page.evaluate(() => { location.hash = 'editor'; }); await h.page.waitForTimeout(400); await h.page.click('#ed-phase-neu'); await h.page.click('#ed-phase-baustein'); await h.page.waitForTimeout(150);
+  assert.ok(await h.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await h.page.screenshot({ path: out + '/p19-handy.png', fullPage: true }); assert.deepEqual(h.fehler, []); await h.page.close();
 });
 // Paket 35: Alle Dialoge öffnen, die die anderen Teile auslassen. Die Prüfung selbst steckt in dialogWache.
 teile.push(async () => {

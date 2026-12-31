@@ -952,7 +952,7 @@
   // Alle Sammlungen der Datenbank als Baum. Was hier fehlt, landet nicht in der Sicherung. live/ gehört bewusst nicht dazu
   // (Stand der Tafel, Timer). Neue Sammlungen hier eintragen.
   const F_BLATT = { fassungen: {} };
-  const SAMMLUNGEN = { kalender: {}, kalendereigen: {}, feiertage: {}, faecher: { fassungen: {}, lerngruppen: F_BLATT, kalenderentscheidungen: F_BLATT, termine: F_BLATT,
+  const SAMMLUNGEN = { kalender: {}, kalendereigen: {}, feiertage: {}, bausteine: F_BLATT, faecher: { fassungen: {}, lerngruppen: F_BLATT, kalenderentscheidungen: F_BLATT, termine: F_BLATT,
     laeufe: { fassungen: {}, stunden: F_BLATT }, reihen: { fassungen: {}, stunden: { fassungen: {}, varianten: {} } } } };
   function pfadBekannt(pfad) {
     const l = String(pfad).split('/'); if (l.length % 2 || !l.every((x) => /^[A-Za-z0-9_\-.~:@+]+$/.test(x) && x !== '.' && x !== '..')) return false;
@@ -1319,11 +1319,12 @@
   // ---- Phase holen (Paket 26, Teil B) ------------------------------------------------
   // Kopie einer Phase aus einer anderen Stunde (auch einer anderen Reihe desselben Fachs) in die Stunde s.
   // Neue IDs für Phase, Aufträge und Folien (die Aufgabenfolie behält "aufgaben"). Variante, Archiv-Spuren und
-  // ein Unterthema, das es in der Zielreihe nicht gibt, fallen weg. o = { extraPhasenIds, extraAuftragIds, utIds, index }
+  // ein Unterthema, das es in der Zielreihe nicht gibt, fallen weg. o = { extraPhasenIds, extraAuftragIds, utIds, index, herkunft }
+  // herkunft (aus herkunftVon) kommt an die Kopie. Ohne Angabe hat sie keine, auch wenn die Vorlage selbst geholt war.
   function phaseHolen(s, phase, o) {
     const opt = o || {}, n = kopie(s || {});
     n.phasen = isA(n.phasen) ? n.phasen : [];
-    const p = phaseInhalt(phase);
+    const p = phaseInhalt(phase); delete p.herkunft; if (isO(opt.herkunft)) p.herkunft = kopie(opt.herkunft);
     const pBelegt = phasenIds(n); (opt.extraPhasenIds || []).forEach((id) => pBelegt.add(id));
     p.id = neueId('p', pBelegt);
     const aBelegt = auftragIds(n, opt.extraAuftragIds);
@@ -2489,6 +2490,145 @@
     return p ? { stundeId: n, phaseId: p.id } : { stundeId: n };
   }
 
+  // ---- Bausteine und fertige Verläufe (Paket 19) ---------------------------------------
+  // Gelten für alle Fächer, der Text kommt in der Sprache des Fachs. Die mitgelieferten stehen hier im Code und bleiben,
+  // wie sie sind. Eigene liegen in der Datenbank: bausteine/<id> { schemaVersion, name, phase: { de?, en? }, archiviert? }.
+  // Zu einem mitgelieferten gibt es dort höchstens { archiviert }, wenn Leonart ihn weggelegt hat.
+  const auf = (text, erwartungshorizont, symbol, extra) => Object.assign({ text, ebene: 1, symbole: symbol ? [symbol] : [], erwartungshorizont }, extra || {});
+  const tpsBaustein = (sp, eh) => ({ titel: 'Think-Pair-Share', phasentyp: 'erarbeitung', sozialform: 'Partnerarbeit', minuten: 15, schrittweise: 'aufdecken', folien: [],
+    auftraege: TPS_STANDARD[sp].map((x, i) => auf(x.name.toUpperCase() + ': ' + x.text, eh[i], '', { sozialform: x.sozialform })) });
+  const exitBaustein = (sp) => ({ titel: FOLIEN_TEXTE[sp].exit, phasentyp: 'abschluss', sozialform: 'Einzelarbeit', minuten: 5, auftraege: [], folien: [{ id: 'f1', typ: 'exit', inhalt: { zeilen: kopie(EXIT_STANDARD[sp]) } }] });
+  const BAUSTEINE = [
+    { id: 'tps', name: 'Think-Pair-Share', kurz: 'Drei Aufträge, an der Tafel nacheinander aufgedeckt', phase: {
+      de: tpsBaustein('de', ['Eigene Ideen in Stichpunkten.', 'Eine gemeinsame Auswahl mit Begründung.', 'Das Ergebnis und ein Grund dafür.']),
+      en: tpsBaustein('en', ['Own ideas in note form.', 'A shared choice with reasons.', 'The result and one reason for it.']) } },
+    { id: 'sprachhilfe', name: 'Sprachhilfe-Tabelle', kurz: 'Folie mit Satzanfängen, die du anpasst', phase: {
+      de: { titel: 'Sprachhilfen', phasentyp: 'erarbeitung', sozialform: 'Plenum', minuten: 5, auftraege: [], folien: [{ id: 'f1', typ: 'tabelle', inhalt: { titel: 'Sprachhilfen', kopf: ['Das will ich tun', 'So kann ich es sagen'],
+        zeilen: [['meine Meinung sagen', 'Ich finde, dass ...'], ['begründen', 'Das sieht man daran, dass ...'], ['zustimmen', 'Das sehe ich auch so, weil ...'], ['widersprechen', 'Das sehe ich anders, denn ...'], ['nachfragen', 'Was meinst du genau mit ...?']] } }] },
+      en: { titel: 'Language help', phasentyp: 'erarbeitung', sozialform: 'Plenum', minuten: 5, auftraege: [], folien: [{ id: 'f1', typ: 'tabelle', inhalt: { titel: 'Language help', kopf: ['What I want to do', 'How I can say it'],
+        zeilen: [['give my opinion', 'In my opinion, ...'], ['give a reason', 'You can see this because ...'], ['agree', 'I agree with you because ...'], ['disagree', 'I see it differently because ...'], ['ask back', 'What exactly do you mean by ...?']] } }] } } },
+    { id: 'exit', name: 'Exit Ticket 3-2-1', kurz: 'Folie für die letzten Minuten', phase: { de: exitBaustein('de'), en: exitBaustein('en') } },
+    { id: 'merk', name: 'Merkkasten', kurz: 'Leere Folie für den Merksatz', phase: {
+      de: { titel: 'Sicherung', phasentyp: 'sicherung', sozialform: 'Plenum', minuten: 10, auftraege: [], folien: [{ id: 'f1', typ: 'merk', inhalt: { titel: 'Merken', text: '' } }] },
+      en: { titel: 'Consolidation', phasentyp: 'sicherung', sozialform: 'Plenum', minuten: 10, auftraege: [], folien: [{ id: 'f1', typ: 'merk', inhalt: { titel: 'Remember', text: '' } }] } } },
+  ];
+  // Fertige Stundenverläufe, gerechnet für 80 Minuten. entwurf: von Claude geschrieben, von Leonart noch nicht geprüft.
+  const vPhase = (titel, phasentyp, sozialform, minuten, auftraege, extra) => Object.assign({ titel, phasentyp, sozialform, minuten, auftraege: auftraege || [], folien: [] }, extra || {});
+  const VERLAEUFE = [
+    { id: 'text', name: 'Text erschließen', kurz: 'Vermuten, allein lesen, zu zweit vergleichen, sichern, übertragen', entwurf: true, phasen: {
+      de: [vPhase('Einstieg', 'einstieg', 'Plenum', 10, [auf('Lies nur die Überschrift. Worum könnte es im Text gehen?', 'Vermutungen mit Bezug zur Überschrift, noch ohne Bewertung.', 'psychology')]),
+        vPhase('Lesen', 'erarbeitung', 'Einzelarbeit', 20, [auf('Lies den Text und markiere höchstens fünf Schlüsselstellen.', 'Fünf Stellen oder weniger, verteilt über den ganzen Text.', 'menu_book'), auf('Fasse jeden Abschnitt in einem Satz zusammen.', 'Je Abschnitt ein Satz in eigenen Worten.', 'edit'),
+          auf('Notiere eine Frage, die der Text offen lässt.', 'Eine Frage, die sich mit dem Text allein nicht beantworten lässt.', 'edit', { ebene: 2 })], { material: ['Text'] }),
+        vPhase('Vergleichen', 'erarbeitung', 'Partnerarbeit', 15, [auf('Vergleicht eure Schlüsselstellen. Einigt euch auf die drei wichtigsten und begründet eure Wahl.', 'Drei Stellen, zu jeder ein Grund.', 'groups')]),
+        vPhase('Sicherung', 'sicherung', 'Plenum', 15, [auf('Stellt eine Schlüsselstelle vor und erklärt, warum sie wichtig ist.', 'Stelle mit Zeile oder Vers, dazu der Grund.', 'forum'), auf('Halte die Kernaussage des Textes in zwei Sätzen fest.', 'Kernaussage in eigenen Worten, gestützt auf die vorgestellten Stellen.', 'edit')]),
+        vPhase('Übertragen', 'transfer', 'Partnerarbeit', 15, [auf('Wo begegnet euch das Thema heute? Findet ein Beispiel und erklärt den Zusammenhang mit dem Text.', 'Ein konkretes Beispiel mit erkennbarem Bezug zum Text.', 'groups')]),
+        exitBaustein('de')],
+      en: [vPhase('Warm-up', 'einstieg', 'Plenum', 10, [auf('Read the title only. What could the text be about?', 'Guesses that refer to the title, not judged yet.', 'psychology')]),
+        vPhase('Reading', 'erarbeitung', 'Einzelarbeit', 20, [auf('Read the text and highlight up to five key passages.', 'Five passages or fewer, spread over the whole text.', 'menu_book'), auf('Sum up each paragraph in one sentence.', 'One sentence per paragraph in their own words.', 'edit'),
+          auf('Write down one question the text leaves open.', 'A question that cannot be answered with the text alone.', 'edit', { ebene: 2 })], { material: ['Text'] }),
+        vPhase('Comparing', 'erarbeitung', 'Partnerarbeit', 15, [auf('Compare your key passages. Agree on the three most important ones and give reasons.', 'Three passages, one reason for each.', 'groups')]),
+        vPhase('Results', 'sicherung', 'Plenum', 15, [auf('Present one key passage and explain why it matters.', 'Passage with line number and a reason.', 'forum'), auf('Write down the main message of the text in two sentences.', 'Main message in their own words, based on the passages presented.', 'edit')]),
+        vPhase('Transfer', 'transfer', 'Partnerarbeit', 15, [auf('Where do you come across this topic today? Find an example and explain how it relates to the text.', 'A concrete example with a clear link to the text.', 'groups')]),
+        exitBaustein('en')] } },
+    { id: 'diskussion', name: 'Diskussion vorbereiten und führen', kurz: 'Position beziehen, Argumente sammeln, diskutieren, auswerten', entwurf: true, phasen: {
+      de: [vPhase('Einstieg', 'einstieg', 'Plenum', 10, [auf('Lies die These. Stimmst du ihr zu? Nenne einen Grund.', 'Klare Position mit einem Grund, beides darf sich später ändern.', 'psychology')], { material: ['These'] }),
+        vPhase('Argumente sammeln', 'erarbeitung', 'Einzelarbeit', 15, [auf('Sammle zwei Argumente für die These und zwei dagegen.', 'Vier Argumente, beide Seiten vertreten.', 'edit'), auf('Notiere zu einem Argument auf jeder Seite ein Beispiel oder eine Textstelle.', 'Zwei Belege, die zum Argument passen.', 'edit')]),
+        vPhase('Vorbereitung in der Gruppe', 'erarbeitung', 'Gruppenarbeit', 15, [auf('Vergleicht eure Argumente. Wählt die drei überzeugendsten aus.', 'Drei Argumente, über die sich die Gruppe einig ist.', 'groups'), auf('Überlegt euch eine Antwort auf das beste Gegenargument.', 'Eine Antwort, die auf das Gegenargument eingeht.', 'groups')]),
+        vPhase('Diskussion', 'diskussion', 'Plenum', 25, [auf('Diskutiert die These. Geht auf das ein, was vorher gesagt wurde.', 'Beiträge beziehen sich aufeinander und sind begründet.', 'forum', { kasten: { art: 'hilfe', text: '', punkte: ['Ich stimme dir zu, weil ...', 'Das sehe ich anders, denn ...', 'Kannst du ein Beispiel nennen?'] } })]),
+        vPhase('Auswertung', 'sicherung', 'Einzelarbeit', 10, [auf('Welches Argument hat dich am meisten überzeugt? Begründe in zwei Sätzen.', 'Ein Argument aus der Diskussion mit eigener Begründung.', 'edit')]),
+        exitBaustein('de')],
+      en: [vPhase('Warm-up', 'einstieg', 'Plenum', 10, [auf('Read the statement. Do you agree? Give one reason.', 'A clear position with one reason, both may change later.', 'psychology')], { material: ['Statement'] }),
+        vPhase('Collecting arguments', 'erarbeitung', 'Einzelarbeit', 15, [auf('Collect two arguments for the statement and two against it.', 'Four arguments, both sides covered.', 'edit'), auf('Add an example or a quote to one argument on each side.', 'Two pieces of evidence that fit the argument.', 'edit')]),
+        vPhase('Preparing in groups', 'erarbeitung', 'Gruppenarbeit', 15, [auf('Compare your arguments. Choose the three most convincing ones.', 'Three arguments the group agrees on.', 'groups'), auf('Think of a reply to the best counter-argument.', 'A reply that responds to the counter-argument.', 'groups')]),
+        vPhase('Discussion', 'diskussion', 'Plenum', 25, [auf('Discuss the statement. Respond to what others have said before you.', 'Contributions refer to each other and give reasons.', 'forum', { kasten: { art: 'hilfe', text: '', punkte: ['I agree with you because ...', 'I see it differently because ...', 'Could you give an example?'] } })]),
+        vPhase('Looking back', 'sicherung', 'Einzelarbeit', 10, [auf('Which argument convinced you most? Explain in two sentences.', 'One argument from the discussion with a reason of their own.', 'edit')]),
+        exitBaustein('en')] } },
+    { id: 'gruppenpuzzle', name: 'Gruppenpuzzle', kurz: 'Expertengruppen, Stammgruppen, gemeinsame Antwort', entwurf: true, phasen: {
+      de: [vPhase('Einstieg', 'einstieg', 'Plenum', 5, [auf('Lies die Frage der Stunde. Was weißt du schon darüber?', 'Vorwissen in Stichworten.', 'psychology')]),
+        vPhase('Expertengruppen', 'erarbeitung', 'Gruppenarbeit', 25, [auf('Lest euren Text und klärt unbekannte Wörter.', 'Alle in der Gruppe können den Text mit eigenen Worten wiedergeben.', 'menu_book'), auf('Haltet die drei wichtigsten Punkte so fest, dass ihr sie erklären könnt.', 'Drei Punkte in Stichworten, bei allen in der Gruppe gleich.', 'edit')], { material: ['Ein Text je Expertengruppe'] }),
+        vPhase('Stammgruppen', 'erarbeitung', 'Gruppenarbeit', 25, [auf('Erklärt euch nacheinander eure Themen. Wer zuhört, macht Notizen.', 'Notizen zu jedem Thema.', 'groups'), auf('Fragt nach, bis jeder von euch alle Themen erklären kann.', 'Rückfragen, danach eine kurze Erklärung ohne Notizen.', 'groups')]),
+        vPhase('Sicherung', 'sicherung', 'Plenum', 20, [auf('Beantwortet die Frage der Stunde mit Punkten aus allen Themen.', 'Antwort, in der jedes Thema vorkommt.', 'forum')]),
+        exitBaustein('de')],
+      en: [vPhase('Warm-up', 'einstieg', 'Plenum', 5, [auf("Read today's question. What do you already know about it?", 'Prior knowledge in key words.', 'psychology')]),
+        vPhase('Expert groups', 'erarbeitung', 'Gruppenarbeit', 25, [auf('Read your text and clear up new words.', 'Everyone in the group can retell the text in their own words.', 'menu_book'), auf('Note down the three most important points so that you can explain them.', 'Three points in key words, the same for everyone in the group.', 'edit')], { material: ['One text per expert group'] }),
+        vPhase('Home groups', 'erarbeitung', 'Gruppenarbeit', 25, [auf('Take turns explaining your topics. Listeners take notes.', 'Notes on every topic.', 'groups'), auf('Ask questions until each of you can explain all the topics.', 'Questions, then a short explanation without notes.', 'groups')]),
+        vPhase('Results', 'sicherung', 'Plenum', 20, [auf("Answer today's question using points from all the topics.", 'An answer that includes every topic.', 'forum')]),
+        exitBaustein('en')] } },
+    { id: 'schreiben', name: 'Schreiben und überarbeiten', kurz: 'Beispiel ansehen, Kriterien finden, schreiben, Rückmeldung geben', entwurf: true, phasen: {
+      de: [vPhase('Einstieg', 'einstieg', 'Plenum', 10, [auf('Lies den Beispieltext. Was ist gut gelungen?', 'Zwei oder drei gelungene Stellen, am Text gezeigt.', 'menu_book')], { material: ['Beispieltext'] }),
+        vPhase('Kriterien', 'erarbeitung', 'Partnerarbeit', 10, [auf('Leitet aus dem Beispiel drei Kriterien für einen guten Text ab.', 'Drei Kriterien, die sich am eigenen Text überprüfen lassen.', 'groups')]),
+        vPhase('Schreiben', 'erarbeitung', 'Einzelarbeit', 30, [auf('Plane deinen Text in Stichpunkten.', 'Stichpunkte in sinnvoller Reihenfolge.', 'edit'), auf('Schreibe deinen Text. Achte auf die drei Kriterien.', 'Vollständiger Entwurf, die Kriterien sind erkennbar.', 'edit')]),
+        vPhase('Rückmeldung', 'vertiefung', 'Partnerarbeit', 15, [auf('Tauscht eure Texte. Nennt eine gelungene Stelle und gebt einen Tipp zu einem Kriterium.', 'Je Text ein Lob mit Textstelle und ein Tipp, der sich umsetzen lässt.', 'groups'), auf('Überarbeite deinen Text mit dem Tipp.', 'Mindestens eine sichtbare Verbesserung.', 'edit', { sozialform: 'Einzelarbeit' })]),
+        vPhase('Sicherung', 'sicherung', 'Plenum', 10, [auf('Lies einen Satz vor, den du verbessert hast. Was ist jetzt besser?', 'Satz vorher und nachher, mit Bezug auf ein Kriterium.', 'forum')]),
+        exitBaustein('de')],
+      en: [vPhase('Warm-up', 'einstieg', 'Plenum', 10, [auf('Read the model text. What works well?', 'Two or three good passages, shown in the text.', 'menu_book')], { material: ['Model text'] }),
+        vPhase('Criteria', 'erarbeitung', 'Partnerarbeit', 10, [auf('Use the model to work out three criteria for a good text.', 'Three criteria they can check in their own text.', 'groups')]),
+        vPhase('Writing', 'erarbeitung', 'Einzelarbeit', 30, [auf('Plan your text in note form.', 'Notes in a sensible order.', 'edit'), auf('Write your text. Keep the three criteria in mind.', 'A complete draft that shows the criteria.', 'edit')]),
+        vPhase('Feedback', 'vertiefung', 'Partnerarbeit', 15, [auf('Swap texts. Point out one good passage and give one tip on a criterion.', 'For each text, praise with a passage and a tip that can be put into practice.', 'groups'), auf('Improve your text using the tip.', 'At least one visible improvement.', 'edit', { sozialform: 'Einzelarbeit' })]),
+        vPhase('Results', 'sicherung', 'Plenum', 10, [auf('Read out one sentence you improved. What is better now?', 'The sentence before and after, linked to a criterion.', 'forum')]),
+        exitBaustein('en')] } },
+  ];
+  const sprachId = (sprache) => (sprache === 'en' ? 'en' : 'de');
+  // Verteilt die Minuten im Verhältnis der Vorlage: in 5er-Schritten, jede Phase bekommt mindestens einen.
+  // Was nicht in 5er-Schritte passt, geht in die längste Phase. Reicht die Zeit dafür nicht, wird auf Minuten gerundet.
+  function verteileMinuten(teile, minuten) {
+    const m = isN(minuten) && minuten > 0 ? Math.round(minuten) : 45, n = teile.length; if (!n) return [];
+    const schritt = m >= n * 5 ? 5 : 1, felder = Math.max(n, Math.floor(m / schritt)), summe = teile.reduce((a, b) => a + b, 0);
+    const soll = teile.map((t) => (t / summe) * felder), hat = soll.map((x) => Math.max(1, Math.floor(x)));
+    let rest = felder - hat.reduce((a, b) => a + b, 0);
+    while (rest > 0) { const i = soll.reduce((b, x, k) => (x - hat[k] > soll[b] - hat[b] + 1e-9 ? k : b), 0); hat[i] += 1; rest -= 1; }
+    while (rest < 0) { const i = hat.reduce((b, x, k) => (x > 1 && (hat[b] <= 1 || x - soll[k] > hat[b] - soll[b] + 1e-9) ? k : b), 0); if (hat[i] <= 1) break; hat[i] -= 1; rest += 1; }
+    const aus = hat.map((x) => x * schritt), lang = aus.indexOf(Math.max(...aus)), uebrig = m - aus.reduce((a, b) => a + b, 0);
+    if (uebrig > 0) aus[lang] += uebrig;
+    return aus;
+  }
+  // Phasen eines fertigen Verlaufs für eine Stunde dieser Länge, mit eigenen IDs. Unbekannter Verlauf: null.
+  function verlaufPhasen(id, minuten, sprache) {
+    const v = VERLAEUFE.find((x) => x.id === id); if (!v) return null;
+    const l = v.phasen[sprachId(sprache)], min = verteileMinuten(l.map((p) => p.minuten), minuten);
+    return l.reduce((s, p, i) => phaseHolen(s, Object.assign({}, p, { minuten: min[i] })).stunde, { phasen: [] }).phasen;
+  }
+  // Mitgelieferte und eigene Bausteine in einer Liste. docs: { id: Dokument } aus bausteine/.
+  // Ergebnis: [ { id, name, kurz, phase: { de?, en? }, eigen, archiviert } ], mitgelieferte zuerst, eigene nach Namen.
+  function bausteinListe(docs) {
+    const d = docs || {}, fest = new Set(BAUSTEINE.map((b) => b.id));
+    return BAUSTEINE.map((b) => ({ id: b.id, name: b.name, kurz: b.kurz, phase: b.phase, eigen: false, archiviert: (d[b.id] || {}).archiviert === true }))
+      .concat(Object.keys(d).filter((id) => !fest.has(id) && isO(d[id]) && isO(d[id].phase) && (isO(d[id].phase.de) || isO(d[id].phase.en)))
+        .map((id) => ({ id, name: txt(d[id].name) || id, kurz: '', phase: d[id].phase, eigen: true, archiviert: d[id].archiviert === true })).sort((a, b) => a.name.localeCompare(b.name, 'de')));
+  }
+  // Die Phase in der Sprache des Fachs. Gibt es sie nur in der anderen, kommt diese, und fremd ist wahr.
+  function bausteinPhase(b, sprache) {
+    const sp = sprachId(sprache), p = (b && b.phase) || {}, da = isO(p[sp]) ? sp : sp === 'en' ? 'de' : 'en';
+    return isO(p[da]) ? { phase: kopie(p[da]), sprache: da, fremd: da !== sp } : null;
+  }
+  // Baustein aus einer Phase. alt: vorhandenes Dokument, das ersetzt wird (die andere Sprache bleibt stehen).
+  // Was nur zu dieser Stunde gehört, kommt nicht mit: Variante, Unterthema, Herkunft und die private Notiz.
+  function bausteinAusPhase(phase, o) {
+    const p = bereinigePhase(phase); ['unterthemaId', 'herkunft', 'notizPrivat'].forEach((k) => delete p[k]);
+    const zeit = (o.zeit || new Date()).toISOString(), alt = isO(o.alt) ? kopie(o.alt) : { schemaVersion: 2, erstellt: zeit };
+    return Object.assign(alt, { name: txt(o.name), phase: Object.assign({}, alt.phase, { [sprachId(o.sprache)]: p }), geaendert: zeit });
+  }
+  const bausteinId = (name, belegt) => reiheId(name, new Set((belegt || []).concat(BAUSTEINE.map((x) => x.id))));
+  // Setzt den Inhalt einer Phase in eine vorhandene Phase ein: Aufträge und Folien ans Ende, mit neuen IDs. o wie bei phaseHolen.
+  // Titel, Art, Sozialform und Minuten der vorhandenen Phase bleiben. Ergebnis: { stunde, folieId (erste neue Folie oder null) }
+  function phaseErgaenzen(s, phaseId, phase, o) {
+    const n = phaseHolen(s, phase, Object.assign({}, o, { index: undefined })).stunde, q = n.phasen.pop(), p = n.phasen.find((x) => isO(x) && x.id === phaseId);
+    if (!p) return { stunde: s, folieId: null };
+    const neu = folienFolge(q, { alle: true }).filter((f) => f.typ !== 'aufgaben');
+    if (neu.length) {
+      let l = folienFolge(p, { alle: true });
+      if (!(isA(p.auftraege) ? p.auftraege : []).concat(q.auftraege).some((a) => isO(a) && txt(a.text))) l = l.filter((f) => f.gespeichert || f.typ !== 'aufgaben');
+      setzeFolienFolge(p, l.concat(neu));
+    }
+    p.auftraege = (isA(p.auftraege) ? p.auftraege : []).concat(q.auftraege);
+    if (q.schrittweise && !p.schrittweise) p.schrittweise = q.schrittweise;
+    if (isA(q.material) && q.material.length) p.material = (isA(p.material) ? p.material : []).concat(q.material);
+    ['differenzierung', 'vertiefung', 'gedanken'].forEach((k) => { if (isS(q[k])) p[k] = [p[k], q[k]].filter(isS).join('\n\n'); });
+    return { stunde: n, folieId: neu.length ? neu[0].id : null };
+  }
+  // Woher eine geholte Phase kommt: phase.herkunft { reiheId, stundeId, phaseId, stunde (Titel beim Holen) }, reine Auskunft für Leonart.
+  const herkunftVon = (reihe, stundeId, stunde, phase) => ({ reiheId: reihe, stundeId, phaseId: phase.id, stunde: txt((stunde || {}).titel) || stundeId });
+
   root.UO = {
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
@@ -2510,6 +2650,7 @@
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     stundenArchivIds, neueStundenId, standardMinuten, grundPhasen, neueStunde, stundenTitel, mitUnterthema, stundenEinfuegen, stundeKopieren, stundeArchivieren, stundeZurueck, ersatzPosition,
+    BAUSTEINE, VERLAEUFE, verteileMinuten, verlaufPhasen, bausteinListe, bausteinPhase, bausteinAusPhase, bausteinId, phaseErgaenzen, herkunftVon,
     REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;

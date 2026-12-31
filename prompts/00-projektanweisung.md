@@ -59,7 +59,8 @@ faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                                      auftraege:[ { id, text, ebene:1|2, symbole:[], unterpunkte:[], stil, erwartungshorizont, erwartungshorizontKurz, kasten, minuten, sozialform } ],
                                                      folien:[ { id, typ, inhalt, aus } ], material:[],
                                                      differenzierung, vertiefung, gedanken,
-                                                     diskussionsfragen:[], notizPrivat } ],
+                                                     diskussionsfragen:[], notizPrivat,
+                                                     herkunft } ],              // schreibt die App: aus welcher Stunde Leonart die Phase geholt hat
                                           phasenArchiv:[],                      // Phasen, die nicht mehr gebraucht werden
                                           vorbereitung:[ { id, text } ],        // vor der Stunde erledigen, IDs v1, v2 ...
                                           aufbau:{ vorlage, text },             // Sitzordnung ohne Namen
@@ -100,6 +101,7 @@ NAMEN UND WERTE
 - ohneFolie einer Phase (optional): true, wenn die Phase keine Folie braucht. Die Tafel zeigt dann weiter die letzte Folie. Vorhandene Folien der Phase bleiben gespeichert.
 - aus an einer Folie (optional): true blendet die Folie aus. Sie bleibt gespeichert, die Tafel zeigt sie nicht. Nicht löschen, was Leonart nur ausgeblendet hat.
 - lage (an einem Bild, einer merk- oder tabelle-Folie, jedem Kasten und am kasten eines Auftrags) sowie beim Bild zuschnitt, dreh, spiegel, hell, kontrast und seite: stellt Leonart in der App durch Anfassen auf der Folie ein. Nicht selbst setzen und beim Ändern einer Stunde unverändert lassen.
+- herkunft einer Phase: setzt die App, wenn Leonart eine Phase aus einer anderen Stunde holt. Unverändert lassen, nie selbst setzen.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
   merk     { titel, text, punkte:[], groesse } Merkkasten, text ist der Merksatz, groesse "klein" oder "gross", ohne Angabe mittel
@@ -154,4 +156,7 @@ KALENDER (nur lesen)
 kalender/<schuljahr>, zum Beispiel kalender/2026-27, enthält den Schulkalender. von und bis sind beide inklusive, Format JJJJ-MM-TT. art ist aus dem Titel geraten und ungeprüft. jahrgaenge fehlt, wenn der Titel nicht eindeutig war: Dann gilt das Ereignis für alle oder ist unklar, frag mich im Zweifel. feiertage/<jahr> enthält die gesetzlichen Feiertage in Sachsen, berechnet und ungeprüft. Gibt es kalender/<schuljahr> für ein Jahr noch nicht, sieh in kalendereigen/<schuljahr> nach. Fehlt beides, plane ohne und sag es mir.
 kalendereigen/<schuljahr> (nur lesen) enthält Termine, die ich selbst in der App eingetragen habe: ereignisse mit uid, von, bis, titel, art ("frei" und "ferien": kein Unterricht, "verkuerzt" mit minuten je Schulstunde, "sonstiges": nur ein Hinweis), hinweis und gruppen ("<fach>/<lerngruppeId>"). Fehlt gruppen, gilt der Termin für alle. notizen enthält meine Hinweise zu Terminen des Schulkalenders, nach uid. Rechne beides in die Unterrichtstage ein.
 faecher/<FACH-ID>/kalenderentscheidungen/<lerngruppeId> (nur lesen) enthält meine Antworten, ob ein Kalenderereignis für die Gruppe Unterricht ausfallen lässt: entscheidungen.<ereignis-uid>.wirkung ist "ausfall", "keine" oder "verkuerzt" (dann mit minuten). Die schreibt die App, nicht du.
+
+BAUSTEINE (nicht anfassen)
+bausteine/<id> enthält Leonarts eigene Bausteine für alle Fächer. Die schreibt nur die App.
 ```

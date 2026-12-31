@@ -134,7 +134,8 @@ faecher/<fach>/reihen/<reiheId>/stunden/<stundeId>
                                                     ohneFolie?: true,                                  // Paket 24
                                                     material: [ { materialId, seite?, folieId? } ],
                                                     differenzierung, vertiefung, gedanken,
-                                                    diskussionsfragen[], notizPrivat } ] }
+                                                    diskussionsfragen[], notizPrivat,
+                                                    herkunft?: { reiheId, stundeId, phaseId, stunde } } ] }   // Paket 19: geholt aus dieser Stunde, stunde = Titel beim Holen
 faecher/<fach>/material/<id>                    { typ: "pdf"|"link"|"qr"|"bild"|"verweis", titel,
                                                   url | assetId, seiten?, tags[],
                                                   status: "vorhanden"|"platzhalter" }
@@ -157,6 +158,9 @@ kalendereigen/<schuljahr>                       { schuljahr, ereignisse: [ { uid
                                                     art: "frei"|"verkuerzt"|"sonstiges"|"ferien", minuten?, hinweis?,
                                                     gruppen?: [ "<fach>/<lerngruppeId>" ] } ],            // ohne gruppen: alle
                                                   notizen?: { <uid im Schulkalender>: text } }
+bausteine/<id>                                  { name, phase: { de?, en? }, erstellt, geaendert, archiviert? }     // Paket 19, gilt für alle Fächer, schreibt nur die App
+                                                                                                              // Kennung eines mitgelieferten Bausteins: nur { archiviert }
+bausteine/<id>/fassungen/<zeit>                 { gesichert, grund, dokument }                               // vor jedem Ersetzen
 feiertage/<jahr>                                { tage: [ { datum, name } ] }                         // Sachsen, eigene Liste
 live/tafel                                      { folieId, timer, t }        // nur Laufzeitzustand
 ```
@@ -1165,3 +1169,24 @@ Geprüft in Chromium auf Linux mit erfundenen Daten: Maus, nachgestellte Berühr
 
 Leonart zum Vorschlag, Aufgabenliste, Mindmap und Exit Ticket ebenfalls anfassbar zu machen: im Hinterkopf behalten. Die Mindmap soll sich nach ihrem Inhalt organisch füllen. Steht als Paket 45 weit hinten in der Reihenfolge, die Frage `folien-eigenschaften` ist damit abgelegt.
 
+
+## Paket 19: Presets (31.12.2026)
+
+Nachtpaket, gebaut ohne Rückfragen. Leonart hat vorab entschieden: Think-Pair-Share als Baustein sind drei Aufträge, die eigene Folie bleibt daneben. Die Herkunft einer geholten Phase steht klein unter "Mehr zur Phase". Die Verläufe entwirft Claude, Leonart prüft sie.
+
+Entscheidungen beim Bauen:
+- Die mitgelieferten Verläufe (`VERLAEUFE`) und Bausteine (`BAUSTEINE`) stehen in `src/core.js`, jeweils deutsch und englisch. In die Datenbank schreibt die App dafür nichts. Ändern kann sie nur ein Code-Chat. Eigene Bausteine liegen unter `bausteine/<id>` und lassen sich in der App ersetzen, umbenennen und weglegen. Die Kennungen `tps`, `sprachhilfe`, `exit`, `merk` sind vergeben.
+- `entwurf: true` an einem Verlauf zeigt "Entwurf" in der Auswahl. Hat Leonart einen geprüft, fällt das Feld weg. Der Test zu Paket 19 verlangt es noch für alle vier und muss dann mitgehen.
+- Ein eigener Baustein hat die Sprache des Fachs, aus dem er kommt. Im anderen Fach steht "nur auf Englisch" oder "nur auf Deutsch" dabei, einsetzen geht trotzdem. Sichert Leonart aus dem anderen Fach über denselben Baustein, kommt die zweite Sprache dazu.
+- Nicht in den Baustein kommen Variante, Unterthema, Herkunft und die private Notiz. Gedanken, Differenzierung und Erwartung kommen mit.
+- Einsetzen geht auf zwei Wegen: als neue Phase am Ende (`phaseHolen`) oder in eine vorhandene Phase (`phaseErgaenzen`, Aufträge und Folien ans Ende, Titel und Minuten bleiben). Bei "in die Phase" bleibt eine schon gesetzte `schrittweise` stehen.
+- "+ Think-Pair-Share" nutzt jetzt denselben Baustein. Neu daran: Die drei Aufträge haben eine kurze Erwartung.
+- Zeiten: `verteileMinuten` rechnet die 80-Minuten-Vorlage auf die Länge der Stunde um, in 5er-Schritten, jede Phase bekommt mindestens 5. Unter 5 Minuten je Phase rechnet es minutengenau.
+- "Mehrere auf einmal" bleibt ohne Phasen. In so einer Stunde lässt sich der Verlauf nachträglich wählen.
+- Herkunft (`phase.herkunft`): gilt nur für Phasen, die ab jetzt geholt werden. Gezeigt wird der heutige Titel der Stunde, sonst der gemerkte. Wird eine geholte Phase weitergeholt, zählt die letzte Stunde. An einer Phase aus einem Baustein steht nichts.
+
+Nicht gebaut: eine eigene Stunde als Verlauf sichern. Das stand nicht im Auftrag, "Stunde kopieren" gibt es schon.
+
+Befund: Die Datenbankregeln der App sind leer (gelesen mit `db_rules_get`), eine neue Sammlung ist also nicht gesperrt. Geschrieben wurde in die echte Datenbank nichts.
+
+Geprüft in Chromium auf Linux mit erfundenen Daten: alle Verläufe in sieben Längen und beiden Sprachen durch `pruefeStunde`, Anlegen, Anpassen, Speichern, derselbe Baustein in zwei Stunden, Ersetzen mit alter Fassung, Weglegen und Zurückholen, Sichern und Einlesen in eine leere App, 390 px Breite, Kontrast der neuen Ansichten (0 unter 7:1), keine der Verlaufsfolien läuft über. Nicht geprüft: echte Daten, das Schreiben in die neue Sammlung in claude.ai, iPad, Firefox, Safari, Tafel.
