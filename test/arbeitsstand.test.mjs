@@ -33,12 +33,16 @@ test('Abschnitte aus handoff.md, auf die ein Auftrag verweist, gibt es', () => {
   }
 });
 
-// Zwei offene Pakete als Beispiel, auf die sonst nichts verweist (Reihenfolge, Frage, Prüfschritt). Fest eingetragene Nummern brachen, sobald das Paket fertig war.
-const OFFEN = lesen(plan).pakete.map((p) => p.nr).filter((n) => !plan.includes('. Paket ' + n + ' · ') && !new RegExp('^- (Geht: ab |Paket: |Wartet auf: ).*\\b' + n + '\\b', 'm').test(plan)).slice(-2);
+// Zwei Beispielpakete, auf die nichts verweist (Reihenfolge, Frage, Prüfschritt), als Kopie des ersten echten Pakets unter "Pakete".
+// Echte Pakete taugen dafür nicht: Der Test brach jedes Mal, wenn eines fertig war oder in die Reihenfolge kam.
+const OFFEN = ['B1', 'B2'];
+const muster = /^### .+? · [\s\S]*?(?=^### |^## )/m.exec(plan.split('\n## Pakete\n')[1])[0].replace('- Phase: vor 1.0', '- Phase: nach 1.0');
+const planB = plan.replace('\n## Fragen\n', () => '\n' + OFFEN.map((n) => muster.replace(/^### .+? · /, `### ${n} · `)).join('') + '## Fragen\n');
+const bisherB = { ...bisher, pakete: bisher.pakete.concat(OFFEN) };
 
 test('der Bau bricht ab, statt etwas zu verlieren', () => {
-  const kaputt = (von, nach, meldung) => { assert.ok(plan.includes(von), von); assert.throws(() => bauen(plan.replace(von, nach), bisher, alt, vorlage, ''), meldung); };
-  assert.equal(OFFEN.length, 2);
+  const kaputt = (von, nach, meldung) => { assert.ok(planB.includes(von), von); assert.throws(() => bauen(planB.replace(von, nach), bisherB, alt, vorlage, ''), meldung); };
+  assert.doesNotThrow(() => bauen(planB, bisherB, alt, vorlage, ''), 'unverändert läuft der Bau durch');
   kaputt(`### ${OFFEN[0]} · `, '### 999 · ', new RegExp(`"${OFFEN[0]}" ist verschwunden`));
   kaputt('### material · ', '### material-neu · ', /"material" ist verschwunden/);
   kaputt(`### ${OFFEN[0]} · `, `### ${OFFEN[1]} · `, /doppelt/);
@@ -49,11 +53,11 @@ test('der Bau bricht ab, statt etwas zu verlieren', () => {
 });
 
 test('ein fertiges Paket darf aus der Liste, wenn es unter Erledigt steht', () => {
-  const d = lesen(plan);
+  const d = lesen(planB);
   d.pakete = d.pakete.filter((p) => p.nr !== OFFEN[0]);
-  assert.throws(() => kennungenPruefen(d, bisher), new RegExp(`"${OFFEN[0]}" ist verschwunden`));
+  assert.throws(() => kennungenPruefen(d, bisherB), new RegExp(`"${OFFEN[0]}" ist verschwunden`));
   d.erledigt.unshift({ datum: '02.01.2027', text: `Paket ${OFFEN[0]}: fertig` });
-  assert.ok(kennungenPruefen(d, bisher).pakete.includes(OFFEN[0]));
+  assert.ok(kennungenPruefen(d, bisherB).pakete.includes(OFFEN[0]));
 });
 
 test('alte Einträge haben ein Ziel, das es gibt', () => {

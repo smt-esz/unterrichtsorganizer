@@ -1065,7 +1065,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       clearTimeout(timer); S.geladen = true;
       S.faecher = {}; snap.docs.forEach((d) => { S.faecher[d.id] = daten(d); });
       Object.keys(S.faecher).forEach(fachAbonnieren);
-      status('Verbunden'); planRender();
+      status('Bereit'); planRender();
     });
     sub('kalender', db.collection('kalender'), (snap) => { S.kalender = {}; snap.docs.forEach((d) => { S.kalender[d.id] = daten(d); }); planRender(); });
     sub('kalendereigen', db.collection('kalendereigen'), (snap) => { S.eigen = {}; snap.docs.forEach((d) => { S.eigen[d.id] = daten(d); }); planRender(); });
@@ -1263,7 +1263,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       if (danach) klWarte(() => (S.reihen[f] || {})[r.id], () => danach(f, r.id));
     } },
       el('h2', { id: 'neu-titel-h' }, 'Neue Reihe anlegen'),
-      el('p', { class: 'klein' }, 'Die Reihe entsteht als Skizze ohne Unterthemen. Öffne sie danach unter Planen und leg Stunden und Unterthemen an, oder lass beides vom Fachprojekt schreiben.'),
+      el('p', { class: 'klein' }, 'Die Reihe ist zuerst nur eine Idee, noch ohne Unterthemen. Öffne sie danach unter Planen und leg Stunden und Unterthemen an, oder lass beides vom Fachprojekt schreiben.'),
       el('label', {}, 'Fach', fachWahl), el('label', {}, 'Titel der Reihe', titel), el('label', {}, 'Jahrgang', jg),
       meldung,
       el('div', { class: 'zeile' }, speichern, el('button', { type: 'button', class: 'knopf hell', id: 'neu-zu', onclick: zu }, 'Abbrechen')));
@@ -1293,7 +1293,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         chip('kj-alle', 'Alle Jahrgänge', !katJg, setze(katFach, null)),
         jgs.map((j) => chip('kj-' + j, 'Jahrgang ' + j, katJg === j, setze(katFach, katJg === j ? null : j))))));
     wurzel.append(el('p', { class: 'k-zahl', id: 'k-zahl', role: 'status' }, katFach || katJg ? liste.length + ' von ' + alle.length + ' Reihen' : liste.length + (liste.length === 1 ? ' Reihe' : ' Reihen')));
-    if (!alle.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Reihe in der Datenbank. Mit der Karte unten legst du eine Skizze an, oder ein Fachprojekt schreibt sie unter faecher/<fach>/reihen/<reiheId>.'));
+    if (!alle.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Reihe in der Datenbank. Mit der Karte unten legst du eine an, oder ein Fachprojekt schreibt sie unter faecher/<fach>/reihen/<reiheId>.'));
     else if (!liste.length) wurzel.append(el('div', { class: 'leer' }, 'Keine Reihe passt zu diesem Filter. Setze Fach oder Jahrgang auf "Alle".'));
     wurzel.append(el('div', { class: 'k-karten' }, liste.map(karteiKarte),
       el('button', { type: 'button', class: 'kk neu', id: 'kat-neu', onclick: () => (faecher.length ? neueReiheDialog() : fachDialog(null)) }, faecher.length ? '+ Neue Reihe' : '+ Erstes Fach anlegen')));
@@ -1333,7 +1333,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const meineLaeufe = Object.entries(S.laeufe[akt.fach] || {}).filter(([, l]) => l.reiheId === akt.id)
       .sort((x, y) => String(x[1].schuljahr).localeCompare(String(y[1].schuljahr)) || String(x[1].start || '').localeCompare(String(y[1].start || '')));
     if (meineLaeufe.length) {
-      wurzel.append(el('p', {}, el('strong', {}, 'Läufe: '), meineLaeufe.map(([id, l]) => {
+      wurzel.append(el('p', {}, el('strong', {}, 'Unterrichtet mit: '), meineLaeufe.map(([id, l]) => {
         const g = (S.lerngruppen[akt.fach] || {})[l.lerngruppeId];
         return (g ? g.name : l.lerngruppeId) + ' ' + l.schuljahr + ' (' + l.status + (l.start ? ', ' + UO.datumDe(l.start) + (l.ende ? ' bis ' + UO.datumDe(l.ende) : '') : '') + ')';
       }).join(' · ')));
@@ -2883,7 +2883,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       form.append(phasenLeiste(phasen, ed.folPhase, { id: (p) => 'ed-fol-' + p.id, label: 'Phasen der Stunde', klick: (p) => waehle(p.id),
         ende: el('button', { type: 'button', class: 'pl-neu', id: 'ed-phase-neu', 'aria-expanded': String(!!plusAuf), onclick: () => { ed.plusAuf = !plusAuf; render(); } }, '+ Phase') }));
       const plusPlatz = el('div', { class: 'ed-plus-platz' }); form.append(plusPlatz);
-      if (!phasen.length) plusPlatz.append(el('div', { class: 'ed-grund' }, el('p', { class: 'klein' }, 'Diese Stunde ist bisher nur ein Rahmen ohne Phasen.'),
+      if (!phasen.length) plusPlatz.append(el('div', { class: 'ed-grund' }, el('p', { class: 'klein' }, 'Diese Stunde hat bisher nur einen Titel und noch keine Phasen.'),
         edVerlaufWahl('ed-grund-verlauf', () => ed.grundVerlauf || '', (v) => { ed.grundVerlauf = v; }, () => Number(s.minuten)),
         el('button', { type: 'button', class: 'knopf', id: 'ed-grund', onclick: () => edAendern((x) => verlaufPhasen(ed.grundVerlauf, Number(x.minuten), fachDoc.sprache).reduce((n, g) => UO.phaseHolen(n, g, { extraAuftragIds: edVarAuftragIds() }).stunde, Object.assign(x, { phasen: [] })), true) }, 'Phasen anlegen')));
       phasen.forEach((p, i) => {
@@ -3187,7 +3187,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     for (const x of gerueckt) await docAendern(laufPfad(fach, x.id), (d) => {
       if (!d || !UO.gleich(d.position || null, x.neu || null) || !['laufend', 'geplant'].includes(d.status)) return null;
       d.position = x.vorher; return d;
-    }, 'Stelle im Lauf zurückgesetzt');
+    }, 'Stelle in der Reihe zurückgesetzt');
     edStundeWaehlen(sid); status('Stunde zurückgeholt'); render();
   }
   // Formular für neue Stunden, links unter der Liste oder groß in der leeren Reihe.
@@ -3999,7 +3999,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const liste = reiheListe(u);
     const roh = stunden[u.sid];
     const wurzel = el('div', { class: 'un', style: fachStil(u.f) });
-    if (!lauf || !roh) { wurzel.append(el('div', { class: 'leer' }, tx('Lauf oder Stunde fehlt in der Datenbank.', 'Unit run or lesson missing in the database.')), el('button', { type: 'button', class: 'knopf hell', onclick: () => { un = null; render(); } }, tx('Zurück', 'Back'))); return wurzel; }
+    if (!lauf || !roh) { wurzel.append(el('div', { class: 'leer' }, tx('Reihe oder Stunde fehlt in der Datenbank.', 'Unit run or lesson missing in the database.')), el('button', { type: 'button', class: 'knopf hell', onclick: () => { un = null; render(); } }, tx('Zurück', 'Back'))); return wurzel; }
     const s = UO.mitAbweichungen(roh, u.abw);
     const phasen = (s.phasen || []).filter((p) => p && p.id);
     if (!phasen.some((p) => p.id === u.phaseId)) u.phaseId = (phasen[0] || {}).id || null;
@@ -4041,8 +4041,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     wurzel.append(el('p', { class: 'klein un-tafelstatus' }, el('span', { id: 'un-tafelstatus', role: 'status' }, u.gestartet ? tafelStatusText() : tx('Die Tafel folgt, sobald die Stunde gestartet ist.', 'The board follows once the lesson has started.')),
       ' ', el('span', { id: 'un-tafelhinweis', role: 'status' })));
     if (!u.gestartet) {
-      wurzel.append(el('div', { class: 'hinweis ok' }, el('label', {}, tx('Heute dran laut Lauf: ', 'Next lesson in this unit: '), stundenWahl),
-        el('span', { class: 'klein' }, tx(' Mit "Stunde starten" legt die App den Eintrag im Logbuch an, setzt den Lauf auf laufend und schickt die Folie an die Tafel.', ' "Start lesson" creates the log entry, sets the unit to running and sends the slide to the board.'))));
+      wurzel.append(el('div', { class: 'hinweis ok' }, el('label', {}, tx('Heute dran: ', 'Next lesson in this unit: '), stundenWahl),
+        el('span', { class: 'klein' }, tx(' Mit "Stunde starten" legt die App den Eintrag im Logbuch an, merkt sich, dass die Reihe läuft, und schickt die Folie an die Tafel.', ' "Start lesson" creates the log entry, sets the unit to running and sends the slide to the board.'))));
       const pl = planungBereich({ f: u.f, reiheId: u.reiheId, sid: u.sid, s: roh, lauf: Object.assign({}, lauf, { id: u.laufId }), sp, kurz: true });
       wurzel.append(el('div', { class: 'pl un-pl' }, pl, positionBereich(u.f, u.laufId, null, sp)));
     }
@@ -4210,7 +4210,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const wahl = [];
     if (v.gleich) wahl.push({ id: 'gleich', text: tx('Nächstes Mal in dieser Stunde weiter: ', 'Next time continue in this lesson: ') + nameVon(v.gleich), pos: v.gleich });
     if (v.naechste) wahl.push({ id: 'naechste', text: tx('Nächstes Mal mit ', 'Next time start with ') + nameVon(v.naechste), pos: v.naechste });
-    if (!v.naechste) wahl.push({ id: 'ende', text: tx('Das war die letzte Stunde der Reihe: Lauf abschließen', 'That was the last lesson of the unit: finish the unit'), pos: null });
+    if (!v.naechste) wahl.push({ id: 'ende', text: tx('Das war die letzte Stunde: Reihe abschließen', 'That was the last lesson of the unit: finish the unit'), pos: null });
     const zahl = (st) => Object.values(v.status).filter((x) => x === st).length;
     const notiz = el('textarea', { id: 'ab-notiz', rows: 2 }); notiz.value = u.notiz || '';
     // Paket 31: Ist die Stunde durch, steht die geplante Hausaufgabe schon im Feld. Sonst nur als Vorschlag darüber.
@@ -4476,7 +4476,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const l = Object.entries(S.laeufe[f] || {}).filter(([, x]) => x.lerngruppeId === wahl.value);
       const eigen = l.find(([, x]) => x.reiheId === reiheId && ['laufend', 'geplant'].includes(x.status));
       const fremd = l.find(([, x]) => x.reiheId !== reiheId && x.status === 'laufend');
-      andere.textContent = eigen ? 'Es gibt schon einen Lauf dieser Reihe mit der Gruppe (' + eigen[1].status + '). Die App öffnet ihn.' + (eigen[1].status === 'geplant' && fremd ? ' Gerade läuft in der Gruppe noch: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : '') : fremd ? 'Die Gruppe hat gerade eine andere laufende Reihe: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : 'Die App legt einen neuen Lauf an.';
+      andere.textContent = eigen ? 'Du unterrichtest diese Reihe schon mit der Gruppe (' + eigen[1].status + '). Die App macht dort weiter.' + (eigen[1].status === 'geplant' && fremd ? ' Gerade läuft in der Gruppe noch: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : '') : fremd ? 'Die Gruppe hat gerade eine andere laufende Reihe: ' + (((S.reihen[f] || {})[fremd[1].reiheId] || {}).titel || fremd[1].reiheId) + '.' : 'Die App beginnt die Reihe mit dieser Gruppe neu.';
       beendenZeile.style.display = fremd && (!eigen || eigen[1].status === 'geplant') ? '' : 'none';
       return { eigen, fremd };
     };
@@ -4650,7 +4650,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (!k.lauf) rs.append(el('span', { class: 'lab' }, 'Keine Reihe geplant'));
     else {
       const titel = k.reihe ? k.reihe.titel || k.lauf.d.reiheId : k.lauf.d.reiheId;
-      const zahl = k.stand && k.stand.nr ? k.stand.nr + '/' + k.stand.gesamt : k.reihe && k.reihe.reife === 'skizze' ? 'Skizze' : '';
+      const zahl = k.stand && k.stand.nr ? k.stand.nr + '/' + k.stand.gesamt : k.reihe && k.reihe.reife === 'skizze' ? UO.REIFE_TEXT.skizze : '';
       rs.append(el('div', { class: 'reihe-zeile' },
         el('button', { type: 'button', class: 'link', id: 'oeffne-' + g.f + '-' + g.id, onclick: () => { sel = { fach: g.f, reihe: k.lauf.d.reiheId }; vorschauPos = k.stand && k.stand.nr ? k.stand.nr - 1 : 0; location.hash = 'reihen'; } },
           (k.lauf.d.status === 'geplant' ? 'Geplant: ' : '') + titel),
@@ -4861,7 +4861,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       if (!alt) return null;
       alt.position = phaseId ? { stundeId: sid, phaseId } : { stundeId: sid };
       return alt;
-    }, 'Stelle im Lauf gespeichert');
+    }, 'Stelle in der Reihe gespeichert');
   }
 
   // Aufbauskizze als SVG, ohne Namen. Oben die Tafel.
@@ -4966,7 +4966,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const meld = el('span', { class: 'klein', role: 'status', id: 'pos-meld' });
     const jetzt = pos.stundeId ? (liste.indexOf(pos.stundeId) + 1) + '. ' + ((st[pos.stundeId] || {}).titel || pos.stundeId) : tx('noch keine', 'none yet');
     return el('details', { class: 'pl-block pl-pos', id: 'pl-position' },
-      el('summary', {}, tx('Stelle im Lauf: ', 'Position in this unit: ') + jetzt),
+      el('summary', {}, tx('Stelle in der Reihe: ', 'Position in this unit: ') + jetzt),
       el('p', { class: 'klein' }, tx('Hier korrigierst du, wo es beim nächsten Unterrichten weitergeht. Logbuch und Haken bleiben unverändert.', 'Correct where the next lesson continues. Log and ticks stay unchanged.')),
       el('div', { class: 'zeile' }, stWahl, phasenWahl,
         el('button', { type: 'button', class: 'knopf', id: 'pos-speichern', onclick: async () => { await setzePosition(f, laufId, stWahl.value, phasenWahl.value || null); meld.textContent = tx('Gespeichert.', 'Saved.'); } }, tx('Stelle speichern', 'Save position')), meld));
@@ -5797,7 +5797,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const PROMPTS = [
     { id: 'einrichten', titel: 'Projekt einrichten', kurz: 'Einmal pro Fachprojekt. Setzt Schema und Regeln.',
       bau: (c) => BASIS.replace(/^FACH-ID:.*$/m, 'FACH-ID: ' + c.f).replace(/^SPRACHE DER SCHÜLERTEXTE:.*$/m, 'SPRACHE DER SCHÜLERTEXTE: ' + c.sprache).replace(/^AKTUELLES SCHULJAHR:.*$/m, 'AKTUELLES SCHULJAHR: ' + c.schuljahr) },
-    { id: 'planen', titel: 'Einheit planen', kurz: 'Rahmen vorschlagen, nach Bestätigung Stunden schreiben.',
+    { id: 'planen', titel: 'Einheit planen', kurz: 'Gliederung vorschlagen, nach Bestätigung Stunden schreiben.',
       bau: (c) => 'Wir planen eine Einheit für die Lerngruppe ' + c.lg + ' (faecher/' + c.f + '/lerngruppen/' + c.lgId + '). Thema: ______ (Zeitraum: ______).\n'
         + 'Lies zuerst das Wochenraster, den Kalender (kalender/' + c.schuljahr + ') und die Entscheidungen der Gruppe und sag mir, wie viele Stunden bis zum Zeitraumende wirklich stattfinden.\n'
         + 'Zeig mir dann den Rahmen: Leitfrage der Reihe, Unterthemen mit je einer kurzen Leitfrage (mehrere Stunden je Unterthema), Stundenliste mit Titel und Tagesziel. Schreib noch nichts. Erst nach meinem "Ja" legst du Reihe, Stunden und einen Lauf mit status "geplant" an.\n'

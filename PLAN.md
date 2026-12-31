@@ -17,17 +17,17 @@ Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrich
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-6. Paket 18b · Setzt auf 18a auf.
-7. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-8. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
-9. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-10. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-11. Paket 37 · Wörter und Kleinigkeiten in der Oberfläche.
+1. Paket 43 · Von dir am 31.12.2026 vorgezogen, stand vorher bei "nach 1.0".
+2. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+7. Paket 18b · Setzt auf 18a auf.
+8. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
+9. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
+10. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+11. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
 12. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
 13. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
 14. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
@@ -255,27 +255,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Alle Zahlen von 2 bis 35 gehen auf, 15 wird zu sieben Gruppen mit Paaren und zu fünf Dreiergruppen.
 - Danach prüfen: zufallsgruppen
 
-### 37 · Wörter und Kleinigkeiten in der Oberfläche
-- Art: Plan
-- Phase: vor 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: medium
-- Wartet auf: Entscheidung: welche Wörter dir lieber sind
-- Kurz: "Läufe", "Rahmen" und "Verbunden" sagen dir wenig. Danach stehen dort Wörter, die du ohne Nachdenken verstehst.
-- Lesen:
-  - `berichte/2026-12-19-oberflaeche-impeccable.md`, Befund F6
-  - `handoff.md`: "Paket 27, Teil B"
-- Ziel: Die Wörter aus Befund F6 sind ersetzt, und die kleinen Fragen zur Oberfläche sind umgesetzt.
-- Aufgaben:
-  - Wörter nach der Antwort auf `woerter` tauschen, nur in der Anzeige. Die Felder in der Datenbank heißen weiter wie bisher.
-  - Die Fragen, die bei diesem Paket stehen, nach Leonarts Antworten umsetzen.
-- Grenzen:
-  - Menü und Aufbau bleiben.
-- Tests:
-  - Suche über `src/app.html`, dass kein altes Wort in der Anzeige übrig ist.
-- Danach prüfen: keine
-
 ### 11 · Abnahme am echten Gerät
 - Art: Plan
 - Phase: vor 1.0
@@ -473,7 +452,7 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 ### 43 · Heute als Woche und als Tag
 - Art: Plan
-- Phase: nach 1.0
+- Phase: vor 1.0
 - Größe: mittel
 - Modell: Opus 5.6
 - Anstrengung: high
@@ -550,12 +529,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Vorschlag: Ja zu allen vier. Der Logbucheintrag entsteht erst beim ersten "Weiter". "Stunde schließen" fragt, ob die Stunde abgeschlossen werden soll. An der Tafel gibt es Zurück und Weiter zum Tippen. Endet eine Stunde ohne Exit Ticket, erinnert mich die Lehreransicht.
 - Dazu: Bisher schreibt schon das Öffnen einen Eintrag. "Stunde schließen" beendet nur die Anzeige. Willst du eine Regel anders, schreib nur die eine auf.
 
-### woerter · Welche Wörter sollen statt "Läufe", "Rahmen" und "Verbunden" dastehen?
-- Paket: 37
-- Hält auf: ja
-- Vorschlag: "Läufe" wird "Unterrichtet mit". Skizze, Rahmen, Ausgearbeitet werden "Idee", "Gegliedert", "Ausgearbeitet". "Verbunden" wird "Bereit".
-- Dazu: Andere Möglichkeiten: "Gruppen mit dieser Reihe", dann "Nur Titel", "Unterthemen stehen", "Stunden fertig", und "Datenbank verbunden". Oder es bleibt, wie es ist.
-
 ### parallel · Laufen in einer Klasse manchmal zwei Reihen nebeneinander?
 - Paket: 40
 - Hält auf: ja
@@ -631,27 +604,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Paket: 26 D
 - Hält auf: nein
 - Vorschlag: Ja, auch im Fenster der Stunde auf Heute.
-
-### danach-vorschau · Willst du die nächste Folie immer offen sehen?
-- Paket: 37
-- Hält auf: nein
-- Vorschlag: Nein, eingeklappt lassen. Der Weiter-Knopf sagt schon, was kommt.
-
-### pruefung-lesbar · Brauchst du die Seite "Prüfung der Daten" selbst?
-- Paket: 37
-- Hält auf: nein
-- Vorschlag: Nein. Sie bleibt als Werkzeug für die Chats.
-
-### editor-sprache · Soll beim Planen in Englisch auch die Oberfläche englisch sein?
-- Paket: 37
-- Hält auf: nein
-- Vorschlag: Nein. Nur Unterricht und Tafel sind englisch.
-
-### ausgearbeitet · Ab wann gilt eine Stunde als ausgearbeitet?
-- Paket: 37
-- Hält auf: nein
-- Vorschlag: Wie jetzt, sobald sie eine Phase hat.
-- Dazu: Strenger wäre zum Beispiel ein Erwartungshorizont an jedem Auftrag.
 
 ### ao-stationen · Soll eine Station im Advance Organizer auch an einer einzelnen Stunde hängen können?
 - Paket: 12
@@ -1215,9 +1167,15 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 - tps-folie · 31.12.2026 · beantwortet, der Baustein legt drei Aufträge an, die eigene Folie bleibt
 - phase-herkunft · 31.12.2026 · beantwortet, die Herkunft steht unter "Mehr zur Phase"
 - folien-eigenschaften · 30.12.2026 · beantwortet, die übrigen Folienarten stehen in Paket 45
+- woerter · 31.12.2026 · beantwortet, "Unterrichtet mit", "Idee", "Gegliedert", "Ausgearbeitet", "Bereit"
+- danach-vorschau · 31.12.2026 · Vorschlag gilt, die nächste Folie bleibt eingeklappt
+- pruefung-lesbar · 31.12.2026 · Vorschlag gilt, die Prüfung der Daten bleibt ein Werkzeug für die Chats
+- editor-sprache · 31.12.2026 · Vorschlag gilt, beim Planen bleibt die Oberfläche deutsch
+- ausgearbeitet · 31.12.2026 · Vorschlag gilt, eine Stunde mit einer Phase zählt als ausgearbeitet
 
 ## Erledigt
 
+- 31.12.2026 · Paket 37: Klarere Wörter. Statt "Läufe" steht "Unterrichtet mit", statt "Skizze" "Idee", statt "Rahmen" "Gegliedert" und oben rechts "Bereit" statt "Verbunden". Auch "Lauf" ist aus allen Meldungen verschwunden.
 - 31.12.2026 · Paket 46: Aufgeräumt. Auf Heute steht je Klasse offen nur noch, was für die nächste Stunde zählt, Rückblick, Termine und Noten klappst du auf. "Unterrichten" zeigt die Klassen von heute zuerst. Unter "Mehr" steht "Wo finde ich was?". Dafür wurden 836 Bedienelemente einzeln gedrückt, abgestürzt ist nichts.
 - 31.12.2026 · Paket 42: Die Suche findet Notizen, Hausaufgaben und Merkzettel aus dem Logbuch und öffnet den Tag dazu. Stunden, die du aus einer Reihe genommen hast, stehen mit "Nicht in der Reihe" dabei.
 - 31.12.2026 · Paket 44: Blatt für Fehlende. Unter "PDF" wählst du "Für Schüler, die gefehlt haben". Darauf stehen Frage der Stunde, Aufträge mit Hilfen, Material und Hausaufgabe, in der Sprache des Fachs. Deine Erwartungen, Notizen und Gedanken kommen nie mit.

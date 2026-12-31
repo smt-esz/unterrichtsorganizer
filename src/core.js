@@ -128,7 +128,7 @@
     const utIds = [];
     if (d.reife !== undefined && !['skizze', 'rahmen', 'voll'].includes(d.reife)) m.f('reife', 'muss skizze, rahmen oder voll sein');
     if (!isA(d.unterthemen) || d.unterthemen.length === 0) {
-      if (d.reife === 'skizze') m.w('unterthemen', 'Skizze ohne Unterthemen (noch nicht ausgearbeitet)');
+      if (d.reife === 'skizze') m.w('unterthemen', 'Idee ohne Unterthemen (noch nicht gegliedert)');
       else m.f('unterthemen', 'fehlt oder ist leer');
     } else d.unterthemen.forEach((u, i) => {
       const p = 'unterthemen[' + i + ']';
@@ -273,7 +273,7 @@
     if (!isN(d.minuten) || d.minuten <= 0) m.f('minuten', 'muss positive Zahl sein');
 
     if (!isA(d.phasen)) { m.f('phasen', 'fehlt oder ist keine Liste'); return m.liste; }
-    if (d.phasen.length === 0) m.w('phasen', 'noch keine Phasen (Stunde nur als Rahmen angelegt)');
+    if (d.phasen.length === 0) m.w('phasen', 'noch keine Phasen (die Stunde hat erst einen Titel)');
     const phasenIds = [], auftragIds = [];
     let summe = 0;
     d.phasen.forEach((p, i) => {
@@ -419,7 +419,7 @@
     if (d.ausgefallen === true) {
       if (d.stundeId !== undefined) m.f('stundeId', 'darf bei ausgefallen nicht gesetzt sein');
     } else if (!isS(d.stundeId) || !ID_RE.test(d.stundeId)) m.f('stundeId', 'fehlt (oder ausgefallen: true setzen)');
-    else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe des Laufs nicht vor');
+    else if (ctx && ctx.stundenIds && !ctx.stundenIds.has(d.stundeId)) m.w('stundeId', '"' + d.stundeId + '" kommt in der Reihe nicht vor');
     if (d.notiz !== undefined && typeof d.notiz !== 'string') m.f('notiz', 'muss Text sein');
     // Paket 31: gehen auch an ausgefallenen Tagen (Hausaufgabe trotz Ausfall).
     [['hausaufgabe', 'besprochen'], ['merkzettel', 'erledigt']].forEach(([k, haken]) => {
@@ -1192,7 +1192,7 @@
   // ---- Katalog -------------------------------------------------------------------
 
   const REIFEN = ['skizze', 'rahmen', 'voll'];
-  const REIFE_TEXT = { skizze: 'Skizze', rahmen: 'Rahmen', voll: 'Ausgearbeitet' };
+  const REIFE_TEXT = { skizze: 'Idee', rahmen: 'Gegliedert', voll: 'Ausgearbeitet' };
 
   // Gespeicherte Reife, sonst abgeleitet: ohne Unterthemen Skizze, mit Unterthemen Rahmen.
   function reifeVon(r) {

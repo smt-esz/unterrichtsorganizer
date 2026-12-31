@@ -1578,3 +1578,14 @@ test('Paket 19: geholte Phase kennt ihre Herkunft, die Sicherung kennt die Bibli
   const dok = { 'bausteine/lesen': { schemaVersion: 2, name: 'Lesen', phase: { de: q } }, 'bausteine/lesen/fassungen/x': { grund: 'x' } };
   const s = UO.leseSicherung(JSON.stringify(UO.baueSicherung(dok))); assert.deepEqual(s.dokumente, dok); assert.deepEqual(s.unbekannt, []);
 });
+test('Paket 37: Kein altes Wort in der Anzeige (Läufe, Skizze, Rahmen, Verbunden)', () => {
+  // Alle Texte in Anführungszeichen aus der App, ohne Kommentare und ohne die Prompts an die Fachprojekte (dort sind es Feldnamen).
+  const texte = (datei) => readFileSync(new URL('../src/' + datei, import.meta.url), 'utf8').split('\n').filter((z) => !/^\s*\/\//.test(z) && !/^\s*(bau: \(c\) =>|\+ ')/.test(z))
+    .flatMap((z) => (z.replace(/\s\/\/ .*$/, '').match(/'(?:[^'\\]|\\.)*'/g) || []));
+  const alt = /Läufe|Skizze|\bRahmen\b|Verbunden|\bLauf(?![a-zäöü])|\bLaufs\b/;
+  const funde = texte('app.html').concat(texte('core.js')).filter((t) => alt.test(t));
+  assert.deepEqual(funde, []);
+  assert.ok(alt.test("'Läufe: '") && alt.test("'Stelle im Lauf'") && !alt.test("'Verlauf'") && !alt.test("'laufend'"), 'das Muster selbst greift');
+  assert.deepEqual(UO.REIFE_TEXT, { skizze: 'Idee', rahmen: 'Gegliedert', voll: 'Ausgearbeitet' });
+  assert.deepEqual(UO.REIFEN, ['skizze', 'rahmen', 'voll'], 'die Felder in der Datenbank heißen weiter so');
+});

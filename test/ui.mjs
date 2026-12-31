@@ -214,8 +214,8 @@ teile.push(async () => {
   assert.equal(await page.locator('.kk:not(.neu)').count(), 2);
   const t = await page.textContent('main');
   assert.match(t, /2 Reihen/); assert.match(t, /Skizze Neun/); assert.match(t, /Jahrgang 7/);
-  assert.match(await page.textContent('#kat-andere-r9'), /Skizze.*ohne Unterthemen.*noch keine Stunden.*Noch in keiner Lerngruppe/);
-  assert.match(await page.textContent('#kat-test-r1'), /Rahmen.*4 Unterthemen.*Testgruppe 2026\/27, laufend/, 'Reife und Lauf sichtbar');
+  assert.match(await page.textContent('#kat-andere-r9'), /Idee.*ohne Unterthemen.*noch keine Stunden.*Noch in keiner Lerngruppe/);
+  assert.match(await page.textContent('#kat-test-r1'), /Gegliedert.*4 Unterthemen.*Testgruppe 2026\/27, laufend/, 'Reife und Lauf sichtbar');
   assert.equal(await page.getAttribute('#kf-alle', 'aria-pressed'), 'true');
   await page.click('#kf-andere');
   assert.equal(await page.locator('.kk:not(.neu)').count(), 1);
@@ -243,7 +243,7 @@ teile.push(async () => {
   assert.equal(w[0][1].reife, 'skizze'); assert.equal(w[0][1].jahrgang, 9); assert.equal(w[0][1].schemaVersion, 2); assert.deepEqual(w[0][1].unterthemen, []);
   assert.equal(await page.locator('#neu-dialog').count(), 0);
   assert.equal(await page.locator('.kk:not(.neu)').count(), 3);
-  assert.match(await page.textContent('#kat-test-neue-uebung'), /Skizze/);
+  assert.match(await page.textContent('#kat-test-neue-uebung'), /Idee/);
   await page.click('#kat-andere-r9'); await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => location.hash), '#editor');
   assert.match(await page.textContent('main'), /Skizze Neun/);
@@ -291,7 +291,7 @@ teile.push(async () => {
   const f2 = await seite(fremd, 'logbuch-fremd', 'heute', '2026-12-10');
   assert.match(await f2.page.textContent('.sp.jetzt .zuletzt'), /gehört nicht zur Reihe/);
   await f2.page.goto(f2.page.url().split('#')[0] + '#pruefung'); await f2.page.waitForTimeout(300);
-  assert.match(await f2.page.textContent('main'), /laeufe\/l1\/stunden\/2026-12-09[\s\S]*kommt in der Reihe des Laufs nicht vor/);
+  assert.match(await f2.page.textContent('main'), /laeufe\/l1\/stunden\/2026-12-09[\s\S]*kommt in der Reihe nicht vor/);
   assert.deepEqual(f2.fehler, []); await f2.page.close();
 });
 // Prompt-Seite: versteckt, Gruppe wählen, Karte kopiert den ausgefüllten Prompt
@@ -736,7 +736,7 @@ teile.push(async () => {
   const r = await seite(store2, 'reihe-unt', 'reihen', '2026-12-10');
   await r.page.click('#reihe-unterrichten'); await r.page.waitForTimeout(200);
   await r.page.selectOption('#ud-gruppe', 'g0'); await r.page.waitForTimeout(100);
-  assert.match(await r.page.textContent('#ud-andere'), /neuen Lauf/);
+  assert.match(await r.page.textContent('#ud-andere'), /beginnt die Reihe mit dieser Gruppe neu/);
   await r.page.click('#ud-ok'); await r.page.waitForTimeout(500);
   const wr = await r.page.evaluate(() => window.__writes);
   const neu = wr.find((x) => x[0] === 'faecher/test/laeufe/g0-r1');

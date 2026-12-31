@@ -1234,3 +1234,14 @@ Entscheidungen, alle von Claude und leicht zurückzunehmen:
 Nicht angefasst: "Läufe", "Rahmen", "Verbunden" (Frage `woerter`) und der Editor mit 59 Bedienelementen auf dem ersten Bildschirm. 28 davon sind die Stundenliste mit ihren Griffen.
 
 Geprüft in Chromium auf Linux mit erfundenen Daten, 1280 und 390 px. Nicht geprüft: echte Daten, iPad, Handy, Tafel.
+
+## Paket 37: Wörter und Kleinigkeiten in der Oberfläche (31.12.2026)
+
+Antwort von Leonart auf `woerter`: "Läufe" wird "Unterrichtet mit", "Skizze" wird "Idee", "Rahmen" wird "Gegliedert", "Ausgearbeitet" bleibt, "Verbunden" wird "Bereit". Bei den übrigen Fragen zum Paket gilt der Vorschlag. Alle vier Vorschläge heißen "bleibt, wie es ist", daran wurde also nichts gebaut: nächste Folie eingeklappt, Prüfung der Daten nur für die Chats, Oberfläche beim Planen deutsch, eine Stunde mit einer Phase zählt als ausgearbeitet.
+
+- Nur die Anzeige ist geändert. In der Datenbank stehen weiter `laeufe`, `reife: skizze | rahmen | voll`. Die Namen dazu kommen aus `UO.REIFE_TEXT`.
+- Dazu, von Claude entschieden: "Lauf" steht auch in keiner Meldung mehr ("Stelle in der Reihe", "Reihe abschließen", "Du unterrichtest diese Reihe schon mit der Gruppe"). Vorher stand das Wort an acht weiteren Stellen.
+- In den Prompts an die Fachprojekte bleiben "Lauf", "Rahmen" und "Skizze", weil es dort Feldnamen sind.
+- Ein Rechentest liest `src/app.html` und `src/core.js` und schlägt an, wenn eines der alten Wörter in einem Text steht. Texte in Backticks sieht er nicht.
+
+Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, `test/ui.mjs`.
