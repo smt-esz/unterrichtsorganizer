@@ -1331,3 +1331,5 @@ Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: alle Zahlen von 2
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, dazu s08, Phase p1, Variante 3 neben 4 in Chromium. Nicht geprüft: echte Daten, iPad.
 
 **Nachtrag Prüflauf.** Auf GitHub scheiterte beim Stand aaf5b40 die Prüfung der Übersichtsseite ("Kommt nicht an: Nachreichen"). Ursache war der Test: Er wartete 3 Sekunden, während nebenan ganzseitige Bilder entstanden, und die halten andere Seiten an. Auf einem Kern nachgestellt, eine Stelle brauchte 5,3 Sekunden. Der Test wartet jetzt bis zu 20 Sekunden, geprüft wird dasselbe.
+
+Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ursache war die App: `#ed-zustand` wurde beim Neuzeichnen leer angelegt und erst nach `setTimeout` gefüllt. Jetzt füllt `edZustandZeigen(false, wurzel)` ihn beim Bauen. Der Test dazu prüft das Neuzeichnen ohne Wartezeit.

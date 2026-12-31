@@ -334,6 +334,8 @@ teile.push(async () => {
   assert.match(await page.textContent('.ed-liste'), /Frage eins\?[\s\S]*Stunde 1[\s\S]*Stunde 2[\s\S]*Frage zwei\?[\s\S]*Stunde 3/);
   assert.equal(await page.inputValue('#ed-titel'), 'Stunde 1');
   assert.match(await page.textContent('#ed-zustand'), /Alles gespeichert/);
+  // Beim Neuzeichnen steht der Speicherstand sofort da, nicht erst einen Moment später (WebKit auf GitHub, 31.12.2026)
+  assert.match(await page.evaluate(() => { const alt = document.getElementById('ed-zustand'); window.dispatchEvent(new HashChangeEvent('hashchange')); const neu = document.getElementById('ed-zustand'); return (neu === alt ? 'nicht neu gezeichnet ' : '') + neu.textContent; }), /^Alles gespeichert/);
   assert.ok(await page.isDisabled('#ed-speichern'));
   // Tippen ändert Entwurf und Vorschau, nicht die Datenbank
   await page.fill('#ed-p2-a2-text', 'Neuer Auftragstext'); await page.waitForTimeout(250);

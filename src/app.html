@@ -2172,9 +2172,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     clearTimeout(edAutoTimer);
     edAutoTimer = setTimeout(() => { edAutoTimer = null; edSpeichern(false, true); }, 1200);
   }
-  function edZustandZeigen(getippt) {
+  // wurzel: der eben gebaute Editor, bevor er auf der Seite steht. So ist der Speicherstand nie leer, auch nicht für einen Moment.
+  function edZustandZeigen(getippt, wurzel) {
     edAutoPlanen(getippt);
-    const box = document.getElementById('ed-zustand'); if (!box) return;
+    const hol = (id) => (wurzel || document).querySelector('#' + id), box = hol('ed-zustand'); if (!box) return;
     const n = edSchmutzigeStunden().length, r = edRGeaendert(), auto = edAutoAn(), halt = auto && ((ed.autoHalt && ed.autoHalt === edStandText()) || ed.konflikt.length || (ed.varFragen || []).length);
     box.textContent = !n && !r ? (auto ? '✓ Gespeichert' : 'Alles gespeichert.')
       : auto && !halt ? 'Speichert ...'
@@ -2182,10 +2183,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       : auto && ed.autoGrund && !ed.konflikt.length && !(ed.varFragen || []).length ? 'Noch nicht gespeichert: ' + ed.autoGrund
       : 'Nicht gespeichert: ' + [n ? n + (n === 1 ? ' Stunde' : ' Stunden') : '', r ? edRWas() : ''].filter(Boolean).join(', ') + '.';
     box.className = 'ed-zustand' + ((n || r) && (halt || !auto) ? ' offen' : '');
-    const sp = document.getElementById('ed-speichern'); if (sp) { sp.disabled = !(n || r); sp.hidden = auto && !((n || r) && halt && !(ed.varFragen || []).length); }
-    const vw = document.getElementById('ed-verwerfen'); if (vw) { vw.disabled = !(n || r); vw.hidden = auto && !((n || r) && halt && !(ed.varFragen || []).length); }
-    const rg = document.getElementById('ed-zurueck'); if (rg) rg.disabled = !ed.verlauf.length;
-    const li = document.querySelector('.ed-liste [aria-current="true"] .ed-geaendert');
+    const sp = hol('ed-speichern'); if (sp) { sp.disabled = !(n || r); sp.hidden = auto && !((n || r) && halt && !(ed.varFragen || []).length); }
+    const vw = hol('ed-verwerfen'); if (vw) { vw.disabled = !(n || r); vw.hidden = auto && !((n || r) && halt && !(ed.varFragen || []).length); }
+    const rg = hol('ed-zurueck'); if (rg) rg.disabled = !ed.verlauf.length;
+    const li = (wurzel || document).querySelector('.ed-liste [aria-current="true"] .ed-geaendert');
     if (li) li.hidden = auto || !edGeaendert(ed.sid);
   }
   function edVorschauPlanen(sofort) {
@@ -3138,6 +3139,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     // Am Handy ist die Stundenliste zugeklappt, die Pfeile oben blättern.
     const liste2 = edEng() && !edAllesAuf() ? el('details', { class: 'ed-klapp ed-liste-klapp', id: 'ed-liste-klapp', open: ed.listeAuf || null, ontoggle: (e) => { ed.listeAuf = e.target.open; } }, el('summary', {}, 'Alle Stunden der Reihe'), nav) : nav;
     wurzel.append(el('div', { class: 'ed-raster' + (vorschau ? '' : ' ohne-rechts') }, liste2, form, vorschau));
+    edZustandZeigen(false, wurzel);
     setTimeout(() => { edZustandZeigen(); edVollPruefen(); edFokusSetzen(); }, 0);
     return wurzel;
   }
