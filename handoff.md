@@ -1364,3 +1364,28 @@ Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ur
 **Hinweis zum Rechner.** Stürzt WebKit lokal bei jeder Seite ab ("Page crashed"), nach einem Neustart des Containers `MESA_SHADER_CACHE_DISABLE=true` setzen. Der Zwischenspeicher der Grafikbibliothek stammte vermutlich von einem anderen Prozessor.
 
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: ziehen, Größe, speichern, neu laden, groß an der Tafel, zurücksetzen. Nicht geprüft: echte Daten, iPad, Finger auf einem echten Gerät.
+
+## Paket 47: Eigene Einheit von null bis zur Tafel planen (31.12.2026)
+
+**Anlass.** Wunsch Leonart: eine Reihe und Stunden anlegen, ohne Claude zu brauchen, und damit die nächste Einheit planen. Anlegen ging schon, danach fehlten Gliederung, Beginn und Termine.
+
+**Anlegen.** Nach "Reihe anlegen" ist die neue Reihe offen. "Mehrere auf einmal" nimmt Unterthemen und Stunden in einem Feld (`UO.gliederung`): Eine Zeile mit Doppelpunkt am Ende oder # davor ist ein Unterthema. Ein Name mit Fragezeichen wird Leitfrage, sonst Titel, der Kurzname entsteht aus ganzen Wörtern bis 22 Zeichen (`UO.kurzAus`). Gibt es das Unterthema schon, kommen die Stunden dort dazu. Der Verlauf gilt für alle neuen Stunden, Vorgabe ist "Noch ohne Phasen" wie bisher.
+
+**Einplanen.** `zuweisenDialog` legt einen Lauf mit Status `geplant` und Beginn an, die laufende Reihe bleibt unberührt. Vorschlag ist der erste freie Termin nach allem Geplanten (`UO.naechsterFreierTag`). Einen Beginn an einem Tag ohne Unterricht lässt die App zu, die erste Stunde liegt dann am nächsten Termin. Beide Dialoge zeigen vor dem Speichern, wann die erste und letzte Stunde liegt und ob alles passt (`UO.terminLage`, gerechnet mit `verlaufsplan` wie im Kalender).
+
+**Zurücknehmen.** Nur bei geplanten Reihen ohne Logbuch. Der Lauf bekommt `status: "abgebrochen"` und `zurueckgenommen: <Datum>`, die App lädt ihn dann nicht mehr. Wer die Reihe in derselben Klasse wieder einplant, bekommt denselben Lauf zurück.
+
+**Neue Felder.** `reihe.archiviert: "JJJJ-MM-TT"` (weggelegt, steht unter Planen in der Klappe "Weggelegt") und `lauf.zurueckgenommen`. Weglegen geht nur, wenn die Reihe in keiner Klasse läuft oder geplant ist. Eine Kopie (`UO.reiheKopieren`) behält die Kennungen der Stunden, weil sie nur innerhalb der Reihe gelten, und lässt Varianten, Archiv und Klassen beim Original.
+
+**Fehler gefunden und behoben.**
+
+- Heute zeigte bei einer geplanten Reihe nie eine Stunde, nur "Thema noch nicht geplant". Der Kalender rechnete richtig. Jetzt nehmen Karten, Woche und Tag für kommende Tage ohne laufende Stunde den Plan des Kalenders (`planTage`, je Tag `teil` mit der richtigen Reihe).
+- Eine leere geplante Reihe mit früherem Beginn hielt die nächste auf, es gab dann keinen Knopf "Unterrichten". `laufDran` nimmt jetzt die Reihe, die am nächsten Unterrichtstag dran ist.
+- Startet auf Heute eine geplante Reihe, während noch eine andere läuft, fragt die App vorher (`laufStarten`). Bisher gab es die Frage nur im Editor.
+- "8 von 8 Stunden ausgearbeitet" zählte Stunden mit leeren Phasen mit. Auf der Karte unter Planen zählt jetzt nur, was einen Auftrag oder eine eigene Folie hat (`UO.nurPhasen`).
+
+**Grenzen.** Verschiebt man Stunden, wandern die Daten erst nach dem automatischen Speichern mit, also nach etwa einer Sekunde. Einen eigenen Dialog für `geplanteStunden` gibt es nicht.
+
+**Test angepasst.** Beim Bild drehen wartete ein Test fest 0,5 Sekunden und las unter Last noch das vorige Bild. Er wartet jetzt auf das zweite Hochladen.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, der Durchlauf in Chromium auch bei 820 und 390 Pixeln. Nicht geprüft: echte Daten, iPad, Handy.

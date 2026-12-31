@@ -1658,3 +1658,50 @@ test('Paket 45: neue Angaben an Folien, alte Folien bleiben gleich', () => {
   assert.deepEqual(inhalt(st({ id: 'aufgaben', typ: 'aufgaben' }, { aufgabenLage: { x: 2, y: 0, s: 1.2 } }), 'aufgaben').aufgabenLage, { x: 2, y: 0, s: 1.2 });
   assert.deepEqual(inhalt(st({ id: 'f1', typ: 'exit', inhalt: { lage: { x: 0, y: 3, s: 0.8 } } }), 'f1').folie.lage, { x: 0, y: 3, s: 0.8 });
 });
+
+test('Paket 47: Gliederung lesen, einordnen und Unterthemen benennen', () => {
+  const g = UO.gliederung('Einstieg ins Thema\n\nWas glauben Muslime?:\n- Mohammed\n* Die fünf Säulen\n# Leben heute\nRamadan: Fasten\n- Fragen an den Imam:\n#\n');
+  assert.deepEqual(g, { unterthemen: 2, stunden: 5, gruppen: [{ name: null, titel: ['Einstieg ins Thema'] }, { name: 'Was glauben Muslime?', titel: ['Mohammed', 'Die fünf Säulen'] }, { name: 'Leben heute', titel: ['Ramadan: Fasten', 'Fragen an den Imam:'] }] });
+  assert.deepEqual(UO.gliederung('Amir and Hassan\n\n- The kite tournament').gruppen, [{ name: null, titel: ['Amir and Hassan', 'The kite tournament'] }], 'reine Titel wie bisher');
+  assert.deepEqual(UO.gliederung(' \n'), { gruppen: [], unterthemen: 0, stunden: 0 });
+  assert.equal(UO.kurzAus('Was glauben Muslime?'), 'Was glauben Muslime'); assert.equal(UO.kurzAus('Wie leben Muslime in Deutschland, und was heißt das?'), 'Wie leben Muslime in');
+  assert.equal(UO.kurzAus('Donaudampfschifffahrtsgesellschaft'), 'Donaudampfschifffahrtsgesellschaft');
+  const leer = UO.neueReihe('Islam', '7', '2026-12-31'), e = UO.gruppenEinordnen(leer, g.gruppen, null);
+  assert.deepEqual(e.reihe.unterthemen.map(UO.utName), ['Islam', 'Was glauben Muslime?', 'Leben heute']); assert.equal(new Set(e.ziele).size, 3); assert.deepEqual(leer.unterthemen, []);
+  assert.equal(e.reihe.unterthemen[1].leitfrage, 'Was glauben Muslime?'); assert.equal(e.reihe.unterthemen[2].titel, 'Leben heute');
+  assert.deepEqual(fehler(UO.pruefeReihe(Object.assign(e.reihe, { reife: 'rahmen' }), {})), [], 'alle Pflichtfelder da');
+  const nochmal = UO.gruppenEinordnen(e.reihe, [{ name: 'leben HEUTE', titel: ['x'] }, { name: null, titel: ['y'] }], e.ziele[1]);
+  assert.equal(nochmal.reihe.unterthemen.length, 3); assert.deepEqual(nochmal.ziele, [e.ziele[2], e.ziele[1]]);
+  assert.equal(UO.gruppenEinordnen(leer, [{ name: 'Nur eins', titel: [] }]).reihe.unterthemen.length, 1, 'kein Unterthema mit dem Titel der Reihe, wenn es keiner braucht');
+  const u = { id: 'u1', leitfrage: 'Alt?', titel: 'Hintergrund', kurzname: 'Alt', ziele: ['z'] };
+  assert.deepEqual(UO.unterthemaBenennen(u, 'Neu', 'N'), { id: 'u1', leitfrage: 'Neu', titel: 'Hintergrund', kurzname: 'N', ziele: ['z'] });
+});
+
+test('Paket 47: Reihe kopieren, das Original bleibt', () => {
+  const r = klon(fx.reihe), st = klon(fx.stunden); r.aenderungen = [{ datum: '2026-01-01', text: 'x' }]; r.archiviert = '2026-12-01'; const sid = r.stunden[0]; st[sid].phasen[0].variante = 'v1'; st[sid].phasenArchiv = [{ id: 'weg' }];
+  const vor = klon([r, st]), k = UO.reiheKopieren(r, st, { titel: ' Kopie ', jahrgang: '8', heute: '2026-12-31' });
+  assert.deepEqual([r, st], vor); assert.equal(k.reihe.titel, 'Kopie'); assert.equal(k.reihe.jahrgang, 8); assert.deepEqual(k.reihe.stunden, r.stunden); assert.deepEqual(k.reihe.unterthemen, r.unterthemen);
+  for (const x of ['aenderungen', 'archiviert', 'stundenArchiv', 'unterthemenArchiv']) assert.equal(k.reihe[x], undefined);
+  assert.equal(k.stunden[sid].phasen[0].variante, undefined); assert.equal(k.stunden[sid].phasenArchiv, undefined); assert.equal(k.stunden[sid].phasen[0].id, st[sid].phasen[0].id);
+  assert.deepEqual(fehler(UO.pruefeReihe(k.reihe, { stundenIds: new Set(Object.keys(k.stunden)) })), []);
+  for (const [id, s] of Object.entries(k.stunden)) assert.deepEqual(fehler(UO.pruefeStunde(s, { reihe: k.reihe })), [], id);
+  assert.ok(fehler(UO.pruefeReihe({ ...fx.reihe, archiviert: 'gestern' }, {})).some((x) => x.pfad === 'archiviert'));
+});
+
+test('Paket 47: Termine einer Reihe und der nächste freie Tag', () => {
+  const tag = (datum, status = 'normal') => ({ datum, status }), S = (...i) => i.map((id) => ({ id }));
+  const tage = ['2027-01-07', '2027-01-14', '2027-01-21', '2027-01-28', '2027-02-04', '2027-02-11'].map((d) => tag(d, d === '2027-01-21' ? 'ausfall' : 'normal'));
+  const alt = { id: 'a', status: 'laufend', start: '2027-01-01', liste: S('a1', 'a2'), pos: 1, logs: { '2027-01-07': { stundeId: 'a1' } } };
+  const v0 = UO.verlaufsplan({ tage, heute: '2027-01-08', laeufe: [alt] });
+  assert.equal(UO.naechsterFreierTag(v0, '2027-01-08'), '2027-01-28', 'Ausfall übersprungen');
+  assert.deepEqual(UO.terminLage(v0, 'a', '2027-01-08'), { tage: { a1: { datum: '2027-01-07', gelaufen: true }, a2: { datum: '2027-01-14', gelaufen: false } }, erster: '2027-01-07', letzter: '2027-01-14', ohneTag: 0, zuSpaet: 0, frei: 3 });
+  const v1 = UO.verlaufsplan({ tage, heute: '2027-01-08', laeufe: [alt, { id: 'n', status: 'geplant', start: '2027-02-01', liste: S('n1', 'n2', 'n3'), pos: 0 }] }), l = UO.terminLage(v1, 'n', '2027-01-08');
+  assert.deepEqual([l.erster, l.letzter, l.ohneTag, l.frei], ['2027-02-04', '2027-02-11', 1, 0]); assert.equal(UO.naechsterFreierTag(v1, '2027-01-08'), null);
+  assert.deepEqual(UO.terminLage(v1, 'gibtsnicht', '2027-01-08'), { tage: {}, erster: null, letzter: null, ohneTag: 0, zuSpaet: 0, frei: 0 });
+});
+
+test('Paket 47: Stunden mit leeren Phasen gelten nicht als ausgearbeitet', () => {
+  const r = { stunden: ['a', 'b', 'c', 'd', 'e'] };
+  const st = { a: { phasen: [{ id: 'p1', auftraege: [], folien: [] }, { id: 'p2' }] }, b: { phasen: [{ id: 'p1', auftraege: [{ id: 'a1', text: 'Lies.' }] }] }, c: { phasen: [{ id: 'p1', folien: [{ id: 'f1', typ: 'bild' }] }] }, d: { phasen: [] }, x: { phasen: [{ id: 'p1' }] } };
+  assert.equal(UO.nurPhasen(r, st), 1); assert.equal(UO.nurPhasen({}, st), 0); assert.equal(UO.nurPhasen(r, null), 0);
+});

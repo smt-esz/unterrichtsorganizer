@@ -51,6 +51,7 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
   if (heute) await page.addInitScript((h) => { window.__UO_HEUTE = h; }, heute);
   await page.addInitScript((d) => {
     window.__UO_ALLE_AUF = true; const store = d; window.__writes = []; const hoerer = {};
+    window.__uoStore = (p) => (p ? store[p] : JSON.parse(JSON.stringify(store)));
     const kinder = (col) => Object.keys(store).filter((p) => p.startsWith(col + '/') && !p.slice(col.length + 1).includes('/'));
     const snapDoc = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p], metadata: {} });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snapDoc), size: 0, empty: false, metadata: { fromCache: false } }));
@@ -256,6 +257,8 @@ teile.push(async () => {
   assert.equal(w.length, 1); assert.equal(w[0][0], 'faecher/test/reihen/neue-uebung');
   assert.equal(w[0][1].reife, 'skizze'); assert.equal(w[0][1].jahrgang, 9); assert.equal(w[0][1].schemaVersion, 2); assert.deepEqual(w[0][1].unterthemen, []);
   assert.equal(await page.locator('#neu-dialog').count(), 0);
+  // Paket 47: Danach ist die neue Reihe offen
+  await page.waitForSelector('#ed-neu-text'); assert.equal(await page.textContent('.ed-kopf h2'), 'Neue Übung'); await page.evaluate(() => { location.hash = 'planen'; }); await page.waitForSelector('#kat-neu');
   assert.equal(await page.locator('.kk:not(.neu)').count(), 3);
   assert.match(await page.textContent('#kat-test-neue-uebung'), /Idee/);
   await page.click('#kat-andere-r9'); await page.waitForTimeout(300);
@@ -368,8 +371,8 @@ teile.push(async () => {
   await page.fill('#ed-p2-a4-text', 'Vierter Auftrag');
   // Stunde 2 per Maus ins Zweite Unterthema ziehen, hinter Stunde 3
   await ziehe('#g-stunde-s02', '#ed-s-s03', false);
-  const liste = (await page.evaluate(() => [...document.querySelectorAll('.ed-liste > h3, .ed-liste > ol')].map((x) => x.innerText).join(' '))).replace(/[⠿\s]+/g, ' ');
-  assert.match(liste, /^Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 3\. Stunde 2 \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 ?$/);
+  const liste = (await page.evaluate(() => [...document.querySelectorAll('.ed-liste .ed-ut-kopf > h3, .ed-liste > ol')].map((x) => x.innerText).join(' '))).replace(/[⠿\s]+/g, ' ');
+  assert.match(liste, /^Frage eins\? 1\. Stunde 1 \(geändert\) Frage zwei\? 2\. Stunde 3 Mo 14\.12\. 3\. Stunde 2 Do 10\.12\. \(geändert\) Frage drei\? Frage vier\? 4\. Stunde 4 Mi 16\.12\. ?$/);
   assert.match(await page.textContent('#ed-zustand'), /2 Stunden, Reihenfolge der Stunden/);
   await page.screenshot({ path: out + '/ui-editor.png', fullPage: true });
   await page.click('#ed-speichern'); await page.waitForTimeout(300);
@@ -956,7 +959,7 @@ teile.push(async () => {
   assert.equal(await page.locator('dialog.bw').count(), 0, 'nach dem Hochladen zu');
   // Gedreht: hochkant
   await page.setInputFiles('#ed-p1-fo-f4-datei', { name: 'baum2.png', mimeType: 'image/png', buffer: png }); await page.waitForSelector('dialog.bw[open]');
-  await page.click('#bw-rechts'); await page.click('#bw-ok'); await page.waitForTimeout(500);
+  await page.click('#bw-rechts'); await page.click('#bw-ok'); await page.waitForFunction(() => window.__hoch.length === 2); await page.waitForTimeout(500);
   assert.deepEqual((await page.evaluate(() => window.__hoch)).at(-1).slice(2), [20, 40]);
   assert.equal(await page.getAttribute('#ed-karten .ed-folie .tf-bildflaeche img', 'src'), '/_blob/asset_t1');
   assert.equal(await page.getAttribute('#ed-karten .ed-folie .tf-bildflaeche img', 'alt'), 'baum2');
@@ -1647,6 +1650,59 @@ teile.push(async () => {
   // Weiter führt zurück zur Folie, nichts davon steht im Logbuch
   await page.click('#un-weiter'); await page.waitForTimeout(900); assert.equal((await tafel()).ansicht, 'aufgaben'); assert.ok(!(await page.evaluate(() => JSON.stringify(window.__writes.filter((x) => x[0].includes('/laeufe/'))))).includes('gruppen'));
   assert.deepEqual(fehler, []); await page.close();
+});
+// Paket 47: eine eigene Einheit von null bis zur Tafel, ohne Fachprojekt
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)), LF = 'faecher/test/laeufe/', NEU = 'faecher/test/reihen/islam-kennenlernen';
+  d['faecher/test/lerngruppen/g7'] = { ...fx.lerngruppe, name: 'Klasse 7', jahrgang: 7, wochenraster: [{ wochentag: 'Di', stunde: 3, minuten: 45 }] };
+  d['faecher/test/reihen/leer'] = { schemaVersion: 2, titel: 'Nur eine Idee', jahrgang: 7, ziele: [], unterthemen: [], stunden: [], reife: 'skizze' };
+  d[LF + 'g7-leer'] = { schemaVersion: 2, lerngruppeId: 'g7', reiheId: 'leer', schuljahr: '2026-27', status: 'geplant', start: '2026-12-01' };
+  const { page, fehler } = await seite(d, 'einheit', 'planen', '2026-12-10', 1280, true); page.setDefaultTimeout(5000);
+  const st = (q, p) => q.evaluate((x) => window.__uoStore(x), p), wart = (q, fn, a) => q.waitForFunction(fn, a);
+  await page.click('#kat-neu'); await page.selectOption('#neu-fach', 'test'); await page.fill('#neu-titel', 'Islam kennenlernen'); await page.fill('#neu-jg', '7'); await page.click('#neu-ok');
+  await page.waitForSelector('#ed-neu-modus'); assert.match(await page.textContent('.ed-kopf h2'), /Islam kennenlernen/, 'die neue Reihe ist gleich offen');
+  // Unterthemen, Stunden und Verlauf in einem Feld
+  await page.click('#ed-neu-modus'); assert.equal(await page.inputValue('#ed-neu-verlauf'), 'ohne'); await page.click('#ed-neu-ok'); assert.match(await page.textContent('#ed-neu-meld'), /mindestens eine Zeile/);
+  await page.fill('#ed-neu-text', '# Was glauben Muslime?\nMohammed\nDer Koran\nLeben heute:\nDie Moschee'); assert.equal(await page.textContent('#ed-neu-zahl'), 'Das werden 2 Unterthemen und 3 Stunden.');
+  await page.fill('#ed-neu-min', '45'); await page.selectOption('#ed-neu-verlauf', ''); await page.click('#ed-neu-ok'); await page.waitForSelector('#ed-s-s03');
+  let r = await st(page, NEU); assert.deepEqual(r.unterthemen.map((u) => [u.leitfrage || u.titel, u.kurzname]), [['Was glauben Muslime?', 'Was glauben Muslime'], ['Leben heute', 'Leben heute']]); assert.equal(r.reife, 'rahmen');
+  const s1 = await st(page, NEU + '/stunden/s01'); assert.equal(s1.phasen.reduce((n, p) => n + p.minuten, 0), 45); assert.equal((await st(page, NEU + '/stunden/s03')).unterthemaId, r.unterthemen[1].id);
+  assert.equal(await page.locator('.ed-termin').count(), 0);
+  // Unterthema umbenennen und dazunehmen, direkt in der Liste
+  await page.click('#ed-utn-' + r.unterthemen[1].id); await page.fill('#ut-name', ''); await page.click('#ut-dialog-ok'); assert.match(await page.textContent('#ut-dialog-meld'), /Namen/);
+  await page.fill('#ut-name', 'was GLAUBEN muslime?'); await page.click('#ut-dialog-ok'); assert.match(await page.textContent('#ut-dialog-meld'), /schon/);
+  await page.fill('#ut-name', 'Muslime in Deutschland'); await page.fill('#ut-kurz', ''); await page.click('#ut-dialog-ok'); await page.click('#ed-ut-neu'); await page.fill('#ut-name', 'Und wir?'); await page.click('#ut-dialog-ok');
+  await wart(page, (p) => (window.__uoStore(p).unterthemen || []).length === 3, NEU); r = await st(page, NEU); assert.deepEqual(r.unterthemen.map((u) => u.titel || u.leitfrage).slice(1), ['Muslime in Deutschland', 'Und wir?']); assert.equal(r.unterthemen[1].kurzname, 'Muslime in Deutschland');
+  // Einplanen: Klasse im Jahrgang vorn, Vorschlag ist der erste freie Termin
+  await page.click('#ed-zuweisen'); assert.deepEqual(await page.$$eval('#zw-gruppe option', (l) => l.map((x) => x.value)), ['g7', 'g1']); assert.equal(await page.inputValue('#zw-start'), '2026-12-15'); assert.match(await page.textContent('#zw-lage'), /Erste Stunde am Di 15\.12\.2026\. Letzte Stunde am Di/);
+  await page.fill('#zw-start', ''); await page.click('#zuweisen-dialog-ok'); assert.match(await page.textContent('#zuweisen-dialog-meld'), /Datum/); await page.fill('#zw-start', '2026-12-20'); await page.locator('#zw-start').blur(); assert.match(await page.textContent('#zw-lage'), /Erste Stunde am Di 22\.12\.2026/);
+  await page.click('#zuweisen-dialog-ok'); await page.waitForSelector('.ed-termin'); const lid = LF + 'g7-islam-kennenlernen'; assert.deepEqual(await st(page, lid), { schemaVersion: 2, lerngruppeId: 'g7', reiheId: 'islam-kennenlernen', schuljahr: '2026-27', status: 'geplant', start: '2026-12-20', unsicher: [] });
+  assert.equal(await page.locator('.ed-termin').count(), 3); assert.equal(await page.textContent('#ed-s-s01 .ed-termin'), 'Di 22.12.'); await page.screenshot({ path: out + '/p47-termine.png', fullPage: true });
+  // Datum ändern, warnen, zurücknehmen und wieder einplanen
+  await page.click('#ed-termin-aendern'); await page.fill('#kz-start', '2026-12-14'); await page.fill('#kz-ende', '2026-12-16'); await page.locator('#kz-ende').blur(); assert.match(await page.textContent('#kz-lage.warn'), /2 Stunden liegen nach dem geplanten Ende/);
+  await page.fill('#kz-ende', ''); await page.click('#zeitraum-dialog-ok'); await wart(page, () => /15\.12/.test((document.querySelector('#ed-s-s01 .ed-termin') || {}).textContent)); assert.equal((await st(page, lid)).start, '2026-12-14');
+  await page.click('#ed-reihe-mehr > summary'); await page.click('#ed-reihe-weg'); assert.match(await page.textContent('#ed-nachricht'), /noch in Klasse 7 eingeplant/); assert.equal((await st(page, NEU)).archiviert, undefined);
+  await page.click('#ed-termin-aendern'); await page.click('#kz-weg'); assert.equal((await st(page, lid)).status, 'geplant', 'erst der zweite Klick zählt'); await page.click('#kz-weg'); await page.waitForSelector('#ed-zuweisen'); assert.equal((await st(page, lid)).status, 'abgebrochen');
+  await page.click('#ed-zuweisen'); await page.fill('#zw-start', '2026-12-15'); await page.click('#zuweisen-dialog-ok'); await page.waitForSelector('.ed-termin'); assert.deepEqual([(await st(page, lid)).status, (await st(page, lid)).zurueckgenommen], ['geplant', undefined]);
+  // Umbenennen, kopieren, weglegen, zurückholen
+  const mehr = async () => { if (!await page.isVisible('#ed-reihe-aendern')) await page.click('#ed-reihe-mehr > summary'); };
+  await mehr(); await page.click('#ed-reihe-aendern'); await page.fill('#ra-titel', 'nur eine idee'); await page.click('#reihe-aendern-dialog-ok'); assert.match(await page.textContent('#reihe-aendern-dialog-meld'), /schon eine Reihe/); await page.fill('#ra-titel', 'Islam'); await page.fill('#ra-lf', 'Was ist Islam?'); await page.click('#reihe-aendern-dialog-ok');
+  await wart(page, (p) => window.__uoStore(p).titel === 'Islam', NEU); assert.equal((await st(page, NEU)).leitfrage, 'Was ist Islam?'); const original = await page.evaluate((p) => JSON.stringify(Object.entries(window.__uoStore()).filter(([k]) => k.startsWith(p))), NEU);
+  await mehr(); await page.click('#ed-reihe-kopieren'); assert.equal(await page.inputValue('#rk-titel'), 'Islam (Kopie)'); await page.fill('#rk-jg', '8'); await page.click('#reihe-kopieren-dialog-ok'); await wart(page, () => /Islam \(Kopie\)/.test(document.querySelector('.ed-kopf small').textContent));
+  const kop = await st(page, 'faecher/test/reihen/islam-kopie'); assert.equal(kop.jahrgang, 8); assert.deepEqual(kop.stunden, ['s01', 's02', 's03']); assert.deepEqual(await st(page, 'faecher/test/reihen/islam-kopie/stunden/s01'), await st(page, NEU + '/stunden/s01'));
+  assert.equal(await page.evaluate((p) => JSON.stringify(Object.entries(window.__uoStore()).filter(([k]) => k.startsWith(p))), NEU), original, 'das Original bleibt'); assert.equal(await page.locator('#ed-zuweisen').count(), 1, 'die Kopie ist in keiner Klasse');
+  await mehr(); await page.click('#ed-reihe-weg'); await page.click('#reihe-weg-dialog-ok'); await page.waitForSelector('#k-weg'); assert.equal(await page.locator('#kat-test-islam-kopie').count(), 0); assert.match(await page.textContent('#kat-test-islam-kennenlernen'), /0 von 3 Stunden ausgearbeitet/);
+  await page.click('#k-weg > summary'); await page.click('#k-weg-test-islam-kopie'); await page.waitForSelector('#kat-test-islam-kopie'); assert.equal((await st(page, 'faecher/test/reihen/islam-kopie')).archiviert, undefined); assert.equal(await page.locator('#k-weg').count(), 0);
+  // Erster Termin: Die leere Reihe davor hält nichts auf, Heute und Unterrichten kennen die neue Reihe
+  const danach = await page.evaluate(() => window.__uoStore()); assert.deepEqual(fehler, []); await page.close();
+  const { page: q, fehler: f2 } = await seite(danach, 'einheit2', 'heute', '2026-12-15', 1280, true); q.setDefaultTimeout(5000);
+  const karte = q.locator('article.sp', { hasText: 'Klasse 7' }); assert.match(await karte.innerText(), /Mohammed/); assert.match(await karte.innerText(), /Geplant: Islam/); await q.click('#unt-test-g7'); await q.waitForSelector('.un-kopf');
+  await wart(q, (p) => window.__uoStore(p).status === 'laufend', lid); assert.equal((await st(q, lid)).start, '2026-12-15'); assert.equal((await st(q, lid)).position.stundeId, 's01'); assert.equal((await st(q, LF + 'g7-leer')).status, 'geplant', 'die andere Reihe bleibt, wie sie war');
+  assert.deepEqual(f2, []); await q.close();
+  // Läuft noch eine andere Reihe, fragt die App, statt sie still zu beenden
+  danach[LF + 'g7-leer'].status = 'laufend'; const { page: w, fehler: f3 } = await seite(danach, 'einheit3', 'unterricht', '2026-12-15', 390, true); w.setDefaultTimeout(5000);
+  await w.click('#un-start-test-g7'); assert.equal(await w.inputValue('#ud-gruppe'), 'g7'); assert.match(await w.textContent('#ud-andere'), /Gerade läuft in der Gruppe noch: Nur eine Idee/); assert.ok(await w.isVisible('#ud-beenden')); assert.equal((await w.evaluate(() => window.__writes)).filter((x) => x[0].includes('/laeufe/')).length, 0);
+  assert.ok(await w.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(f3, []); await w.close();
 });
 // Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
 const fehlschlaege = [];

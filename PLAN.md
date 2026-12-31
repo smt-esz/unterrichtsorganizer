@@ -11,54 +11,23 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle, Kästen, Aufgabenliste, Mindmap und Exit Ticket kannst du auf der Folie anfassen, ziehen und in der Größe ändern. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: eine eigene Einheit anlegen und einplanen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle, Kästen, Aufgabenliste, Mindmap und Exit Ticket kannst du auf der Folie anfassen, ziehen und in der Größe ändern. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-1. Paket 47 · Damit du deine nächste Einheit ganz in der App planen kannst (Wunsch vom 31.12.2026).
-2. Paket 48 · Stoppuhr mit festem Platz auf der Folie (Wunsch vom 31.12.2026).
-3. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-4. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-5. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-6. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-7. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-8. Paket 18b · Setzt auf 18a auf.
-9. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-10. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+1. Paket 48 · Stoppuhr mit festem Platz auf der Folie (Wunsch vom 31.12.2026).
+2. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+7. Paket 18b · Setzt auf 18a auf.
+8. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+9. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
-
-### 47 · Eigene Einheit von null bis zur Tafel planen
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: groß
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Du legst eine Reihe an, gliederst sie in Unterthemen und Stunden und weist sie einer Klasse ab einem Datum zu. Dafür brauchst du kein Fachprojekt in Claude.
-- Lesen:
-  - `handoff.md`: "Paket 29: Stunden in der App anlegen (22.12.2026)", "Paket 30: Klassen und Stundenplan (22.12.2026)", "Paket 28", "Datenmodell v2"
-- Ziel: Eine erfundene Einheit mit acht Stunden entsteht ganz in der App, steht mit Datum im Kalender und lässt sich am ersten Termin unterrichten.
-- Aufgaben:
-  - Nach "Reihe anlegen" gleich die neue Reihe öffnen. Heute bleibt man in der Übersicht stehen.
-  - Reihe einer Klasse für später zuweisen, mit Startdatum, Vorschlag ist der erste Termin nach der laufenden Reihe. Heute legt nur `unterrichtenDialog` einen Lauf an, immer mit Status "laufend" und Start heute. Datum ändern und Zuweisung zurücknehmen gehören dazu.
-  - In diesem Dialog zuerst Klassen im Jahrgang der Reihe anbieten. Heute steht bei einer Reihe für Klasse 7 der Grundkurs 11 vorn.
-  - In der Stundenliste das Datum je Stunde zeigen, dazu ein Satz, ob die Stunden in die Termine passen und wie viele übrig sind.
-  - Unterthemen direkt in der Stundenliste anlegen und umbenennen. Heute geht das nur unter "Mehr zur Reihe".
-  - "Mehrere auf einmal": Unterthemen und Stunden in einem Feld schreiben, dazu ein Verlauf für alle neuen Stunden. Heute entstehen Stunden ohne Phasen.
-  - Titel und Jahrgang einer Reihe ändern, eine Reihe kopieren, eine Reihe weglegen und zurückholen.
-  - "Wo finde ich was?" anpassen.
-- Grenzen:
-  - Vorhandene Reihen, Läufe und Logbücher bleiben unverändert.
-  - "Unterrichten" beendet keine laufende Reihe ohne sichtbare Frage.
-  - Weglegen löscht nichts.
-- Tests:
-  - Ein Durchlauf von der leeren Reihe bis zur Tafel, bei 1280, 820 und 390 px, in Chromium, Firefox und WebKit.
-  - Zuweisen, Datum ändern, zurücknehmen, je mit Neuladen. Ferien und Ausfall werden übersprungen.
-  - Kontrast der neuen Ansichten.
-- Danach prüfen: neue-stunde, kalender
 
 ### 48 · Stoppuhr mit festem Platz auf der Folie
 - Art: Lücke
@@ -683,24 +652,26 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Die Zahl der Noten auf den Karten stimmt mit deiner eigenen Liste überein.
 - Sonst: Schreib auf, welche Frist oder Zahl nicht stimmt. Bitte ohne Namen und ohne Noten einzelner Schüler.
 
-### neue-stunde · Eine neue Stunde von Grund auf anlegen
+### neue-stunde · Deine nächste Einheit selbst anlegen
 - Ort: schreibtisch
-- Dauer: 3
+- Dauer: 7
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 24, 29, 19
+- Gebaut in: 24, 29, 19, 47
 - Neu prüfen seit: 2026-12-31
 - Brauche:
-  - eine Stunde, die du ohnehin planen musst
-- Öffnen: App, "Planen", zum Beispiel "The Kite Runner", dann "+ Stunde" oder das Feld "Titel der Stunde"
+  - das Thema deiner nächsten Einheit und eine grobe Liste der Stunden
+- Öffnen: App, "Planen", ganz hinten "+ Neue Reihe"
 - Tun:
-  - Lass das Feld "Verlauf" auf "Einstieg, Erarbeitung, Abschluss", leg die Stunde an und schau dir die drei Phasen an.
-  - Füg in der Erarbeitung "+ Think-Pair-Share" ein.
-  - Passe die Minuten an, bis die Summe zur Stunde passt.
+  - Leg die Reihe an und nimm "Mehrere auf einmal". Schreib ein Unterthema mit Doppelpunkt am Ende, darunter die Stunden, dann das nächste.
+  - Wähl unter "Verlauf" etwas aus und leg alles an.
+  - Tipp links oben auf "Klasse und Beginn festlegen", wähl die Klasse und lies den Satz unter dem Datum. Plan die Reihe ein.
+  - Öffne die erste Stunde und füg in der Erarbeitung "+ Think-Pair-Share" ein.
 - Sehen:
-  - Die Stunde steht in der Liste links, und du kommst ohne Suchen weiter.
-  - Du hast nach drei Minuten ein brauchbares Gerüst.
-- Sonst: Notier, an welcher Stelle du gesucht hast. Willst du die Stunde nicht behalten: "Mehr zur Stunde", "Aus der Reihe nehmen". Gelöscht wird dabei nichts.
+  - An jeder Stunde steht ein Datum, das zu deinem Stundenplan passt. Ferien sind übersprungen.
+  - Die Reihe, die in der Klasse gerade läuft, ist unverändert.
+  - Du hast nach sieben Minuten ein brauchbares Gerüst.
+- Sonst: Notier, an welcher Stelle du gesucht hast. Willst du die Reihe nicht behalten: links oben "Ändern", "Zuweisung zurücknehmen", danach unter "Mehr zur Reihe" "Reihe weglegen". Gelöscht wird dabei nichts.
 
 ### kalender · Stundenplan und Reihen im Schuljahr
 - Ort: schreibtisch
@@ -1061,7 +1032,8 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jed
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
 - Heute zugeklappt und aufgeklappt, alle Links auf "Wo finde ich was?", am Laptop und in Handybreite
-- Alle 24 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Eine Einheit von der leeren Reihe bis zum Start am ersten Termin: anlegen, gliedern, einplanen, Datum ändern, zurücknehmen, kopieren, weglegen
+- Alle 29 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
@@ -1100,6 +1072,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 47: Eine eigene Einheit entsteht ganz in der App. Unterthemen und Stunden schreibst du in ein Feld, die Reihe planst du für eine Klasse ab einem Datum ein, und an jeder Stunde steht ihr Termin. Reihen lassen sich umbenennen, kopieren und weglegen. Heute zeigt die neue Reihe am ersten Termin von selbst.
 - 31.12.2026 · Paket 45: Aufgabenliste, Exit Ticket und Mindmap lassen sich auf der Folie anfassen, ziehen und in der Größe ändern. Neue Mindmaps verteilen ihre Äste nach dem Inhalt.
 - 31.12.2026 · Paket 26 D: Zwei Varianten einer Phase nebeneinander, Unterschiede markiert, mit kurzer Notiz warum. Wechseln geht auch im Fenster der Stunde auf Heute.
 - 31.12.2026 · Paket 26 E: Zufallsgruppen für die Tafel (Zahl eintippen, Paare oder Dreiergruppen, nur Nummern) und eine große Uhr, die sich an der Tafel bedienen lässt.

@@ -51,6 +51,11 @@ if(process.env.KFOLIEN)['aufgaben','f1','f2','f3','f4','f5','f6','f7','f8','f9']
 // Paket 14: KTPS = Klickfolgen nach KUNT, mit ; getrennt (zum Beispiel '#un-ph-p1|#un-fo-f20;#un-ph-p7|#un-fo-f15').
 if(process.env.KTPS)process.env.KTPS.split(';').forEach((k,i)=>faelle.push(['unterricht-tps-'+i,'unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|'+k]));
 if(process.env.KFOLIEN)faelle.push(['unterricht-folien','unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|#un-fo-f1']);
+// Paket 47: eigene Einheit planen. Dazu eine weggelegte Reihe, nur im Speicher
+{const frei=Object.keys(store).filter(k=>/^faecher\/[^/]+\/reihen\/[^/]+$/.test(k)).map(k=>k.split('/')).find(([,f,,r])=>!Object.entries(store).some(([k,l])=>k.startsWith('faecher/'+f+'/laeufe/')&&k.split('/').length===4&&l.reiheId===r)),f0=Object.keys(store).find(k=>/^faecher\/[^/]+$/.test(k));
+store[f0+'/reihen/weggelegt-x']={schemaVersion:2,titel:'Weggelegt',jahrgang:9,ziele:[],unterthemen:[],stunden:[],reife:'skizze',archiviert:'2026-12-01'};
+faelle.push(['plan-weg-zu','katalog','#k-weg > summary'],['plan-termin-zu','editor','#ed-termin-aendern|#kz-ende:=2026-12-01'],['plan-unterthema-zu','editor','.ed-ut-kopf .link >> nth=0'],['plan-mehrere-zu','editor','#ed-stunden-neu|#ed-neu-text:=# Thema'],['plan-reihe-zu','editor','#ed-reihe-mehr > summary|#ed-reihe-aendern'],['plan-gesperrt-zu','editor','#ed-reihe-mehr > summary|#ed-reihe-weg']);
+if(frei)faelle.push(['plan-leer-zu','katalog','#kat-'+frei[1]+'-'+frei[3]],['plan-zuweisen-zu','katalog','#kat-'+frei[1]+'-'+frei[3]+'|#ed-zuweisen']);}
 // Paket 26 E: Zufallsgruppen und große Uhr
 {const u=process.env.KUNT||'#un-start-test-g1|?#un-los';faelle.push(['unterricht-gruppen','unterricht',u+'|#un-gr-zahl:=23|#un-gr-2|#un-timer-5'],['unterricht-uhr','unterricht',u+'|#un-timer-5|#un-timer-gross']);}
 (async()=>{const b=await chromium.launch();let schlecht=0;const ausfall=[];

@@ -45,6 +45,7 @@ faecher/<FACH-ID>/reihen/<reiheId>      { schemaVersion:2, titel, jahrgang, leit
                                           unterthemen:[ { id, leitfrage, titel, kurzname, ziele:[] } ],
                                           stunden:[ stundeId, ... ],            // Reihenfolge = Unterrichtsreihenfolge
                                           stundenArchiv:[ {id, nach, archiviert} ],  // aus der Reihe genommen, schreibt die App
+                                          archiviert:"JJJJ-MM-TT",              // von mir weggelegt, setzt nur die App. Solche Reihen in Ruhe lassen
                                           advanceOrganizer:{ stationen:[], leitfrage, ziele:[], kompetenzen:[] },
                                           // Station: Text ("Identity") oder { text, unterthemaId } (Zuordnung zum Unterthema).
                                           // Als Text ordnet die App über Kurzname, Titel oder Leitfrage zu. Objekte, die die App
@@ -124,6 +125,7 @@ NAMEN UND WERTE
 - Die Summe der Phasenminuten soll den Stundenminuten entsprechen.
 - Der Erwartungshorizont gehört zu jedem Auftrag und ist nie leer.
 - Termine und Leistungen (seit Paket 15, alles optional): leistungsart setzen, wenn der Termin eine Leistungsmessung ist. klausur = Klausur oder Klassenarbeit, grosseNote = andere große Note (komplexe Leistung, Hausarbeit, großes Projekt), kleineNote = Test, kleine Abfrage, Präsentation, Vortrag, Plakat, Projekt, Stundenleistung. Ein Projekt ist groß oder klein, je nachdem, was Leonart sagt. Daraus rechnet die App die Fristen: Korrektur zurück zwei Wochen nach dem Termin (Ferientage zählen nicht), Noten eintragen eine Woche nach der Rückgabe. bis nur bei Zeiträumen (Projekt über mehrere Tage). halbjahr nur setzen, wenn es vom Datum abweicht (Grenze ist der Notenschluss im Schulkalender). zurueckgegeben und notenEingetragen trägt Leonart in der App ein, setze sie nur, wenn er es dir sagt. rueckgabeBis ("Rückgabe bis") ersetzt die automatische Zwei-Wochen-Frist; nur setzen, wenn Leonart einen eigenen Rückgabetermin nennt. grosseNotenSoll und kleineNotenSoll in der Lerngruppe: Zahl je Halbjahr (Leonart, 18.12.2026: LK 2 Klausuren und 3 kleine Noten, GK 1 Klausur und 2 kleine Noten, Religion Klasse 5 bis 10 mindestens 2 kleine Noten). Keine Schülernamen, keine Noten. Bewertungsbögen macht Leonart im Projekt-Chat, nicht in der App.
+- zurueckgenommen an einem Lauf: Ich habe die Reihe in dieser Klasse wieder ausgeplant. Den Lauf nicht wieder aufnehmen, das macht die App.
 - vorbereitung: was Leonart vor der Stunde erledigen muss (kopieren, drucken, Raum, Technik), eine kurze Zeile je Aufgabe. Die Haken setzt die App im Lauf.
 - aufbau.vorlage: reihen, u-form, gruppen4, gruppen6, kreis, fishbowl (Innen- und Außenkreis), stationen. aufbau.text: kurzer Hinweis, nie Namen.
 - hausaufgabe.text: geplante Hausaufgabe, in der Sprache der Schülertexte. Kein Datum: Leonart bestätigt sie beim Unterrichten, die App rechnet die Fälligkeit aus. Weglassen, wenn es keine gibt.

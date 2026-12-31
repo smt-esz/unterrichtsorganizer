@@ -123,6 +123,7 @@
     if (!isS(d.titel)) m.f('titel', 'fehlt');
     if (!isS(String(d.jahrgang === undefined ? '' : d.jahrgang))) m.f('jahrgang', 'fehlt');
     if (!isS(d.leitfrage)) m.w('leitfrage', 'fehlt');
+    if (d.archiviert !== undefined && !isDatum(d.archiviert)) m.f('archiviert', 'muss YYYY-MM-DD sein');
     strings(d.ziele, 'ziele', m, true);
 
     const utIds = [];
@@ -1135,6 +1136,24 @@
     return { tage, laeufe: info };
   }
 
+  // Paket 47: Was der Plan für einen Lauf heißt. v: Ergebnis von verlaufsplan.
+  // tage: { stundeId: { datum, gelaufen } }, eine Stunde über zwei Termine zeigt den nächsten. frei: Termine nach der letzten Stunde.
+  function terminLage(v, id, heute) {
+    const i = (v.laeufe || {})[id] || {}, tage = {}; let letzter = null;
+    v.tage.filter((t) => t.laufId === id).forEach((t) => {
+      if (t.datum >= heute || t.log) letzter = t.datum;
+      if (t.stunde) tage[t.stunde.id] = { datum: t.datum, gelaufen: t.log === 'gelaufen' };
+    });
+    const erster = (v.tage.find((t) => t.laufId === id) || {}).datum || null;
+    return { tage, erster, letzter, ohneTag: i.ohneTag || 0, zuSpaet: i.zuSpaet || 0, frei: letzter ? freieTage(v, letzter, heute).length : 0 };
+  }
+  const freieTage = (v, nach, heute) => v.tage.filter((t) => t.datum > nach && t.datum >= heute && !t.laufId && !t.log && t.status !== 'ausfall');
+  // Erster freier Unterrichtstag, nachdem alles Geplante durch ist. null: in diesem Zeitraum keiner.
+  function naechsterFreierTag(v, heute) {
+    const letzter = v.tage.filter((t) => t.laufId).reduce((a, t) => (t.datum > a ? t.datum : a), '');
+    return (freieTage(v, letzter, heute)[0] || {}).datum || null;
+  }
+
   // ---- Hausaufgabe und Merkzettel (Paket 31) -----------------------------------------
   // Beides steht im Logbuch des Tages, an dem es festgehalten wurde:
   //   hausaufgabe: { text, bis?, besprochen? }, merkzettel: { text, erledigt? }  (Daten als YYYY-MM-DD)
@@ -1226,6 +1245,12 @@
     return { gelistet: ids.length, fertig };
   }
 
+  // Paket 47: Stunden, die nur leere Phasen haben, also noch nicht ausgearbeitet sind: kein Auftrag, keine eigene Folie.
+  function nurPhasen(reihe, stunden) {
+    const voll = (p) => isO(p) && ((isA(p.auftraege) && p.auftraege.some((a) => a && isS(a.text))) || (isA(p.folien) && p.folien.some((f) => f && f.typ !== 'aufgaben')));
+    return (reihe && isA(reihe.stunden) ? reihe.stunden : []).filter((id) => { const p = ((stunden || {})[id] || {}).phasen; return isA(p) && p.length > 0 && !p.some(voll); }).length;
+  }
+
   // Filtert Katalogeinträge ({ fach, jahrgang }) nach Fach und Jahrgang. null oder leer heißt alle.
   function katalogFilter(liste, f) {
     f = f || {};
@@ -1248,10 +1273,11 @@
     return id;
   }
 
+  const jahrgangWert = (j) => (Number.isFinite(Number(j)) && String(j).trim() !== '' ? Number(j) : String(j === undefined ? '' : j).trim());
   // Neue Reihe als Skizze, so wie die App sie anlegt (Unterthemen und Stunden kommen später aus dem Projekt oder dem Editor).
   function neueReihe(titel, jahrgang, heute) {
     return {
-      schemaVersion: 2, titel: String(titel).trim(), jahrgang: Number.isFinite(Number(jahrgang)) && String(jahrgang).trim() !== '' ? Number(jahrgang) : String(jahrgang).trim(),
+      schemaVersion: 2, titel: String(titel).trim(), jahrgang: jahrgangWert(jahrgang),
       ziele: [], unterthemen: [], stunden: [], reife: 'skizze', stand: heute, quelle: 'Katalog der App',
     };
   }
@@ -2628,6 +2654,55 @@
   }
   // Eine Zeile je Stunde. Leere Zeilen und Aufzählungsstriche fallen weg, Zahlen bleiben ("1. Weltkrieg" ist ein Titel).
   const stundenTitel = (text) => String(text || '').split('\n').map((z) => z.replace(/^\s*[-*•]\s+/, '').trim()).filter(Boolean);
+  // Paket 47: Eine ganze Reihe in einem Feld. Eine Zeile mit # davor oder Doppelpunkt am Ende ist ein Unterthema,
+  // alle anderen Zeilen sind Stunden darunter. Stunden vor dem ersten Unterthema stehen in einer Gruppe ohne Namen.
+  function gliederung(text) {
+    const g = [];
+    String(text || '').split('\n').forEach((roh) => {
+      const z = roh.trim(), h = z.match(/^#+\s*(.*)$/), d = !h && !/^[-*•]\s/.test(z) && z.match(/^(.*\S)\s*:$/);
+      if (h || d) { const name = (h ? h[1] : d[1]).replace(/\s*:$/, '').trim(); if (name) g.push({ name, titel: [] }); return; }
+      const t = stundenTitel(z)[0]; if (!t) return;
+      if (!g.length) g.push({ name: null, titel: [] });
+      g[g.length - 1].titel.push(t);
+    });
+    return { gruppen: g, unterthemen: g.filter((x) => x.name).length, stunden: g.reduce((n, x) => n + x.titel.length, 0) };
+  }
+  // Vorschlag für den Roten Faden: ganze Wörter, höchstens 22 Zeichen.
+  function kurzAus(name) {
+    const w = txt(name).replace(/[?!.:]+$/, '').split(/\s+/); let k = w[0] || '';
+    for (let i = 1; i < w.length && (k + ' ' + w[i]).length <= 22; i += 1) k += ' ' + w[i];
+    return k.replace(/[,;]+$/, '');
+  }
+  // Ein Name mit Fragezeichen ist eine Leitfrage, sonst ein Titel. Vorhandene Felder bleiben, geändert wird das sichtbare.
+  function unterthemaBenennen(u, name, kurz) {
+    const n = Object.assign({}, u), t = txt(name);
+    if (isS(n.leitfrage) || /\?$/.test(t)) n.leitfrage = t; else n.titel = t;
+    n.kurzname = txt(kurz) || kurzAus(t);
+    return n;
+  }
+  // Sorgt dafür, dass es zu jeder Gruppe ein Unterthema gibt. Gleicher Name wie ein vorhandenes: kein zweites.
+  // ziele[i] ist das Unterthema der Gruppe i. utId: wohin Stunden ohne Unterthema kommen.
+  function gruppenEinordnen(reihe, gruppen, utId) {
+    let r = kopie(reihe); if (!isA(r.unterthemen)) r.unterthemen = [];
+    const ziele = gruppen.map((g) => {
+      if (!g.name) { r = mitUnterthema(r); return r.unterthemen.some((u) => u.id === utId) ? utId : r.unterthemen[r.unterthemen.length - 1].id; }
+      const da = r.unterthemen.find((u) => [u.leitfrage, u.titel, u.kurzname].some((x) => normName(x) === normName(g.name)));
+      if (da) return da.id;
+      const neu = unterthemaBenennen(neuesUnterthema(r), g.name); r.unterthemen = r.unterthemen.concat([neu]); return neu.id;
+    });
+    return { reihe: r, ziele };
+  }
+  // Unabhängige Kopie einer Reihe samt Stunden. Die Kennungen der Stunden bleiben, sie gelten nur innerhalb der Reihe.
+  // Varianten, Archiv und Änderungsliste bleiben beim Original.
+  function reiheKopieren(reihe, stunden, o) {
+    const r = kopie(reihe), st = {}, utIds = (isA(r.unterthemen) ? r.unterthemen : []).map((u) => u.id);
+    ['id', 'unterthemenArchiv', 'stundenArchiv', 'aenderungen', 'archiviert'].forEach((k) => { delete r[k]; });
+    const alt = txt(r.titel);
+    Object.assign(r, { schemaVersion: 2, titel: txt(o.titel), jahrgang: jahrgangWert(o.jahrgang), stand: o.heute, quelle: 'Kopie von "' + alt + '"' });
+    r.stunden = stundenListe(r).filter((id) => isO((stunden || {})[id]));
+    r.stunden.forEach((id) => { st[id] = stundeKopieren(stunden[id], { unterthemaId: stunden[id].unterthemaId, utIds, gleicheReihe: true }); });
+    return { reihe: r, stunden: st };
+  }
   // Ohne Unterthema hängt eine Stunde in der Luft (Roter Faden, Tafel). Gibt es keines, entsteht eines mit dem Titel der Reihe.
   function mitUnterthema(reihe) {
     const r = kopie(reihe);
@@ -2852,8 +2927,9 @@
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,
     stundenArchivIds, neueStundenId, standardMinuten, grundPhasen, neueStunde, stundenTitel, mitUnterthema, stundenEinfuegen, stundeKopieren, stundeArchivieren, stundeZurueck, ersatzPosition,
+    gliederung, kurzAus, unterthemaBenennen, gruppenEinordnen, reiheKopieren, jahrgangWert, terminLage, naechsterFreierTag,
     BAUSTEINE, VERLAEUFE, verteileMinuten, verlaufPhasen, bausteinListe, bausteinPhase, bausteinAusPhase, bausteinId, phaseErgaenzen, herkunftVon,
-    REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, katalogFilter, jahrgaenge, reiheId, neueReihe,
+    REIFEN, REIFE_TEXT, reifeVon, ausgearbeitet, nurPhasen, katalogFilter, jahrgaenge, reiheId, neueReihe,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.UO;
 })(typeof window !== 'undefined' ? window : globalThis);
