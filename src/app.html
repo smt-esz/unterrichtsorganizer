@@ -219,6 +219,9 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-mm-mitte { left:50%; top:50%; max-width:24cqw; padding:1cqw 2cqw; border:.35cqw solid var(--tf-fd); font:400 2.6cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); z-index:1; }
 .tf-mm-ast { max-width:22cqw; padding:.6cqw 1.2cqw; border:.15cqw solid var(--tf-m); font-size:2cqw; line-height:1.2; color:var(--tf-ink); }
 .tf-mm-ast b { font-weight:600; }
+.tf-mm-breit { max-width:none; overflow-wrap:anywhere; }
+/* Im kleinen Folienbild wird ein Rahmen mindestens 1 Pixel dick und nähme dem Wort den Platz. */
+@container (max-width:300px) { .tf-mm-breit { border-width:0; box-shadow:0 0 0 .15cqw var(--tf-m); } }
 .tf-mm-ast ul { margin:.3cqw 0 0; padding:0; list-style:none; font-size:1.8cqw; color:var(--tf-mut); }
 .tf-exit { margin:0; padding:0; list-style:none; display:grid; gap:1.6cqw; align-content:center; height:100%; padding-bottom:1.4cqw; }
 .tf-exit li { display:grid; grid-template-columns:6cqw 1fr; align-items:center; gap:1.6cqw; font-size:2.6cqw; line-height:1.25; padding-bottom:1.2cqw; border-bottom:.15cqw solid var(--tf-m); }
@@ -270,6 +273,10 @@ details.eh1 > p { margin:4px 0 0; }
 .tf.tf-vollbild .tf-bildflaeche { position:absolute; inset:0; padding:0; }
 /* Anfassen auf der Folie: verschobene Elemente dürfen aus ihrer Fläche heraus, bis an den Folienrand. */
 .tf-gelegt { position:relative; z-index:2; } .tf.tf-vollbild .tf-bildflaeche.tf-gelegt { position:absolute; }
+.tf-flaeche.tf-gelegt { translate:var(--lx) var(--ly); scale:var(--ls); transform-origin:0 0; width:calc((100% - var(--lx)) / var(--ls)); overflow:hidden; }
+.tf-aufgaben.tf-gelegt { align-self:start; max-height:calc((100% - var(--ly) - 1cqw) / var(--ls)); } .tf-exit.tf-gelegt { height:calc((100% - var(--ly)) / var(--ls)); align-content:safe center; }
+.ed-folie .tf-aufgaben:not(.tf-gelegt) { align-self:start; max-height:calc(100% - 1cqw); }
+.tf-body:has(.tf-mm-hand) { overflow:visible; }
 .tf-body:has(.tf-gelegt), .tf-mitkasten:has(.tf-gelegt), .tf-kaesten:has(.tf-gelegt) { overflow:visible; }
 .tf-bildflaeche.tf-bearb { container-type:size; }
 .tf-bild { position:relative; overflow:hidden; line-height:0; width:min(100cqw, calc(100cqh * var(--v))); aspect-ratio:var(--v); }
@@ -1501,6 +1508,19 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (lage) { n.classList.add('tf-gelegt'); n.style.translate = lage.x + 'cqw ' + lage.y + 'cqw'; n.style.scale = String(lage.s); }
     return n;
   }
+  // Aufgabenliste und Exit Ticket (Paket 45): Der Text wird größer oder kleiner und bricht neu um, die rechte Kante bleibt auf der Folie.
+  function tfFlaeche(n, name, lage) {
+    n.dataset.el = name; n.classList.add('tf-flaeche');
+    if (lage) { n.classList.add('tf-gelegt'); [['--lx', lage.x + 'cqw'], ['--ly', lage.y + 'cqw'], ['--ls', String(lage.s)]].forEach(([k, v]) => n.style.setProperty(k, v)); }
+    return n;
+  }
+  // Mitte und Äste der Mindmap: Mittelpunkt in Prozent, die Linie läuft mit.
+  function tfPlatz(n, name, p) {
+    if (name) n.dataset.el = name;
+    n.dataset.platz = JSON.stringify(p); n.style.left = p.x + '%'; n.style.top = p.y + '%'; n.style.transform = p.s === 1 ? '' : 'translate(-50%,-50%) scale(' + p.s + ')';
+    const mm = n.closest('.tf-mm'); if (mm && name) mm.querySelectorAll('line').forEach((l, i) => { const q = name === 'mitte' ? ['1', true] : ['2', name === 'ast-' + i]; if (q[1]) { l.setAttribute('x' + q[0], p.x); l.setAttribute('y' + q[0], p.y); } });
+    return n;
+  }
   function tfTitel(d, f, fach) {
     return tfFeste(d, f, fach, tfNurDatum(d), null, el('div', { class: 'tf-tgross' }, el('h2', {}, el('span', tfF('f.titel', 'Titel'), f.titel)), f.untertitel || d.edit ? el('p', {}, el('span', tfF('f.untertitel', 'Untertitel'), f.untertitel)) : null));
   }
@@ -1518,22 +1538,25 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
   // Mindmap: Mitte, Äste rundum auf einer Ellipse. Gerade Zahl: Äste in den Zwischenrichtungen (4 = Ecken).
   function tfMindmap(d, f, fach) {
+    const echt = f.aeste.length, gelegt = f.verteilung === 'inhalt' ? UO.mindmapPlaetze(f) : null;
     if (d.edit && f.aeste.length < UO.MINDMAP_MAX) f = Object.assign({}, f, { aeste: f.aeste.concat([{ text: '', punkte: [] }]) });
-    const n = f.aeste.length, pos = f.aeste.map((_, i) => {
+    const n = f.aeste.length, mitte = gelegt ? gelegt.mitte : f.platz || { x: 50, y: 50, s: 1 }, pos = f.aeste.map((a, i) => {
+      if (gelegt) { const p = gelegt.aeste[i] || gelegt.neu; return [p.x, p.y, p.s || 1]; }
+      if (a.platz) return [a.platz.x, a.platz.y, a.platz.s];
       const w = (-90 + 360 / n * i + (n % 2 === 0 ? 180 / n : 0)) * Math.PI / 180;
-      return [50 + 35 * Math.cos(w), 50 + 38 * Math.sin(w)];
+      return [50 + 35 * Math.cos(w), 50 + 38 * Math.sin(w), 1];
     });
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('class', 'tf-mm-linien'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = pos.map(([x, y]) => '<line x1="50" y1="50" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="var(--tf-m)" stroke-width="3" vector-effect="non-scaling-stroke"/>').join('');
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-mm' }, svg,
-      f.mitte || d.edit ? el('div', { class: 'tf-mm-mitte' }, el('span', tfF('f.mitte', 'Mitte'), f.mitte)) : null,
-      f.aeste.map((a, i) => el('div', { class: 'tf-mm-ast', style: 'left:' + pos[i][0].toFixed(2) + '%;top:' + pos[i][1].toFixed(2) + '%' },
-        el('b', {}, el('span', tfF('f.aeste.' + i + '.text', 'neuer Ast'), a.text)), a.punkte.length ? el('ul', {}, tfPunkte(d, a.punkte, 'f.aeste.' + i + '.punkte')) : null))));
+    svg.innerHTML = pos.map(([x, y]) => '<line x1="' + mitte.x + '" y1="' + mitte.y + '" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="var(--tf-m)" stroke-width="3" vector-effect="non-scaling-stroke"/>').join('');
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-mm' + (f.platz || f.aeste.some((a) => a.platz) ? ' tf-mm-hand' : '') }, svg,
+      f.mitte || d.edit ? tfPlatz(el('div', { class: 'tf-mm-mitte' }, el('span', tfF('f.mitte', 'Mitte'), f.mitte)), 'mitte', mitte) : null,
+      f.aeste.map((a, i) => tfPlatz(el('div', { class: 'tf-mm-ast' + (gelegt && gelegt.aeste[i] ? ' tf-mm-breit' : ''), style: gelegt && gelegt.aeste[i] ? 'width:' + gelegt.aeste[i].b + 'cqw' : null },
+        el('b', {}, el('span', tfF('f.aeste.' + i + '.text', 'neuer Ast'), a.text)), a.punkte.length ? el('ul', {}, tfPunkte(d, a.punkte, 'f.aeste.' + i + '.punkte')) : null), i < echt ? 'ast-' + i : null, { x: Math.round(pos[i][0] * 100) / 100, y: Math.round(pos[i][1] * 100) / 100, s: pos[i][2] }))));
   }
   function tfExit(d, f, fach) {
-    return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('ol', { class: 'tf-exit' }, f.zeilen.map((z, i) =>
-      el('li', {}, z.zahl !== null ? el('span', { class: 'tf-exit-zahl' }, String(z.zahl)) : el('span'), el('span', tfF('f.zeilen.' + i + '.text', 'Zeile'), z.text)))));
+    return tfFeste(d, f, fach, tafelKopf(d), f.titel, tfFlaeche(el('ol', { class: 'tf-exit' }, f.zeilen.map((z, i) =>
+      el('li', {}, z.zahl !== null ? el('span', { class: 'tf-exit-zahl' }, String(z.zahl)) : el('span'), el('span', tfF('f.zeilen.' + i + '.text', 'Zeile'), z.text)))), 'exit', f.lage));
   }
   // Advance Organizer. Paket 26, Teil C: die Station der aktuellen Stunde ist markiert ("hier"), frühere sind gefüllt.
   // Schrittweise Phase: Station für Station aufdecken oder hervorheben, wie die Aufträge.
@@ -1621,11 +1644,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Aufgabenfolie: Frage der Stunde, Folientitel, Sozialform, Aufgaben, Tagesziel, Fußzeile.
   function tafelAufgaben(d, fach) {
     const meta = d.sozialform;
-    const auf = d.aufgaben.length ? el('ol', { class: 'tf-aufgaben' + (d.schritt ? ' tf-schritte' : '') }, d.aufgaben.map((a, i) => el('li', { class: schrittKlasse(d, i) || null, 'aria-hidden': schrittKlasse(d, i) === 'tf-zu' ? 'true' : null },
+    const auf = d.aufgaben.length ? tfFlaeche(el('ol', { class: 'tf-aufgaben' + (d.schritt ? ' tf-schritte' : '') }, d.aufgaben.map((a, i) => el('li', { class: schrittKlasse(d, i) || null, 'aria-hidden': schrittKlasse(d, i) === 'tf-zu' ? 'true' : null },
       el('span', { class: 'tf-syms' }, a.symbole.map(symbol)),
       el('span', { class: 'tf-nr' }, a.nr + '.'),
       el('div', { class: 'tf-txt' }, el('span', tfF('a.' + a.id + '.text', 'Neuer Auftrag'), a.text === LEER ? '' : a.text), a.unterpunkte.length ? el(a.stil === 'punkt' ? 'ul' : 'ol', { class: 'tf-unter ' + a.stil }, tfPunkte(d, a.unterpunkte, 'a.' + a.id + '.unterpunkte')) : null,
-        sozMeta(a.sozialSymbol, a.sozialform, 'tf-a-meta')))))
+        sozMeta(a.sozialSymbol, a.sozialform, 'tf-a-meta'))))), 'aufgaben', d.aufgabenLage)
       : el('p', { class: 'tf-leer' }, d.sprache === 'en' ? 'No tasks in this phase.' : 'In dieser Phase gibt es keine Aufgaben.');
     const kaesten = d.aufgaben.filter((a, i) => a.kasten && schrittKlasse(d, i) !== 'tf-zu');
     const zu = d.sprache === 'en' ? 'task ' : 'zu ';
@@ -2250,7 +2273,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       buehne = el('div', { class: 'ed-folie' }, folie);
       if (folie.querySelector('[data-el]')) {
         leiste = el('div', { class: 'eg-leiste', id: 'eg-leiste', role: 'group', 'aria-label': 'Gewähltes Element anpassen', hidden: true });
-        edGreifbar(buehne, leiste, { i, pid: p.id, fid: d.folie.id, inhalt: (roh && roh.inhalt) || {}, auftraege: p.auftraege });
+        edGreifbar(buehne, leiste, { i, pid: p.id, fid: d.folie.id, inhalt: (roh && roh.inhalt) || {}, auftraege: p.auftraege, aufgabenLage: p.aufgabenLage });
       }
     }
     return [
@@ -2269,24 +2292,27 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Klick auf Bild, Merkkasten, Tabelle oder Kasten legt einen Rahmen darüber: Ecken ziehen ändert die Größe, der
   // Griff (beim Bild auch das Bild selbst) verschiebt. Beim Bild kommen Zuschneiden, Drehen und Helligkeit dazu.
   // Der Rahmen liegt über der Folie und nicht in ihr: er wird nicht mitskaliert und steht nie an der Tafel.
-  const edElementName = (n) => n === 'bild' ? 'Bild' : n === 'merk' ? 'Merkkasten' : n === 'tabelle' ? 'Tabelle' : 'Kasten';
+  const edElementName = (n) => n === 'bild' ? 'Bild' : n === 'merk' ? 'Merkkasten' : n === 'tabelle' ? 'Tabelle' : n === 'aufgaben' ? 'Aufgabenliste' : n === 'exit' ? 'Exit Ticket' : n === 'mitte' ? 'Mitte' : n.startsWith('ast-') ? 'Ast' : 'Kasten';
   function edGreifbar(buehne, leiste, c) {  // c = { i, pid, fid, inhalt, auftraege }
     const folie = buehne.firstElementChild;
     const klemm = (v, a, b) => Math.min(b, Math.max(a, v));
     const knoten = (name) => folie.querySelector('[data-el="' + name + '"]');
     const gemeint = (n) => n.querySelector('.tf-bild, img, .tf-tab') || n;     // was man sieht und anfasst
-    const teil = (inhalt, name) => name.startsWith('box-') ? (inhalt.boxen || [])[Number(name.slice(4))] : inhalt;
+    // Mitte und Äste der Mindmap tragen ihren Platz selbst, in Prozent der Mindmap. Alles andere hat eine Lage.
+    const amPlatz = (name) => name === 'mitte' || name.startsWith('ast-');
+    const teil = (inhalt, name) => name.startsWith('ast-') ? (inhalt.aeste || []).filter((a) => a && String(a.text || '').trim())[Number(name.slice(4))] : name.startsWith('box-') ? (inhalt.boxen || [])[Number(name.slice(4))] : inhalt;
     const auftragKasten = (liste, name) => ((liste || []).find((a) => a && a.id === name.slice(3)) || {}).kasten;   // ak-<Auftrag>
-    const lage = (name) => Object.assign({ x: 0, y: 0, s: 1 }, UO.lageDaten(((name.startsWith('ak-') ? auftragKasten(c.auftraege, name) : teil(c.inhalt, name)) || {}).lage));
+    const lage = (name) => amPlatz(name) ? JSON.parse(knoten(name).dataset.platz) : Object.assign({ x: 0, y: 0, s: 1 }, UO.lageDaten(((name === 'aufgaben' ? { lage: c.aufgabenLage } : name.startsWith('ak-') ? auftragKasten(c.auftraege, name) : teil(c.inhalt, name)) || {}).lage));
     const schreibe = (name, fn) => edAendern((x) => {
+      if (name === 'aufgaben') { const p = x.phasen[c.i], z = { lage: p.aufgabenLage }; fn(z); if (z.lage) p.aufgabenLage = z.lage; else delete p.aufgabenLage; ed.folPhase = c.pid; ed.folFolie = c.fid; return; }
       if (name.startsWith('ak-')) { const k = auftragKasten(x.phasen[c.i].auftraege, name); if (k) fn(k); ed.folPhase = c.pid; ed.folFolie = c.fid; return; }
       const fo = (x.phasen[c.i].folien || []).find((z) => z.id === c.fid); if (!fo) return;
       fo.inhalt = fo.inhalt && typeof fo.inhalt === 'object' ? fo.inhalt : {};
       const ziel = teil(fo.inhalt, name); if (ziel) fn(ziel);
       ed.folPhase = c.pid; ed.folFolie = c.fid;
     }, true);
-    const schreibeLage = (name, neu) => schreibe(name, (z) => { const v = UO.lageDaten(neu); if (v) z.lage = v; else delete z.lage; });
-    const stil = (n, l) => { n.classList.add('tf-gelegt'); n.style.translate = l.x + 'cqw ' + l.y + 'cqw'; n.style.scale = String(l.s); };
+    const schreibeLage = (name, neu) => schreibe(name, (z) => { if (amPlatz(name)) { z.platz = UO.platzDaten(neu); return; } const v = UO.lageDaten(neu); if (v) z.lage = v; else delete z.lage; });
+    const stil = (n, l) => { if (amPlatz(n.dataset.el)) { tfPlatz(n, n.dataset.el, l); return; } if (n.classList.contains('tf-flaeche')) { tfFlaeche(n, n.dataset.el, l); return; } n.classList.add('tf-gelegt'); n.style.translate = l.x + 'cqw ' + l.y + 'cqw'; n.style.scale = String(l.s); };
     let rahmen = null, beobachter = null;
     const weg = () => { if (rahmen) rahmen.remove(); rahmen = null; if (beobachter) beobachter.disconnect(); beobachter = null; };
     const lege = (el_, r) => { const b = buehne.getBoundingClientRect(); el_.style.left = (r.left - b.left) + 'px'; el_.style.top = (r.top - b.top) + 'px'; el_.style.width = r.width + 'px'; el_.style.height = r.height + 'px'; };
@@ -2307,10 +2333,13 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const ziehen = (e, ecke) => {
       const name = ed.griff.el, n = knoten(name); if (!n) return;
       const l0 = lage(name), neu = Object.assign({}, l0), f = folie.getBoundingClientRect(), r = gemeint(n).getBoundingClientRect();
+      const flaeche = amPlatz(name) ? n.closest('.tf-mm').getBoundingClientRect() : null;
       const mx = r.left + r.width / 2, my = r.top + r.height / 2, d0 = Math.hypot(e.clientX - mx, e.clientY - my) || 1;
       zug(rahmen, e, (m) => {
         if (ecke) neu.s = klemm(l0.s * Math.hypot(m.clientX - mx, m.clientY - my) / d0, 0.3, 3);
-        else {
+        else if (flaeche) {
+          neu.x = (klemm(mx + m.clientX - e.clientX, flaeche.left, flaeche.right) - flaeche.left) / flaeche.width * 100; neu.y = (klemm(my + m.clientY - e.clientY, flaeche.top, flaeche.bottom) - flaeche.top) / flaeche.height * 100;
+        } else {
           neu.x = l0.x + (klemm(mx + m.clientX - e.clientX, f.left, f.right) - mx) / f.width * 100;
           neu.y = l0.y + (klemm(my + m.clientY - e.clientY, f.top, f.bottom) - my) / f.width * 100;
         }
@@ -2398,14 +2427,16 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           knopf('spiegel', '⇆ Spiegeln', () => mitSeite((x) => UO.bildSpiegeln(x))),
           regler('hell', 'Helligkeit', 'hell'), regler('kontrast', 'Kontrast', 'kontrast'));
       }
-      teile.push(knopf('zurueck', 'Zurücksetzen', () => { ed.zuschnitt = null; schreibe(name, (x) => { delete x.lage; if (name === 'bild') ['zuschnitt', 'dreh', 'spiegel', 'hell', 'kontrast', 'seite'].forEach((k) => delete x[k]); }); }),
+      teile.push(knopf('zurueck', 'Zurücksetzen', () => { ed.zuschnitt = null; schreibe(name, (x) => { delete x.lage; delete x.platz; if (name === 'bild') ['zuschnitt', 'dreh', 'spiegel', 'hell', 'kontrast', 'seite'].forEach((k) => delete x[k]); }); }),
         el('span', { class: 'klein', id: 'eg-meld', role: 'status' }));
       leiste.append(...teile);
     }
 
     buehne.addEventListener('pointerdown', (e) => {
       if (rahmen && rahmen.contains(e.target)) return;
-      const n = e.target.closest && e.target.closest('[data-el]');
+      let n = e.target.closest && e.target.closest('[data-el]');
+      // Wer in einen Auftrag tippt, will schreiben. Die Liste selbst wählt man an Nummer, Symbol oder freier Stelle.
+      if (n && n.dataset.el === 'aufgaben' && e.target.closest('[data-f]')) n = null;
       if (!n) { if (ed.griff) loslassen(); return; }
       const name = n.dataset.el, neu = !ed.griff || ed.griff.el !== name || ed.griff.fid !== c.fid;
       if (neu) { ed.griff = { fid: c.fid, el: name }; ed.zuschnitt = null; zeichneRahmen(); fuellen(); }
@@ -2531,8 +2562,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
   // Läuft die Aufgabenliste über ihren Platz hinaus, zeigt der Editor einen Hinweis (die Folie selbst schneidet ab).
   function edVollPruefen() {
-    const l = document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
-    if (h) h.hidden = !l || !!l.querySelector('.tf-gelegt') || l.scrollHeight <= l.clientHeight + 1;
+    const l = document.querySelector('#ed-karten .tf-exit.tf-gelegt') || document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
+    if (h) h.hidden = !l || !!l.querySelector('.tf-gelegt, .tf-mm-hand') || l.scrollHeight <= l.clientHeight + 1;
   }
   function summeText(s) {
     const p = UO.phasenMinuten(s), m = Number(s.minuten) || 0;
@@ -2556,13 +2587,16 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const zeilenVon = (v) => String(v).split('\n').filter((z) => z.trim() !== '');
   const zellen = (z) => z.split('|').map((c) => c.trim());
   function mindmapText(aeste) { return (aeste || []).map((a) => [a.text || ''].concat((a.punkte || []).map((x) => '- ' + x)).join('\n')).join('\n'); }
-  function mindmapLesen(v) {
+  // alt: bisherige Äste. Wer schon von Hand hingezogen ist, behält seinen Platz (gleicher Text, sonst gleiche Stelle bei gleicher Zahl).
+  function mindmapLesen(v, alt) {
     const aeste = [];
     zeilenVon(v).forEach((z) => {
       const m = /^\s*[-•*]\s*(.*)$/.exec(z);
       if (m && aeste.length) (aeste[aeste.length - 1].punkte = aeste[aeste.length - 1].punkte || []).push(m[1].trim());
       else aeste.push({ text: (m ? m[1] : z).trim() });
     });
+    const da = alt || [], frei = da.filter((a) => a && a.platz);
+    aeste.forEach((a, i) => { const q = frei.find((x) => x.text === a.text) || (da.length === aeste.length && !aeste.some((x) => x.text === (da[i] || {}).text) ? frei.find((x) => x === da[i]) : null); if (q) { a.platz = q.platz; frei.splice(frei.indexOf(q), 1); } });
     return aeste;
   }
   const exitText = (zeilen) => (zeilen || []).map((z) => (Number.isFinite(z.zahl) ? z.zahl + ' ' : '') + (z.text || '')).join('\n');
@@ -2718,8 +2752,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('p', { class: 'klein' }, 'Die Kopfzeile zählt nicht mit. "−" nimmt die letzte Spalte oder Zeile samt Inhalt weg, "Rückgängig" holt sie zurück.')];
     if (fo.typ === 'merk') teile = [el('div', { class: 'ed-stufe', role: 'group', 'aria-label': 'Größe des Kastens' }, el('span', {}, 'Größe'),
       [['klein', 'Klein'], ['', 'Mittel'], ['gross', 'Groß']].map(([v, t]) => el('button', { type: 'button', class: 'knopf hell', id: id + '-g-' + (v || 'mittel'), 'aria-pressed': String((inh.groesse || '') === v), onclick: () => aendern((x) => { if (v) x.groesse = v; else delete x.groesse; }) }, t)))];
+    if (fo.typ === 'mindmap') teile = [el('label', { class: 'td-haken' }, el('input', { type: 'checkbox', id: id + '-verteilen', checked: inh.verteilung === 'inhalt' || null, onchange: (e) => { const an = e.target.checked; aendern((x) => { if (an) x.verteilung = 'inhalt'; else delete x.verteilung; }); } }), el('span', {}, 'Äste nach Inhalt verteilen')),
+      el('p', { class: 'klein' }, 'Wer mehr Text hat, bekommt mehr Platz. Was du selbst hinziehst, bleibt stehen, bis du "Zurücksetzen" tippst.')];
     return el('div', { class: 'ed-eigen', id }, el('strong', {}, 'Diese Folie: ' + UO.folienTypText(fo.typ)), teile,
-      ['merk', 'tabelle', 'box', 'bild'].includes(fo.typ) ? el('p', { class: 'klein' }, 'Größe und Platz: auf der Folie anklicken, an den Ecken ziehen oder am ✥ verschieben.') : null,
+      ['merk', 'tabelle', 'box', 'bild', 'mindmap', 'exit'].includes(fo.typ) ? el('p', { class: 'klein' }, 'Größe und Platz: ' + (fo.typ === 'mindmap' ? 'die Mitte oder einen Ast ' : '') + 'auf der Folie anklicken, an den Ecken ziehen oder am ✥ verschieben.') : null,
       el('p', { class: 'klein' }, 'Den Inhalt änderst du direkt auf der Folie oder unter "Mehr zur Folie".'));
   }
   // Kacheln für "+ Folie" (Paket 26, Teil B), stehen seit Paket 28 direkt unter dem Folienstreifen.
@@ -2765,7 +2801,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           (inh.zeilen || []).map((z) => (z || []).join(' | ')).join('\n'), (v) => setzeI(f.id, (x) => { x.zeilen = zeilenVon(v).map(zellen); }), { mehrzeilig: true, zeilen: 4 })];
       if (f.typ === 'mindmap') return [titel, feld('Mitte', id + '-mitte', inh.mitte, feldI(f.id, 'mitte')),
         feld('Äste (eine Zeile je Ast, Stichpunkte darunter mit "- " am Anfang, höchstens ' + UO.MINDMAP_MAX + ' Äste)', id + '-aeste', mindmapText(inh.aeste),
-          (v) => setzeI(f.id, (x) => { x.aeste = mindmapLesen(v); }), { mehrzeilig: true, zeilen: 5 })];
+          (v) => setzeI(f.id, (x) => { x.aeste = mindmapLesen(v, x.aeste); }), { mehrzeilig: true, zeilen: 5 })];
       if (f.typ === 'exit') return [feld('Überschrift (leer: Exit Ticket)', id + '-titel', inh.titel, feldI(f.id, 'titel', '', { leerWeg: true })),
         feld('Zeilen (Zahl vorn, zum Beispiel "3 Dinge, die ich heute gelernt habe"; leer: 3-2-1)', id + '-zeilen', exitText(inh.zeilen),
           (v) => setzeI(f.id, (x) => { const z = exitLesen(v); if (z.length) x.zeilen = z; else delete x.zeilen; }), { mehrzeilig: true, zeilen: 3 })];

@@ -1628,3 +1628,33 @@ test('Paket 26 D: Vergleich zweier Varianten, Wort für Wort', () => {
   assert.ok(UO.pruefeVariante({ schemaVersion: 2, phaseId: 'p1', variante: 'v2', erstellt: 'x', phase: { id: 'p1' }, warum: 5 }, {}).some((m) => m.pfad === 'warum' || /warum/.test(JSON.stringify(m))));
   assert.equal(UO.phasenName({ id: 'p7' }, 2), 'Phase 3', 'nie die Kennung'); assert.equal(UO.phasenName({ id: 'p7', titel: 'Lesen' }, 2), 'Lesen');
 });
+
+test('Paket 45: Mindmap verteilt sich nach Zahl und Inhalt, ohne Überlappung', () => {
+  const B = UO.MINDMAP_FLAECHE.b, H = UO.MINDMAP_FLAECHE.h, W = 'Freiheit Verantwortung Rolle Familie Norm Regel die das und in Gemeinschaft Zugehörigkeit identity rules'.split(' ');
+  let z = 11; const zu = (n) => { z = (z * 16807) % 2147483647; return z % n; }, satz = (n) => Array.from({ length: n }, () => W[zu(W.length)]).join(' ');
+  for (let n = 1; n <= UO.MINDMAP_MAX; n += 1) for (let v = 0; v < 12; v += 1) {
+    const f = { mitte: satz(1 + zu(3)), aeste: Array.from({ length: n }, () => ({ text: satz(1 + zu(3)), punkte: Array.from({ length: zu(4) }, () => satz(1 + zu(3))) })) };
+    const p = UO.mindmapPlaetze(f), k = [Object.assign({ m: UO.mindmapMass(f.mitte, [], true) }, p.mitte)].concat(p.aeste.map((x, i) => Object.assign({ m: UO.mindmapMass(f.aeste[i].text, f.aeste[i].punkte) }, x)));
+    assert.equal(p.passt, true, n + ' Äste, Fall ' + v); assert.deepEqual(UO.mindmapPlaetze(f), p, 'gleicher Inhalt, gleiches Bild');
+    k.forEach((a, i) => { const x = a.x * B / 100, y = a.y * H / 100, w = a.m.w * a.s / 2, h = a.m.h * a.s / 2; assert.ok(x - w > -0.1 && x + w < B + 0.1 && y - h > -0.1 && y + h < H + 0.1, 'bleibt auf der Folie');
+      k.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.x - b.x) * B / 100 > (a.m.w * a.s + b.m.w * b.s) / 2 || Math.abs(a.y - b.y) * H / 100 > (a.m.h * a.s + b.m.h * b.s) / 2, n + ' Äste, Fall ' + v + ': nichts überlappt')); });
+  }
+  // Wer mehr Text hat, bekommt mehr Fläche. Wenig Text wird größer gezeigt als viel.
+  const kurz = { text: 'Norm', punkte: [] }, lang = { text: 'Verantwortung', punkte: ['für sich selbst und andere', 'in der Familie', 'in der Schule'] };
+  const m = UO.mindmapPlaetze({ mitte: 'Ich', aeste: [kurz, lang, kurz] }); assert.ok(m.aeste[1].b > m.aeste[0].b);
+  assert.ok(UO.mindmapPlaetze({ mitte: 'Ich', aeste: [kurz, kurz] }).aeste[0].s > UO.mindmapPlaetze({ mitte: 'Ich', aeste: Array(8).fill(lang) }).aeste[0].s);
+  // Von Hand hingezogen bleibt stehen, die anderen weichen aus.
+  const hand = UO.mindmapPlaetze({ mitte: 'Ich', aeste: [Object.assign({ platz: { x: 80, y: 50, s: 1.2 } }, kurz), lang, kurz] }); assert.deepEqual([hand.aeste[0].x, hand.aeste[0].y, hand.aeste[0].s], [80, 50, 1.2]); assert.equal(hand.passt, true);
+  assert.deepEqual(UO.platzDaten({ x: 140, y: -3, s: 9 }), { x: 100, y: 0, s: 3 }); assert.equal(UO.platzDaten({ x: 1 }), null);
+});
+
+test('Paket 45: neue Angaben an Folien, alte Folien bleiben gleich', () => {
+  const st = (fo, mehr) => ({ phasen: [Object.assign({ id: 'p1', titel: 'T', auftraege: [{ id: 'a1', text: 'Lies.' }], folien: [fo] }, mehr)] });
+  const inhalt = (s, id) => UO.tafelDaten({ stunde: s, sid: 's01', phaseId: 'p1', folieId: id, reihe: {}, stunden: {} });
+  const alt = inhalt(st({ id: 'f1', typ: 'mindmap', inhalt: { mitte: 'M', aeste: [{ text: 'A' }] } }), 'f1').folie;
+  assert.deepEqual(['verteilung', 'platz'].filter((k) => k in alt), []); assert.deepEqual(alt.aeste, [{ text: 'A', punkte: [] }]);
+  assert.ok(!('lage' in inhalt(st({ id: 'f1', typ: 'exit', inhalt: {} }), 'f1').folie)); assert.equal(inhalt(st({ id: 'aufgaben', typ: 'aufgaben' }), 'aufgaben').aufgabenLage, null);
+  const neu = UO.neueFolie(st({ id: 'f1', typ: 'leer' }), 'mindmap', 'de'); assert.equal(neu.inhalt.verteilung, 'inhalt');
+  assert.deepEqual(inhalt(st({ id: 'aufgaben', typ: 'aufgaben' }, { aufgabenLage: { x: 2, y: 0, s: 1.2 } }), 'aufgaben').aufgabenLage, { x: 2, y: 0, s: 1.2 });
+  assert.deepEqual(inhalt(st({ id: 'f1', typ: 'exit', inhalt: { lage: { x: 0, y: 3, s: 0.8 } } }), 'f1').folie.lage, { x: 0, y: 3, s: 0.8 });
+});

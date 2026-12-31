@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle, Kästen, Aufgabenliste, Mindmap und Exit Ticket kannst du auf der Folie anfassen, ziehen und in der Größe ändern. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -23,9 +23,8 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
 5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
 6. Paket 18b · Setzt auf 18a auf.
-7. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-8. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-9. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+7. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+8. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -354,29 +353,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Ein Durchlauf vom alten ins neue Schuljahr mit erfundenen Daten.
 - Danach prüfen: kalender
 
-### 45 · Folien: Aufgabenliste, Mindmap und Exit Ticket
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Sonnet 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Aufgabenliste, Mindmap und Exit Ticket lassen sich auf der Folie anfassen wie Bild und Tabelle. Die Mindmap füllt sich nach ihrem Inhalt.
-- Lesen:
-  - `handoff.md`: "Folien einstellen: Tabelle, Merkkasten, leere Seitenspalte (30.12.2026)", "Anfassen auf der Folie (30.12.2026)"
-- Ziel: Was man an einer Folie an Form ändern will, geht auf der Folie selbst oder rechts daneben.
-- Aufgaben:
-  - Aufgabenliste, Mindmap und Exit Ticket über `tfLage` und `edGreifbar` (`src/app.html`) anfassbar machen.
-  - Die Äste der Mindmap verteilen sich danach, wie viele es sind und wie viel darin steht, statt auf festen Plätzen rund um die Mitte zu sitzen.
-  - Vorhandene Stunden ohne die neuen Angaben sehen aus wie vorher.
-  - Neue Felder in `prompts/00-projektanweisung.md` nachtragen.
-- Grenzen:
-  - Nur Einstellungen, die Leonart genannt oder bestätigt hat.
-- Tests:
-  - Je neuer Einstellung: ändern, speichern, neu laden, Folie sieht entsprechend aus.
-  - `test/kontrast.cjs`
-- Danach prüfen: bild-hochladen
-
 ## Fragen
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
@@ -600,13 +576,13 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Die Sicherung heißt "Unterrichtsorganizer Sicherung" mit dem heutigen Datum und ist nicht leer.
 - Sonst: Kommt keine Datei an, schau in den Download-Ordner und in die Adresszeile, ob Firefox etwas blockiert. Notier die Meldung.
 
-### bild-hochladen · Folien dazunehmen: Tabelle, Merkkasten, eigenes Bild
+### bild-hochladen · Folien dazunehmen und anfassen: Tabelle, Merkkasten, Mindmap, eigenes Bild
 - Ort: schreibtisch
-- Dauer: 7
+- Dauer: 9
 - Nächste Stunde: nein
 - Geht: jetzt
-- Gebaut in: 5c, 26, Kommentar vom 30.12.2026
-- Neu prüfen seit: 2026-12-30
+- Gebaut in: 5c, 26, 45, Kommentar vom 30.12.2026
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - ein Bild ohne Personen, zum Beispiel ein Foto von einem Buchcover
 - Öffnen: App, "Planen", Reihe und Stunde wählen, in einer Phase "+ Folie"
@@ -616,11 +592,15 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Nimm "Bild" und lade das Bild hoch. Im Fenster "Bild anpassen" einmal drehen, ein Stück wegschneiden und "Übernehmen".
   - Tipp auf der Folie das Bild an. Zieh es an eine andere Stelle und an einer Ecke kleiner. Darunter "Zuschneiden", einen Rand hereinziehen, "Zuschneiden fertig".
   - Öffne "Mehr zur Folie", tipp auf "Bild anpassen" und brich wieder ab.
+  - Nimm "Mindmap" mit einem kurzen und einem langen Ast. Tipp einen Ast an und zieh ihn am Griff ✥ woanders hin.
+  - Auf der Aufgabenfolie auf eine Nummer tippen und "Größer" nehmen.
   - Schalte "Vollbild" ein und wieder aus.
   - Lade die Seite neu.
 - Sehen:
   - Neben der neuen Folie steht kein Auftrag, nur die Einstellungen der Folie und ein Verweis zur Aufgabenfolie.
   - Bild, Tabelle und Merkkasten stehen an der Tafel so, wie du sie hingezogen hast ("Groß zeigen").
+  - In der Mindmap liegt nichts übereinander, die Linie geht mit dem Ast mit.
+  - Die Aufgaben sind größer und stehen ganz auf der Folie.
   - Die Tabelle hat drei Spalten und vier Zeilen, der Merkkasten ändert seine Größe.
   - Das Bild erscheint auf der Folie so, wie du es zugeschnitten hast, scharf und nicht zusätzlich beschnitten.
   - Beim zweiten "Bild anpassen" ist das hochgeladene Bild im Fenster zu sehen.
@@ -1044,7 +1024,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jed
 Kommentare von Leonart in der App und den anderen Artifacts. Regel in `CLAUDE.md` (Start, Schritte 5 und 6, und "Die Übersichtsseite"). Eine Zeile bleibt, bis die Änderung auf main liegt und Leonart sie bestätigt hat.
 
 - [ ] 26.12.2026 · App, Editor, Reihe ohne Stunden, Feld "Titel der Stunde" (`#ed-neu-text`) · "Tastaturfeld springt auf dem iPad also ist über den Text. Ich seh nicht was ich schreibe." · Stand: Die Korrektur ist in der App. Am 27.12. hast du sie laut Bericht als behoben gemeldet. Seit dem 30.12. liegt sie auch auf main. Ob sie auf dem iPad in jedem Feld hilft, klärt der Prüfschritt `ipad-tastatur`.
-- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind seit dem 30.12. auf main und in der App. Du hast danach gesagt, dass du die Elemente auf der Folie selbst anfassen willst: Das ist für Bild, Merkkasten, Tabelle und Kästen gebaut und seit dem 30.12. auf main und in der App. Es fehlt deine Bestätigung, Prüfschritt `bild-hochladen`. Die Einstellungen für die übrigen Folienarten sind Paket 45, Frage `folien-eigenschaften`.
+- [ ] 30.12.2026 · App, Editor, "+ Folie" und dann "Tabelle" · "Elemente wie tabelle oder allgemein alle folientypen brauchen anpassbare eigenschaften. bei einer tabelle will ich anzahl spalten und zeilen ändern können, merkkästen größer oder kleiner. auch bei einer neuen folie wird dann ein arbeitsauftrag von einer vorherigen folie gezeigt an der seite. es müsste doch aber alles leer sein" · Stand: Spalten und Zeilen, Größe des Merkkastens und die leere Seitenspalte sind seit dem 30.12. auf main und in der App. Du hast danach gesagt, dass du die Elemente auf der Folie selbst anfassen willst: Das ist für Bild, Merkkasten, Tabelle und Kästen gebaut und seit dem 30.12. auf main und in der App. Es fehlt deine Bestätigung, Prüfschritt `bild-hochladen`. Aufgabenliste, Mindmap und Exit Ticket sind mit Paket 45 gebaut, der Prüfschritt ist erweitert.
 
 ## Abgelegte Kennungen
 
@@ -1063,6 +1043,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 45: Aufgabenliste, Exit Ticket und Mindmap lassen sich auf der Folie anfassen, ziehen und in der Größe ändern. Neue Mindmaps verteilen ihre Äste nach dem Inhalt.
 - 31.12.2026 · Paket 26 D: Zwei Varianten einer Phase nebeneinander, Unterschiede markiert, mit kurzer Notiz warum. Wechseln geht auch im Fenster der Stunde auf Heute.
 - 31.12.2026 · Paket 26 E: Zufallsgruppen für die Tafel (Zahl eintippen, Paare oder Dreiergruppen, nur Nummern) und eine große Uhr, die sich an der Tafel bedienen lässt.
 - 31.12.2026 · Paket 38: Die Sicherung nimmt deine hochgeladenen Bilder mit und legt sie beim Einlesen wieder an. Nach vier Wochen ohne Sicherung steht unten auf Heute ein kleiner Hinweis. Bei Klassen und Fächern kannst du frühere Fassungen zurückholen.

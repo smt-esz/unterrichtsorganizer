@@ -1254,6 +1254,57 @@ teile.push(async () => {
   assert.equal(await page.locator('.eg-rahmen').count(), 0); assert.ok(await page.isHidden('#eg-leiste'));
   assert.deepEqual(fehler, []); await page.close();
 });
+// Paket 45: Aufgabenliste, Exit Ticket und Mindmap auf der Folie anfassen
+teile.push(async () => {
+  const S1 = 'faecher/test/reihen/r1/stunden/s01', d = JSON.parse(JSON.stringify(store));
+  d[S1].phasen[1].folien = [{ id: 'aufgaben', typ: 'aufgaben' }, { id: 'f1', typ: 'exit', inhalt: { zeilen: [{ zahl: 3, text: 'Dinge gelernt' }, { zahl: 1, text: 'Frage offen' }] } },
+    { id: 'f2', typ: 'mindmap', inhalt: { mitte: 'Ich', aeste: [{ text: 'Familie' }, { text: ' ' }, { text: 'Schule', punkte: ['Freunde', 'Lehrkräfte'] }, { text: 'Verein' }, { text: 'Netz' }] } }];
+  const { page, fehler } = await seite(d, 'p45', 'editor', '2026-12-10', 1280, true); await page.click('#ed-fol-p2'); await page.waitForTimeout(150);
+  const phase = () => page.evaluate((p) => window.__writes.filter(([x]) => x === p).at(-1)[1].phasen[1], S1), gespeichert = () => page.waitForTimeout(1700), rect = (sel) => page.locator(sel).first().boundingBox();
+  const mitte = async (sel) => { const r = await rect(sel); return [r.x + r.width / 2, r.y + r.height / 2]; }, F = '#ed-karten .ed-folie ';
+  const ziehe = async ([x, y], dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx / 2, y + dy / 2); await page.mouse.move(x + dx, y + dy); await page.mouse.up(); await page.waitForTimeout(250); };
+  const waehle = async (fid) => { await page.click('#ed-folf-' + fid); await page.waitForTimeout(250); };
+  // Aufgabenliste: Ein Klick in den Text schreibt, ein Klick auf die Nummer wählt die Liste
+  await waehle('aufgaben'); const L = F + '.tf-aufgaben', groesse = () => page.evaluate((s) => parseFloat(getComputedStyle(document.querySelector(s + ' .tf-txt')).fontSize) * document.querySelector(s).getBoundingClientRect().width / document.querySelector(s).offsetWidth, L);
+  await page.click(L + ' [data-f$=".text"]'); await page.waitForTimeout(150); assert.equal(await page.locator('.eg-rahmen').count(), 0, 'Schreiben zeigt keinen Rahmen');
+  await page.click(L + ' .tf-nr'); await page.waitForTimeout(150); assert.equal(await page.locator('.eg-rahmen').count(), 1); assert.match(await page.textContent('#eg-leiste'), /Aufgabenliste/);
+  const g0 = await groesse(), l0 = await rect(L); await page.click('#eg-groesser'); await page.waitForTimeout(250); await page.click('#eg-groesser'); await gespeichert();
+  assert.deepEqual((await phase()).aufgabenLage, { x: 0, y: 0, s: 1.2 }); assert.ok(Math.abs(await groesse() / g0 - 1.2) < 0.03, 'Schrift wächst'); let l1 = await rect(L); assert.ok(Math.abs(l1.x - l0.x) < 2 && Math.abs(l1.width - l0.width) < 3, 'links und rechts bleibt die Kante');
+  await ziehe(await mitte('.eg-griff'), 80, 30); await gespeichert(); l1 = await rect(L); assert.ok(Math.abs(l1.x - l0.x - 80) < 3 && Math.abs(l1.y - l0.y - 30) < 3, 'Liste verschoben'); assert.ok(l1.x + l1.width <= l0.x + l0.width + 3, 'der Text bleibt auf der Folie');
+  await page.screenshot({ path: out + '/p45-aufgaben.png' }); assert.ok((await phase()).folien.some((x) => x.id === 'aufgaben' && !x.inhalt));
+  // Exit Ticket
+  await waehle('f1'); const e0 = await rect(F + '.tf-exit'); await page.click(F + '.tf-exit-zahl'); await page.waitForTimeout(150); await page.click('#eg-kleiner'); await page.waitForTimeout(200); await ziehe(await mitte('.eg-griff'), 60, 0); await gespeichert();
+  const el = (await phase()).folien[1].inhalt.lage; assert.equal(el.s, 0.9); assert.ok(el.x > 3); const e1 = await rect(F + '.tf-exit'); assert.ok(Math.abs(e1.x - e0.x - 60) < 3 && e1.x + e1.width <= e0.x + e0.width + 3);
+  // Alte Mindmap ohne neue Angaben: feste Plätze wie immer. Der Editor zeigt dazu einen leeren Ast, das kleine Bild nicht.
+  await waehle('f2'); const klein = '#ed-folf-f2 .tf-mm-ast';
+  assert.deepEqual(await page.locator(klein).evaluateAll((l) => l.map((n) => [n.style.left, n.style.top, n.style.transform, n.style.width])), [['74.75%', '23.13%', '', ''], ['74.75%', '76.87%', '', ''], ['25.25%', '76.87%', '', ''], ['25.25%', '23.13%', '', '']], 'alte Mindmap steht wie vorher');
+  // Ast ziehen: der zweite auf der Folie ist der dritte in den Daten. Die Linie geht mit.
+  await page.click(F + '[data-el="ast-1"]'); await page.waitForTimeout(150); assert.match(await page.textContent('#eg-leiste'), /Ast/); const a0 = await mitte(F + '[data-el="ast-1"]'); await ziehe(await mitte('.eg-griff'), -60, -25);
+  const a1 = await mitte(F + '[data-el="ast-1"]'); assert.ok(Math.abs(a1[0] - a0[0] + 60) < 3 && Math.abs(a1[1] - a0[1] + 25) < 3, 'Ast folgt dem Zeiger'); await gespeichert(); let mi = (await phase()).folien[2].inhalt; assert.ok(mi.aeste[2].platz && !mi.aeste[0].platz && !mi.aeste[1].platz, JSON.stringify(mi.aeste)); assert.equal('verteilung' in mi, false);
+  const linie = await page.locator(F + '.tf-mm line').nth(1).evaluate((n) => [Number(n.getAttribute('x2')), Number(n.getAttribute('y2'))]); assert.deepEqual(linie, [mi.aeste[2].platz.x, mi.aeste[2].platz.y]);
+  await page.click(F + '[data-el="mitte"]'); await page.waitForTimeout(150); await page.click('#eg-groesser'); await gespeichert(); assert.deepEqual((await phase()).folien[2].inhalt.platz, { x: 50, y: 50, s: 1.1 });
+  // Nach Inhalt verteilen: nichts überlappt, der hingezogene Ast bleibt
+  await page.click('#ed-p2-eig-verteilen'); await page.waitForTimeout(300); await page.screenshot({ path: out + '/p45-mindmap.png' });
+  const ueberlappt = (s) => page.evaluate((q) => { const k = [...document.querySelectorAll(q + '.tf-mm-mitte,' + q + '.tf-mm-ast')].map((n) => n.getBoundingClientRect()); return k.some((a, i) => k.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }, s);
+  // Im kleinen Folienbild bricht kein Wort um: gleiche Form wie auf der großen Folie
+  const form = (s) => page.locator(s).evaluateAll((l) => Object.fromEntries(l.filter((n) => n.innerText.trim()).map((n) => { const r = n.getBoundingClientRect(); return [n.innerText.split('\n')[0].trim(), r.height / r.width]; })));
+  const fg = await form(F + '.tf-mm-ast'), fk = await form(klein); assert.equal(Object.keys(fk).length, 4); for (const w of Object.keys(fk)) assert.ok(Math.abs(fk[w] / fg[w] - 1) < 0.2, w + ' im kleinen Bild: ' + fk[w] + ' statt ' + fg[w]);
+  assert.equal(await ueberlappt(F), false, 'nichts überlappt'); await gespeichert(); mi = (await phase()).folien[2].inhalt; assert.equal(mi.verteilung, 'inhalt'); const p2 = await page.locator(F + '[data-el="ast-1"]').evaluate((n) => [parseFloat(n.style.left), parseFloat(n.style.top)]); assert.deepEqual(p2, [mi.aeste[2].platz.x, mi.aeste[2].platz.y]);
+  // Neue Äste über das Textfeld: die Plätze bleiben am Text hängen
+  await page.evaluate(() => { for (let x = document.getElementById('ed-p2-fo-f2-aeste'); x; x = x.parentElement) if (x.tagName === 'DETAILS') x.open = true; }); await page.waitForTimeout(150); const feldA = page.locator('#ed-p2-fo-f2-aeste'); const tx = await feldA.inputValue(); await feldA.fill('Arbeit\n' + tx); await gespeichert(); mi = (await phase()).folien[2].inhalt; assert.ok(mi.aeste.find((a) => a.text === 'Schule').platz); assert.ok(!mi.aeste.find((a) => a.text === 'Arbeit').platz);
+  // Neu laden aus dem Gespeicherten: Editor und Tafel zeigen dasselbe
+  const stand = await page.evaluate((p) => window.__writes.filter(([x]) => x === p).at(-1)[1], S1), q = await seite({ ...d, [S1]: stand }, 'p45-neu', 'editor', '2026-12-10', 1280, true); await q.page.click('#ed-fol-p2'); await q.page.waitForTimeout(200);
+  const lies = (pg, s) => pg.locator(s).evaluateAll((l) => l.map((n) => n.getAttribute('style')));
+  for (const [fid, s] of [['aufgaben', '.tf-aufgaben'], ['f1', '.tf-exit'], ['f2', '.tf-mm-ast[data-el], .tf-mm-mitte']]) { await waehle(fid); await q.page.click('#ed-folf-' + fid); await q.page.waitForTimeout(250); const a = await lies(page, s.split(', ').map((x) => F + x).join(', ')); assert.ok(a.length && a.every(Boolean)); assert.deepEqual(await lies(q.page, s.split(', ').map((x) => F + x).join(', ')), a, fid + ' nach dem Neuladen');
+    await q.page.click('#ed-gross'); await q.page.waitForTimeout(250); assert.deepEqual(await lies(q.page, s.split(', ').map((x) => '.tf-voll ' + x).join(', ')), a, fid + ' an der Tafel'); assert.equal(await q.page.locator('.tf-voll .eg-rahmen').count(), 0); if (fid === 'f2') await q.page.screenshot({ path: out + '/p45-tafel.png' }); await q.page.keyboard.press('Escape'); await q.page.waitForTimeout(150); }
+  assert.deepEqual(q.fehler, []); await q.page.close();
+  // Zurücksetzen räumt auf
+  await waehle('f2'); await page.click(F + '[data-el="mitte"]'); await page.click('#eg-zurueck'); await gespeichert(); assert.equal('platz' in (await phase()).folien[2].inhalt, false);
+  await waehle('aufgaben'); await page.click(L + ' .tf-nr'); await page.click('#eg-zurueck'); await gespeichert(); assert.equal('aufgabenLage' in await phase(), false);
+  // Eine neue Mindmap verteilt von selbst
+  await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-mindmap'); await page.waitForTimeout(300); assert.equal(await page.isChecked('#ed-p2-eig-verteilen'), true);
+  assert.deepEqual(fehler, []); await page.close();
+});
 // Paket 29: Stunden anlegen, kopieren, archivieren an der Fixture (mehrere Unterthemen)
 teile.push(async () => {
   const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'p29', 'editor', '2026-12-10', 1280, true);

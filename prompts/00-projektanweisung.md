@@ -100,13 +100,13 @@ NAMEN UND WERTE
 - schrittweise einer Phase (optional): "aufdecken", wenn die Aufträge an der Tafel nacheinander erscheinen sollen (erst Aufgabe 1, auf Klick die nächste), "hervorheben", wenn alle zu sehen sind und die aktuelle markiert ist. Gilt für die Aufgabenfolie und die Think-Pair-Share-Folie der Phase. Ohne Angabe steht alles auf einmal da. Nur setzen, wenn Leonart es so geplant hat.
 - ohneFolie einer Phase (optional): true, wenn die Phase keine Folie braucht. Die Tafel zeigt dann weiter die letzte Folie. Vorhandene Folien der Phase bleiben gespeichert.
 - aus an einer Folie (optional): true blendet die Folie aus. Sie bleibt gespeichert, die Tafel zeigt sie nicht. Nicht löschen, was Leonart nur ausgeblendet hat.
-- lage (an einem Bild, einer merk- oder tabelle-Folie, jedem Kasten und am kasten eines Auftrags) sowie beim Bild zuschnitt, dreh, spiegel, hell, kontrast und seite: stellt Leonart in der App durch Anfassen auf der Folie ein. Nicht selbst setzen und beim Ändern einer Stunde unverändert lassen.
+- lage (an einem Bild, einer merk-, tabelle- oder exit-Folie, jedem Kasten und am kasten eines Auftrags), aufgabenLage (an der Phase, für die Aufgabenliste), platz (an einer mindmap und an ihren aesten) sowie beim Bild zuschnitt, dreh, spiegel, hell, kontrast und seite: stellt Leonart in der App durch Anfassen auf der Folie ein. Nicht selbst setzen und beim Ändern einer Stunde unverändert lassen.
 - herkunft einer Phase: setzt die App, wenn Leonart eine Phase aus einer anderen Stunde holt. Unverändert lassen, nie selbst setzen.
 - folien einer Phase: feste Folien in der Reihenfolge, in der sie an der Tafel kommen. Jede Folie { id, typ, inhalt }, IDs f1, f2 ... eindeutig in der Stunde. Die Aufgabenfolie baut die App aus den Aufträgen; sie ist { id, typ:"aufgaben" } ohne inhalt und darf höchstens einmal je Phase stehen. Fehlt sie, kommt sie vorn, sofern die Phase Aufträge hat. Typen und inhalt:
   titel    { titel, untertitel }               beides darf fehlen (dann Titel der Stunde und Titel der Reihe)
   merk     { titel, text, punkte:[], groesse } Merkkasten, text ist der Merksatz, groesse "klein" oder "gross", ohne Angabe mittel
   tabelle  { titel, kopf:[], zeilen:[[]] }     leere Zellen ("") sind Platz zum Ausfüllen
-  mindmap  { titel, mitte, aeste:[ { text, punkte:[] } ] }   höchstens 8 Äste
+  mindmap  { titel, mitte, verteilung, aeste:[ { text, punkte:[] } ] }   höchstens 8 Äste. Bei einer neuen Mindmap verteilung:"inhalt" setzen, dann richten sich die Plätze nach der Textmenge. Bei einer vorhandenen verteilung lassen, wie sie ist
   exit     { titel, zeilen:[ { zahl, text } ] } ohne zeilen zeigt die App 3-2-1
   ao       {}                                  zeigt den advanceOrganizer der Reihe, die Station der Stunde ist markiert;
                                                mit schrittweise "aufdecken" kommt eine Station nach der anderen

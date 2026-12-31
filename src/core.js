@@ -226,6 +226,7 @@
         if (!(isA(i.kopf) && i.kopf.length) && !(isA(i.zeilen) && i.zeilen.length)) m.w(ip, 'Tabelle ist leer');
       }
       if (fo.typ === 'mindmap') {
+        if (i.verteilung !== undefined && i.verteilung !== 'inhalt') m.w(ip + '.verteilung', 'unbekannt, erlaubt: inhalt');
         if (!isS(i.mitte)) m.w(ip + '.mitte', 'fehlt');
         if (i.aeste !== undefined && (!isA(i.aeste) || !i.aeste.every((a) => isO(a) && typeof a.text === 'string' && (a.punkte === undefined || (isA(a.punkte) && a.punkte.every((x) => typeof x === 'string')))))) m.f(ip + '.aeste', 'muss eine Liste von { text, punkte[] } sein');
         else if (isA(i.aeste) && i.aeste.length > MINDMAP_MAX) m.w(ip + '.aeste', 'mehr als ' + MINDMAP_MAX + ' Äste passen nicht auf die Folie');
@@ -1032,7 +1033,7 @@
   // ---- Suche (Paket 33) ----------------------------------------------------------------
   const SUCH_ARTEN = [['stunde', 'Stunden'], ['auftrag', 'Aufträge'], ['folie', 'Folien'], ['material', 'Material'], ['logbuch', 'Logbuch'], ['termin', 'Termine'], ['reihe', 'Reihen']];
   const suchForm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const texteIn = (x, k) => (typeof x === 'string' ? (/^(assetId|id|typ|art|vorlage|layout|farbe|symbol|symbole)$/.test(k || '') ? [] : [x]) : isA(x) ? x.flatMap((y) => texteIn(y, k)) : isO(x) ? Object.entries(x).flatMap(([n, y]) => texteIn(y, n)) : []);
+  const texteIn = (x, k) => (typeof x === 'string' ? (/^(assetId|id|typ|verteilung|art|vorlage|layout|farbe|symbol|symbole)$/.test(k || '') ? [] : [x]) : isA(x) ? x.flatMap((y) => texteIn(y, k)) : isO(x) ? Object.entries(x).flatMap(([n, y]) => texteIn(y, n)) : []);
   // o = { faecher, reihen, stunden, termine, eigen, lerngruppen, laeufe, logbuch }, wie die App sie hält. Ein Eintrag: { art, titel, ort, text, ziel }
   function suchIndex(o) {
     const spaeter = [], l = [], add = (art, titel, ort, text, ziel) => l.push({ art, titel: String(titel || '').trim(), ort, ziel, kopf: suchForm(titel), eigen: suchForm([titel].concat(text).filter(Boolean).join(' \n ')), alles: suchForm([titel, ort].concat(text).filter(Boolean).join(' \n ')) });
@@ -1847,6 +1848,7 @@
         sozialform: isS(a.sozialform) ? (en ? (SOZIAL_EN[a.sozialform.trim()] || a.sozialform.trim()) : a.sozialform.trim()) : '',
         sozialSymbol: isS(a.sozialform) ? SOZIAL_SYMBOL[a.sozialform.trim()] || '' : '',
       })),
+      aufgabenLage: phase ? lageDaten(phase.aufgabenLage) : null,   // Paket 45: Lage der Aufgabenliste. Steht an der Phase, weil die Aufgabenfolie keinen eigenen Inhalt hat.
       tagesziel: txt(s.tagesziel),
       reihe: ein.reihe, leitfrage: ein.leitfrage, pillen: lf ? ein.pillen.map((x, i) => (i === lf.aktuell ? Object.assign({}, x, { fuell: lf.fuell }) : x)) : ein.pillen,
       fortschritt: ein.fortschritt, stundeNr: ein.stundeNr, stundenGesamt: ein.stundenGesamt, unterthemen: ein.unterthemen, aktuell: ein.aktuell,
@@ -1861,8 +1863,9 @@
   //   titel    { titel?, untertitel? }            ohne Angabe: Titel der Stunde, darunter Titel der Reihe
   //   merk     { titel?, text, punkte?[] }
   //   tabelle  { titel?, kopf[], zeilen[[]] }      leere Zellen sind erlaubt (zum Ausfüllen)
-  //   mindmap  { titel?, mitte, aeste: [ { text, punkte?[] } ] }   höchstens MINDMAP_MAX Äste
-  //   exit     { titel?, zeilen?: [ { zahl?, text } ] }            ohne zeilen: 3-2-1
+  //   mindmap  { titel?, mitte, aeste: [ { text, punkte?[], platz? } ], verteilung?, platz? }   höchstens MINDMAP_MAX Äste. Ohne verteilung 'inhalt'
+  //                                                stehen die Äste auf festen Plätzen rund um die Mitte. platz { x, y, s }: von Hand hingezogen (Paket 45)
+  //   exit     { titel?, zeilen?: [ { zahl?, text } ], lage? }     ohne zeilen: 3-2-1
   //   ao       { }                                 Inhalt aus reihe.advanceOrganizer (Paket 26, Teil C: Station der Stunde hervorgehoben,
   //                                                schrittweise Station für Station)
   //   stufen   { titel?, karten: [ { name?, text, punkte?[] } ] }  drei Karten, ohne name Basis/Standard/Experte
@@ -1935,6 +1938,58 @@
     const x = isN(l.x) ? runde(klemme(l.x, -100, 100), 10) : 0, y = isN(l.y) ? runde(klemme(l.y, -100, 100), 10) : 0;
     const s = isN(l.s) ? runde(klemme(l.s, 0.3, 3), 100) : 1;
     return x || y || s !== 1 ? { x, y, s } : null;
+  }
+  // Platz von Mitte und Ästen einer Mindmap (Paket 45): Mittelpunkt in Prozent der Mindmap-Fläche, s als Faktor. Nur, was Leonart selbst hingezogen hat.
+  function platzDaten(l) {
+    return isO(l) && isN(l.x) && isN(l.y) ? { x: runde(klemme(l.x, 0, 100), 10), y: runde(klemme(l.y, 0, 100), 10), s: isN(l.s) ? runde(klemme(l.s, 0.3, 3), 100) : 1 } : null;
+  }
+  // Größe eines Kastens der Mindmap in Hundertsteln der Folienbreite, geschätzt aus der Zahl der Zeichen und eher zu groß.
+  function mindmapMass(text, punkte, mitte) {
+    const teile = [[txt(text), mitte ? 2.6 * 0.47 : 2 * 0.53, mitte ? 3.12 : 2.4]].concat(textListe(punkte).map((x) => [x, 1.8 * 0.49, 2.16])), rand = mitte ? 4.7 : 2.7;
+    const zeichen = teile.reduce((n, x) => n + x[0].length, 0), max = mitte ? 24 : zeichen <= 40 ? 20 : zeichen <= 90 ? 25 : 31;
+    const wort = Math.max(...teile.map(([t, b]) => Math.max(...t.split(/\s+/).map((w) => w.length)) * b)), lang = Math.max(...teile.map(([t, b]) => t.length * b));
+    const w = Math.max(Math.min(max, lang + rand + 0.3), Math.min(34, wort + rand + 0.3)), innen = w - rand;
+    const zeilen = (t, b) => { let n = 1, voll = 0; t.split(/\s+/).forEach((x) => { const l = x.length * b; if (voll && voll + b + l > innen) { n += 1; voll = l; } else voll += (voll ? b : 0) + l; n += Math.max(0, Math.ceil(l / innen) - 1); }); return n; };
+    return { w: runde(w, 100), h: runde(teile.reduce((n, [t, b, h]) => n + zeilen(t, b) * h, 0) + (mitte ? 2.7 : 1.5) + (teile.length > 1 ? 0.3 : 0), 100) };
+  }
+  // Verteilt die Äste einer Mindmap nach Zahl und Inhalt: Wer mehr Text hat, bekommt mehr vom Rund, und alles wird so groß, wie es ohne
+  // Überlappung passt. Selbst hingezogene Äste und eine hingezogene Mitte bleiben stehen, die übrigen weichen aus. Gleicher Inhalt, gleiches Bild.
+  // f wie aus folieInhalt. Ergebnis in Prozent der Fläche: { mitte: {x,y,s}, aeste: [{x,y,s,b}], neu: {x,y}, passt }. b = Breite vor dem Vergrößern.
+  const MINDMAP_FLAECHE = { b: 88, h: 33.5 };
+  function mindmapPlaetze(f) {
+    const B = MINDMAP_FLAECHE.b, H = MINDMAP_FLAECHE.h, ab = 1.4, aeste = f.aeste || [], n = aeste.length;
+    const mass = aeste.map((a) => mindmapMass(a.text, a.punkte)), mm = mindmapMass(f.mitte || 'Mitte', [], true), mp = platzDaten(f.platz);
+    const lege = (g) => {
+      const mitte = { fest: true, x: mp ? mp.x * B / 100 : B / 2, y: mp ? mp.y * H / 100 : H / 2, s: mp ? mp.s : Math.min(1.3, g) }; mitte.w = mm.w * mitte.s; mitte.h = mm.h * mitte.s;
+      const k = aeste.map((a, i) => { const p = platzDaten(a.platz), s = p ? p.s : g; return { fest: !!p, s, w: mass[i].w * s, h: mass[i].h * s, x: p ? p.x * B / 100 : 0, y: p ? p.y * H / 100 : 0 }; });
+      const frei = k.filter((x) => !x.fest), last = frei.map((x) => x.w + 2 * x.h), summe = last.reduce((a, b) => a + b, 0) || 1;
+      const klemmeRein = (x) => { x.x = x.w >= B ? B / 2 : klemme(x.x, x.w / 2, B - x.w / 2); x.y = x.h >= H ? H / 2 : klemme(x.y, x.h / 2, H - x.h / 2); };
+      let bis = -90; const hoch = (v) => Math.sign(v) * Math.pow(Math.abs(v), 0.7);
+      frei.forEach((x, i) => { const teil = 360 * (0.5 / frei.length + 0.5 * last[i] / summe), w = (bis + teil / 2) * Math.PI / 180; bis += teil; x.x = B / 2 + (B - x.w) / 2 * hoch(Math.cos(w)); x.y = H / 2 + (H - x.h) / 2 * hoch(Math.sin(w)); klemmeRein(x); });
+      const alle = [mitte].concat(k), ueber = (a, b) => [(a.w + b.w) / 2 + ab - Math.abs(a.x - b.x), (a.h + b.h) / 2 + ab - Math.abs(a.y - b.y)];
+      for (let r = 0; r < 400; r += 1) {
+        let ruhig = true;
+        for (let i = 0; i < alle.length; i += 1) for (let j = i + 1; j < alle.length; j += 1) {
+          const a = alle[i], b = alle[j]; if (a.fest && b.fest) continue;
+          const [ox, oy] = ueber(a, b); if (ox <= 0.01 || oy <= 0.01) continue;
+          ruhig = false; const quer = ox < oy * 1.6, v = (quer ? ox : oy) * (a.fest || b.fest ? 1 : 0.5) + 0.01, d = quer ? 'x' : 'y', ri = a[d] === b[d] ? (i % 2 ? 1 : -1) : Math.sign(a[d] - b[d]);
+          if (!a.fest) { a[d] += ri * v; klemmeRein(a); } if (!b.fest) { b[d] -= ri * v; klemmeRein(b); }
+        }
+        if (ruhig) break;
+      }
+      let rest = 0; alle.forEach((a, i) => alle.slice(i + 1).forEach((b) => { if (a.fest && b.fest) return; const [ox, oy] = ueber(a, b); if (ox > 0.05 && oy > 0.05) rest += Math.min(ox, oy); }));
+      frei.forEach((x) => { rest += Math.max(0, x.w - B) + Math.max(0, x.h - H); });
+      return { mitte, k, alle, rest };
+    };
+    let best = null; for (let g = 1.5; g > 0.56; g -= 0.1) { const v = lege(Math.round(g * 10) / 10); if (!best || v.rest < best.rest - 0.01) best = v; if (v.rest === 0) break; }
+    const raus = (x) => ({ x: runde(x.x / B * 100, 100), y: runde(x.y / H * 100, 100), s: runde(x.s, 100) });
+    // Freier Platz für den nächsten Ast, den der Editor anbietet. Die anderen rücken dafür nicht.
+    let neu = null; for (let i = 0; i <= 24; i += 1) for (let j = 0; j <= 12; j += 1) {
+      const p = { w: 14, h: 4.4 }; p.x = 7 + (B - 14) * i / 24; p.y = 2.2 + (H - 4.4) * j / 12;
+      const zu = best.alle.reduce((s, a) => { const ox = (a.w + p.w) / 2 + 0.6 - Math.abs(a.x - p.x), oy = (a.h + p.h) / 2 + 0.6 - Math.abs(a.y - p.y); return s + (ox > 0 && oy > 0 ? ox * oy : 0); }, 0);
+      const weit = Math.hypot(p.x - B / 2, (p.y - H / 2) * 2); if (!neu || zu < neu.zu - 0.01 || (zu < neu.zu + 0.01 && weit < neu.weit - 0.01)) neu = { x: p.x, y: p.y, zu, weit };
+    }
+    return { mitte: raus(best.mitte), aeste: best.k.map((x, i) => Object.assign(raus(x), { b: mass[i].w })), neu: { x: runde(neu.x / B * 100, 100), y: runde(neu.y / H * 100, 100) }, passt: best.rest === 0 };
   }
   // Zuschnitt: Anteil, der links, oben, rechts und unten wegfällt, in der gezeigten Richtung. Ein Zwanzigstel bleibt immer.
   const BILD_REST = 0.05;
@@ -2029,12 +2084,12 @@
       return Object.assign({ titel: txt(i.titel) || phTitel, kopf: kopf.length ? auf(kopf) : [], zeilen: zeilen.map(auf), spalten: n }, lageDaten(i.lage) ? { lage: lageDaten(i.lage) } : {});
     }
     if (f.typ === 'mindmap') {
-      const aeste = (isA(i.aeste) ? i.aeste : []).filter((a) => isO(a) && txt(a.text)).slice(0, MINDMAP_MAX).map((a) => ({ text: txt(a.text), punkte: textListe(a.punkte) }));
-      return { titel: txt(i.titel) || phTitel, mitte: txt(i.mitte), aeste };
+      const aeste = (isA(i.aeste) ? i.aeste : []).filter((a) => isO(a) && txt(a.text)).slice(0, MINDMAP_MAX).map((a) => Object.assign({ text: txt(a.text), punkte: textListe(a.punkte) }, platzDaten(a.platz) ? { platz: platzDaten(a.platz) } : {}));
+      return Object.assign({ titel: txt(i.titel) || phTitel, mitte: txt(i.mitte), aeste }, i.verteilung === 'inhalt' ? { verteilung: 'inhalt' } : {}, platzDaten(i.platz) ? { platz: platzDaten(i.platz) } : {});
     }
     if (f.typ === 'exit') {
       const eig = (isA(i.zeilen) ? i.zeilen : []).filter((z) => isO(z) && txt(z.text)).map((z) => ({ zahl: isN(z.zahl) ? z.zahl : null, text: txt(z.text) }));
-      return { titel: txt(i.titel) || FOLIEN_TEXTE[en ? 'en' : 'de'].exit, zeilen: eig.length ? eig : EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) };
+      return Object.assign({ titel: txt(i.titel) || FOLIEN_TEXTE[en ? 'en' : 'de'].exit, zeilen: eig.length ? eig : EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) }, lageDaten(i.lage) ? { lage: lageDaten(i.lage) } : {});
     }
     if (f.typ === 'ao') {
       const ao = isO(r.advanceOrganizer) ? r.advanceOrganizer : {};
@@ -2107,7 +2162,7 @@
       titel: {}, ao: {}, aufgaben: undefined,
       merk: { text: '' },
       tabelle: { kopf: ['', ''], zeilen: [['', ''], ['', '']] },
-      mindmap: { mitte: '', aeste: [] },
+      mindmap: { mitte: '', aeste: [], verteilung: 'inhalt' },
       exit: { zeilen: EXIT_STANDARD[en ? 'en' : 'de'].map((z) => Object.assign({}, z)) },
       stufen: { karten: [{ text: '' }, { text: '' }, { text: '' }] },
       box: { boxen: [{ art: 'beispiel', text: '' }] },
@@ -2792,7 +2847,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
-    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, phasenVergleich, wortVergleich, phasenName, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
+    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, mindmapPlaetze, mindmapMass, platzDaten, MINDMAP_FLAECHE, phasenVergleich, wortVergleich, phasenName, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

@@ -1333,3 +1333,25 @@ Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, dazu s08, Phase p
 **Nachtrag Prüflauf.** Auf GitHub scheiterte beim Stand aaf5b40 die Prüfung der Übersichtsseite ("Kommt nicht an: Nachreichen"). Ursache war der Test: Er wartete 3 Sekunden, während nebenan ganzseitige Bilder entstanden, und die halten andere Seiten an. Auf einem Kern nachgestellt, eine Stelle brauchte 5,3 Sekunden. Der Test wartet jetzt bis zu 20 Sekunden, geprüft wird dasselbe.
 
 Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ursache war die App: `#ed-zustand` wurde beim Neuzeichnen leer angelegt und erst nach `setTimeout` gefüllt. Jetzt füllt `edZustandZeigen(false, wurzel)` ihn beim Bauen. Der Test dazu prüft das Neuzeichnen ohne Wartezeit.
+
+## Paket 45: Aufgabenliste, Mindmap und Exit Ticket anfassen (31.12.2026)
+
+**Aufgabenliste und Exit Ticket.** Größer und kleiner ändert die Schrift, der Text bricht neu um und die rechte Kante bleibt stehen (`tfFlaeche`). Ein Klick in den Text schreibt weiter, ausgewählt wird die Liste an Nummer, Symbol oder freier Stelle.
+
+**Mindmap.** Mitte und Äste lassen sich einzeln verschieben und in der Größe ändern, die Linie geht mit (`tfPlatz`). `UO.mindmapPlaetze` verteilt nach geschätztem Platzbedarf: Mehr Text bekommt mehr Fläche, wenig Text wird größer gezeigt. Gleicher Inhalt ergibt immer dasselbe Bild. Was von Hand hingezogen ist, bleibt, die übrigen weichen aus.
+
+**Neue Felder.**
+
+- `phase.aufgabenLage { x, y, s }`. Sie steht an der Phase, weil die Aufgabenfolie keinen `inhalt` hat und `setzeFolienFolge` ihn verwerfen würde.
+- `inhalt.lage { x, y, s }` beim Exit Ticket, wie bei Tabelle und Merkkasten.
+- Mindmap: `verteilung: 'inhalt'`, dazu `platz { x, y, s }` an der Folie (Mitte) und an jedem Ast. x und y sind der Mittelpunkt in Prozent der Fläche, s geht von 0,3 bis 3.
+
+**Vorhandene Folien.** Ohne diese Felder bleibt alles, wie es war, auch die festen Plätze der Mindmap. Umstellen geht rechts neben der Folie mit "Äste nach Inhalt verteilen". Neue Mindmaps haben das von Anfang an.
+
+**Grenze.** Die Größe der Kästen ist aus der Textlänge geschätzt, nicht gemessen, damit Tafel und kleines Bild dasselbe zeigen. An 40 erfundenen Mindmaps mit einem bis acht Ästen in Chromium nachgemessen: Nichts lag übereinander und nichts ragte über den Rand. Dazu 61 Folien der erfundenen Schule vor und nach dem Umbau verglichen (46 Aufgabenlisten, 3 Exit Tickets, 2 Mindmaps, übrige Arten): kein Bildpunkt anders. Sehr lange Texte an acht Ästen können trotzdem eng werden.
+
+**Selbst entschieden.** Mitte und Äste einzeln statt der ganzen Mindmap, Umstellen alter Mindmaps nur von Hand, Auswahl der Aufgabenliste an Nummer und Symbol.
+
+**Hinweis zum Rechner.** Stürzt WebKit lokal bei jeder Seite ab ("Page crashed"), nach einem Neustart des Containers `MESA_SHADER_CACHE_DISABLE=true` setzen. Der Zwischenspeicher der Grafikbibliothek stammte vermutlich von einem anderen Prozessor.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: ziehen, Größe, speichern, neu laden, groß an der Tafel, zurücksetzen. Nicht geprüft: echte Daten, iPad, Finger auf einem echten Gerät.
