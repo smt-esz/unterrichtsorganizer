@@ -1350,6 +1350,8 @@ Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ur
 
 **Grenze.** Die Größe der Kästen ist aus der Textlänge geschätzt, nicht gemessen, damit Tafel und kleines Bild dasselbe zeigen. An 40 erfundenen Mindmaps mit einem bis acht Ästen in Chromium nachgemessen: Nichts lag übereinander und nichts ragte über den Rand. Dazu 61 Folien der erfundenen Schule vor und nach dem Umbau verglichen (46 Aufgabenlisten, 3 Exit Tickets, 2 Mindmaps, übrige Arten): kein Bildpunkt anders. Sehr lange Texte an acht Ästen können trotzdem eng werden.
 
+**Griff.** Der Griff ✥ lag bei der Mitte auf dem leeren Ast darüber, der Klick dort ging ins Leere. Der erste ganze Prüflauf ist daran gescheitert. `griffSeite` setzt ihn jetzt an die Seite, an der er keinen Text verdeckt: oben, sonst unten, links oder rechts. Das gilt für alle Folienarten.
+
 **Selbst entschieden.** Mitte und Äste einzeln statt der ganzen Mindmap, Umstellen alter Mindmaps nur von Hand, Auswahl der Aufgabenliste an Nummer und Symbol.
 
 **Hinweis zum Rechner.** Stürzt WebKit lokal bei jeder Seite ab ("Page crashed"), nach einem Neustart des Containers `MESA_SHADER_CACHE_DISABLE=true` setzen. Der Zwischenspeicher der Grafikbibliothek stammte vermutlich von einem anderen Prozessor.

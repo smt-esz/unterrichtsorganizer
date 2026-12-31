@@ -166,6 +166,7 @@ details.eh1 > p { margin:4px 0 0; }
 .eg-k-oben { left:0; right:0; top:-6px; height:12px; } .eg-k-unten { left:0; right:0; bottom:-6px; height:12px; }
 .eg-k-links { top:0; bottom:0; left:-6px; width:12px; } .eg-k-rechts { top:0; bottom:0; right:-6px; width:12px; }
 .eg-griff { left:50%; top:-40px; width:40px; height:34px; margin-left:-20px; display:grid; place-items:center; background:#141215; color:#fff; border:1px solid #fff; border-radius:8px; cursor:move; font-size:1.2rem; }
+.eg-griff.eg-g-unten { top:calc(100% + 6px); } .eg-griff.eg-g-links, .eg-griff.eg-g-rechts { top:50%; margin-top:-17px; } .eg-griff.eg-g-links { left:-26px; } .eg-griff.eg-g-rechts { left:calc(100% + 26px); }
 .eg-schnitt { position:absolute; z-index:5; touch-action:none; }
 .eg-schatten { position:absolute; inset:0; overflow:hidden; }
 .eg-schatten > div { position:absolute; box-shadow:0 0 0 3000px rgba(20,18,21,.6); }
@@ -2313,10 +2314,22 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     }, true);
     const schreibeLage = (name, neu) => schreibe(name, (z) => { if (amPlatz(name)) { z.platz = UO.platzDaten(neu); return; } const v = UO.lageDaten(neu); if (v) z.lage = v; else delete z.lage; });
     const stil = (n, l) => { if (amPlatz(n.dataset.el)) { tfPlatz(n, n.dataset.el, l); return; } if (n.classList.contains('tf-flaeche')) { tfFlaeche(n, n.dataset.el, l); return; } n.classList.add('tf-gelegt'); n.style.translate = l.x + 'cqw ' + l.y + 'cqw'; n.style.scale = String(l.s); };
-    let rahmen = null, beobachter = null;
+    let rahmen = null, beobachter = null, zieht = false;
     const weg = () => { if (rahmen) rahmen.remove(); rahmen = null; if (beobachter) beobachter.disconnect(); beobachter = null; };
     const lege = (el_, r) => { const b = buehne.getBoundingClientRect(); el_.style.left = (r.left - b.left) + 'px'; el_.style.top = (r.top - b.top) + 'px'; el_.style.width = r.width + 'px'; el_.style.height = r.height + 'px'; };
     const setze = () => { const n = rahmen && ed.griff && knoten(ed.griff.el); if (n && buehne.isConnected) lege(rahmen, gemeint(n).getBoundingClientRect()); };
+    // Der Griff sitzt oben. Läge er dort auf einem anderen Text der Folie, nimmt er die Seite, an der er am wenigsten verdeckt.
+    const griffSeite = () => {
+      const g = rahmen && rahmen.querySelector('.eg-griff'), n = g && ed.griff && knoten(ed.griff.el); if (!n) return;
+      const texte = [...folie.querySelectorAll('[data-f]')].filter((x) => !n.contains(x)).map((x) => x.getBoundingClientRect()), b = folie.getBoundingClientRect();
+      let beste = null;
+      for (const s of ['', 'eg-g-unten', 'eg-g-links', 'eg-g-rechts']) {
+        g.className = 'eg-griff' + (s ? ' ' + s : ''); const q = g.getBoundingClientRect(), draussen = s && (q.left < b.left || q.right > b.right || q.bottom > b.bottom);
+        const zu = draussen ? Infinity : texte.reduce((m, x) => m + Math.max(0, Math.min(q.right, x.right) - Math.max(q.left, x.left)) * Math.max(0, Math.min(q.bottom, x.bottom) - Math.max(q.top, x.top)), 0);
+        if (!beste || zu < beste.zu) beste = { zu, k: g.className }; if (!zu) break;
+      }
+      g.className = beste.k;
+    };
     const loslassen = () => { ed.griff = null; ed.zuschnitt = null; ed.griffFokus = false; weg(); fuellen(); };
 
     // Ein Zug mit Maus, Finger oder Stift: bewege(e) läuft mit, ende() einmal beim Loslassen.
@@ -2324,9 +2337,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       e.preventDefault(); e.stopPropagation();
       if (von.isConnected) von.focus({ preventScroll: true });
       try { von.setPointerCapture(e.pointerId); } catch (x) { /* ohne Fang geht es auch */ }
-      let bewegt = false;
+      let bewegt = false; zieht = true;
       const mit = (m) => { if (!bewegt && Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 3) return; bewegt = true; bewege(m); setze(); };
-      const aus = () => { window.removeEventListener('pointermove', mit); window.removeEventListener('pointerup', aus); window.removeEventListener('pointercancel', aus); if (bewegt) ende(); };
+      const aus = () => { zieht = false; window.removeEventListener('pointermove', mit); window.removeEventListener('pointerup', aus); window.removeEventListener('pointercancel', aus); if (bewegt) ende(); };
       window.addEventListener('pointermove', mit); window.addEventListener('pointerup', aus); window.addEventListener('pointercancel', aus);
     };
     // Verschieben und Größe. Die Mitte des Elements bleibt auf der Folie.
@@ -2399,8 +2412,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         rahmen.addEventListener('pointerdown', (e) => ziehen(e, !!(e.target.dataset && e.target.dataset.k)));
         rahmen.addEventListener('keydown', taste);
       }
-      buehne.append(rahmen); setze();
-      if (window.ResizeObserver) { beobachter = new ResizeObserver(setze); beobachter.observe(folie); beobachter.observe(gemeint(n)); }
+      const neu = () => { setze(); griffSeite(); };
+      buehne.append(rahmen); neu();
+      if (window.ResizeObserver) { beobachter = new ResizeObserver(() => { if (zieht) setze(); else neu(); }); beobachter.observe(folie); beobachter.observe(gemeint(n)); }
       const img = n.querySelector('img'); if (img && !img.complete) img.addEventListener('load', setze);
       // Speichern zeichnet neu. Wer den Rahmen gerade mit der Tastatur bedient, behält ihn.
       if (ed.griffFokus) rahmen.focus({ preventScroll: true });

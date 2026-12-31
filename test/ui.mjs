@@ -1019,7 +1019,7 @@ teile.push(async () => {
   await page.click('#ed-p2-fo-plus'); await page.click('#ed-p2-fo-neu-exit'); await page.waitForTimeout(250);
   await page.click('#ed-t-f-zeilen-2-text'); await page.keyboard.press('Control+End'); await page.keyboard.type(' heute'); await page.waitForTimeout(1700);
   const fo = (await w(/stunden\/s01$/)).at(-1)[1].phasen[1].folien;
-  assert.deepEqual(fo.find((f) => f.typ === 'mindmap').inhalt, { mitte: 'Ich', aeste: [{ text: 'Familie' }, { text: 'Schule' }] });
+  assert.deepEqual(fo.find((f) => f.typ === 'mindmap').inhalt, { mitte: 'Ich', aeste: [{ text: 'Familie' }, { text: 'Schule' }], verteilung: 'inhalt' });
   const ex = fo.find((f) => f.typ === 'exit').inhalt.zeilen; assert.equal(ex.length, 3); assert.match(ex[2].text, / heute$/); assert.equal(ex[0].zahl, 3);
   // Rückgängig bis zum Anfang, auch über das Speichern hinweg
   await page.evaluate(() => document.activeElement.blur()); await page.waitForTimeout(300);
@@ -1282,7 +1282,10 @@ teile.push(async () => {
   await page.click(F + '[data-el="ast-1"]'); await page.waitForTimeout(150); assert.match(await page.textContent('#eg-leiste'), /Ast/); const a0 = await mitte(F + '[data-el="ast-1"]'); await ziehe(await mitte('.eg-griff'), -60, -25);
   const a1 = await mitte(F + '[data-el="ast-1"]'); assert.ok(Math.abs(a1[0] - a0[0] + 60) < 3 && Math.abs(a1[1] - a0[1] + 25) < 3, 'Ast folgt dem Zeiger'); await gespeichert(); let mi = (await phase()).folien[2].inhalt; assert.ok(mi.aeste[2].platz && !mi.aeste[0].platz && !mi.aeste[1].platz, JSON.stringify(mi.aeste)); assert.equal('verteilung' in mi, false);
   const linie = await page.locator(F + '.tf-mm line').nth(1).evaluate((n) => [Number(n.getAttribute('x2')), Number(n.getAttribute('y2'))]); assert.deepEqual(linie, [mi.aeste[2].platz.x, mi.aeste[2].platz.y]);
-  await page.click(F + '[data-el="mitte"]'); await page.waitForTimeout(150); await page.click('#eg-groesser'); await gespeichert(); assert.deepEqual((await phase()).folien[2].inhalt.platz, { x: 50, y: 50, s: 1.1 });
+  // Der Griff der Mitte verdeckt keinen anderen Text, auch nicht den leeren Ast darüber
+  await page.click(F + '[data-el="mitte"]'); await page.waitForTimeout(150);
+  assert.deepEqual(await page.evaluate((q) => { const g = document.querySelector('.eg-griff').getBoundingClientRect(); return [...document.querySelectorAll(q + '[data-f]')].filter((n) => !n.closest('[data-el="mitte"]')).filter((n) => { const r = n.getBoundingClientRect(); return Math.min(g.right, r.right) > Math.max(g.left, r.left) && Math.min(g.bottom, r.bottom) > Math.max(g.top, r.top); }).map((n) => n.dataset.f); }, F), [], 'Griff verdeckt keinen Text');
+  await page.click('#eg-groesser'); await gespeichert(); assert.deepEqual((await phase()).folien[2].inhalt.platz, { x: 50, y: 50, s: 1.1 });
   // Nach Inhalt verteilen: nichts überlappt, der hingezogene Ast bleibt
   await page.click('#ed-p2-eig-verteilen'); await page.waitForTimeout(300); await page.screenshot({ path: out + '/p45-mindmap.png' });
   const ueberlappt = (s) => page.evaluate((q) => { const k = [...document.querySelectorAll(q + '.tf-mm-mitte,' + q + '.tf-mm-ast')].map((n) => n.getBoundingClientRect()); return k.some((a, i) => k.slice(i + 1).some((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)); }, s);
