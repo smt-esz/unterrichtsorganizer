@@ -377,7 +377,7 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .mit-zeile { display:flex; flex-wrap:wrap; gap:4px 14px; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
 .mit-zeile > span:first-child { flex:1 1 180px; min-width:0; } .mit-text { display:block; white-space:pre-line; overflow-wrap:anywhere; }
 .mit-zeile.fertig .mit-text { text-decoration:line-through; }
-.mit-haken { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; cursor:pointer; } .mit-haken input { width:22px; height:22px; margin:0; }
+.mit-haken { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; cursor:pointer; } .mit-haken input { width:24px; height:24px; margin:0; } .sp .mit { grid-template-columns:minmax(0,1fr); } .sp .mit-zeile { padding:6px 12px; gap:0 14px; } .sp .mit-haken { min-height:32px; }
 .mit-ein { display:grid; gap:10px; margin-top:16px; padding-top:12px; border-top:1px solid var(--line); } .mit-ein h3 { margin:0; font-size:1.08rem; } .mit-ein label { display:grid; gap:4px; font-size:.95rem; }
 .mit-ein textarea { width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
 .mit-bis { display:flex; flex-wrap:wrap; gap:10px; align-items:end; } .mit-bis label { flex:1 1 200px; min-width:0; } .mit-bis select { font:inherit; min-height:44px; width:100%; padding:6px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
@@ -439,6 +439,9 @@ select { font:inherit; padding:4px 8px; border:1px solid var(--line); border-rad
 .wahl button { font:inherit; min-height:44px; padding:6px 16px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
 .wahl button[aria-pressed="true"] { border-color:var(--f); background:color-mix(in srgb,var(--f) 14%,white); font-weight:600; }
 .wahl input { font:inherit; width:5.5em; min-height:44px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; }
+.kl-mehr > summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; } .kl-mehr > summary::before { content:'▸'; margin-right:8px; } .kl-mehr[open] > summary::before { content:'▾'; }
+.hilfe section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:14px 0; } .hilfe h3 { margin:0 0 4px; } .hilfe ul { list-style:none; margin:0; padding:0; } .hilfe li { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:2px 20px; align-items:center; padding:6px 0; border-top:1px solid var(--line); } .hilfe li:first-child { border-top:0; } .hilfe li > a, .hilfe li > button { justify-self:start; min-height:44px; display:inline-flex; align-items:center; font-weight:600; text-align:left; color:var(--text); } @media (max-width:600px) { .hilfe li { grid-template-columns:minmax(0,1fr); } }
+input[type=radio] { width:24px; height:24px; flex:none; }
 details.erledigt { margin-top:14px; } details.erledigt summary { cursor:pointer; font-weight:600; padding:6px 0; }
 /* ---- Dashboard (Richtung C, Fristen wie Richtung A) ---- */
 main.breit { max-width:1320px; }
@@ -456,9 +459,10 @@ main.breit { max-width:1320px; }
 .sp > header { display:block; background:var(--fach); color:var(--fachtext); padding:12px 16px; border-bottom:1px solid var(--line); }
 .sp > header h3 { font-size:1.35rem; margin:0; }
 .sp > header small { font-size:.92rem; }
-.sp .badge { display:inline-block; margin-top:6px; font-size:.88rem; font-weight:600; padding:2px 10px; border-radius:99px; background:#fff; color:var(--dunkel); }
+.sp .badge, .un-gruppe .badge { display:inline-block; margin-top:6px; font-size:.88rem; font-weight:600; padding:2px 10px; border-radius:99px; background:#fff; color:var(--dunkel); }
 .sp section { padding:10px 16px; border-bottom:1px solid var(--line); }
 .sp section:last-of-type { border-bottom:0; }
+.sp-mehr { border-top:1px solid var(--line); } .sp-mehr > summary { min-height:44px; display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; padding:6px 16px; cursor:pointer; } .sp-mehr > summary::before { content:'▸'; } .sp-mehr[open] > summary::before { content:'▾'; } .sp-mehr > summary::-webkit-details-marker { display:none; } .sp-mehr[open] > summary { border-bottom:1px solid var(--line); }
 .sp .lab { display:block; font-size:.88rem; font-weight:600; color:var(--muted); margin-bottom:2px; }
 .sp .gross { font-family:var(--ui); font-weight:600; font-size:1.12rem; }
 .sp footer { margin-top:auto; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; }
@@ -778,7 +782,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 #hauptnav .mehr.aktiv > summary { background:var(--gewaehlt); color:var(--text); font-weight:500; }
 #hauptnav .mehr > summary:hover { background:var(--hover); color:var(--text); }
 #hauptnav .mehr-liste { position:absolute; z-index:20; top:calc(100% + 4px); left:0; min-width:260px; display:grid; padding:6px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 30px rgb(20 18 22/.14); }
-#hauptnav .mehr-liste a { min-height:40px; }
+#hauptnav .mehr-liste a { min-height:40px; } .mehr-trenn { margin-top:6px; padding:8px 12px 2px; border-top:1px solid var(--line); font-size:.88rem; color:var(--muted); }
 .ed-zurueck-link { display:inline-flex; align-items:center; min-height:32px; color:var(--muted); text-decoration:none; font-size:.95rem; }
 .ed-zurueck-link:hover { color:var(--text); text-decoration:underline; }
 .ed-hinweise { border:1px solid #e8c46a; background:#fff8e6; border-radius:var(--radius); padding:6px 12px; color:var(--warn-text); }
@@ -1017,7 +1021,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     <a href="#unterricht" data-v="unterricht">Unterrichten</a>
     <a href="#kalender" data-v="kalender">Kalender</a>
     <details class="mehr" id="nav-mehr"><summary data-v="mehr">Mehr</summary>
-      <div class="mehr-liste"><a href="#klassen" data-v="klassen">Klassen und Stundenplan</a><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a><a href="#sichern" data-v="sichern">Sichern und einlesen</a><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a></div>
+      <div class="mehr-liste"><a href="#hilfe" data-v="hilfe">Wo finde ich was?</a><a href="#klassen" data-v="klassen">Klassen und Stundenplan</a><a href="#reihen" data-v="reihen">Reihen im Überblick</a><a href="#sichern" data-v="sichern">Sichern und einlesen</a><span class="mehr-trenn">Für die Chats</span><a href="#prompts" data-v="prompts">Prompts für die Fachprojekte</a><a href="#pruefung" data-v="pruefung">Prüfung der Daten</a></div>
     </details>
   </nav>
   <button type="button" class="such-knopf" id="such-knopf" title="Suchen (Strg+K)" aria-label="Suchen"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Suchen</span></button>
@@ -1045,6 +1049,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     kinder.flat().forEach((c) => { if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); });
     return e;
   };
+  const zahlW = (n) => n + (n === 1 ? ' Warnung' : ' Warnungen');
   const status = (t) => { document.getElementById('status').textContent = t; };
 
   // ---- Datenzugriff ------------------------------------------------------------
@@ -1185,17 +1190,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function render() {
     const hash = location.hash.replace('#', '');
     // Paket 24, Teil 2: vier Bereiche. #planen ist die Übersicht der Reihen (früher Katalog), #katalog bleibt als Adresse.
-    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'klassen', 'pruefung', 'prompts', 'sichern'].includes(hash) ? hash : 'heute';
+    ansicht = hash === 'planen' ? 'katalog' : ['heute', 'katalog', 'reihen', 'editor', 'unterricht', 'tafel', 'kalender', 'klassen', 'pruefung', 'prompts', 'sichern', 'hilfe'].includes(hash) ? hash : 'heute';
     document.body.classList.toggle('tafelmodus', ansicht === 'tafel');
     const bereich = ['katalog', 'reihen', 'editor'].includes(ansicht) ? 'planen' : ansicht;
     document.querySelectorAll('#hauptnav a').forEach((a) => { if (a.dataset.v === bereich) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['klassen', 'pruefung', 'prompts', 'sichern'].includes(ansicht)); }
+    const mehr = document.getElementById('nav-mehr'); if (mehr) { mehr.open = false; mehr.classList.toggle('aktiv', ['klassen', 'pruefung', 'prompts', 'sichern', 'hilfe'].includes(ansicht)); }
     const main = document.getElementById('main');
     const aktiv = document.activeElement;
     const fokusId = aktiv && aktiv.id;
     let auswahl = null; try { if (aktiv && typeof aktiv.selectionStart === 'number') auswahl = [aktiv.selectionStart, aktiv.selectionEnd]; } catch (x) { auswahl = null; }
     main.classList.toggle('breit', ansicht === 'heute' || ansicht === 'editor' || ansicht === 'unterricht');
-    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'sichern' ? ansichtSichern() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
+    const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'sichern' ? ansichtSichern() : ansicht === 'hilfe' ? ansichtHilfe() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
     const banner = ansicht === 'tafel' ? null : laufendeStundeHinweis();
     main.replaceChildren(...[banner, inhalt].filter(Boolean));
     if (fokusId) { const n = document.getElementById(fokusId); if (n) { n.focus({ preventScroll: true }); if (auswahl && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(auswahl[0], auswahl[1]); } catch (x) { /* Feldtyp ohne Auswahl */ } } } }
@@ -1314,8 +1319,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const auswahl = el('select', { id: 'reihenwahl', 'aria-label': 'Reihe wählen', onchange: (e) => {
       const [f, r] = e.target.value.split('|'); sel = { fach: f, reihe: r }; vorschauPos = 0; render(); } },
       liste.map((x) => el('option', { value: x.fach + '|' + x.id, selected: x === akt }, (S.faecher[x.fach] ? S.faecher[x.fach].name : x.fach) + ': ' + (x.d.titel || x.id))));
-    wurzel.append(el('div', { class: 'werkzeug' }, auswahl, el('button', { type: 'button', class: 'knopf', id: 'reihe-bearbeiten', onclick: () => edOeffnen(akt.fach, akt.id) }, 'Im Editor bearbeiten'),
-      !(akt.d.stunden || []).length ? null : el('button', { type: 'button', class: 'knopf', id: 'reihe-unterrichten', onclick: () => unterrichtenDialog(akt.fach, akt.id) }, 'Diese Einheit unterrichten')));
+    wurzel.append(el('div', { class: 'werkzeug' }, auswahl, el('button', { type: 'button', class: 'knopf', id: 'reihe-bearbeiten', onclick: () => edOeffnen(akt.fach, akt.id) }, 'Bearbeiten'),
+      !(akt.d.stunden || []).length ? null : el('button', { type: 'button', class: 'knopf hell', id: 'reihe-unterrichten', onclick: () => unterrichtenDialog(akt.fach, akt.id) }, 'Mit einer Klasse unterrichten')));
 
     const r = akt.d;
     const stunden = S.stunden[akt.fach + '/' + akt.id] || {};
@@ -1335,8 +1340,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     }
     const meld = UO.pruefeReihe(r, { fach: akt.fach, stundenIds: new Set(Object.keys(stunden)) });
     const nF = meld.filter((m) => m.level === 'fehler').length, nW = meld.length - nF;
-    if (nF) wurzel.append(el('div', { class: 'hinweis err' }, nF + ' Fehler und ' + nW + ' Warnungen in dieser Reihe. Details in der Ansicht Prüfung.'));
-    else if (nW) wurzel.append(el('div', { class: 'hinweis warn' }, nW + ' Warnungen. Details in der Ansicht Prüfung.'));
+    if (nF) wurzel.append(el('div', { class: 'hinweis err' }, nF + ' Fehler und ' + zahlW(nW) + ' in dieser Reihe. ', el('a', { href: '#pruefung' }, 'Ansehen')));
+    else if (nW) wurzel.append(el('div', { class: 'hinweis warn' }, zahlW(nW) + ' in dieser Reihe. ', el('a', { href: '#pruefung' }, 'Ansehen')));
     if (Array.isArray(r.unsicher) && r.unsicher.length) {
       wurzel.append(el('div', { class: 'hinweis warn' }, el('strong', {}, 'Unsicher laut Projekt: '), el('ul', { class: 'meld' }, r.unsicher.map((u) => el('li', {}, UO.unsicherText(u))))));
     }
@@ -1370,8 +1375,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         oninput: (e) => { vorschauPos = Number(e.target.value); zeichne(); } });
       wurzel.append(el('section', { class: 'vorschau' },
         el('h3', {}, 'Tafelfolien (Vorschau)'),
-        el('p', { class: 'klein' }, '"Wo sind wir?" und die erste Aufgabenfolie der Stunde. Noch ohne Lauf: Alle Aufträge früherer Stunden gelten als erledigt, danach richten sich Balken und Ring. Echte Stände kommen mit dem Lauf (Abhaken je Auftrag).'),
-        el('label', {}, 'Klasse steht bei', regler, txt), box));
+        el('p', { class: 'klein' }, 'Schieb den Regler, um die Folien einer anderen Stunde zu sehen. Links "Wo sind wir?", rechts die erste Folie der Stunde.'),
+        el('label', {}, 'Stunde', regler, txt), box));
       zeichne();
     }
     return wurzel;
@@ -3872,19 +3877,21 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return l.map((g) => ({ g, lauf: laufDerGruppe(g) }));
   }
   function ansichtUnterrichtWahl() {
-    const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterrichten'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der die Gruppe in ihrer Reihe steht. Eine neue Reihe beginnst du unter Planen: Reihe öffnen, dann "Unterrichten ...".'));
-    const liste = gruppenMitLauf();
+    const wurzel = el('div', { class: 'un-wahl' }, el('h2', {}, 'Unterrichten'), el('p', { class: 'klein' }, 'Lerngruppe wählen. Die App startet an der Stelle, an der die Gruppe in ihrer Reihe steht. Eine neue Reihe beginnst du unter Planen: Reihe öffnen, dann "Unterrichten". Läuft sie schon in einer anderen Klasse, nimm links "Mehr zur Reihe".'));
+    // Wer heute dran ist, steht vorn, nach Stunde sortiert.
+    const heuteTag = (g) => (UO.hatRaster(g.d) ? tageDerGruppe(g, HEUTE(), HEUTE()) : []).filter((t) => t.status !== 'ausfall')[0] || null;
+    const liste = gruppenMitLauf().map((x) => Object.assign(x, { tag: heuteTag(x.g) })).sort((a, b) => (a.tag ? 0 : 1) - (b.tag ? 0 : 1) || (a.tag && b.tag ? (a.tag.stunden[0] || 0) - (b.tag.stunden[0] || 0) : 0));
     if (!liste.length) { wurzel.append(el('div', { class: 'leer' }, 'Für dieses Schuljahr gibt es noch keine Klasse. ', el('a', { href: '#klassen' }, 'Klassen und Stundenplan öffnen'))); return wurzel; }
-    wurzel.append(el('div', { class: 'un-gruppen' }, liste.map(({ g, lauf }) => {
+    wurzel.append(el('div', { class: 'un-gruppen' }, liste.map(({ g, lauf, tag }) => {
       const reihe = lauf && (S.reihen[g.f] || {})[lauf.d.reiheId];
       const st = lauf && reihe ? UO.standImLauf(lauf.d, reihe, S.stunden[g.f + '/' + lauf.d.reiheId]) : null;
       // Paket 27, F4: dasselbe Kartenmuster wie auf Heute, Kopf in Fachfarbe.
       return el('article', { class: 'un-gruppe', style: fachStil(g.f) },
-        el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id)),
+        el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id), tag ? el('span', { class: 'badge' }, 'Heute' + (tag.stunden.length ? ' · ' + UO.stundenText(tag.stunden) : '')) : null),
         el('div', { class: 'un-gruppe-info' },
         reihe ? el('p', {}, (lauf.d.status === 'geplant' ? 'Geplant: ' : '') + (reihe.titel || lauf.d.reiheId)) : el('p', { class: 'klein' }, 'Keine Reihe geplant'),
         st && st.stunde ? el('p', { class: 'klein' }, 'Stunde ' + st.nr + ' von ' + st.gesamt + ': ' + (st.stunde.titel || st.stunde.id)) : null,
-        lauf && reihe && st && st.liste.length ? el('button', { type: 'button', class: 'knopf', id: 'un-start-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, lauf.id) }, 'Unterrichten')
+        lauf && reihe && st && st.liste.length ? el('button', { type: 'button', class: 'knopf' + (tag || !liste.some((x) => x.tag) ? '' : ' hell'), id: 'un-start-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, lauf.id) }, 'Unterrichten')
           : lauf && reihe ? [el('p', { class: 'klein' }, 'Die Reihe hat noch keine Stunden.'), el('button', { type: 'button', class: 'knopf hell', id: 'un-planen-' + g.f + '-' + g.id, onclick: () => edOeffnen(g.f, lauf.d.reiheId) }, 'Stunden planen')] : null));
     })));
     return wurzel;
@@ -4183,7 +4190,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       rechts.append(el('section', { class: 'mit-ein', id: 'un-mit-ein', 'aria-label': tx('Für das nächste Mal', 'For next time') }, el('h3', {}, tx('Für das nächste Mal', 'For next time')),
         mitFelder({ id: 'un', f: u.f, gid: lauf.lerngruppeId, datum: u.datum, w: u, plan: (roh.hausaufgabe || {}).text, tx, sp,
           wennAnders: () => { unLogSchreiben(); if (u.tafel.ansicht === 'hausaufgabe') { if (u.ha.text.trim()) sendeTafel(); else unTafel('aufgaben'); } },
-          knopf: el('button', { type: 'button', class: 'knopf hell', id: 'un-ha-tafel', 'aria-pressed': String(u.tafel.ansicht === 'hausaufgabe'), onclick: () => { if (!u.ha.text.trim()) { document.getElementById('un-ha').focus(); return; } unTafel(u.tafel.ansicht === 'hausaufgabe' ? 'aufgaben' : 'hausaufgabe'); } }, tx('Auf die Tafel', 'Show on board')) })));
+          knopf: el('button', { type: 'button', class: 'knopf hell', id: 'un-ha-tafel', 'aria-pressed': String(u.tafel.ansicht === 'hausaufgabe'), onclick: () => { if (!u.ha.text.trim()) { status(tx('Schreib zuerst die Hausaufgabe ins Feld', 'Write the homework first')); document.getElementById('un-ha').focus(); return; } unTafel(u.tafel.ansicht === 'hausaufgabe' ? 'aufgaben' : 'hausaufgabe'); } }, tx('Auf die Tafel', 'Show on board')) })));
       rechts.append(el('label', { class: 'un-notiz' }, tx('Notiz zur Stunde (nur Logbuch, nie auf der Tafel)', 'Note on the lesson (log only, never on the board)'), notiz));
     }
     wurzel.append(el('div', { class: 'un-raster' }, links, rechts), wechsel || '');
@@ -4362,6 +4369,29 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       sichern.datei = null; sicherMelden(n + (n === 1 ? ' Dokument' : ' Dokumente') + ' eingelesen.');
     });
   }
+  // Paket 46: Wegweiser. Jede Zeile ist ein Ziel in Leonarts Worten und führt mit einem Klick hin.
+  const WEGE = [
+    ['Jeden Tag', [
+      ['Sehen, was als Nächstes dran ist', 'heute', 'Heute. Ein Klick auf die Stunde zeigt sie ganz.'],
+      ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte.'],
+      ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
+      ['Nachsehen, was letztes Mal lief', 'heute', 'Heute, in der Karte "Rückblick, Termine, Noten" aufklappen.']]],
+    ['Planen', [
+      ['Eine Stunde anlegen oder ändern', 'planen', 'Planen, Reihe anklicken, links die Stunde wählen oder "+ Stunde".'],
+      ['Eine neue Reihe anfangen', 'planen', 'Planen, ganz hinten "+ Neue Reihe".'],
+      ['Eine Reihe mit einer Klasse beginnen', 'planen', 'Reihe öffnen, dann "Unterrichten". Läuft sie schon in einer anderen Klasse: links "Mehr zur Reihe", "Mit einer anderen Lerngruppe beginnen".'],
+      ['Klausur, Abgabe oder Ausfall eintragen', 'kalender', 'Kalender, oben rechts "+ Termin".'],
+      ['Sehen, ob die Reihe vor den Ferien fertig wird', 'kalender', 'Kalender, "Verlauf einer Klasse".']]],
+    ['Ab und zu', [
+      ['Etwas wiederfinden', 'suche', 'Oben "Suchen" oder Strg+K. Findet auch Notizen und weggelegte Stunden.'],
+      ['Eine Stunde drucken oder für Fehlende ausgeben', 'planen', 'Stunde öffnen, oben rechts "PDF".'],
+      ['Stundenplan oder Klasse ändern', 'klassen', 'Mehr, "Klassen und Stundenplan".'],
+      ['Alles sichern', 'sichern', 'Mehr, "Sichern und einlesen".']]]];
+  function ansichtHilfe() {
+    return el('div', { class: 'hilfe' }, el('h2', {}, 'Wo finde ich was?'), el('p', { class: 'klein' }, 'Klick auf das, was du vorhast.'),
+      WEGE.map(([titel, zeilen]) => el('section', {}, el('h3', {}, titel), el('ul', {}, zeilen.map(([was, wohin, wie]) => el('li', {},
+        wohin === 'suche' ? el('button', { type: 'button', class: 'link', onclick: suchDialog }, was) : el('a', { href: '#' + wohin }, was), el('span', {}, wie)))))));
+  }
   function ansichtSichern() {
     const w = el('div', { class: 'kal' }, el('div', { class: 'd-kopf' }, el('div', {}, el('h2', {}, 'Sichern und einlesen')))), aus = sichern.laeuft || null, z = sichern.datei, fertig = sichern.fertig;
     if (!db) return el('div', { class: 'leer' }, 'Ohne Datenbank gibt es nichts zu sichern.');
@@ -4452,7 +4482,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     };
     wahl.addEventListener('change', pruefe);
     const d = el('dialog', { id: 'unterrichten-dialog', class: 'neu-dlg', 'aria-labelledby': 'ud-titel', onclose: () => d.remove() },
-      el('div', { class: 'neu-inhalt' }, el('h2', { id: 'ud-titel' }, 'Diese Einheit unterrichten'),
+      el('div', { class: 'neu-inhalt' }, el('h2', { id: 'ud-titel' }, 'Mit einer Klasse unterrichten'),
         gruppen.length ? el('label', {}, 'Lerngruppe', wahl) : el('p', {}, 'Im Fach gibt es für dieses Schuljahr noch keine Klasse. ', el('a', { href: '#klassen', onclick: () => d.close() }, 'Klassen und Stundenplan öffnen')), andere, beendenZeile, meld,
         el('div', { class: 'zeile' },
           el('button', { type: 'button', class: 'knopf hell', id: 'ud-abbrechen', onclick: () => d.close() }, 'Abbrechen'),
@@ -4590,8 +4620,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       onclick: () => stundeZeigen(k, t) }, inhalt);
   }
 
+  const kartenAuf = new Set();   // Karten auf Heute, deren unterer Teil offen ist, bis zum Neuladen
   function karte(k, heute, ref, fristListe) {
     const g = k.g;
+    const mehr = [];
     const jetzt = k.am && ref === heute;
     const sp = el('article', { class: 'sp' + (jetzt ? ' jetzt' : '') + (dashModus === 'tag' && !k.am ? ' still' : ''), style: fachStil(g.f), 'aria-label': UO.kursName(g.d) || g.id });
     sp.append(el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id),
@@ -4610,7 +4642,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       if (mitThema.length || k.aelter.length) {
         const zl = el('section', { class: 'zuletzt' }, el('span', { class: 'lab' }, 'Zuletzt'), mitThema.slice().reverse().map((t) => stundeKnopf(k, t, false, heute)));
         if (k.aelter.length) zl.append(el('details', { class: 'erledigt' }, el('summary', {}, 'Ältere Tage (' + k.aelter.length + ')'), k.aelter.slice().reverse().map((t) => stundeKnopf(k, t, false, heute))));
-        sp.append(zl);
+        mehr.push(zl);
       }
     }
 
@@ -4635,7 +4667,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     sp.append(rs);
 
     const fr = fristListe.find((x) => x.art === 'termin' && x.fach === g.f && x.lerngruppeId === g.id);
-    if (fr) sp.append(el('section', {}, el('span', { class: 'lab' }, 'Nächste Frist'), el('span', {}, fr.titel + ' ' + resttage(fr.tage))));
+    if (fr) mehr.push(el('section', {}, el('span', { class: 'lab' }, 'Nächste Frist'), el('span', {}, fr.titel + ' ' + resttage(fr.tage))));
     // Paket 15: Leistungen im laufenden Halbjahr und was bis zum Notenschluss noch fehlt
     const ereig = ereignisseJahr(g.d.schuljahr);
     const tl = Object.entries(S.termine[g.f] || {}).map(([id, d]) => ({ fach: g.f, id, d }));
@@ -4652,10 +4684,14 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         bis = 'Bis Notenschluss ' + kurz(ende) + ': ' + (fehlen ? 'noch ' + fehlen + (fehlen === 1 ? ' Note' : ' Noten') + ' offen, ' : '') + tage + (tage === 1 ? ' Unterrichtstag' : ' Unterrichtstage');
       }
     }
-    sp.append(el('section', { class: 'sp-leist' },
+    mehr.push(el('section', { class: 'sp-leist' },
       el('div', {}, nsText ? el('span', { class: fehlen ? 'sp-fehlt' : '', id: 'kn-' + g.f + '-' + g.id }, nsText + ' im ' + hj + '. Halbjahr') : null,
         bis ? el('small', { class: 'sp-bis', id: 'ns-' + g.f + '-' + g.id }, bis) : null),
       el('button', { type: 'button', class: 'link', id: 'termine-' + g.f + '-' + g.id, onclick: () => termineDialog(g.f, g.id) }, 'Termine und Leistungen')));
+    // Paket 46: Offen steht nur, was für die nächste Stunde zählt. Fehlende Noten stehen auch in der zugeklappten Zeile.
+    const mk = g.f + '/' + g.id;
+    sp.append(el('details', { class: 'sp-mehr', id: 'mehr-' + g.f + '-' + g.id, open: edAllesAuf() || kartenAuf.has(mk) || null, ontoggle: (e) => { if (e.target.open) kartenAuf.add(mk); else kartenAuf.delete(mk); } },
+      el('summary', {}, 'Rückblick, Termine, Noten', fehlen ? el('small', { class: 'sp-fehlt' }, 'noch ' + fehlen + (fehlen === 1 ? ' Note' : ' Noten') + ' offen') : null), mehr));
     return sp;
   }
 
@@ -5339,6 +5375,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     }));
   }
 
+  const klAuf = new Set();
   function ansichtKlassen() {
     if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
     const heute = HEUTE(), aktuell = UO.schuljahrVon(heute), jahre = klJahre();
@@ -5370,9 +5407,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             el('button', { type: 'button', class: 'link', id: 'kl-korr-' + k + (x.ab ? '-' + x.ab : ''), 'aria-label': 'Stundenplan ' + (x.ab ? 'ab ' + UO.datumDe(x.ab) + ' ' : '') + 'korrigieren', onclick: () => planDialog(g.f, g.id, x.ab) }, 'Korrigieren')))) : el('p', {}, 'Noch kein Stundenplan.'),
           UO.ankerFehlt(g.d) ? el('p', { class: 'hinweis err' }, 'Es fehlt, welche Woche die A-Woche ist. Öffne "Korrigieren".') : null,
           klVerlauf(g),
-          el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (l.length ? ' hell' : ''), id: 'kl-plan-' + k, onclick: () => planDialog(g.f, g.id, l.length ? undefined : null) }, l.length ? 'Neuer Stundenplan ab ...' : 'Stundenplan eintragen'),
+          ((knoepfe) => (l.length ? el('details', { class: 'kl-mehr', id: 'kl-mehr-' + k, open: edAllesAuf() || klAuf.has(k) || null, ontoggle: (e) => { if (e.target.open) klAuf.add(k); else klAuf.delete(k); } }, el('summary', {}, 'Klasse ändern'), knoepfe) : knoepfe))(el('div', { class: 'zeile' }, el('button', { type: 'button', class: 'knopf' + (l.length ? ' hell' : ''), id: 'kl-plan-' + k, onclick: () => planDialog(g.f, g.id, l.length ? undefined : null) }, l.length ? 'Neuer Stundenplan ab ...' : 'Stundenplan eintragen'),
             el('button', { type: 'button', class: 'knopf hell', id: 'kl-aendern-' + k, onclick: () => gruppeDialog({ f: g.f, id: g.id }) }, 'Name ändern'),
-            weiter ? el('span', { class: 'klein' }, 'Ins nächste Schuljahr übernommen') : el('button', { type: 'button', class: 'knopf hell', id: 'kl-weiter-' + k, onclick: () => gruppeDialog({ f: g.f, von: g.id }) }, 'Ins nächste Schuljahr'))));
+            weiter ? el('span', { class: 'klein' }, 'Ins nächste Schuljahr übernommen') : el('button', { type: 'button', class: 'knopf hell', id: 'kl-weiter-' + k, onclick: () => gruppeDialog({ f: g.f, von: g.id }) }, 'Ins nächste Schuljahr')))));
     })));
     wurzel.append(el('section', { class: 'kl-faecher', 'aria-labelledby': 'kl-faecher-h' }, el('h3', { id: 'kl-faecher-h' }, 'Fächer'), el('div', { class: 'zeile' },
       Object.keys(S.faecher).sort().map((f) => el('button', { type: 'button', class: 'kl-fach', id: 'kl-fach-' + f, style: fachStil(f), 'aria-label': (S.faecher[f].name || f) + ' ändern', onclick: () => fachDialog(f) }, S.faecher[f].name || f)),
@@ -5535,7 +5572,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function zeitraumDialog(f, laufId) {
     const l = (S.laeufe[f] || {})[laufId]; if (!l) return;
     const start = el('input', { type: 'date', id: 'kz-start', value: l.start || '' }), ende = el('input', { type: 'date', id: 'kz-ende', value: l.ende || '' });
-    klDialog({ id: 'zeitraum-dialog', titel: ((S.reihen[f] || {})[l.reiheId] || {}).titel || l.reiheId, ok: 'Speichern', text: 'Von wann bis wann soll die Einheit laufen? Der Kalender zeigt dann, ob die Stunden hineinpassen.',
+    klDialog({ id: 'zeitraum-dialog', titel: ((S.reihen[f] || {})[l.reiheId] || {}).titel || l.reiheId, ok: 'Speichern', text: 'Von wann bis wann soll die Reihe laufen? Der Kalender zeigt dann, ob die Stunden hineinpassen.',
       felder: [el('div', { class: 'zeile kl-zwei' }, el('label', {}, 'Beginn', start), el('label', {}, 'Ende', ende))],
       speichern: async () => {
         if (start.value && ende.value && ende.value < start.value) return 'Das Ende liegt vor dem Beginn.';
@@ -5568,9 +5605,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           heute >= von && heute <= ende ? el('i', { class: 'kl-heute', style: 'left:' + x(heute).toFixed(2) + '%' }) : null));
     });
     if (!zeilen.length) return null;
-    return el('section', { class: 'kal-block', 'aria-labelledby': 'kal-einheiten-h' }, el('h3', { id: 'kal-einheiten-h' }, 'Einheiten im Schuljahr'),
+    return el('section', { class: 'kal-block', 'aria-labelledby': 'kal-einheiten-h' }, el('h3', { id: 'kal-einheiten-h' }, 'Reihen im Schuljahr'),
       el('div', { class: 'tab-rahmen' }, el('div', { class: 'kl-leisten' }, el('div', { class: 'kl-zeile kl-monate' }, el('div', { class: 'kl-name' }), el('div', { class: 'kl-bahn' }, monate.map((d) => el('span', { style: 'left:' + x(d).toFixed(2) + '%' }, langDatum(d, { month: 'short' }))))), zeilen)),
-      el('p', { class: 'klein' }, 'Schraffiert: Ferien. Heller Balken: noch geplant. Antippen ändert den Zeitraum der Einheit.'),
+      el('p', { class: 'klein' }, 'Schraffiert: Ferien. Heller Balken: noch geplant. Antippen ändert den Zeitraum der Reihe.'),
       ohne.length ? el('p', { class: 'kal-ohne' }, 'Noch ohne Zeitraum: ', ohne.flatMap((o, i) => [i ? ', ' : '', el('button', { type: 'button', class: 'link', id: 'kz-' + o.g.f + '-' + o.l.id, onclick: () => zeitraumDialog(o.g.f, o.l.id) }, o.l.titel + ' (' + (UO.kursName(o.g.d) || o.g.id) + ')')])) : null);
   }
 
@@ -5676,7 +5713,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       ['alle', 'unterrichtsfrei'].concat(UO.ARTEN).map((a) => el('option', { value: a, selected: a === kalFilter }, a === 'unterrichtsfrei' ? 'unterrichtsfrei (Ferien, frei, Feiertag)' : a)));
     const frei = ['ferien', 'frei', 'feiertag'];
     const ev = ereig.filter((e) => kalFilter === 'alle' || (kalFilter === 'unterrichtsfrei' ? frei.includes(e.art) : e.art === kalFilter)).sort((a, b) => a.von.localeCompare(b.von));
-    if (ereig.length) wurzel.append(kalKlapp('kal-alle', 'Alle Einträge im Schulkalender', ereig.length + ' Einträge', [
+    if (ereig.length) wurzel.append(kalKlapp('kal-alle', 'Alle Einträge im Schulkalender', ereig.length + (ereig.length === 1 ? ' Eintrag' : ' Einträge'), [
       k ? el('p', { class: 'klein' }, 'Quelle: ' + (k.quelle || '?') + ' · abgerufen ' + (k.abgerufen || '?') + ' · Art und Jahrgang sind aus dem Titel geraten.') : null, el('div', { class: 'werkzeug' }, el('label', {}, 'Zeigen: ', wahl)),
       el('div', { class: 'tab-rahmen' }, el('table', { class: 'tabelle stapel', id: 'kal-ereignisse' }, el('thead', {}, el('tr', {}, ['Zeitraum', 'Kalendertage', 'Art', 'Ereignis', 'Jahrgänge'].map((h) => el('th', {}, h)))),
         el('tbody', {}, ev.map((e) => el('tr', e.bis < heute ? { class: 'vorbei' } : {},
@@ -5734,7 +5771,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const nF = zeilen.reduce((a, z) => a + z.liste.filter((m) => m.level === 'fehler').length, 0);
     const nW = zeilen.reduce((a, z) => a + z.liste.filter((m) => m.level === 'warnung').length, 0);
     wurzel.append(el('h2', {}, 'Prüfung der Daten'),
-      el('div', { class: 'hinweis ' + (nF ? 'err' : nW ? 'warn' : 'ok') }, zeilen.length + ' Dokumente geprüft: ' + nF + ' Fehler, ' + nW + ' Warnungen.'));
+      el('div', { class: 'hinweis ' + (nF ? 'err' : nW ? 'warn' : 'ok') }, zeilen.length + ' Dokumente geprüft: ' + nF + ' Fehler, ' + zahlW(nW) + '.'));
     if (S.fehler.length) wurzel.append(el('div', { class: 'hinweis err' }, 'Lesefehler: ' + S.fehler.join('; ')));
     if (!zeilen.length) wurzel.append(el('div', { class: 'leer' }, 'Noch keine Dokumente. Fachdokument faecher/<fach> zuerst schreiben, sonst sieht die App die darunter liegenden Reihen nicht.'));
     const nOk = zeilen.filter((z) => !z.liste.length).length;
@@ -5746,7 +5783,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     zeilen.map((z, i) => ({ z, i })).sort((a, b) => rang(a.z) - rang(b.z) || a.i - b.i).map((x) => x.z).filter((z) => !nurProbleme || z.liste.length).forEach((z) => {
       const f = z.liste.filter((m) => m.level === 'fehler').length, w = z.liste.length - f;
       wurzel.append(el('div', { class: 'dok ' + (f ? 'f' : w ? 'w' : 'ok') },
-        el('code', {}, z.pfad), ' ', el('span', { class: 'klein' }, f ? f + ' Fehler' : w ? w + ' Warnungen' : 'in Ordnung'),
+        el('code', {}, z.pfad), ' ', el('span', { class: 'klein' }, f ? f + ' Fehler' : w ? zahlW(w) : 'in Ordnung'),
         z.liste.length ? el('ul', { class: 'meld' }, z.liste.map((m) => el('li', { class: m.level }, (m.pfad ? m.pfad + ': ' : '') + m.text))) : null));
     });
     return wurzel;

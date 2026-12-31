@@ -1214,3 +1214,23 @@ Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, Dialog aus ein
 
 Geprüft in Chromium auf Linux mit erfundenen Daten, 1280 und 390 px, dazu Kontrast der Trefferliste. Nicht geprüft: echte Daten und wie schnell die Suche mit einem vollen Schuljahr ist, iPad.
 - `test/arbeitsstand.test.mjs` nahm Paket 42 als Beispiel für ein offenes Paket und brach, als es fertig war. Der Test wählt seine Beispiele jetzt aus den offenen Paketen, geprüft wird dasselbe.
+
+## Paket 46: Knopfdurchgang und Aufräumen (31.12.2026)
+
+Anlass: Leonart findet die App unübersichtlich und wollte eine Prüfung aller Knöpfe.
+
+Durchgang: 836 Bedienelemente in 19 Zuständen und 18 Dialogarten einzeln gedrückt, vor dem Umbau, in Chromium bei 1280 px mit einer erfundenen Schule (2 Fächer, 4 Klassen, 6 Reihen). Kein Absturz, kein Fehler in der Konsole. Ohne sichtbare Wirkung waren Ziehgriffe, schon Gewähltes und "Auf die Tafel" bei leerer Hausaufgabe. Nach dem Umbau wurden 156 Bedienelemente auf den geänderten Seiten noch einmal gedrückt. Nicht durchgeklickt: das zweite Fenster als Tafel und die Handybreite. Ob ein Knopf das Richtige tut, zeigt so ein Durchgang nicht, dafür sind die Tests da.
+
+Entscheidungen, alle von Claude und leicht zurückzunehmen:
+
+- Heute: Die Karten je Klasse bleiben (Entscheidung vom 11.12.2026). Offen stehen nächste Stunde, Hausaufgabe, Merkzettel und Reihe. Rückblick, nächste Frist, Noten und Termine liegen in `details#mehr-<fach>-<gruppe>`. Fehlen Noten, steht die Zahl in der zugeklappten Zeile. Auf oder zu merkt sich `kartenAuf` bis zum Neuladen.
+- Unterrichten: Klassen von heute zuerst, nach Stunde sortiert, mit Abzeichen und dunklem Knopf. Hat heute niemand Unterricht, sind alle Knöpfe dunkel. Der Hinweis nannte einen Knopf, den es nicht mehr gab.
+- Klassen: neuer Stundenplan, Name und nächstes Schuljahr liegen unter "Klasse ändern". Ohne Stundenplan bleibt der Knopf dafür offen.
+- Reihen im Überblick: ein Hauptknopf, "Diese Einheit unterrichten" heißt "Mit einer Klasse unterrichten", der Text aus der Bauzeit ist weg.
+- "Einheit" heißt in der Oberfläche überall "Reihe". Auf den Folien und in den Prompts bleibt "Einheit".
+- Menü "Mehr": Prompts und Prüfung der Daten stehen unten unter "Für die Chats". Neu ist `#hilfe` ("Wo finde ich was?"), Inhalt in `WEGE`. Wird ein Knopf umbenannt, gehört `WEGE` dazu. Der Test klickt die Links, die Wegbeschreibungen daneben prüft er nicht.
+- Auswahlpunkte sind 24 px groß, vorher 13.
+
+Nicht angefasst: "Läufe", "Rahmen", "Verbunden" (Frage `woerter`) und der Editor mit 59 Bedienelementen auf dem ersten Bildschirm. 28 davon sind die Stundenliste mit ihren Griffen.
+
+Geprüft in Chromium auf Linux mit erfundenen Daten, 1280 und 390 px. Nicht geprüft: echte Daten, iPad, Handy, Tafel.

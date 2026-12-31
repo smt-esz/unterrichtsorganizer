@@ -6,12 +6,12 @@ Aufbau, den das Bauskript erwartet:
 
 - Jedes Paket, jede Frage und jeder Prüfschritt ist ein `###` mit fester Kennung vor dem `·`. Die Kennung bleibt, auch wenn sich der Wortlaut ändert. An ihr hängen Leonarts Häkchen, Notizen und Antworten. Fällt etwas weg, kommt die Kennung unter "Abgelegte Kennungen" und wird nie neu vergeben.
 - Darunter stehen Felder als `- Name: Wert`, Listen eingerückt mit zwei Leerzeichen.
-- Paketnummern bleiben. Die nächste freie Nummer ist 46.
+- Paketnummern bleiben. Die nächste freie Nummer ist 47.
 - Der Plan bis zum 30.12.2026 mit allen Bauberichten liegt in `berichte/2026-12-30-plan-vor-dem-umbau.md`.
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Heute, Klassen und Menü sind aufgeräumt, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -806,7 +806,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Gebaut in: 15, 16
 - Brauche:
   - deinen Kopf und deinen Kalender
-- Öffnen: App, "Heute", die Liste der Fristen. Dann "Termine und Leistungen" auf der Karte einer Klasse
+- Öffnen: App, "Heute", die Liste der Fristen. Dann auf der Karte einer Klasse "Rückblick, Termine, Noten" aufklappen und "Termine und Leistungen"
 - Tun:
   - Klick "Erledigt" bei allem, was erledigt ist. Im Dezember standen "Noten eintragen" für Exam 1 und das Utopia Project noch offen.
   - Trag beim Grundkurs Religion die Klausur vom 04.12. als Termin nach. Sie fehlte im Dezember.
@@ -836,7 +836,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Du hast nach drei Minuten ein brauchbares Gerüst.
 - Sonst: Notier, an welcher Stelle du gesucht hast. Willst du die Stunde nicht behalten: "Mehr zur Stunde", "Aus der Reihe nehmen". Gelöscht wird dabei nichts.
 
-### kalender · Stundenplan und Einheiten im Schuljahr
+### kalender · Stundenplan und Reihen im Schuljahr
 - Ort: schreibtisch
 - Dauer: 3
 - Nächste Stunde: nein
@@ -847,11 +847,11 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Öffnen: App, "Mehr", "Klassen und Stundenplan". Danach "Kalender"
 - Tun:
   - Vergleich die Wochenübersicht mit deinem echten Stundenplan, auch A- und B-Woche.
-  - Such im Kalender "Einheiten im Schuljahr". Steht darunter "Noch ohne Zeitraum", gib der Einheit Beginn und Ende.
+  - Such im Kalender "Reihen im Schuljahr". Steht darunter "Noch ohne Zeitraum", gib der Reihe Beginn und Ende.
   - Tipp im Verlauf einer Klasse auf einen Tag, wähl "Fällt aus" und lies die Vorschau. Brich danach ab.
 - Sehen:
   - Der Stundenplan stimmt.
-  - Du erkennst auf einen Blick, welche Einheit wann läuft und wo Ferien liegen.
+  - Du erkennst auf einen Blick, welche Reihe wann läuft und wo Ferien liegen.
   - Die Vorschau sagt richtig, welche Stunden sich verschieben.
 - Sonst: Schreib Tag, Stunde und Klasse auf, die nicht passen. Einen falschen Plan änderst du dort selbst mit "Korrigieren".
 
@@ -870,7 +870,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Dreh das iPad ins Querformat und tipp noch einmal in das Feld.
   - Öffne eine Reihe mit Stunden, tipp links unter der Liste auf "+ Stunde" und schreib in "Titel der Stunde", hoch und quer. Dann "Abbrechen".
   - Öffne eine vorhandene Stunde und tipp auf der Folie und bei "Erwartung" in den Text.
-  - Öffne auf Heute "Termine und Leistungen", "Neuer Termin", und tipp in das Titelfeld. Brich danach ab.
+  - Klapp auf Heute bei einer Klasse "Rückblick, Termine, Noten" auf. Öffne "Termine und Leistungen", "Neuer Termin", und tipp in das Titelfeld. Brich danach ab.
 - Sehen:
   - Du siehst jedes Mal, was du schreibst, hoch und quer.
   - Beim Weitertippen springt nichts.
@@ -920,7 +920,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 3
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 2, 27, 31
+- Gebaut in: 2, 27, 31, 46
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - Handy, angemeldet bei Claude
 - Öffnen: App, "Heute"
@@ -930,6 +931,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Geh zu "Kalender" und schau dir die Tage einer Klasse an.
 - Sehen:
   - Du weißt nach zehn Sekunden, was dran ist und was du mitbringen musst.
+  - Auf der zugeklappten Karte fehlt dir nichts, was du vor der Stunde brauchst.
   - Der Kalender ist als Liste lesbar, ohne seitlich zu schieben.
 - Sonst: Schreib auf, was du vermisst oder zu lange gesucht hast.
 
@@ -944,7 +946,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Öffnen: App, "Planen", eine Stunde
 - Tun:
   - Tipp auf der Folie einen Auftrag an und ändere ihn im Feld darunter.
-  - Geh zu "Mehr", "Klassen und Stundenplan", öffne eine Klasse, dann "Neuer Stundenplan ab". Tipp ein paar Felder an und drück "Abbrechen".
+  - Geh zu "Mehr", "Klassen und Stundenplan", klapp bei einer Klasse "Klasse ändern" auf, dann "Neuer Stundenplan ab". Tipp ein paar Felder an und drück "Abbrechen".
 - Sehen:
   - Das Schreibfeld ist groß genug, auch mit offener Tastatur.
   - Du triffst die Felder im Stundenplan beim ersten Mal, und nach "Abbrechen" ist alles wie vorher.
@@ -1185,6 +1187,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
+- Heute zugeklappt und aufgeklappt, alle Links auf "Wo finde ich was?", am Laptop und in Handybreite
 - Alle 22 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
@@ -1215,6 +1218,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 46: Aufgeräumt. Auf Heute steht je Klasse offen nur noch, was für die nächste Stunde zählt, Rückblick, Termine und Noten klappst du auf. "Unterrichten" zeigt die Klassen von heute zuerst. Unter "Mehr" steht "Wo finde ich was?". Dafür wurden 836 Bedienelemente einzeln gedrückt, abgestürzt ist nichts.
 - 31.12.2026 · Paket 42: Die Suche findet Notizen, Hausaufgaben und Merkzettel aus dem Logbuch und öffnet den Tag dazu. Stunden, die du aus einer Reihe genommen hast, stehen mit "Nicht in der Reihe" dabei.
 - 31.12.2026 · Paket 44: Blatt für Fehlende. Unter "PDF" wählst du "Für Schüler, die gefehlt haben". Darauf stehen Frage der Stunde, Aufträge mit Hilfen, Material und Hausaufgabe, in der Sprache des Fachs. Deine Erwartungen, Notizen und Gedanken kommen nie mit.
 - 31.12.2026 · Paket 19: Fertige Stundenverläufe und Bausteine. Beim Anlegen einer Stunde wählst du einen von vier Verläufen (noch Entwürfe), die Zeiten passen sich der Stundenlänge an. Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket und Merkkasten setzt du als neue Phase oder in eine vorhandene ein, eigene Bausteine machst du aus einer Phase. An einer geholten Phase steht, aus welcher Stunde sie kommt.

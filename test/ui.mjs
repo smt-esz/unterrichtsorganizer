@@ -1294,6 +1294,7 @@ teile.push(async () => {
   d[S1].notizPrivat = 'GEHEIM'; d[S1].phasen[0].gedanken = 'GEHEIM'; d[S1].phasen[0].material = ['Buch S. 14'];
   d['faecher/test/laeufe/l1/stunden/2026-12-09'] = { schemaVersion: 2, datum: '2026-12-09', stundeId: 's01', abgeschlossen: true, nachbereitet: true, notiz: 'GEHEIM', auftraege: {}, abweichungen: [{ ziel: { typ: 'auftrag', id: 'a1' }, neu: 'Heute anders' }], hausaufgabe: { text: 'Seite 15 lesen', bis: '2026-12-16' }, merkzettel: { text: 'GEHEIM' } };
   const { page, fehler } = await seite(d, 'p44', 'heute', '2026-12-10', 1280, true);
+  assert.ok(await page.isHidden('#std-test-g1-2026-12-09'), 'der Rückblick ist zu'); await page.click('#mehr-test-g1 > summary');
   await page.click('#std-test-g1-2026-12-09'); await page.click('#sd-pdf'); await page.waitForSelector('#pdf-dialog[open]');
   assert.ok(await page.isVisible('#pdf-eh')); assert.ok(await page.isHidden('#pdf-schueler'));
   await page.selectOption('#pdf-fuer', 'schueler'); assert.ok(await page.isHidden('#pdf-eh')); assert.ok(await page.isVisible('#pdf-schueler')); assert.match(await page.textContent('#pdf-info'), /1 Seite A4/);
@@ -1327,6 +1328,34 @@ teile.push(async () => {
   // Im Tafelfenster gibt es keine Suche, weder über den Knopf noch über Strg+K
   const t = await seite(d, 'p42t', 'tafel', '2026-12-10', 1280); assert.ok(await t.page.isHidden('#such-knopf'));
   await t.page.keyboard.press('Control+k'); await t.page.evaluate(() => document.getElementById('such-knopf').click()); await t.page.waitForTimeout(150); assert.equal(await t.page.locator('#such-dialog').count(), 0); await t.page.close();
+});
+// Paket 46: weniger auf einmal, so wie Leonart die App sieht (nichts vorab aufgeklappt)
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store));
+  d['faecher/test/lerngruppen/a0'] = { schemaVersion: 2, name: 'Freitagsgruppe', jahrgang: 9, schuljahr: '2026-27', wochenraster: [{ wochentag: 'Fr', stunde: 1, minuten: 80 }] };
+  d['faecher/test/laeufe/l0'] = { ...d['faecher/test/laeufe/l1'], lerngruppeId: 'a0' };
+  for (const breite of [1280, 390]) {
+    const { page, fehler } = await seite(d, 'p46', 'heute', '2026-12-10', breite, true), warte = () => page.waitForTimeout(150);
+    // Heute: offen steht die nächste Stunde, der Rest ist einen Klick weg und bleibt nach dem Neuzeichnen offen
+    assert.ok(await page.isVisible('#std-test-g1-2026-12-10')); assert.ok(await page.isVisible('#unt-test-g1')); assert.ok(await page.isHidden('#termine-test-g1'));
+    await page.click('#mehr-test-g1 > summary'); await warte(); assert.ok(await page.isVisible('#termine-test-g1')); assert.ok(await page.isHidden('#termine-test-a0'), 'nur diese Karte');
+    await page.click('#dash-tag'); await warte(); await page.click('#dash-woche'); await warte(); assert.ok(await page.isVisible('#termine-test-g1'), 'bleibt offen');
+    // Wegweiser: jeder Link führt in eine Ansicht, die es gibt
+    await page.click('#nav-mehr > summary'); await page.click('.mehr-liste a[href="#hilfe"]'); await page.waitForSelector('.hilfe');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.screenshot({ path: out + '/p46-hilfe-' + breite + '.png', fullPage: true });
+    const ziele = await page.$$eval('.hilfe li a', (l) => l.map((x) => x.getAttribute('href'))); assert.ok(ziele.length >= 10);
+    for (const z of new Set(ziele)) { await page.evaluate(() => { location.hash = 'hilfe'; }); await page.waitForSelector('.hilfe'); await page.locator('.hilfe a[href="' + z + '"]').first().click(); await warte(); assert.equal(await page.evaluate(() => location.hash), z); assert.equal(await page.locator('.hilfe').count(), 0, z); assert.ok((await page.textContent('#main')).length > 40, z); }
+    await page.evaluate(() => { location.hash = 'hilfe'; }); await page.waitForSelector('.hilfe'); await page.click('.hilfe button'); await page.waitForSelector('#such-dialog[open]'); await page.click('#su-zu');
+    // Unterrichten: wer heute dran ist, steht vorn
+    await page.evaluate(() => { location.hash = 'unterricht'; }); await warte();
+    assert.match(await page.locator('.un-gruppe').first().textContent(), /Testgruppe.*Heute/); assert.doesNotMatch(await page.locator('.un-gruppe').nth(1).textContent(), /Heute/);
+    // Klassen: Ändern ist zugeklappt
+    await page.evaluate(() => { location.hash = 'klassen'; }); await warte(); assert.ok(await page.isHidden('#kl-aendern-test-g1')); await page.click('#kl-mehr-test-g1 > summary'); await page.click('#kl-aendern-test-g1'); await page.waitForSelector('#gruppe-dialog[open]');
+    assert.deepEqual(fehler, []); await page.close();
+  }
+  // Hausaufgabe an die Tafel ohne Text: Die App sagt, was fehlt
+  const { page: u, fehler: f2 } = await seite(d, 'p46u', 'unterricht', '2026-12-10', 1280, true); await u.click('#un-start-test-g1'); await u.waitForTimeout(300);
+  await u.click('#un-ha-tafel'); assert.match(await u.textContent('#status'), /Schreib zuerst die Hausaufgabe/); assert.deepEqual(f2, []); await u.close();
 });
 // Paket 35: Alle Dialoge öffnen, die die anderen Teile auslassen. Die Prüfung selbst steckt in dialogWache.
 teile.push(async () => {
