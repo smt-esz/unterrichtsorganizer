@@ -1950,11 +1950,11 @@
     const wort = Math.max(...teile.map(([t, b]) => Math.max(...t.split(/\s+/).map((w) => w.length)) * b)), lang = Math.max(...teile.map(([t, b]) => t.length * b));
     const w = Math.max(Math.min(max, lang + rand + 0.3), Math.min(34, wort + rand + 0.3)), innen = w - rand;
     const zeilen = (t, b) => { let n = 1, voll = 0; t.split(/\s+/).forEach((x) => { const l = x.length * b; if (voll && voll + b + l > innen) { n += 1; voll = l; } else voll += (voll ? b : 0) + l; n += Math.max(0, Math.ceil(l / innen) - 1); }); return n; };
-    return { w: runde(w, 100), h: runde(teile.reduce((n, [t, b, h]) => n + zeilen(t, b) * h, 0) + (mitte ? 2.7 : 1.5) + (teile.length > 1 ? 0.3 : 0), 100) };
+    return { w: runde(w, 100), h: runde(teile.reduce((n, [t, b, h]) => n + zeilen(t, b) * h, 0) + (mitte ? 2.7 : 1.5) + (teile.length > 1 ? 0.3 : 0), 100), eine: lang + rand <= w };
   }
   // Verteilt die Äste einer Mindmap nach Zahl und Inhalt: Wer mehr Text hat, bekommt mehr vom Rund, und alles wird so groß, wie es ohne
   // Überlappung passt. Selbst hingezogene Äste und eine hingezogene Mitte bleiben stehen, die übrigen weichen aus. Gleicher Inhalt, gleiches Bild.
-  // f wie aus folieInhalt. Ergebnis in Prozent der Fläche: { mitte: {x,y,s}, aeste: [{x,y,s,b}], neu: {x,y}, passt }. b = Breite vor dem Vergrößern.
+  // f wie aus folieInhalt. Ergebnis in Prozent der Fläche: { mitte: {x,y,s}, aeste: [{x,y,s,b}], neu: {x,y}, passt }. b = Breite vor dem Vergrößern, eine = keine Zeile muss umbrechen.
   const MINDMAP_FLAECHE = { b: 88, h: 33.5 };
   function mindmapPlaetze(f) {
     const B = MINDMAP_FLAECHE.b, H = MINDMAP_FLAECHE.h, ab = 1.4, aeste = f.aeste || [], n = aeste.length;
@@ -1989,7 +1989,7 @@
       const zu = best.alle.reduce((s, a) => { const ox = (a.w + p.w) / 2 + 0.6 - Math.abs(a.x - p.x), oy = (a.h + p.h) / 2 + 0.6 - Math.abs(a.y - p.y); return s + (ox > 0 && oy > 0 ? ox * oy : 0); }, 0);
       const weit = Math.hypot(p.x - B / 2, (p.y - H / 2) * 2); if (!neu || zu < neu.zu - 0.01 || (zu < neu.zu + 0.01 && weit < neu.weit - 0.01)) neu = { x: p.x, y: p.y, zu, weit };
     }
-    return { mitte: raus(best.mitte), aeste: best.k.map((x, i) => Object.assign(raus(x), { b: mass[i].w })), neu: { x: runde(neu.x / B * 100, 100), y: runde(neu.y / H * 100, 100) }, passt: best.rest === 0 };
+    return { mitte: raus(best.mitte), aeste: best.k.map((x, i) => Object.assign(raus(x), { b: mass[i].w }, mass[i].eine ? { eine: true } : {})), neu: { x: runde(neu.x / B * 100, 100), y: runde(neu.y / H * 100, 100) }, passt: best.rest === 0 };
   }
   // Zuschnitt: Anteil, der links, oben, rechts und unten wegfällt, in der gezeigten Richtung. Ein Zwanzigstel bleibt immer.
   const BILD_REST = 0.05;

@@ -1352,6 +1352,12 @@ Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ur
 
 **Griff.** Der Griff ✥ lag bei der Mitte auf dem leeren Ast darüber, der Klick dort ging ins Leere. Der erste ganze Prüflauf ist daran gescheitert. `griffSeite` setzt ihn jetzt an die Seite, an der er keinen Text verdeckt: oben, sonst unten, links oder rechts. Das gilt für alle Folienarten.
 
+**Befunde aus Firefox, WebKit und GitHub.**
+
+- Die Schrift ist auf GitHub breiter als hier, im kleinen Folienbild brach dadurch ein Wort in der Mitte um. Äste brechen jetzt nie mitten im Wort um (Ausnahme: Wörter, die breiter als ein Drittel der Folie wären). Zeilen, die in einem Stück passen sollen, bleiben außerhalb des Editors in einem Stück.
+- "Die Folie ist voll" erschien in Firefox zu Unrecht, weil dort 2 Pixel anders gerundet wird. `edVollPruefen` lässt jetzt ein halbes Prozent der Breite als Rundung durchgehen.
+- Der Auswahlrahmen fehlte nach jedem Neuzeichnen für einen Moment. Er wird jetzt gezeichnet, bevor das nächste Bild erscheint.
+
 **Selbst entschieden.** Mitte und Äste einzeln statt der ganzen Mindmap, Umstellen alter Mindmaps nur von Hand, Auswahl der Aufgabenliste an Nummer und Symbol.
 
 **Hinweis zum Rechner.** Stürzt WebKit lokal bei jeder Seite ab ("Page crashed"), nach einem Neustart des Containers `MESA_SHADER_CACHE_DISABLE=true` setzen. Der Zwischenspeicher der Grafikbibliothek stammte vermutlich von einem anderen Prozessor.

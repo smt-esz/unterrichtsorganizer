@@ -220,7 +220,7 @@ details.eh1 > p { margin:4px 0 0; }
 .tf-mm-mitte { left:50%; top:50%; max-width:24cqw; padding:1cqw 2cqw; border:.35cqw solid var(--tf-fd); font:400 2.6cqw/1.2 "Source Serif 4",Georgia,serif; color:var(--tf-ink); z-index:1; }
 .tf-mm-ast { max-width:22cqw; padding:.6cqw 1.2cqw; border:.15cqw solid var(--tf-m); font-size:2cqw; line-height:1.2; color:var(--tf-ink); }
 .tf-mm-ast b { font-weight:600; }
-.tf-mm-breit { max-width:none; overflow-wrap:anywhere; }
+.tf-mm-breit { max-width:none; overflow-wrap:anywhere; } .tf-mm-eine { white-space:nowrap; }
 /* Im kleinen Folienbild wird ein Rahmen mindestens 1 Pixel dick und nähme dem Wort den Platz. */
 @container (max-width:300px) { .tf-mm-breit { border-width:0; box-shadow:0 0 0 .15cqw var(--tf-m); } }
 .tf-mm-ast ul { margin:.3cqw 0 0; padding:0; list-style:none; font-size:1.8cqw; color:var(--tf-mut); }
@@ -1552,7 +1552,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     svg.innerHTML = pos.map(([x, y]) => '<line x1="' + mitte.x + '" y1="' + mitte.y + '" x2="' + x.toFixed(2) + '" y2="' + y.toFixed(2) + '" stroke="var(--tf-m)" stroke-width="3" vector-effect="non-scaling-stroke"/>').join('');
     return tfFeste(d, f, fach, tafelKopf(d), f.titel, el('div', { class: 'tf-mm' + (f.platz || f.aeste.some((a) => a.platz) ? ' tf-mm-hand' : '') }, svg,
       f.mitte || d.edit ? tfPlatz(el('div', { class: 'tf-mm-mitte' }, el('span', tfF('f.mitte', 'Mitte'), f.mitte)), 'mitte', mitte) : null,
-      f.aeste.map((a, i) => tfPlatz(el('div', { class: 'tf-mm-ast' + (gelegt && gelegt.aeste[i] ? ' tf-mm-breit' : ''), style: gelegt && gelegt.aeste[i] ? 'width:' + gelegt.aeste[i].b + 'cqw' : null },
+      f.aeste.map((a, i) => tfPlatz(el('div', { class: 'tf-mm-ast' + (gelegt && gelegt.aeste[i] ? ' tf-mm-breit' + (gelegt.aeste[i].eine && !d.edit ? ' tf-mm-eine' : '') : ''), style: gelegt && gelegt.aeste[i] ? 'width:' + gelegt.aeste[i].b + 'cqw' + (gelegt.aeste[i].b < 34 ? ';min-width:min-content;overflow-wrap:break-word' : '') : null },
         el('b', {}, el('span', tfF('f.aeste.' + i + '.text', 'neuer Ast'), a.text)), a.punkte.length ? el('ul', {}, tfPunkte(d, a.punkte, 'f.aeste.' + i + '.punkte')) : null), i < echt ? 'ast-' + i : null, { x: Math.round(pos[i][0] * 100) / 100, y: Math.round(pos[i][1] * 100) / 100, s: pos[i][2] }))));
   }
   function tfExit(d, f, fach) {
@@ -2459,7 +2459,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       if (name === 'bild' && rahmen && ed.zuschnitt !== c.fid && e.pointerType === 'mouse') ziehen(e, false);
     });
     fuellen();
-    requestAnimationFrame(zeichneRahmen);
+    // Gleich nach dem Einhängen, noch bevor der Browser zeichnet. Sonst fehlt der Rahmen nach jedem Neuzeichnen für einen Moment.
+    queueMicrotask(() => { if (buehne.isConnected) zeichneRahmen(); else requestAnimationFrame(zeichneRahmen); });
   }
 
   // ---- Auf der Folie schreiben (Paket 28) ----------------------------------------------
@@ -2577,7 +2578,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Läuft die Aufgabenliste über ihren Platz hinaus, zeigt der Editor einen Hinweis (die Folie selbst schneidet ab).
   function edVollPruefen() {
     const l = document.querySelector('#ed-karten .tf-exit.tf-gelegt') || document.querySelector('#ed-karten .tf-aufgaben, #ed-karten .tf-body'), h = document.getElementById('ed-voll');
-    if (h) h.hidden = !l || !!l.querySelector('.tf-gelegt, .tf-mm-hand') || l.scrollHeight <= l.clientHeight + 1;
+    // Bis zu einem halben Prozent der Breite ist Rundung (Firefox), eine abgeschnittene Zeile ist viel mehr.
+    if (h) h.hidden = !l || !!l.querySelector('.tf-gelegt, .tf-mm-hand') || l.scrollHeight <= l.clientHeight + Math.max(1, l.clientWidth * 0.005);
   }
   function summeText(s) {
     const p = UO.phasenMinuten(s), m = Number(s.minuten) || 0;
