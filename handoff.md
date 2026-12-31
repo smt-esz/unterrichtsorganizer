@@ -1403,3 +1403,28 @@ Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, der Durchlauf in 
 **Tests angepasst.** Die Tests tippen an der Tafel erst auf die Uhr und suchen die Minuten hinter dem Knopf "Uhr". Neu: sechs schwierige Folien (langer Titel mit voller Aufgabenliste, Tabelle und Ast nach oben rechts gezogen, Vollbild) bei 1280 und 390 Pixeln, gemessen an jeder Textzeile.
 
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit. Nicht geprüft: echte Tafel, Lesbarkeit aus der letzten Reihe, iPad, echte Daten.
+
+## Paket 36: Unterrichten: Abschluss, Logbuch und Weiter an der Tafel (31.12.2026)
+
+**Entscheidung Leonart (31.12.2026, im Chat).** Alle vier Regeln gelten: Logbucheintrag erst beim ersten "Weiter", bei Haken oder Notiz. "Stunde schließen" fragt nach dem Abschluss. An der Tafel Zurück und Weiter zum Tippen. Ohne Exit Ticket erinnert die Lehreransicht kurz.
+
+**Logbuch.** `unOeffnen` zeigt die Stunde an der Tafel und setzt `un.nurBlick`, schreibt aber weder Logbuch noch Lauf. Der erste Aufruf von `unLogSchreiben` aus einer Handlung beendet den Zustand und schreibt beides. Als "Weiter" zählt jeder Sprung auf eine andere Folie oder Phase, auch über die Phasenleiste. Auch Hausaufgabe, Merkzettel, Änderung für heute und eine andere gewählte Stunde legen den Eintrag an. Uhr, Gruppen und Tafel dunkel tun es nicht. Eine geplante Reihe wird damit auch erst dann zu "laufend". Der Knopf "Stunde starten" (an Tagen ohne Unterricht) schreibt weiter sofort.
+
+**Stunde schließen.** Steht für den Tag etwas im Logbuch, öffnet der Knopf den Abschluss mit offenen Aufträgen und Position, gebaut aus dem Logbuch (`unStand`). "Nur Tafel beenden" tut, was der Knopf bisher tat. Steht nichts im Logbuch, schließt er ohne Frage. Führt das erste Fenster die Stunde danach weiter, holt es vorher, was im anderen Fenster eingetragen wurde (`un.zu`).
+
+**Weiter an der Tafel.** Die Knöpfe liegen links und rechts am Rand, 4 cqw breit, dort steht auf keiner Folie Text. Pfeiltasten und Fernbedienung gehen am Tafelfenster auch. Die Tafel schickt die neue Stelle, keine Bitte um einen Schritt, deshalb wird bei gleichzeitigem Tippen nichts doppelt gezählt.
+
+- `live/tafel` hat dafür `punkt { phaseId, folieId, schritt }` (Stelle der Lehreransicht, auch in einer Phase ohne Folie), `vonTafel` und `basis` (Zeitstempel des letzten Stands der Lehreransicht, den die Tafel kannte).
+- Passt `basis` nicht mehr, war der Laptop schon weiter. Dann gilt der Laptop und schickt seinen Stand noch einmal.
+- Ist kein Laptop offen, schreibt die Tafel die Position. Einen Logbucheintrag legt sie nach 2,5 Sekunden an, wenn noch keiner da ist.
+- Eingefroren hat die Tafel keine Knöpfe.
+
+**Exit Ticket.** In der letzten Phase steht unter "Weiter" ein Hinweis, der sich ausblenden lässt.
+
+**Beim Testen gefunden.** Die Klappe "Andere Stunde oder Start zurücknehmen" fiel zu, wenn sich die Seite im Hintergrund neu zeichnete. Sie bleibt jetzt offen (`u.wechselAuf`), bis man sie schließt oder die Stunde wechselt. Aufgefallen ist es in WebKit.
+
+**Alte Tests umgestellt.** Drei Stellen erwarteten den Logbucheintrag schon beim Öffnen (`ui.mjs` zweimal, `echt-p30.mjs`). Sie prüfen jetzt beides: nach dem Öffnen steht nichts da, nach der ersten Handlung der Eintrag.
+
+**Abschlussregel.** Die Frage `abschlussregel` war offen und hielt nichts auf, es gilt der Vorschlag und damit das bisherige Verhalten.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, zwei Fenster mit nachgestellter Datenbank. Nicht geprüft: zwei echte Geräte, echte Tafel, echte Daten.

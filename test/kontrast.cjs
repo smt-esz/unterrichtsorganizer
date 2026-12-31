@@ -58,15 +58,21 @@ faelle.push(['plan-weg-zu','katalog','#k-weg > summary'],['plan-termin-zu','edit
 if(frei)faelle.push(['plan-leer-zu','katalog','#kat-'+frei[1]+'-'+frei[3]],['plan-zuweisen-zu','katalog','#kat-'+frei[1]+'-'+frei[3]+'|#ed-zuweisen']);}
 // Paket 26 E: Zufallsgruppen und große Uhr
 {const u=process.env.KUNT||'#un-start-test-g1|?#un-los';faelle.push(['unterricht-gruppen','unterricht',u+'|#un-gr-zahl:=23|#un-gr-2|#un-timer-5'],['unterricht-uhr','unterricht',u+'|#un-timer-5|#un-timer-gross'],['unterricht-stoppuhr-zu','unterricht',u+'|#un-uhrknopf|#un-stoppuhr|#un-uhrknopf|#un-timer-pause']);}
+// Paket 36: Stunde vom Hinweis aus schließen, letzte Phase ohne Exit Ticket (vierter Wert: eigener Speicher für diesen Fall)
+{const u=process.env.KUNT||'#un-start-test-g1|?#un-los',ohne=JSON.parse(JSON.stringify(store));Object.values(ohne).forEach(s=>(s&&Array.isArray(s.phasen)?s.phasen:[]).forEach(p=>{if(p&&Array.isArray(p.folien))p.folien=p.folien.filter(f=>f&&f.typ!=='exit');}));
+// Eine Stunde läuft in einem anderen Fenster und steht im Logbuch
+const zu=JSON.parse(JSON.stringify(store)),lk=Object.keys(zu).find(k=>/^faecher\/[^/]+\/laeufe\/[^/]+$/.test(k)&&zu[k].status==='laufend'&&Object.keys(zu).some(s=>s.startsWith(k.split('/laeufe/')[0]+'/reihen/'+zu[k].reiheId+'/stunden/'))),f=lk.split('/')[1],sk=Object.keys(zu).find(s=>s.startsWith('faecher/'+f+'/reihen/'+zu[lk].reiheId+'/stunden/')&&s.split('/').length===6),ph=zu[sk].phasen[0].id,sid=sk.split('/')[5];
+zu[lk+'/stunden/2026-12-11']={schemaVersion:2,datum:'2026-12-11',stundeId:sid,auftraege:{},phaseId:ph};zu['live/tafel']={aktiv:true,von:'anderes',t:Date.now(),fach:f,laufId:lk.split('/')[3],reiheId:zu[lk].reiheId,sid,phaseId:ph,datum:'2026-12-11'};
+faelle.push(['unterricht-schliessen-zu','heute','#stunde-schliessen|#ab-notiz:=Notiz',zu],['unterricht-exit-zu','unterricht',u+'|.un-ph >> nth=-1|#un-exit-fehlt',ohne]);}
 (async()=>{const b=await chromium.launch();let schlecht=0;const ausfall=[];
 // NUR=Muster prüft nur passende Fälle, zum Beispiel NUR='editor-(stunde|archiv)'
 const rest=faelle.filter(f=>!process.env.NUR||new RegExp(process.env.NUR).test(f[0]));
 // Jeder Fall hat seine eigene Seite, deshalb laufen vier gleichzeitig.
-await Promise.all([1,2,3,4].map(async()=>{while(rest.length){const [name,hash,klick]=rest.shift();
+await Promise.all([1,2,3,4].map(async()=>{while(rest.length){const [name,hash,klick,eigen]=rest.shift();
 const p=await b.newPage({viewport:{width:1280,height:900}});p.setDefaultTimeout(6000);
 await p.addInitScript(([d,h,zu])=>{window.__UO_HEUTE=h;window.__UO_ALLE_AUF=!zu;const store=d;
 const kinder=c=>Object.keys(store).filter(x=>x.startsWith(c+'/')&&!x.slice(c.length+1).includes('/'));
-window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot:cb=>{setTimeout(()=>cb({docs:kinder(c).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))}),5);return()=>{}},limit:n=>({get:async()=>({docs:kinder(c).slice(0,n).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))})})}),doc:x=>({get:async()=>({exists:x in store,data:()=>store[x]}),set:async v=>{store[x]=v}})}};},[store,'2026-12-11',name.endsWith('-zu')]);
+window.claude={use:async n=>n!=='db'?null:{collection:c=>({onSnapshot:cb=>{setTimeout(()=>cb({docs:kinder(c).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))}),5);return()=>{}},limit:n=>({get:async()=>({docs:kinder(c).slice(0,n).map(x=>({id:x.split('/').pop(),data:()=>store[x]}))})})}),doc:x=>({get:async()=>({exists:x in store,data:()=>store[x]}),set:async v=>{store[x]=v}})}};},[eigen||store,'2026-12-11',name.endsWith('-zu')]);
 await p.goto('file://'+process.cwd()+'/dist/index.html#'+hash);await p.waitForTimeout(600);
 // Fehlt ein Klickziel, läuft der Rest weiter. Der Ausfall steht am Ende da und lässt den Lauf scheitern.
 let beiKlick=null;try{if(klick)for(const k of klick.split('|')){beiKlick=k;if(k==='=~Enter')await p.keyboard.press('Enter');else if(k==='=~Warten')await p.waitForTimeout(1600);else if(k.startsWith('='))await p.evaluate(h=>{location.hash=h},k.slice(1));else if(k.includes(':=')){const [q,v]=k.replace('%7C','|').split(':=');if(await p.locator(q).evaluate(n=>n.tagName)==='SELECT')await p.selectOption(q,v);else await p.fill(q,v);}else if(k.startsWith('?')){const n=p.locator(k.slice(1));if(await n.count())await n.first().click();}else await p.click(k);await p.waitForTimeout(250);}}catch(e){ausfall.push(name);console.log(`\n== ${name}: NICHT GEPRÜFT, Klickziel ${beiKlick}: ${String(e.message).split('\n')[0]}`);await p.close();continue;}

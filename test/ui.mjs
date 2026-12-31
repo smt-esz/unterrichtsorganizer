@@ -64,6 +64,8 @@ async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, 
         let l = kinder(col).sort(); if (q.ab) l = l.filter((p) => x(p, q.ab[0]) !== undefined && x(p, q.ab[0]) >= q.ab[1]); if (q.nach) l.sort((a, b) => vgl(x(a, q.nach), x(b, q.nach)) || vgl(a, b));
         return { docs: l.slice(0, q.n || 1000).map(snapDoc), metadata: { fromCache: false } };
       } });
+    // Schreiben aus einem anderen Fenster oder Gerät
+    window.__fremd = (p, v) => { if (v === null) delete store[p]; else store[p] = v; melde(p.split('/').slice(0, -1).join('/')); };
     window.claude = { use: async (n) => n === 'assets' ? (window.__assets || null) : n === 'downloads' ? { save: async (x) => { (window.__dateien = window.__dateien || []).push(x); } } : n !== 'db' ? null : {
       collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; }, ...frage(col, {}) }),
       doc: (p) => ({
@@ -691,7 +693,7 @@ teile.push(async () => {
   let w = await pg.evaluate(() => window.__writes);
   const letzte = (pp) => w.filter((x) => x[0] === pp).pop();
   const LOG = 'faecher/test/laeufe/l1/stunden/2026-12-10';
-  assert.equal(letzte(LOG)[1].stundeId, 's02'); assert.deepEqual(letzte(LOG)[1].varianten, { p1: 'v1', p2: 'v1' });
+  assert.equal(letzte(LOG), undefined, 'Paket 36: Öffnen allein schreibt nichts ins Logbuch');
   assert.equal(letzte('live/tafel')[1].aktiv, true); assert.equal(letzte('live/tafel')[1].phaseId, 'p1');
   // Abhaken und Phase weiter
   await pg.click('#un-a-a1-erledigt'); await pg.waitForTimeout(200);
@@ -701,6 +703,7 @@ teile.push(async () => {
   assert.equal(await pg.locator('.un-links .tf-start').count(), 0);
   await pg.click('#un-weiter'); await pg.waitForTimeout(1300);
   w = await pg.evaluate(() => window.__writes);
+  assert.equal(letzte(LOG)[1].stundeId, 's02'); assert.deepEqual(letzte(LOG)[1].varianten, { p1: 'v1', p2: 'v1' });
   assert.deepEqual(letzte(LOG)[1].auftraege, { a1: 'erledigt' });
   assert.deepEqual(letzte('faecher/test/laeufe/l1')[1].position, { stundeId: 's02', phaseId: 'p2' });
   assert.equal(letzte('live/tafel')[1].phaseId, 'p2');
@@ -1053,8 +1056,11 @@ teile.push(async () => {
   assert.match(await p.page.textContent('.ed-blaettern'), /Stunde 2 von 4 · ist dran/);
   await p.page.click('#ed-unterrichten'); await p.page.waitForTimeout(400);
   assert.ok(await p.page.isVisible('#un-weiter')); assert.equal(await p.page.locator('#un-los').count(), 0);
-  await p.page.click('#un-wechsel > summary'); await p.page.click('#un-start-weg'); await p.page.waitForTimeout(400);
-  assert.equal((await p.page.evaluate(() => window.__writes)).filter(([x]) => /laeufe\/l1\/stunden\/2026-12-10$/.test(x)).at(-1)[1], null);
+  await p.page.click('#un-wechsel > summary'); await p.page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange'))); assert.ok(await p.page.isVisible('#un-start-weg'), 'die Klappe bleibt beim Neuzeichnen offen'); await p.page.click('#un-start-weg'); await p.page.waitForTimeout(400);
+  const log = async () => (await p.page.evaluate(() => window.__writes)).filter(([x]) => /laeufe\/l1\/stunden\/2026-12-10$/.test(x));
+  assert.deepEqual(await log(), [], 'Paket 36: nach einem kurzen Blick gibt es nichts zu löschen');
+  await p.page.evaluate(() => { location.hash = 'unterricht'; }); await p.page.click('#un-start-test-g1'); await p.page.click('#un-weiter'); await p.page.waitForFunction(() => window.__writes.some(([x, v]) => /laeufe\/l1\/stunden\/2026-12-10$/.test(x) && v));
+  if (!await p.page.isVisible('#un-start-weg')) await p.page.click('#un-wechsel > summary'); await p.page.click('#un-start-weg'); await p.page.waitForFunction(() => { const l = window.__writes.filter(([x]) => /laeufe\/l1\/stunden\/2026-12-10$/.test(x)); return l.at(-1)[1] === null; });
   assert.deepEqual(p.fehler, []); await p.page.close();
 });
 // Folien: Symbol, Nummer und erste Textzeile auf einer Höhe, ohne Loch dazwischen, mehrere Symbole stehen untereinander
@@ -1698,7 +1704,7 @@ teile.push(async () => {
   const danach = await page.evaluate(() => window.__uoStore()); assert.deepEqual(fehler, []); await page.close();
   const { page: q, fehler: f2 } = await seite(danach, 'einheit2', 'heute', '2026-12-15', 1280, true); q.setDefaultTimeout(5000);
   const karte = q.locator('article.sp', { hasText: 'Klasse 7' }); assert.match(await karte.innerText(), /Mohammed/); assert.match(await karte.innerText(), /Geplant: Islam/); await q.click('#unt-test-g7'); await q.waitForSelector('.un-kopf');
-  await wart(q, (p) => window.__uoStore(p).status === 'laufend', lid); assert.equal((await st(q, lid)).start, '2026-12-15'); assert.equal((await st(q, lid)).position.stundeId, 's01'); assert.equal((await st(q, LF + 'g7-leer')).status, 'geplant', 'die andere Reihe bleibt, wie sie war');
+  assert.equal((await st(q, lid)).status, 'geplant', 'ein kurzer Blick startet die Reihe nicht'); await q.click('#un-weiter'); await wart(q, (p) => window.__uoStore(p).status === 'laufend', lid); assert.equal((await st(q, lid)).start, '2026-12-15'); assert.equal((await st(q, lid)).position.stundeId, 's01'); assert.equal((await st(q, LF + 'g7-leer')).status, 'geplant', 'die andere Reihe bleibt, wie sie war');
   assert.deepEqual(f2, []); await q.close();
   // Läuft noch eine andere Reihe, fragt die App, statt sie still zu beenden
   danach[LF + 'g7-leer'].status = 'laufend'; const { page: w, fehler: f3 } = await seite(danach, 'einheit3', 'unterricht', '2026-12-15', 390, true); w.setDefaultTimeout(5000);
@@ -1735,6 +1741,54 @@ teile.push(async () => {
       await t.click('#tf-timer-gross'); await t.click('#tf-timer-neu'); T = await tim(); assert.ok(T.gross && T.seit > Date.now() - 3000); await t.click('#tf-timer-weg'); await t.waitForFunction(() => !document.querySelector('#tafel .timer')); await t.click('.tf-menue > summary'); await t.click('#tf-stoppuhr'); assert.ok((await tim()).seit); assert.deepEqual(f2.filter((x) => !/_blob|Failed to load resource/.test(x)), []); await t.close(); }
   }
   assert.deepEqual(fehlt, [], 'etwas liegt unter der Uhr oder fehlt'); assert.equal(orte.size, 1, [...orte].join(' | '));
+});
+// Paket 36: Öffnen schreibt nichts, "Stunde schließen" fragt, Zurück und Weiter an der Tafel, Hinweis ohne Exit Ticket
+teile.push(async () => {
+  const LAUF = 'faecher/test/laeufe/l1', LOG = LAUF + '/stunden/2026-12-10', d0 = JSON.parse(JSON.stringify(store));
+  Object.keys(d0).filter((k) => k.startsWith(LAUF + '/stunden/')).forEach((k) => delete d0[k]); d0[LAUF].position = { stundeId: 's01', phaseId: 'p1' };
+  const neu = async (d, hash, breite = 1280) => { const x = await seite(JSON.parse(JSON.stringify(d)), 'p36', hash, '2026-12-10', breite, true, hash === 'tafel' ? 720 : 900); x.page.setDefaultTimeout(5000); x.n = 0; return x; };
+  const w = (x) => x.page.evaluate(() => window.__writes), plan = async (x) => (await w(x)).filter((y) => y[0].includes('/laeufe/')), st = (x, p) => x.page.evaluate((q) => window.__uoStore(q), p);
+  // Was ein Fenster schreibt, kommt beim anderen an, wie über die Datenbank
+  const hin = async (a, b) => { const l = await w(a), dazu = l.slice(a.n); a.n = l.length; await b.page.evaluate((y) => y.forEach(([p, v]) => window.__fremd(p, v)), dazu); };
+  const bis = (x, fn, a) => x.page.waitForFunction(fn, a), tafelText = (x) => x.page.textContent(x.tafel ? '#tafel .tf' : '.un-links .tf');
+  // Kurzer Blick: Tafel zeigt die Stunde, im Logbuch steht nichts, der Lauf bleibt
+  const a = await neu(d0, 'unterricht'); await a.page.click('#un-start-test-g1'); await bis(a, () => window.__writes.some((y) => y[0] === 'live/tafel')); await a.page.click('#un-uhrknopf'); await a.page.click('#un-timer-1'); await a.page.waitForTimeout(1100);
+  assert.deepEqual(await plan(a), [], 'Öffnen schreibt nichts'); await a.page.click('#un-wechsel > summary'); assert.match(await a.page.textContent('#un-nurblick'), /noch nichts/); assert.match(await a.page.textContent('#un-start-weg'), /Doch nicht unterrichten/);
+  await a.page.click('#un-start-weg'); await bis(a, () => location.hash === '#heute'); await a.page.waitForTimeout(300); assert.deepEqual(await plan(a), []); assert.equal((await st(a, 'live/tafel')).aktiv, false);
+  // Haken, Notiz und Weiter legen den Eintrag an, jeweils für sich
+  for (const tun of [(p) => p.locator('.un-rechts button', { hasText: 'erledigt' }).first().click(), (p) => p.fill('#un-notiz', 'Kurz'), (p) => p.click('#un-weiter')]) {
+    const x = await neu(d0, 'unterricht'); await x.page.click('#un-start-test-g1'); await x.page.waitForSelector('#un-weiter'); await tun(x.page); await bis(x, (p) => !!window.__uoStore(p), LOG); assert.equal((await st(x, LOG)).stundeId, 's01'); await bis(x, () => !document.getElementById('un-nurblick')); assert.deepEqual(x.fehler, []); await x.page.close(); }
+  // "Für heute ändern" gleich nach dem Öffnen: Der Text bleibt beim Neuzeichnen und kommt ins Logbuch
+  { const x = await neu(d0, 'unterricht'); await x.page.click('#un-start-test-g1'); const auf = x.page.locator('[id^="un-abw-"][id$="-start"]').first(); await auf.click(); assert.deepEqual(await plan(x), []); await x.page.fill('textarea[id^="un-abw-"]', 'Heute nur zu zweit'); await x.page.click('#un-uhrknopf'); await x.page.waitForTimeout(150);
+    assert.equal(await x.page.inputValue('textarea[id^="un-abw-"]'), 'Heute nur zu zweit'); assert.deepEqual(await plan(x), []); await x.page.locator('.un-rechts button', { hasText: 'Für heute übernehmen' }).click(); await bis(x, (p) => !!window.__uoStore(p), LOG); assert.equal((await st(x, LOG)).abweichungen[0].neu, 'Heute nur zu zweit'); assert.deepEqual(x.fehler, []); await x.page.close(); }
+  // Zurück und Weiter an der Tafel
+  await a.page.goto('about:blank'); await a.page.close(); const l = await neu(d0, 'unterricht'); await l.page.click('#un-start-test-g1'); await bis(l, () => !!window.__uoStore('live/tafel'));
+  const T = await neu(await l.page.evaluate(() => window.__uoStore()), 'tafel'); T.tafel = true; l.n = (await w(l)).length; await T.page.waitForSelector('#tf-weiter'); await T.page.screenshot({ path: out + '/p36-tafel.png' });
+  const kn = await T.page.locator('#tf-weiter').boundingBox(); assert.ok(kn.width >= 44 && kn.height >= 44, 'groß genug für den Finger'); assert.equal(await T.page.locator('#tf-zurueck').count(), 0, 'am Anfang gibt es kein Zurück');
+  const stelle = (x) => x.page.evaluate(() => { const L = window.__uoStore('live/tafel'); return JSON.stringify(L.punkt); }), vorher = await stelle(l), ziel = await l.page.evaluate(() => document.querySelector('#un-weiter small').textContent);
+  await T.page.click('#tf-weiter'); await bis(T, (v) => JSON.stringify(window.__uoStore('live/tafel').punkt) !== v, vorher); await hin(T, l); const eins = await stelle(T); await bis(l, (v) => { const n = document.querySelector('#un-zurueckphase'); return n && !n.disabled && JSON.stringify(window.__uoStore('live/tafel').punkt) === v; }, eins);
+  await bis(l, (p) => !!window.__uoStore(p), LOG); assert.ok(ziel); assert.equal(await tafelText(l), await tafelText(T)); await T.page.waitForSelector('#tf-zurueck'); assert.equal((await plan(l)).filter((y) => y[0] === LOG).length, 1, 'der Eintrag entsteht einmal');
+  // Fast gleichzeitig: Beide tippen von derselben Folie aus auf Weiter, es ist ein Schritt
+  await hin(l, T); await T.page.waitForTimeout(200); await l.page.click('#un-weiter'); await T.page.click('#tf-weiter'); await l.page.waitForTimeout(300); const nurEins = await stelle(l); assert.equal(await stelle(T), nurEins); await hin(T, l); await hin(l, T); await l.page.waitForTimeout(500); await hin(l, T); await T.page.waitForTimeout(300);
+  assert.equal(await stelle(l), nurEins); assert.equal(await stelle(T), nurEins); assert.equal(await tafelText(l), await tafelText(T));
+  // War der Laptop schon weiter, gilt der Laptop. Eingefroren gibt es an der Tafel keine Knöpfe
+  await l.page.click('#un-zurueckphase'); await l.page.waitForTimeout(250); const laptop = await stelle(l); l.n = (await w(l)).length; await T.page.keyboard.press('ArrowLeft'); await T.page.waitForTimeout(250); await T.page.keyboard.press('PageUp'); await T.page.waitForTimeout(250); await hin(T, l); await l.page.waitForTimeout(400); assert.equal(await stelle(l), laptop); await hin(l, T); await T.page.waitForTimeout(300); assert.equal(await stelle(T), laptop);
+  await l.page.click('#un-eis'); await l.page.waitForTimeout(250); await hin(l, T); await bis(T, () => !document.querySelector('.tf-blaettern')); await l.page.click('#un-eis'); await l.page.waitForTimeout(250); await hin(l, T); await T.page.waitForSelector('.tf-blaettern');
+  // Bis zum Ende: kein Weiter mehr, am Laptop der Hinweis auf das fehlende Exit Ticket
+  for (let i = 0; i < 12 && await T.page.locator('#tf-weiter').count(); i++) { const v = await stelle(T); await T.page.click('#tf-weiter'); await bis(T, (x) => JSON.stringify(window.__uoStore('live/tafel').punkt) !== x, v); await T.page.waitForTimeout(150); } assert.equal(await T.page.locator('#tf-weiter').count(), 0);
+  await hin(T, l); await l.page.waitForSelector('#un-exit-fehlt'); assert.ok(await l.page.isDisabled('#un-weiter')); await l.page.screenshot({ path: out + '/p36-exit.png' }); await l.page.click('#un-exit-weg'); assert.equal(await l.page.locator('#un-exit-fehlt').count(), 0);
+  // Ohne Laptop hält die Tafel die Stelle fest und legt den Eintrag an
+  const nurT = await neu({ ...await T.page.evaluate(() => window.__uoStore()), [LOG]: undefined, 'live/tafel': { ...await st(T, 'live/tafel'), t: Date.now() } }, 'tafel').catch((e) => { throw e; }); await nurT.page.evaluate((p) => window.__fremd(p, null), LOG); await nurT.page.click('#tf-zurueck'); await bis(nurT, (p) => !!window.__uoStore(p), LOG); assert.deepEqual((await st(nurT, LOG)).auftraege, {}); assert.deepEqual(nurT.fehler, []); await nurT.page.close();
+  // Schließen im zweiten Fenster: erst nur die Tafel, dann mit Abschluss. Danach am Laptop weiterführen
+  await l.page.locator('.un-rechts button', { hasText: 'erledigt' }).first().click(); await l.page.waitForTimeout(1000); const voll = await l.page.evaluate(() => window.__uoStore()); assert.equal(Object.keys(voll[LOG].auftraege).length, 1); l.n = (await w(l)).length;
+  const z = await neu({ ...voll, 'live/tafel': { ...voll['live/tafel'], t: Date.now() } }, 'planen', 390); await z.page.click('#stunde-schliessen'); assert.match(await z.page.textContent('#ab-frage'), /zu Ende/); await z.page.screenshot({ path: out + '/p36-schliessen.png' }); await z.page.click('#ab-abbrechen'); assert.deepEqual(await w(z), []);
+  await z.page.click('#stunde-schliessen'); await z.page.click('#ab-nur-tafel'); await bis(z, () => window.__uoStore('live/tafel').aktiv === false); assert.deepEqual(await plan(z), [], 'nur die Tafel ist aus'); assert.equal(await z.page.evaluate(() => location.hash), '#planen');
+  await hin(z, l); await l.page.waitForSelector('#un-los'); await l.page.click('#un-los'); await l.page.waitForTimeout(400); assert.deepEqual((await st(l, LOG)).auftraege, voll[LOG].auftraege); assert.equal((await st(l, LOG)).abgeschlossen, undefined); await hin(l, z); await z.page.waitForSelector('#stunde-schliessen');
+  await z.page.click('#stunde-schliessen'); await z.page.fill('#ab-notiz', 'Am Handy beendet'); await z.page.click('#ab-ok'); await bis(z, () => window.__uoStore('live/tafel').aktiv === false); const zu = await st(z, LOG); assert.equal(zu.abgeschlossen, true); assert.equal(zu.notiz, 'Am Handy beendet'); assert.ok(Object.values(zu.auftraege).includes('offen')); assert.equal((await st(z, LAUF)).position.stundeId === 's01' && !(await st(z, LAUF)).position.phaseId, false);
+  if (await z.page.locator('dialog[open]').count()) await z.page.keyboard.press('Escape'); await hin(z, l); await l.page.waitForSelector('#un-los'); await l.page.click('#un-los'); await l.page.waitForTimeout(400); const wieder = await st(l, LOG); assert.deepEqual([wieder.auftraege, wieder.notiz], [zu.auftraege, 'Am Handy beendet'], 'Weiterführen behält, was drüben eingetragen wurde');
+  for (const x of [l, T, z]) { assert.deepEqual(x.fehler, []); await x.page.close(); }
+  // Steht noch nichts im Logbuch, schließt der Knopf ohne Frage
+  const leer = await neu({ ...d0, 'live/tafel': { ...voll['live/tafel'], t: Date.now() } }, 'planen'); await leer.page.click('#stunde-schliessen'); await bis(leer, () => window.__uoStore('live/tafel').aktiv === false); assert.equal(await leer.page.locator('dialog').count(), 0); assert.deepEqual(leer.fehler, []); await leer.page.close();
 });
 // Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
 const fehlschlaege = [];

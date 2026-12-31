@@ -57,7 +57,9 @@ async function leer(name, breite) {
   if (await page.locator('#un-los').count()) await klick('#un-los');
   await page.locator('#un-weiter').waitFor({ timeout: 3000 });
   assert.equal((await st('faecher/geschichte/laeufe/klasse-7a-2026-27-die-reformation')).status, 'laufend');
-  assert.ok(await st('faecher/geschichte/laeufe/klasse-7a-2026-27-die-reformation/stunden/2026-12-14'), 'Logbuch der ersten Stunde'); await bild('leer-5-unterricht');
+  // Paket 36: Öffnen allein schreibt nichts, die erste Handlung legt den Eintrag an
+  const LOG = 'faecher/geschichte/laeufe/klasse-7a-2026-27-die-reformation/stunden/2026-12-14'; assert.ok(!await st(LOG), 'nach dem Öffnen steht noch nichts im Logbuch');
+  await page.fill('#un-notiz', 'Guter Anfang'); await warte(1200); assert.equal((await st(LOG) || {}).notiz, 'Guter Anfang', 'Logbuch der ersten Stunde'); await bild('leer-5-unterricht');
   await page.click('#hauptnav a[href="#heute"]'); await warte(); assert.equal(await page.locator('.kl-start').count(), 0); assert.match(await page.textContent('main'), /Luther in Wittenberg[\s\S]*Keine Fristen/); await bild('leer-6-heute');
   assert.deepEqual(fehler, []); await page.close();
 }

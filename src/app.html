@@ -420,6 +420,7 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.8cqw; min-height:3.8cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
 .tf .timer.gross.um .timer-knoepfe button { border-color:#fff; }
 .un-uhr-knopf { min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:84px; padding:4px 14px; } .un-uhr-knopf .klein-timer { border:0; padding:0; }
+.un-exit { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:0 0 10px; }
 .un-uhrfach { border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:10px 12px; margin:0 0 10px; } .un-uhrfach .un-werkzeug { margin:0; } .un-uhrfach .un-werkzeug + .un-werkzeug { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
 .klein-timer { font-weight:600; font-variant-numeric:tabular-nums; border:1px solid var(--fachdunkel); border-radius:8px; padding:2px 8px; }
 body.tafelmodus { background:var(--text); }
@@ -429,6 +430,9 @@ body.tafelmodus main { max-width:none; padding:0; }
 .tf-buehne { width:min(100vw,177.7vh); }
 .tf-buehne .tf { border:0; border-radius:0; }
 .tf-warte { background:#fff; border-radius:12px; padding:28px 36px; margin:20px; }
+.tf-buehne { position:relative; container-type:inline-size; }
+.tf-blaettern { position:absolute; z-index:4; left:0; top:20cqw; width:4cqw; height:14cqw; padding:0; border:.15cqw solid #141215; border-left:0; border-radius:0 1.2cqw 1.2cqw 0; background:#fff; color:#141215; font:400 4cqw/1 "Source Sans 3","Segoe UI",sans-serif; cursor:pointer; touch-action:manipulation; }
+.tf-blaettern.vor { left:auto; right:0; border-left:.15cqw solid #141215; border-right:0; border-radius:1.2cqw 0 0 1.2cqw; } .tf-blaettern:focus-visible { outline:.3cqw solid #141215; outline-offset:.3cqw; }
 .tf-menue { position:fixed; top:8px; left:8px; z-index:5; }
 .tf-menue summary { list-style:none; display:flex; align-items:center; justify-content:center; width:48px; height:48px; border-radius:10px; background:#fff; color:#141215; border:2px solid #141215; cursor:pointer; font-size:1.4rem; }
 .tf-menue summary::-webkit-details-marker { display:none; }
@@ -3777,7 +3781,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const APP_URL = 'https://claude.ai/artifact/CDeZyvUSsiMzWYZbm7v7v1';
   const FENSTER = Math.random().toString(36).slice(2, 10);
   const LIVE_ALTER = 8 * 3600 * 1000;
-  let un = null, live = null, liveTimer = null, tafelDa = null, unLogTimer = null, unPosTimer = null, liveSchreiber = null, daSchreiber = 0, liveZaehler = 0;
+  let un = null, live = null, liveTimer = null, tafelDa = null, unLogTimer = null, unPosTimer = null, liveSchreiber = null, daSchreiber = 0, liveZaehler = 0, eigenerStand = null;
   let kanal = null;
   try { kanal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('uo-tafel') : null; } catch (e) { kanal = null; }
 
@@ -3796,25 +3800,30 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const heute = HEUTE();
     try { return tageDerGruppe({ f, id: lauf.lerngruppeId, d }, heute, heute).some((t) => t.datum === heute && t.status !== 'ausfall'); } catch (e) { return false; }
   }
-  function unOeffnen(f, laufId, o) {
-    const lauf = (S.laeufe[f] || {})[laufId];
-    if (!lauf) return;
-    const heute = HEUTE();
-    const log = ((S.logbuch[f] || {})[laufId] || {})[heute];
+  // Stand einer Stunde aus Lauf und Logbuch. Schreibt nichts.
+  function unStand(f, laufId, o) {
+    const lauf = (S.laeufe[f] || {})[laufId]; if (!lauf) return null;
+    const heute = (o && o.datum) || HEUTE(), log = ((S.logbuch[f] || {})[laufId] || {})[heute];
     const st = S.stunden[f + '/' + lauf.reiheId] || {};
     const liste = UO.lernweg((S.reihen[f] || {})[lauf.reiheId] || {}, st).unterthemen.flatMap((x) => x.stunden.map((s) => s.id));
     const dran = (log && !log.ausgefallen && log.stundeId) || (lauf.position && lauf.position.stundeId) || liste[0] || null;
     const wunsch = o && o.sid && liste.includes(o.sid) && !(log && log.stundeId) ? o.sid : null, sid = wunsch || dran;
     const phasen = ((st[sid] || {}).phasen || []).filter((p) => p && p.id);
     const pid = lauf.position && lauf.position.stundeId === sid && phasen.some((p) => p.id === lauf.position.phaseId) ? lauf.position.phaseId : (phasen[0] || {}).id || null;
-    un = { f, laufId, reiheId: lauf.reiheId, datum: heute, sid, phaseId: pid, folieId: null, gestartet: !!(log && log.stundeId),
-      status: Object.assign({}, (log && log.stundeId === sid && log.auftraege) || {}),
-      nachgeholt: JSON.parse(JSON.stringify((log && log.nachgeholt) || {})),
-      abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
-      notiz: (log && log.notiz) || '', ha: { text: ((log && log.hausaufgabe) || {}).text || '', bis: ((log && log.hausaufgabe) || {}).bis || null }, merk: ((log && log.merkzettel) || {}).text || '', tafel: { ansicht: 'aufgaben', frueher: null }, bearbeite: null };
+    return { u: Object.assign({ f, laufId, reiheId: lauf.reiheId, datum: heute, sid, phaseId: pid, folieId: null, gestartet: !!(log && log.stundeId), tafel: { ansicht: 'aufgaben', frueher: null }, bearbeite: null }, unEingetragen(log, sid)), log, dran };
+  }
+  const unEingetragen = (log, sid) => ({
+    status: Object.assign({}, (log && log.stundeId === sid && log.auftraege) || {}),
+    nachgeholt: JSON.parse(JSON.stringify((log && log.nachgeholt) || {})),
+    abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
+    notiz: (log && log.notiz) || '', ha: { text: ((log && log.hausaufgabe) || {}).text || '', bis: ((log && log.hausaufgabe) || {}).bis || null }, merk: ((log && log.merkzettel) || {}).text || '' });
+  function unOeffnen(f, laufId, o) {
+    const x = unStand(f, laufId, o); if (!x) return;
+    const { log, dran } = x, heute = x.u.datum; un = x.u;
     if (un.gestartet && live && live.aktiv && live.eis && live.laufId === laufId && live.datum === heute) un.eis = true;
     if (un.gestartet && live && live.gruppen && live.laufId === laufId && live.datum === heute) un.gruppen = live.gruppen;
-    if (!un.gestartet && !(log && log.ausgefallen) && sid === dran && pid && !window.__UO_OHNE_START && unHeute(f, lauf)) { un.gestartet = un.frisch = true; unLogSchreiben(true); unPositionSchreiben(); sendeTafel(); }
+    // Paket 36: Öffnen zeigt die Stunde an der Tafel, schreibt aber noch nichts. nurBlick endet mit dem ersten Weiter, Haken oder Eintrag.
+    if (!un.gestartet && !(log && log.ausgefallen) && un.sid === dran && un.phaseId && !window.__UO_OHNE_START && unHeute(f, (S.laeufe[f] || {})[laufId])) { un.gestartet = un.frisch = un.nurBlick = true; sendeTafel(); }
     if (location.hash !== '#unterricht') location.hash = 'unterricht'; else render();
   }
 
@@ -3873,12 +3882,15 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
   // Start: Logbuch des Tages anlegen, Lauf auf "laufend", Tafel benachrichtigen.
   function unStarten() {
+    // In einem anderen Fenster geschlossen und hier weitergeführt: erst holen, was dort eingetragen wurde.
+    if (un.zu) Object.assign(un, unEingetragen(((S.logbuch[un.f] || {})[un.laufId] || {})[un.datum], un.sid), { zu: false });
     un.gestartet = true;
     unLogSchreiben(true); unPositionSchreiben(); sendeTafel(); render();
   }
-  function unLogSchreiben(sofort) {
+  function unLogSchreiben(sofort, wer) {
     clearTimeout(unLogTimer);
-    const u = un; if (!u || !u.gestartet) return Promise.resolve();
+    const u = wer || un; if (!u || !u.gestartet) return Promise.resolve();
+    if (u.nurBlick) { u.nurBlick = false; unPositionSchreiben(undefined, undefined, u); }
     const los = () => {
       const stand = { stundeId: u.sid, auftraege: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)), abw: u.abw.slice(), notiz: u.notiz, ha: Object.assign({}, u.ha), merk: u.merk, abgeschlossen: u.abgeschlossen };
       schreibKette = schreibKette.then(async () => {
@@ -3907,9 +3919,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return Promise.resolve();
   }
   // Position im Lauf fortschreiben (Leonart, 13.12.2026: die App schreibt sie selbst).
-  function unPositionSchreiben(pos, extra) {
+  function unPositionSchreiben(pos, extra, wer) {
     clearTimeout(unPosTimer);
-    const u = un; if (!u || !u.gestartet) return Promise.resolve();
+    const u = wer || un; if (!u || !u.gestartet || u.nurBlick) return Promise.resolve();
     const ziel = pos === undefined ? { stundeId: u.sid, phaseId: u.phaseId } : pos;
     const los = () => {
       schreibKette = schreibKette.then(async () => {
@@ -3942,6 +3954,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     // Paket 31: Die Hausaufgabe geht nur mit, solange sie gezeigt wird. Notiz und Merkzettel gehen nie mit.
     const ha = u.tafel.ansicht === 'hausaufgabe' ? { hausaufgabe: { text: u.ha.text.trim(), faellig: haFaellig(u) } } : {};
     return { ...ha, ...(u.gruppen ? { gruppen: u.gruppen } : {}), schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: gezeigt.phaseId, folieId: gezeigt.folieId || null,
+      punkt: { phaseId: u.phaseId, folieId: u.folieId || null, schritt: typeof u.schritt === 'number' ? u.schritt : null },
       schritt: typeof gezeigt.schritt === 'number' ? gezeigt.schritt : null,
       ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, fuss: u.fuss || null, status: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)),
       offen: offen.map((x) => ({ stundeId: x.stundeId, auftragId: x.auftragId })),
@@ -3951,7 +3964,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (!daten && un && un.eis) return;   // Tafel eingefroren: sie behält ihr Bild, bis unEis(false) kommt
     const L = daten || liveDaten();
     if (!L) return;
-    live = L;
+    live = L; if (!L.vonTafel) eigenerStand = L.t;
     if (kanal) { try { kanal.postMessage({ typ: 'live', L }); } catch (e) { /* Kanal zu */ } }
     clearTimeout(liveSchreiber);
     liveSchreiber = setTimeout(() => { if (db) db.doc('live/tafel').set(L).catch((e) => status('Tafel nicht erreicht (' + (e && e.code || 'Fehler') + ')')); }, 120);
@@ -3979,7 +3992,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const neu = !live || live.t !== L.t || live.von !== L.von;
     live = L;
     // In einem anderen Fenster geschlossen ("Stunde schließen" im Hinweis): hier nicht weiter senden.
-    if (!L.aktiv && L.von !== FENSTER && neu && un && un.gestartet && un.laufId === L.laufId) un.gestartet = false;
+    if (!L.aktiv && L.von !== FENSTER && neu && un && un.gestartet && un.laufId === L.laufId) { un.gestartet = false; un.zu = true; }
+    if (neu && L.aktiv && L.vonTafel && L.von !== FENSTER) unVonTafel(L);
     if (ansicht === 'tafel' && L.von !== FENSTER && neu && L.aktiv) {
       if (weg === 'browser' && kanal) { try { kanal.postMessage({ typ: 'da', t: L.t, von: FENSTER, weg }); } catch (e) { /* */ } }
       else if (weg === 'datenbank' && db && Date.now() - daSchreiber > 1500) { daSchreiber = Date.now(); db.doc('live/tafel-da').set({ schemaVersion: 2, t: L.t, um: Date.now(), von: FENSTER, weg }).catch(() => {}); }
@@ -4142,7 +4156,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('button', { type: 'button', class: 'knopf hell', id: 'tf-ende', onclick: () => { location.hash = 'heute'; } }, tx('Tafel beenden', 'Close board')),
         el('span', { id: 'tf-meld', class: 'klein', role: 'status' })));
     const buehne = el('div', { class: 'tf-buehne' });
-    if (k) buehne.append(folieMitTimer(k, L, true));
+    if (k) {
+      buehne.append(folieMitTimer(k, L, true));
+      // Am Rand, wo auf keiner Folie Text steht
+      [[-1, 'tf-zurueck', '‹', tx('Zurück', 'Back')], [1, 'tf-weiter', '›', tx('Weiter', 'Next')]].forEach(([r, id, zeichen, name]) => { if (tafelNachbar(L, r)) buehne.append(el('button', { type: 'button', class: 'tf-blaettern' + (r > 0 ? ' vor' : ''), id, 'aria-label': name, title: name, onclick: () => tafelSchritt(r) }, zeichen)); });
+    }
     else buehne.append(el('div', { class: 'tf-warte' }, el('h2', {}, 'Tafel'), el('p', {}, L ? 'Die Daten der Stunde laden noch ...' : 'Wartet auf eine Stunde. Starte sie am Laptop unter "Unterricht".')));
     return el('div', { class: 'tafel', id: 'tafel' }, menue, buehne);
   }
@@ -4204,6 +4222,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     un.phaseId = pid; un.folieId = ziel.folieId || null; un.schritt = typeof ziel.schritt === 'number' ? ziel.schritt : null;
     if (un.folieId) un.halt = { phaseId: pid, folieId: un.folieId, schritt: un.schritt };
     un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
+    if (un.nurBlick) unLogSchreiben(true);
     unPositionSchreiben(); sendeTafel(); render();
   }
   // Weiter und zurück: Schritt, Folie, Phase, in dieser Reihenfolge (Paket 5b, Paket 24).
@@ -4211,6 +4230,39 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const s = UO.mitAbweichungen(unStunden(un)[un.sid], un.abw), sp = (S.faecher[un.f] || {}).sprache;
     const akt = un.folieId || (UO.folienDerPhase(s, un.phaseId)[0] || {}).id || null;
     return UO.folienSchritt(s, un.phaseId, akt, richtung, typeof un.schritt === 'number' ? un.schritt : undefined, sp, unReihe(un));
+  }
+  // ---- Zurück und Weiter an der Tafel (Paket 36) ------------------------------------------
+  // punkt ist die Stelle, an der die Lehreransicht steht. Sie fehlt der Folie, wenn eine Phase keine Folie hat.
+  function tafelNachbar(L, richtung) {
+    const s = UO.mitAbweichungen((S.stunden[L.fach + '/' + L.reiheId] || {})[L.sid], L.abweichungen), p = L.punkt || L;
+    if (!s || L.eis || !p.phaseId) return null;
+    const sp = (S.faecher[L.fach] || {}).sprache, folie = p.folieId && p.folieId !== UO.START_ID ? p.folieId : (UO.folienDerPhase(s, p.phaseId)[0] || {}).id || null;
+    return UO.folienSchritt(s, p.phaseId, folie, richtung, typeof p.schritt === 'number' ? p.schritt : undefined, sp, (S.reihen[L.fach] || {})[L.reiheId]);
+  }
+  // Die Tafel schickt die Stelle selbst, keine Bitte um einen Schritt: Tippen beide Seiten zugleich auf Weiter, landen beide auf derselben Folie.
+  // basis ist der letzte Stand der Lehreransicht, den die Tafel kannte.
+  function tafelSchritt(richtung) {
+    const L = live; if (!L || !L.aktiv || Date.now() - Number(L.t || 0) >= LIVE_ALTER) return;
+    if (un && un.gestartet && un.laufId === L.laufId && un.sid === L.sid) { unSchritt(richtung); return; }
+    const z = tafelNachbar(L, richtung); if (!z) return;
+    const schritt = typeof z.schritt === 'number' ? z.schritt : null;
+    sendeTafel(Object.assign({}, L, z.folieId ? { phaseId: z.phaseId, folieId: z.folieId, schritt } : {}, { punkt: { phaseId: z.phaseId, folieId: z.folieId || null, schritt }, ansicht: 'aufgaben', frueher: null, vonTafel: true, basis: L.vonTafel ? L.basis : L.t, t: Math.max(Date.now(), Number(L.t || 0) + 1), nr: ++liveZaehler, von: FENSTER }));
+    // Ist kein Laptop mehr dabei, hält die Tafel die Stelle fest. Einen Logbucheintrag legt sie nur an, wenn nach kurzer Zeit noch keiner da ist.
+    const x = unStand(L.fach, L.laufId, { sid: L.sid, datum: L.datum });
+    if (x && x.u.sid === L.sid) { x.u.gestartet = true; x.u.phaseId = z.phaseId; unPositionSchreiben(undefined, undefined, x.u);
+      clearTimeout(tafelLogTimer); tafelLogTimer = setTimeout(() => { const y = unStand(L.fach, L.laufId, { sid: L.sid, datum: L.datum }); if (y && !(y.log && y.log.stundeId) && live && live.aktiv && live.laufId === L.laufId) { y.u.gestartet = true; unLogSchreiben(true, y.u); } }, 2500); }
+    render();
+  }
+  let tafelLogTimer = null;
+  // Lehreransicht: Die Tafel wurde weitergeschaltet. War hier inzwischen selbst jemand weiter, gilt die Lehreransicht.
+  function unVonTafel(L) {
+    if (!un || !un.gestartet || un.laufId !== L.laufId || un.sid !== L.sid || !L.punkt) return;
+    if (un.eis) return;
+    if (L.basis !== eigenerStand) { sendeTafel(); unPositionSchreiben(); return; }
+    un.phaseId = L.punkt.phaseId; un.folieId = L.punkt.folieId || null; un.schritt = typeof L.punkt.schritt === 'number' ? L.punkt.schritt : null;
+    if (un.folieId) un.halt = { phaseId: un.phaseId, folieId: un.folieId, schritt: un.schritt };
+    un.tafel = { ansicht: 'aufgaben', frueher: null }; un.bearbeite = null;
+    if (un.nurBlick) unLogSchreiben(true); unPositionSchreiben();
   }
   function unSchritt(richtung) {
     const z = unNachbar(richtung);
@@ -4329,7 +4381,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('div', { class: 'un-kopf-knoepfe' },
         el('time', { id: 'un-uhr', class: 'un-uhr', 'aria-label': tx('Uhrzeit', 'Time') }, uhrText()),
         u.gestartet ? el('button', { type: 'button', class: 'knopf hell', id: 'un-eis', 'aria-pressed': String(!!u.eis), onclick: () => unEis(!u.eis) }, u.eis ? tx('Tafel ist eingefroren', 'Board is frozen') : tx('Tafel einfrieren', 'Freeze board')) : null,
-        u.gestartet ? el('button', { type: 'button', class: 'knopf' + (nach ? ' hell' : ''), id: 'un-abschluss', onclick: abschlussDialog }, tx('Stunde abschließen', 'Finish lesson'))
+        u.gestartet ? el('button', { type: 'button', class: 'knopf' + (nach ? ' hell' : ''), id: 'un-abschluss', onclick: () => abschlussDialog() }, tx('Stunde abschließen', 'Finish lesson'))
           : el('button', { type: 'button', class: 'knopf', id: 'un-los', onclick: unStarten }, tx('Stunde starten', 'Start lesson')),
         el('button', { type: 'button', class: 'knopf hell', id: 'un-zurueck', onclick: () => { un = null; location.hash = 'heute'; } }, u.gestartet ? tx('Pause (Stand bleibt)', 'Pause (progress kept)') : tx('Zurück', 'Back')),
         el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-oeffnen', onclick: tafelOeffnen }, tx('Tafel öffnen', 'Open board')))));
@@ -4343,10 +4395,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     }
 
     // Läuft die Stunde, liegt der Wechsel hinter einer Klappe. Ein versehentlicher Start lässt sich zurücknehmen, solange nichts eingetragen ist.
-    const wechsel = !u.gestartet ? null : (el('details', { class: 'ed-klapp un-wechsel', id: 'un-wechsel', open: edAllesAuf() || null }, el('summary', {}, tx('Andere Stunde oder Start zurücknehmen', 'Change lesson or undo start')),
+    const wechsel = !u.gestartet ? null : (el('details', { class: 'ed-klapp un-wechsel', id: 'un-wechsel', open: (u.wechselAuf === undefined ? edAllesAuf() : u.wechselAuf === u.sid) || null }, el('summary', { onclick: (e) => { u.wechselAuf = !e.currentTarget.parentElement.open && u.sid; } }, tx('Andere Stunde oder Start zurücknehmen', 'Change lesson or undo start')),
       el('div', { class: 'ed-klapp-in' }, el('label', {}, tx('Stunde: ', 'Lesson: '), stundenWahl),
         stundenWahl.disabled ? el('p', { class: 'klein' }, tx('Es ist schon etwas eingetragen, deshalb bleibt die Stunde.', 'Something is already recorded, so the lesson stays.')) : null,
-        u.frisch && !Object.keys(u.status).length && !u.abw.length && !u.notiz && !u.ha.text && !u.merk ? el('button', { type: 'button', class: 'knopf hell', id: 'un-start-weg', onclick: async () => { clearTimeout(unLogTimer); un = null; tafelAus(); await loescheLog(u.f, u.laufId, u.datum); location.hash = 'heute'; } }, tx('Doch nicht unterrichtet, Eintrag löschen', 'Not taught after all, delete entry')) : null)));
+        u.frisch && !Object.keys(u.status).length && !u.abw.length && !u.notiz && !u.ha.text && !u.merk ? el('button', { type: 'button', class: 'knopf hell', id: 'un-start-weg', onclick: async () => { clearTimeout(unLogTimer); un = null; tafelAus(); if (!u.nurBlick) await loescheLog(u.f, u.laufId, u.datum); location.hash = 'heute'; } }, u.nurBlick ? tx('Doch nicht unterrichten', 'Not teaching this now') : tx('Doch nicht unterrichtet, Eintrag löschen', 'Not taught after all, delete entry')) : null,
+        u.nurBlick ? el('p', { class: 'klein', id: 'un-nurblick' }, tx('Im Logbuch steht noch nichts. Der Eintrag entsteht mit dem ersten "Weiter", einem Haken oder einer Notiz.', 'Nothing is in the log yet. The entry is created with your first "Next", a tick or a note.')) : null)));
 
     // Vorbereitung, Aufbau und was die Stunde aus einer anderen braucht: auch in der laufenden Stunde da, eine Zeile hoch.
     const vorab = u.gestartet ? planungBereich({ f: u.f, reiheId: u.reiheId, sid: u.sid, s: roh, lauf: Object.assign({}, lauf, { id: u.laufId }), sp, kurz: true }).filter(Boolean) : [];
@@ -4413,7 +4466,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       phase && !folge.length && u.tafel.ansicht === 'aufgaben' ? el('p', { class: 'hinweis ok', id: 'un-ohne-folie' }, tx('Diese Phase hat keine Folie. Die Tafel zeigt weiter die letzte Folie. Du kannst auch die Startfolie zeigen oder die Tafel dunkel schalten.', 'This phase has no slide. The board keeps showing the last slide. You can also show the start slide or switch the board to dark.')) : null,
       u.tafel.ansicht !== 'aufgaben' ? el('div', { class: 'hinweis warn' }, u.eis ? tx('Bei dir steht nicht die laufende Phase. ', 'You are not looking at the current phase. ') : tx('Die Tafel zeigt nicht die laufende Phase. ', 'The board is not showing the current phase. '), el('button', { type: 'button', class: 'knopf hell', id: 'un-tafel-zurueck', onclick: () => unTafel('aufgaben') }, tx('Zurück zur Phase', 'Back to the phase'))) : null,
       jetzt || el('div', { class: 'leer' }, tx('Keine Folie', 'No slide')),
-      steuerung, uhrFach, halteLeiste,
+      steuerung, uhrFach,
+      // Paket 36: in der letzten Phase kurz erinnern, wenn kein Exit Ticket geplant ist
+      u.gestartet && phase && pi === phasen.length - 1 && !u.exitWeg && !UO.hatExitTicket(s) ? el('p', { class: 'hinweis warn un-exit', id: 'un-exit-fehlt' }, tx('Letzte Phase: Diese Stunde hat kein Exit Ticket.', 'Last phase: this lesson has no exit ticket.'), el('button', { type: 'button', class: 'link', id: 'un-exit-weg', onclick: () => { u.exitWeg = true; render(); } }, tx('Ausblenden', 'Hide'))) : null,
+      halteLeiste,
       // Paket 27 (Entscheidung Leonart 19.12.2026): unter der Folie nur Zurück, Weiter und Folienknöpfe.
       // Die übrigen Tafelwerkzeuge liegen eingeklappt in einem Fach. Auf oder zu bleibt, solange die Seite offen ist.
       el('details', { class: 'un-fach', id: 'un-werkzeuge', open: (unFach.werkzeuge === null ? edAllesAuf() : unFach.werkzeuge) || null, ontoggle: (e) => { unFach.werkzeuge = e.target.open; } },
@@ -4502,8 +4558,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
 
   // Stundenende: Vorschlag für die Position, unmarkierte Aufträge erreichter Phasen werden offen.
-  function abschlussDialog() {
-    const u = un, stunden = unStunden(u), liste = reiheListe(u), tx = tr((S.faecher[u.f] || {}).sprache);
+  // o.ausHinweis: aus dem Hinweis "Eine Stunde läuft" in einem anderen Fenster, u ist dann der Stand aus dem Logbuch (Paket 36).
+  function abschlussDialog(wer, o) {
+    const fremd = !!(o && o.ausHinweis), u = fremd ? wer : un, stunden = unStunden(u), liste = reiheListe(u), tx = tr((S.faecher[u.f] || {}).sprache);
     const v = UO.abschlussVorschlag({ stunde: stunden[u.sid], sid: u.sid, phaseId: u.phaseId, status: u.status, liste, stunden });
     const alt = document.getElementById('abschluss-dialog'); if (alt) alt.remove();
     const nameVon = (pos) => {
@@ -4524,21 +4581,23 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('div', { class: 'sd-kopf' }, el('div', {}, el('h2', { id: 'ab-titel' }, tx('Stunde abschließen', 'Finish lesson'))),
         el('button', { type: 'button', class: 'pfeil', id: 'ab-zu', 'aria-label': tx('Schließen', 'Close'), onclick: () => d.close() }, '✕')),
       el('div', { class: 'ab-inhalt' },
+        fremd ? el('p', { id: 'ab-frage' }, tx('Ist die Stunde zu Ende? Dann schließ sie hier ab. Willst du später weitermachen, nimm "Nur Tafel beenden".', 'Is the lesson over? Then finish it here. To continue later, choose "Only close the board".')) : null,
         el('ul', { class: 'zahlen' }, el('li', {}, el('b', {}, String(zahl('erledigt'))), 'erledigt'), el('li', { class: 'offen' }, el('b', {}, String(zahl('offen'))), 'offen'), el('li', {}, el('b', {}, String(zahl('ausgelassen'))), 'ausgelassen')),
         v.offenNeu.length ? el('p', { class: 'klein' }, v.offenNeu.length + tx(' nicht markierte Aufträge aus erreichten Phasen werden als offen eingetragen und erscheinen nächstes Mal vorn.', ' unmarked tasks from phases you reached are saved as open and come first next time.')) : null,
         el('fieldset', { class: 'ab-wahl' }, el('legend', {}, tx('Wie geht es weiter?', 'What next?')), wahl.map((w, i) => el('label', {}, el('input', { type: 'radio', name: 'ab-weiter', value: w.id, id: 'ab-' + w.id, checked: i === 0 ? true : null }), ' ' + w.text))),
         mitFelder({ id: 'ab', f: u.f, gid: unLauf(u).lerngruppeId, datum: u.datum, w: mitW, plan: geplant, tx, sp }),
         el('label', {}, tx('Notiz zur Stunde (Logbuch)', 'Note on the lesson (log)'), notiz)),
       el('div', { class: 'sd-fuss' },
-        el('button', { type: 'button', class: 'knopf hell', id: 'ab-abbrechen', onclick: () => d.close() }, tx('Weiter unterrichten', 'Keep teaching')),
+        el('button', { type: 'button', class: 'knopf hell', id: 'ab-abbrechen', onclick: () => d.close() }, fremd ? tx('Abbrechen', 'Cancel') : tx('Weiter unterrichten', 'Keep teaching')),
+        fremd ? el('button', { type: 'button', class: 'knopf hell', id: 'ab-nur-tafel', onclick: async () => { await tafelAus(); d.close(); status(tx('Tafel beendet, die Stunde ist noch offen', 'Board closed, the lesson is still open')); render(); } }, tx('Nur Tafel beenden', 'Only close the board')) : null,
         el('button', { type: 'button', class: 'knopf', id: 'ab-ok', onclick: async () => {
           const w = wahl.find((x) => x.id === (d.querySelector('input[name=ab-weiter]:checked') || {}).value) || wahl[0];
           u.status = v.status; u.notiz = notiz.value.trim(); u.ha = mitW.ha; u.merk = mitW.merk; u.abgeschlossen = true;
-          await unLogSchreiben(true);
-          if (w.id === 'ende') await unPositionSchreiben(null, { status: 'abgeschlossen', ende: u.datum });
-          else await unPositionSchreiben(w.pos);
+          await unLogSchreiben(true, u);
+          if (w.id === 'ende') await unPositionSchreiben(null, { status: 'abgeschlossen', ende: u.datum }, u);
+          else await unPositionSchreiben(w.pos, undefined, u);
           await tafelAus();
-          d.close(); un = null; status(tx('Stunde abgeschlossen', 'Lesson finished')); location.hash = 'heute';
+          d.close(); status(tx('Stunde abgeschlossen', 'Lesson finished')); if (fremd) render(); else { un = null; location.hash = 'heute'; }
           const lg = (await db.doc(logPfad(u.f, u.laufId, u.datum)).get()).data(); if (UO.nachbereitung(lg, stunden[u.sid]).etwas) nachDialog(u.f, u.laufId, u.datum, lg);
         } }, tx('Abschließen', 'Finish'))));
     document.body.append(d);
@@ -4761,7 +4820,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     ['Jeden Tag', [
       ['Sehen, was als Nächstes dran ist', 'heute', 'Heute. Ein Klick auf die Stunde zeigt sie ganz.'],
       ['Den Stundenplan mit den Themen der Woche sehen', 'heute', 'Heute, oben "Woche". "Tag" zeigt nur den nächsten Unterrichtstag, "Karten" alles nach Klassen.'],
-      ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte.'],
+      ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte. Weiter geht es am Laptop oder an der Tafel am rechten Rand.'],
       ['Eine Zeit oder die Stoppuhr laufen lassen', 'unterricht', 'Beim Unterrichten der Knopf "Uhr" neben "Weiter". An der Tafel tippst du auf die Uhr.'],
       ['Gruppen auslosen', 'unterricht', 'Beim Unterrichten unter der Folie, "Tafel-Werkzeuge".'],
       ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
@@ -4925,14 +4984,18 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       // Schließen aus dem Hinweis: beendet die laufende Anzeige (live/tafel aktiv: false). Logbuch, Haken und Position bleiben.
       el('button', { type: 'button', class: 'knopf hell', id: 'stunde-schliessen',
         title: tx('Beendet die Stunde an der Tafel und in allen Fenstern. Haken, Notiz und Logbuch bleiben gespeichert.', 'Ends the lesson on the board and in all windows. Ticks, note and log stay saved.'),
-        onclick: async () => { await tafelAus(); status(tx('Stunde geschlossen', 'Lesson closed')); render(); } }, tx('Stunde schließen', 'Close lesson')));
+        // Paket 36: Steht schon etwas im Logbuch, fragt der Knopf, ob die Stunde abgeschlossen ist.
+        onclick: async () => { const x = unStand(L.fach, L.laufId, { datum: L.datum, sid: L.sid });
+          if (x && x.log && x.log.stundeId && !x.log.ausgefallen && !x.log.abgeschlossen) { abschlussDialog(x.u, { ausHinweis: true }); return; }
+          await tafelAus(); status(tx('Stunde geschlossen', 'Lesson closed')); render(); } }, tx('Stunde schließen', 'Close lesson')));
   }
   // Präsentationsfernbedienung und Pfeiltasten schalten in der Lehreransicht Folie und Phase.
   document.addEventListener('keydown', (e) => {
-    if (ansicht !== 'unterricht' || !un || !un.gestartet) return;
+    const tafel = ansicht === 'tafel', los = tafel ? tafelSchritt : unSchritt;
+    if (!tafel && (ansicht !== 'unterricht' || !un || !un.gestartet)) return;
     const t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-    if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); unSchritt(1); }
-    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); unSchritt(-1); }
+    if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); los(1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); los(-1); }
   });
 
   // ---- Dashboard ----------------------------------------------------------------

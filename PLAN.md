@@ -19,12 +19,11 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
 2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-6. Paket 18b · Setzt auf 18a auf.
-7. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-8. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+3. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+4. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+5. Paket 18b · Setzt auf 18a auf.
+6. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+7. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -58,31 +57,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Neuer Test für die lokale Datei: hin und zurück, Haken und Position stehen danach im Artifact, die Planung ist unverändert.
   - Abnahme an der echten Tafel per vCast eine ganze Stunde lang, einmal davon ohne Internet. Das macht Leonart.
 - Danach prüfen: offline-stunde
-
-### 36 · Unterrichten: Abschluss, Logbuch und Tasten an der Tafel
-- Art: Plan
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: Entscheidung: deine Antwort zu den vier Regeln für den Unterricht
-- Kurz: Ein kurzer Blick in die Stunde hinterlässt keinen Eintrag mehr, und "Stunde schließen" vergisst nichts. Weiterklicken geht dann auch an der Tafel.
-- Lesen:
-  - `handoff.md`: "Paket 7", "Paket 13", "Paket 24, Teil 1", "Paket 28", "Paket 23"
-- Ziel: Beginn, Ende und Weiterklicken einer Stunde verhalten sich so, wie Leonart es entschieden hat.
-- Aufgaben:
-  - Logbucheintrag erst beim ersten "Weiter", bei einem Haken oder einer Notiz statt schon beim Öffnen.
-  - "Stunde schließen" im Hinweis beendet heute nur die Anzeige (`tafelAus` in `src/app.html`). Künftig fragt der Knopf, ob die Stunde abgeschlossen werden soll, samt offenen Aufträgen und Position.
-  - Zurück und Weiter an der Tafel per Touch, groß genug für den Finger und ohne Text zu verdecken. Heute gibt es dort nur Menü und Timer.
-  - Endet eine Stunde ohne Exit Ticket, erinnert auch die Lehreransicht kurz daran. Bisher steht der Hinweis nur im Editor.
-  - Regel beim Abschließen an die Antwort auf `abschlussregel` anpassen, falls sie abweicht.
-- Grenzen:
-  - Was heute schon im Logbuch steht, bleibt unverändert.
-- Tests:
-  - Öffnen und wieder verlassen schreibt nichts ins Logbuch.
-  - Schließen im zweiten Fenster und danach weiterführen, einmal mit und einmal ohne Abschluss.
-  - Weiter an der Tafel und fast gleichzeitig am Laptop: kein Schritt wird doppelt gezählt.
-- Danach prüfen: tafel-tasten, tafel-stunde, stunde-ende
 
 ### 14 · Material mit Titel, Lizenz und Bild (Rest)
 - Art: Plan
@@ -381,12 +355,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Vorschlag: Auftragstexte wie bisher, dazu das Tagesziel und einen neuen Auftrag. Folientexte nicht.
 - Dazu: Heute gehen nur Auftragstexte. Der Tafeltest ist wichtiger, mit dem ersten Teil von Paket 34 kann es auch ohne diese Antwort losgehen.
 
-### unterricht-regeln · Einverstanden mit diesen vier Regeln für den Unterricht?
-- Paket: 36
-- Hält auf: ja
-- Vorschlag: Ja zu allen vier. Der Logbucheintrag entsteht erst beim ersten "Weiter". "Stunde schließen" fragt, ob die Stunde abgeschlossen werden soll. An der Tafel gibt es Zurück und Weiter zum Tippen. Endet eine Stunde ohne Exit Ticket, erinnert mich die Lehreransicht.
-- Dazu: Bisher schreibt schon das Öffnen einen Eintrag. "Stunde schließen" beendet nur die Anzeige. Willst du eine Regel anders, schreib nur die eine auf.
-
 ### parallel · Laufen in einer Klasse manchmal zwei Reihen nebeneinander?
 - Paket: 40
 - Hält auf: ja
@@ -415,11 +383,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Hält auf: ja
 - Vorschlag: Etwas, das jeder hat und das sich ordnen lässt, zum Beispiel der Geburtsmonat. Dann gehen Nachbarn zusammen.
 - Dazu: Die andere Möglichkeit sind Paarkarten aus dem Inhalt, etwa Wort und Definition. Die musst du vorbereiten.
-
-### abschlussregel · Was passiert mit Aufträgen ohne Haken, wenn du abschließt?
-- Paket: 36
-- Hält auf: nein
-- Vorschlag: So lassen. In erreichten Phasen werden sie "offen", und nicht erreichte Phasen kommen nächstes Mal dran.
 
 ### lehrwerke · Willst du Seiten aus Lehrwerken hochladen?
 - Paket: 14
@@ -789,7 +752,8 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 4
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 24, 14, 26, 27
+- Gebaut in: 24, 14, 26, 27, 36
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - alles aus dem Schritt davor
   - deine Fernbedienung, falls du eine benutzt
@@ -811,14 +775,15 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 3
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 7, 23, 31
+- Gebaut in: 7, 23, 31, 36
+- Neu prüfen seit: 2026-12-31
 - Brauche:
   - eine echte Stunde, die gerade zu Ende geht
 - Öffnen: "Unterrichten", deine laufende Stunde
 - Tun:
   - Trag bei "Für das nächste Mal" Hausaufgabe und Merkzettel ein.
   - Drück bei der Hausaufgabe "Auf die Tafel".
-  - Drück "Stunde abschließen" und beantworte die Fragen.
+  - Drück "Stunde abschließen" und beantworte die Fragen. Oder am Handy im Hinweis oben "Stunde schließen", dort kommen dieselben Fragen.
   - Schau nach der Stunde auf Heute und am nächsten Unterrichtstag noch einmal.
 - Sehen:
   - Der Merkzettel ist an der Tafel nie zu sehen.
@@ -886,14 +851,14 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Ort: tafel
 - Dauer: 2
 - Nächste Stunde: nein
-- Geht: ab Paket 36
+- Geht: jetzt
 - Gebaut in: 36
 - Brauche:
   - eine laufende Stunde an der Tafel
 - Öffnen: das Tafelfenster
 - Tun:
-  - Tipp an der Tafel auf Weiter und Zurück.
-  - Tipp auf eine freie Stelle der Folie.
+  - Tipp an der Tafel am rechten Rand auf › und am linken auf ‹.
+  - Klick einmal am Laptop und gleich danach an der Tafel weiter.
 - Sehen:
   - Der Laptop geht mit, jeder Tipp zählt einmal.
   - Die Knöpfe verdecken keinen Text.
@@ -1046,9 +1011,12 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 - editor-sprache · 31.12.2026 · Vorschlag gilt, beim Planen bleibt die Oberfläche deutsch
 - ausgearbeitet · 31.12.2026 · Vorschlag gilt, eine Stunde mit einer Phase zählt als ausgearbeitet
 - varianten-dialog · 31.12.2026 · Beantwortet, ja: Die Variante lässt sich auch im Fenster der Stunde auf Heute wechseln.
+- unterricht-regeln · 31.12.2026 · beantwortet, alle vier Regeln gelten
+- abschlussregel · 31.12.2026 · Vorschlag gilt, nicht abgehakte Aufträge aus erreichten Phasen werden "offen"
 
 ## Erledigt
 
+- 31.12.2026 · Paket 36: Ein kurzer Blick in die Stunde schreibt nichts mehr ins Logbuch, der Eintrag entsteht mit dem ersten "Weiter", einem Haken oder einer Notiz. "Stunde schließen" fragt nach dem Abschluss. An der Tafel gibt es links und rechts am Rand Zurück und Weiter. In der letzten Phase erinnert die Lehreransicht, wenn kein Exit Ticket geplant ist.
 - 31.12.2026 · Paket 48: Die Uhr steht auf jeder Folie klein oben rechts unter dem Datum und bleibt dort, der Titel macht ihr Platz. Du startest sie mit dem Knopf "Uhr" neben "Weiter", rückwärts mit Minuten oder als Stoppuhr vorwärts. An der Tafel öffnet ein Tipp auf die Uhr die Knöpfe.
 - 31.12.2026 · Paket 47: Eine eigene Einheit entsteht ganz in der App. Unterthemen und Stunden schreibst du in ein Feld, die Reihe planst du für eine Klasse ab einem Datum ein, und an jeder Stunde steht ihr Termin. Reihen lassen sich umbenennen, kopieren und weglegen. Heute zeigt die neue Reihe am ersten Termin von selbst.
 - 31.12.2026 · Paket 45: Aufgabenliste, Exit Ticket und Mindmap lassen sich auf der Folie anfassen, ziehen und in der Größe ändern. Neue Mindmaps verteilen ihre Äste nach dem Inhalt.
