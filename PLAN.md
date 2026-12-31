@@ -11,26 +11,25 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Heute, Klassen und Menü sind aufgeräumt, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-1. Paket 43 · Von dir am 31.12.2026 vorgezogen, stand vorher bei "nach 1.0".
-2. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-3. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-4. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-5. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-6. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-7. Paket 18b · Setzt auf 18a auf.
-8. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-9. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
-10. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-11. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-12. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-13. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-14. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+6. Paket 18b · Setzt auf 18a auf.
+7. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
+8. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
+9. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+10. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+11. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+12. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+13. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -450,28 +449,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Ein Durchlauf vom alten ins neue Schuljahr mit erfundenen Daten.
 - Danach prüfen: kalender
 
-### 43 · Heute als Woche und als Tag
-- Art: Plan
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Neben den Karten je Klasse gibt es deinen Stundenplan als Wochenraster und den nächsten Tag groß in einer Spalte. So hattest du es am 11.12. entschieden.
-- Lesen:
-  - `handoff.md`: "Stand Paket 1 neu", "Entscheidung zu Paket 1", "Paket 27, Teil B"
-  - `entwuerfe/index.html`, Richtungen A und B
-- Ziel: Drei Ansichten auf Heute, die sich merken, welche zuletzt offen war.
-- Aufgaben:
-  - Wochenraster nach Entwurf A.
-  - Tagesansicht nach Entwurf B.
-  - Start bleibt die Kartenansicht.
-- Grenzen:
-  - Keine neuen Daten, nur andere Anordnung.
-- Tests:
-  - A- und B-Woche, Ausfall und ein Tag ohne Unterricht in allen drei Ansichten.
-- Danach prüfen: keine
-
 ### 45 · Folien: Aufgabenliste, Mindmap und Exit Ticket
 - Art: Lücke
 - Phase: vor 1.0
@@ -872,16 +849,18 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 - Dauer: 3
 - Nächste Stunde: ja
 - Geht: jetzt
-- Gebaut in: 2, 27, 31, 46
+- Gebaut in: 2, 27, 31, 43, 46
 - Neu prüfen seit: 2026-12-31
 - Brauche:
   - Handy, angemeldet bei Claude
 - Öffnen: App, "Heute"
 - Tun:
   - Such deine nächste Stunde und öffne sie.
+  - Tipp oben nacheinander auf "Woche" und "Tag". Bleib bei der Ansicht, die dir am meisten hilft, und lade die Seite neu.
   - Lies Tagesziel und ersten Auftrag und schließ das Fenster wieder.
   - Geh zu "Kalender" und schau dir die Tage einer Klasse an.
 - Sehen:
+  - Nach dem Neuladen steht wieder die Ansicht da, die du zuletzt offen hattest.
   - Du weißt nach zehn Sekunden, was dran ist und was du mitbringen musst.
   - Auf der zugeklappten Karte fehlt dir nichts, was du vor der Stunde brauchst.
   - Der Kalender ist als Liste lesbar, ohne seitlich zu schieben.
@@ -1175,6 +1154,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 43: Heute gibt es jetzt als Karten, als Woche und als Tag. Oben steht dafür eine einzige Auswahl. Die Woche ist dein Stundenplan mit Themen, Terminen und Ausfall, der Tag zeigt den nächsten Unterrichtstag groß.
 - 31.12.2026 · Paket 37: Klarere Wörter. Statt "Läufe" steht "Unterrichtet mit", statt "Skizze" "Idee", statt "Rahmen" "Gegliedert" und oben rechts "Bereit" statt "Verbunden". Auch "Lauf" ist aus allen Meldungen verschwunden.
 - 31.12.2026 · Paket 46: Aufgeräumt. Auf Heute steht je Klasse offen nur noch, was für die nächste Stunde zählt, Rückblick, Termine und Noten klappst du auf. "Unterrichten" zeigt die Klassen von heute zuerst. Unter "Mehr" steht "Wo finde ich was?". Dafür wurden 836 Bedienelemente einzeln gedrückt, abgestürzt ist nichts.
 - 31.12.2026 · Paket 42: Die Suche findet Notizen, Hausaufgaben und Merkzettel aus dem Logbuch und öffnet den Tag dazu. Stunden, die du aus einer Reihe genommen hast, stehen mit "Nicht in der Reihe" dabei.

@@ -467,8 +467,27 @@ main.breit { max-width:1320px; }
 .sp .gross { font-family:var(--ui); font-weight:600; font-size:1.12rem; }
 .sp footer { margin-top:auto; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; }
 .sp.jetzt { border-color:var(--fach); box-shadow:0 0 0 3px var(--fach), 0 0 26px color-mix(in srgb,var(--fach) 55%,transparent); }
-.sp.still > header { background:var(--grau); color:var(--text); box-shadow:inset 10px 0 0 var(--fach); padding-left:24px; }
-.sp.still > header::after { content:'An diesem Tag kein Unterricht'; display:block; margin-top:4px; font-size:.92rem; }
+/* Paket 43: Heute als Wochenraster und als einzelner Tag */
+.wr { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; list-style:none; margin:0; padding:0; }
+.wr > li { padding:0 0 10px; min-width:0; } .wr > li + li { border-left:1px solid var(--line); }
+.wr h3 { font-family:var(--ui); font-variant:normal; font-size:.95rem; font-weight:600; margin:0; padding:10px; background:var(--grund-hell); border-bottom:1px solid var(--line); }
+.wr .heute h3 { background:var(--dunkel); color:#fff; }
+.wr p { margin:10px 10px 0; font-size:.92rem; color:var(--muted); }
+.wr .std { width:calc(100% - 16px); margin:8px 8px 0; padding:8px 10px; border-left:5px solid var(--fach); border-radius:8px; background:var(--fachgrund); color:var(--text); overflow-wrap:anywhere; hyphens:auto; }
+.wr .std .kurs, .tg-liste .std .kurs { font-weight:600; line-height:1.25; } .wr .std .wann, .wr .std .thema.ohne { color:var(--text); }
+.wr .ausfall, .tg .ausfall { margin:8px 8px 0; padding:8px 10px; border:1px dashed var(--line-stark); border-radius:8px; font-size:.92rem; color:var(--text); overflow-wrap:anywhere; hyphens:auto; } .wr .ausfall b, .tg .ausfall b { display:block; font-weight:600; }
+.wr .termin { display:block; width:calc(100% - 16px); min-height:44px; margin:8px 8px 0; padding:6px 10px; font:inherit; font-size:.92rem; text-align:left; color:var(--text); background:#fff; border:1px solid var(--fachdunkel); border-radius:8px; cursor:pointer; overflow-wrap:anywhere; hyphens:auto; } .wr .termin b { font-weight:600; display:block; }
+.tg { min-width:0; max-width:820px; }
+.tg > section { margin:0 0 22px; } .tg h3 { margin:0; font-size:1.35rem; }
+.tg-std { border-left:6px solid var(--fach); padding:2px 0 2px 16px; }
+.tg-std > .std { margin:4px 0 0 -8px; width:calc(100% + 8px); } .tg-std .std.haupt.heute { box-shadow:none; background:none; } .tg-std button.std.haupt.heute:hover { background:color-mix(in srgb,var(--fach) 12%,white); }
+.tg-std > .knopf { margin-top:8px; } .tg-std .thema { font-size:1.3rem !important; }
+.tg-std .tg-block { display:block; font-weight:600; } .tg .ausfall { margin:0 0 22px; }
+.tg-liste { list-style:none; margin:8px 0 0; padding:0; } .tg-liste li { border-top:1px solid var(--line); }
+.tg-liste .std { display:grid; grid-template-columns:12.5em minmax(0,1fr); gap:2px 12px; margin:0; width:100%; min-height:44px; padding:8px 0 8px 12px; box-shadow:inset 5px 0 0 var(--fach); border-radius:0; align-items:baseline; }
+.tg-liste .std > span { grid-column:2; } .tg-liste .std > .wann { grid-column:1; grid-row:1 / span 2; }
+@media (max-width:1180px) { .d-raster.breit { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:700px) { .wr { grid-template-columns:minmax(0,1fr); } .wr > li + li { border-left:0; border-top:1px solid var(--line); } .wr > li.frei { display:flex; align-items:baseline; padding:0; } .wr > li.frei h3 { border:0; flex:none; min-width:9em; } .wr > li.frei p { margin:0 10px; } .tg-liste .std { grid-template-columns:minmax(0,1fr); } .tg-liste .std > span, .tg-liste .std > .wann { grid-column:1; grid-row:auto; } }
 .sp .warnung { color:var(--warn); font-size:.92rem; }
 .sp .liste { margin-top:8px; }
 .std { display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; border-radius:8px; padding:6px 8px; margin:2px -8px 0; width:calc(100% + 16px); }
@@ -1038,7 +1057,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const UO = window.UO;
   const S = { faecher: {}, lerngruppen: {}, reihen: {}, laeufe: {}, logbuch: {}, termine: {}, entscheidungen: {}, stunden: {}, fassungen: {}, varianten: {}, kalender: {}, eigen: {}, feiertage: {}, bausteine: {}, fehler: [], geladen: false };
   const subs = new Map();
-  let db = null, ansicht = 'heute', dashModus = 'woche', dashTag = null, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
+  let db = null, ansicht = 'heute', dashModus = null, dashTag = null, dashGenau = false, nurProbleme = true, unFach = { werkzeuge: null, danach: null }, sel = { fach: null, reihe: null }, vorschauPos = 0, kalFilter = 'alle', kalJahr = null, kalLG = null, kalZeitraum = 'heute', nurOffen = false, katFach = null, katJg = null;
 
   const el = (tag, attrs, ...kinder) => {
     const e = document.createElement(tag);
@@ -4373,6 +4392,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const WEGE = [
     ['Jeden Tag', [
       ['Sehen, was als Nächstes dran ist', 'heute', 'Heute. Ein Klick auf die Stunde zeigt sie ganz.'],
+      ['Den Stundenplan mit den Themen der Woche sehen', 'heute', 'Heute, oben "Woche". "Tag" zeigt nur den nächsten Unterrichtstag, "Karten" alles nach Klassen.'],
       ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte.'],
       ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
       ['Nachsehen, was letztes Mal lief', 'heute', 'Heute, in der Karte "Rückblick, Termine, Noten" aufklappen.']]],
@@ -4597,16 +4617,18 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const start = lauf && lauf.d.start;
     const aelter = vorher.slice(0, -2).filter((t) => (t.stunde || t.log) && (!start || t.datum >= start)).slice(-8);
     const naechst = am || z.find((t) => t.datum > ref) || null;
-    const danach = dashModus === 'woche' && !am && naechst ? z.filter((t) => t.datum > naechst.datum && t.datum <= woche[4]) : [];
+    const danach = !am && naechst ? z.filter((t) => t.datum > naechst.datum && t.datum <= woche[4]) : [];
     const sortKey = naechst ? naechst.datum + String((naechst.stunden[0] || 0)).padStart(2, '0') : '9999';
-    return { g, raster, lauf, reihe, stand, am, zuletzt, aelter, naechst, danach, sortKey };
+    return { g, raster, lauf, reihe, stand, am, zuletzt, aelter, naechst, danach, sortKey, tage: z };
   }
 
-  function stundeKnopf(k, t, gross, heute) {
+  // wann: eigener Text statt Tag und Stunde, wo der Tag schon darüber steht (Paket 43)
+  function stundeKnopf(k, t, gross, heute, wann) {
     const tag = (t.datum === heute ? 'Heute' : t.wochentag + ' ' + kurz(t.datum)) + (t.stunden.length ? ' · ' + UO.stundenText(t.stunden) : '');
     const quelle = t.archiviert ? 'gelaufen, im Archiv' : t.log === 'gelaufen' ? 'gelaufen' : t.log === 'ausgefallen' ? 'ausgefallen' : t.log === 'unbekannt' ? 'Logbuch' : t.datum < heute && t.stunde ? 'laut Plan' : '';
     const thema = t.stunde ? (t.stunde.titel || t.stunde.id) : t.log === 'ausgefallen' ? 'Unterricht ausgefallen' : t.log === 'unbekannt' ? 'Stunde "' + t.logStundeId + '" gehört nicht zur Reihe' : null;
-    const inhalt = [el('span', { class: 'wann' }, tag, quelle ? el('span', { class: t.log ? 'gelaufen' : '' }, ' · ' + quelle) : null)];
+    const vorn = wann === undefined ? tag : wann;
+    const inhalt = [vorn || quelle ? el('span', { class: 'wann' }, vorn, quelle ? el('span', { class: t.log ? 'gelaufen' : '' }, (vorn ? ' · ' : '') + quelle) : null) : null];
     if (thema || k.lauf) inhalt.push(el('span', { class: 'thema' + (thema ? '' : ' ohne') }, thema || 'Thema noch nicht geplant'));
     if (gross && t.stunde && t.stunde.tagesziel) inhalt.push(el('span', { class: 'ziel' }, t.stunde.tagesziel));
     if (gross && t.stunde && k.lauf && t.datum >= heute) {
@@ -4620,12 +4642,15 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       onclick: () => stundeZeigen(k, t) }, inhalt);
   }
 
+  const untKnopf = (k) => (k.lauf && k.stand && k.stand.liste.length && k.am.log !== 'ausgefallen'
+    ? el('button', { type: 'button', class: 'knopf', id: 'unt-' + k.g.f + '-' + k.g.id, onclick: () => unOeffnen(k.g.f, k.lauf.id) }, 'Unterrichten') : null);
+  const zurReihe = (k) => () => { sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = k.stand && k.stand.nr ? k.stand.nr - 1 : 0; location.hash = 'reihen'; };
   const kartenAuf = new Set();   // Karten auf Heute, deren unterer Teil offen ist, bis zum Neuladen
   function karte(k, heute, ref, fristListe) {
     const g = k.g;
     const mehr = [];
     const jetzt = k.am && ref === heute;
-    const sp = el('article', { class: 'sp' + (jetzt ? ' jetzt' : '') + (dashModus === 'tag' && !k.am ? ' still' : ''), style: fachStil(g.f), 'aria-label': UO.kursName(g.d) || g.id });
+    const sp = el('article', { class: 'sp' + (jetzt ? ' jetzt' : ''), style: fachStil(g.f), 'aria-label': UO.kursName(g.d) || g.id });
     sp.append(el('header', {}, el('small', {}, (S.faecher[g.f] || {}).name || g.f), el('h3', {}, UO.kursName(g.d) || g.id),
       k.am ? el('span', { class: 'badge' }, (jetzt ? 'Heute' : 'Am ' + k.am.wochentag + ' ' + kurz(k.am.datum)) + (k.am.stunden.length ? ' · ' + UO.stundenText(k.am.stunden) : '')) : null));
 
@@ -4635,7 +4660,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const haupt = el('section', {}, k.am ? null : el('span', { class: 'lab' }, 'Als Nächstes'));
       haupt.append(k.naechst ? stundeKnopf(k, k.naechst, true, heute) : el('span', {}, 'Kein Unterricht mehr bis zu den nächsten Ferien geplant'));
       if (k.naechst) haupt.append(mitKasten(g.f, mitgebrachtAm(g.f, g.id, k.naechst.datum), 'mit-' + g.f + '-' + g.id, 'de') || '');
-      if (jetzt && k.lauf && k.stand && k.stand.liste.length && k.am.log !== 'ausgefallen') haupt.append(el('button', { type: 'button', class: 'knopf', id: 'unt-' + g.f + '-' + g.id, onclick: () => unOeffnen(g.f, k.lauf.id) }, 'Unterrichten'));
+      if (jetzt) haupt.append(untKnopf(k) || '');
       if (k.danach.length) haupt.append(el('div', { class: 'liste' }, el('span', { class: 'lab' }, 'Danach diese Woche'), k.danach.map((t) => stundeKnopf(k, t, false, heute))));
       sp.append(haupt);
       const mitThema = k.zuletzt.filter((t) => t.stunde || t.log);
@@ -4652,7 +4677,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const titel = k.reihe ? k.reihe.titel || k.lauf.d.reiheId : k.lauf.d.reiheId;
       const zahl = k.stand && k.stand.nr ? k.stand.nr + '/' + k.stand.gesamt : k.reihe && k.reihe.reife === 'skizze' ? UO.REIFE_TEXT.skizze : '';
       rs.append(el('div', { class: 'reihe-zeile' },
-        el('button', { type: 'button', class: 'link', id: 'oeffne-' + g.f + '-' + g.id, onclick: () => { sel = { fach: g.f, reihe: k.lauf.d.reiheId }; vorschauPos = k.stand && k.stand.nr ? k.stand.nr - 1 : 0; location.hash = 'reihen'; } },
+        el('button', { type: 'button', class: 'link', id: 'oeffne-' + g.f + '-' + g.id, onclick: zurReihe(k) },
           (k.lauf.d.status === 'geplant' ? 'Geplant: ' : '') + titel),
         zahl ? el('span', { class: 'zahl' }, zahl) : null));
       if (k.stand && k.stand.faden) {
@@ -5099,37 +5124,126 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return box;
   }
 
+  // Paket 43: Drei Ansichten auf dieselben Daten. Die zuletzt offene merkt sich nur dieser Browser, ohne Eintrag startet Heute mit den Karten.
+  const DASH = [['karten', 'Karten'], ['woche', 'Woche'], ['tag', 'Tag']], DASH_MERK = 'uo-heute-ansicht';
+  function dashLesen() {
+    let m = null;
+    try { m = localStorage.getItem(DASH_MERK); } catch (e) { /* Browser ohne Speicher: jedes Mal die Karten */ }
+    return DASH.some(([x]) => x === m) ? m : 'karten';
+  }
+  const dashMerken = (m) => { dashModus = m; try { localStorage.setItem(DASH_MERK, m); } catch (e) { /* dann gilt die Wahl bis zum Neuladen */ } };
+  const gruppeKurz = (g) => (UO.kursName(g.d) || g.id).replace(/^Leistungskurs /, 'LK ').replace(/^Grundkurs /, 'GK ');
+  // "Englisch LK 11", aber "Klasse 7" ohne doppelten Fachnamen
+  const gruppeMitFach = (g) => { const fach = ((S.faecher[g.f] || {}).name || g.f).replace(/^(Evangelische|Katholische) /, ''), n = gruppeKurz(g); return n.includes(fach) ? n : fach + ' ' + n; };
+  // Was an den Tagen ausfällt, je Grund einmal: Map Datum -> [{ grund, gruppen }]
+  function ausfaelle(gruppen, von, bis) {
+    const m = new Map();
+    gruppen.filter((g) => UO.hatRaster(g.d)).forEach((g) => tageDerGruppe(g, von, bis).filter((t) => t.status === 'ausfall').forEach((t) => {
+      const l = m.get(t.datum) || [], grund = (t.gruende || []).join(', ') || 'Kein Unterricht', x = l.find((y) => y.grund === grund);
+      if (x) x.gruppen.push(gruppeMitFach(g)); else l.push({ grund, gruppen: [gruppeMitFach(g)] });
+      m.set(t.datum, l);
+    }));
+    return m;
+  }
+  const ausfallKasten = (l) => l.map((x) => el('div', { class: 'ausfall' }, el('b', {}, x.grund), 'Entfällt: ' + x.gruppen.join(', ')));
+  // Alle Stunden eines Tages über alle Klassen, in der Reihenfolge des Tages.
+  const stundenAm = (karten, d) => karten.map((k) => ({ k, t: k.tage.find((t) => t.datum === d) })).filter((x) => x.t).sort((a, b) => (a.t.stunden[0] || 99) - (b.t.stunden[0] || 99));
+
+  function wochenRaster(karten, gruppen, woche, heute) {
+    const weg = ausfaelle(gruppen, woche[0], woche[4]);
+    return el('ol', { class: 'wr', 'aria-label': 'Stundenplan der Woche' }, woche.map((d) => {
+      const std = stundenAm(karten, d), aus = weg.get(d) || [];
+      const termine = gruppen.flatMap((g) => Object.entries(S.termine[g.f] || {}).filter(([, x]) => x.lerngruppeId === g.id && x.datum <= d && d <= (x.bis && x.bis >= x.datum ? x.bis : x.datum)).map(([id, x]) => ({ g, id, x })));
+      const leer = !std.length && !aus.length && !termine.length;
+      return el('li', { class: ((d === heute ? 'heute' : '') + (leer ? ' frei' : '')).trim() },
+        el('h3', {}, langDatum(d, { weekday: 'short' }).replace('.', '') + ' ' + kurz(d) + (d === heute ? ' · heute' : '')),
+        termine.map(({ g, id, x }) => el('button', { type: 'button', class: 'termin', style: fachStil(g.f), id: 'wr-t-' + g.f + '-' + id + '-' + d, onclick: () => terminDialog(g.f, id) }, el('b', {}, x.titel || 'Termin'), gruppeMitFach(g))),
+        ausfallKasten(aus),
+        std.map(({ k, t }) => {
+          const b = stundeKnopf(k, t, false, heute, UO.stundenText(t.stunden));
+          b.setAttribute('style', fachStil(k.g.f));
+          b.prepend(el('span', { class: 'kurs' }, gruppeMitFach(k.g)));
+          if (!k.lauf) b.append(el('span', { class: 'thema ohne' }, 'Keine Reihe geplant'));
+          return b;
+        }),
+        leer ? el('p', {}, 'Kein Unterricht') : null);
+    }));
+  }
+
+  function tagesSpalte(karten, gruppen, tag, heute, naechster) {
+    const std = stundenAm(karten, tag), aus = ausfaelle(gruppen, tag, tag).get(tag) || [];
+    const box = el('div', { class: 'tg' });
+    ausfallKasten(aus).forEach((x) => box.append(x));
+    if (!std.length) {
+      box.append(el('div', { class: 'leer' }, el('p', {}, 'An diesem Tag hast du keinen Unterricht.'),
+        naechster ? el('button', { type: 'button', class: 'knopf', id: 'dash-naechster', onclick: () => { dashTag = naechster; dashGenau = true; render(); } }, 'Nächster Unterricht: ' + langDatum(naechster, { weekday: 'long', day: 'numeric', month: 'long' })) : null));
+    }
+    std.forEach(({ k, t }) => {
+      const g = k.g, sec = el('section', { class: 'tg-std', style: fachStil(g.f), 'aria-label': gruppeMitFach(g) });
+      sec.append(t.stunden.length ? el('span', { class: 'tg-block' }, UO.stundenText(t.stunden)) : '', el('h3', {}, gruppeMitFach(g)),
+        k.lauf ? el('button', { type: 'button', class: 'link', id: 'oeffne-' + g.f + '-' + g.id, onclick: zurReihe(k) }, (k.lauf.d.status === 'geplant' ? 'Geplant: ' : '') + ((k.reihe && k.reihe.titel) || k.lauf.d.reiheId)) : el('span', { class: 'klein' }, 'Keine Reihe geplant'));
+      if (t.stunde || t.log || k.lauf) sec.append(stundeKnopf(k, t, true, heute, ''));
+      sec.append(mitKasten(g.f, mitgebrachtAm(g.f, g.id, tag), 'mit-' + g.f + '-' + g.id, 'de') || '', (tag === heute && untKnopf(k)) || '');
+      box.append(sec);
+    });
+    // Der Rest der Woche als Liste. Ist nichts mehr übrig, die nächste Woche.
+    const rest = (tage) => tage.flatMap((d) => stundenAm(karten, d));
+    let ueber = 'Danach diese Woche', liste = rest(UO.wocheVon(tag).filter((d) => d > tag));
+    if (!liste.length) { ueber = 'Nächste Woche'; liste = rest(UO.wocheVon(UO.plusTage(UO.wocheVon(tag)[0], 7))); }
+    if (std.length && liste.length) box.append(el('section', { 'aria-labelledby': 'tg-danach' }, el('h3', { id: 'tg-danach' }, ueber), el('ul', { class: 'tg-liste' }, liste.map(({ k, t }) => {
+      const b = stundeKnopf(k, t, false, heute);
+      b.setAttribute('style', fachStil(k.g.f));
+      b.children[0].after(el('span', { class: 'kurs' }, gruppeMitFach(k.g)));
+      return el('li', {}, b);
+    }))));
+    return box;
+  }
+
   function ansichtHeute() {
     if (!S.geladen) return el('div', { class: 'leer' }, 'Lade Daten ...');
     const heute = HEUTE();
+    if (!dashModus) dashModus = dashLesen();
     if (!dashTag) dashTag = heute;
     const jahr = UO.schuljahrVon(heute);
     const gruppen = [];
     Object.keys(S.lerngruppen).sort().forEach((f) => Object.entries(S.lerngruppen[f]).sort().forEach(([id, d]) => { if (d.schuljahr === jahr) gruppen.push({ f, id, d }); }));
+    const istTag = dashModus === 'tag';
+    const naechsterAb = (d) => gruppen.filter((g) => UO.hatRaster(g.d)).map((g) => (UO.naechsterTag(tageDerGruppe(g, d, UO.plusTage(d, 90)), d) || {}).datum).filter(Boolean).sort()[0] || null;
+    // Der Tag springt nur von selbst weiter, wenn heute nichts ist. Mit den Pfeilen steht genau der Tag da, den man gewählt hat.
+    if (istTag && !dashGenau) dashTag = naechsterAb(heute) || heute;
+    const vonSelbst = istTag && !dashGenau;
     const woche = UO.wocheVon(dashTag);
-    const ref = dashModus === 'tag' ? dashTag : woche.includes(heute) ? heute : woche[0];
+    const ref = istTag ? dashTag : woche.includes(heute) ? heute : woche[0];
     const istWE = (d) => [0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay());
     const schritt = (n) => () => {
-      if (dashModus === 'woche') dashTag = UO.plusTage(woche[0], 7 * n);
-      else { let t = dashTag; do { t = UO.plusTage(t, n); } while (istWE(t)); dashTag = t; }
+      if (!istTag) dashTag = UO.plusTage(woche[0], 7 * n);
+      else { let t = dashTag; do { t = UO.plusTage(t, n); } while (istWE(t)); dashTag = t; dashGenau = true; }
       render();
     };
-    const modus = (m) => () => { dashModus = m; if (m === 'tag' && UO.wocheVon(heute)[0] === woche[0]) dashTag = heute; render(); };
-    const zuHeute = dashModus === 'tag' ? dashTag === heute : UO.wocheVon(heute)[0] === woche[0];
-    const titel = dashModus === 'tag' ? langDatum(dashTag, { weekday: 'long', day: 'numeric', month: 'long' })
+    const modus = (m) => () => {
+      if (m === dashModus) return;
+      if (m === 'tag') { dashGenau = UO.wocheVon(heute)[0] !== woche[0]; dashTag = dashGenau ? woche[0] : heute; }
+      else if (istTag && !dashGenau) dashTag = heute;
+      dashMerken(m); render();
+    };
+    const zuHeute = istTag ? vonSelbst || dashTag === heute : UO.wocheVon(heute)[0] === woche[0];
+    const titel = istTag ? langDatum(dashTag, { weekday: 'long', day: 'numeric', month: 'long' })
       : 'Woche vom ' + langDatum(woche[0], { day: 'numeric', month: 'long' });
-    const unter = 'KW ' + UO.kw(ref) + (dashModus === 'tag' ? (dashTag === heute ? ' · heute' : '') : ' · ' + kurz(woche[0]) + ' bis ' + UO.datumDe(woche[4]));
+    // A- oder B-Woche steht nur da, wenn ein Stundenplan danach wechselt.
+    const wechsel = gruppen.map((g) => (UO.hatRaster(g.d) ? UO.planAm(g.d, dashTag) : null)).find((p) => p && p.anker && p.raster.some((e) => ['A', 'B'].includes(e.turnus)));
+    const abstand = Math.round((Date.parse(dashTag) - Date.parse(heute)) / 86400000);
+    const unter = 'KW ' + UO.kw(ref) + (wechsel ? ' · ' + UO.wochenTyp(woche[0], wechsel.anker) + '-Woche' : '')
+      + (istTag ? (abstand === 0 ? ' · heute' : vonSelbst ? ' · nächster Unterrichtstag, ' + resttage(abstand) : '') : ' · ' + kurz(woche[0]) + ' bis ' + UO.datumDe(woche[4]));
 
     const wurzel = el('div');
     wurzel.append(el('div', { class: 'd-kopf' },
       el('div', {}, el('h2', {}, titel), el('span', { class: 'klein' }, unter)),
       el('div', { class: 'd-steuer' },
-        el('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' },
-          el('button', { type: 'button', id: 'dash-woche', 'aria-pressed': String(dashModus === 'woche'), onclick: modus('woche') }, 'Woche'),
-          el('button', { type: 'button', id: 'dash-tag', 'aria-pressed': String(dashModus === 'tag'), onclick: modus('tag') }, 'Tag')),
-        el('button', { type: 'button', class: 'pfeil', id: 'dash-zurueck', 'aria-label': dashModus === 'woche' ? 'Woche davor' : 'Tag davor', onclick: schritt(-1) }, '‹'),
-        zuHeute ? null : el('button', { type: 'button', class: 'pfeil', id: 'dash-heute', onclick: () => { dashTag = heute; render(); } }, 'Heute'),
-        el('button', { type: 'button', class: 'pfeil', id: 'dash-vor', 'aria-label': dashModus === 'woche' ? 'Woche danach' : 'Tag danach', onclick: schritt(1) }, '›'))));
+        el('div', { class: 'seg', role: 'group', 'aria-label': 'Ansicht' }, DASH.map(([m, wort]) =>
+          el('button', { type: 'button', id: 'dash-' + m, 'aria-pressed': String(dashModus === m), onclick: modus(m) }, wort))),
+        el('button', { type: 'button', class: 'pfeil', id: 'dash-zurueck', 'aria-label': istTag ? 'Tag davor' : 'Woche davor', onclick: schritt(-1) }, '‹'),
+        zuHeute ? null : el('button', { type: 'button', class: 'pfeil', id: 'dash-heute', onclick: () => { dashTag = heute; dashGenau = false; render(); } }, 'Heute'),
+        el('button', { type: 'button', class: 'pfeil', id: 'dash-vor', 'aria-label': istTag ? 'Tag danach' : 'Woche danach', onclick: schritt(1) }, '›'))));
 
     const termine = [];
     Object.keys(S.termine).forEach((f) => Object.entries(S.termine[f]).forEach(([id, d]) => termine.push({ fach: f, id, d })));
@@ -5143,8 +5257,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (start) wurzel.append(start);
     const nb = nachOffen(); if (nb) wurzel.append(nb);
     if (!karten.length) { if (fl.length) wurzel.append(fristenSpalte(fl)); return wurzel; }
-    const links = el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)));
-    wurzel.append(el('div', { class: 'd-raster' }, links, fristenSpalte(fl)));
+    const ohnePlan = dashModus !== 'karten' ? karten.filter((k) => !k.raster) : [];
+    const links = dashModus === 'woche' ? wochenRaster(karten, gruppen, woche, heute)
+      : istTag ? tagesSpalte(karten, gruppen, dashTag, heute, naechsterAb(UO.plusTage(dashTag, 1)))
+        : el('div', { class: 'd-spalten' }, karten.map((k) => karte(k, heute, ref, fl)));
+    if (ohnePlan.length) wurzel.append(el('p', { class: 'hinweis', id: 'dash-ohne-plan' }, 'Ohne Stundenplan und deshalb hier nicht zu sehen: ' + ohnePlan.map((k) => gruppeMitFach(k.g)).join(', ') + '. Unter "Karten" kannst du ihn eintragen.'));
+    wurzel.append(el('div', { class: 'd-raster' + (dashModus === 'woche' ? ' breit' : '') }, links, fristenSpalte(fl)));
     return wurzel;
   }
 

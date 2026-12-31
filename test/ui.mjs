@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { schule } from '../fixtures/schule.mjs';
 const out = process.argv[2] || '/tmp';
 mkdirSync(out, { recursive: true });
 const fx = JSON.parse(readFileSync(new URL('../fixtures/test-reihe.json', import.meta.url)));
@@ -184,8 +185,8 @@ teile.push(async () => {
   await page.click('#dash-tag'); await page.waitForTimeout(200);
   await page.click('#dash-vor'); await page.waitForTimeout(200);
   assert.match(await page.textContent('.d-kopf h2'), /Freitag, 11\. Dezember/);
-  assert.deepEqual(await page.locator('.sp h3').allTextContents(), ['Grundkurs 11', 'Testgruppe'], 'freitags ist der Grundkurs vorne');
-  assert.equal(await page.locator('.sp.still').count(), 1);
+  assert.deepEqual(await page.locator('.tg-std h3').allTextContents(), ['Test GK 11'], 'freitags hat nur der Grundkurs Unterricht');
+  assert.match(await page.textContent('.tg-liste'), /Mo 14\.12\..*TESTGRUPPE.*Stunde 3/is, 'nach dem Freitag steht die nächste Woche da');
   await page.click('#dash-vor'); await page.waitForTimeout(200);
   assert.match(await page.textContent('.d-kopf h2'), /Montag, 14\. Dezember/, 'Wochenende übersprungen');
   await page.screenshot({ path: out + '/ui-dashboard-tag.png', fullPage: true });
@@ -1339,7 +1340,7 @@ teile.push(async () => {
     // Heute: offen steht die nächste Stunde, der Rest ist einen Klick weg und bleibt nach dem Neuzeichnen offen
     assert.ok(await page.isVisible('#std-test-g1-2026-12-10')); assert.ok(await page.isVisible('#unt-test-g1')); assert.ok(await page.isHidden('#termine-test-g1'));
     await page.click('#mehr-test-g1 > summary'); await warte(); assert.ok(await page.isVisible('#termine-test-g1')); assert.ok(await page.isHidden('#termine-test-a0'), 'nur diese Karte');
-    await page.click('#dash-tag'); await warte(); await page.click('#dash-woche'); await warte(); assert.ok(await page.isVisible('#termine-test-g1'), 'bleibt offen');
+    await page.click('#dash-tag'); await warte(); await page.click('#dash-karten'); await warte(); assert.ok(await page.isVisible('#termine-test-g1'), 'bleibt offen');
     // Wegweiser: jeder Link führt in eine Ansicht, die es gibt
     await page.click('#nav-mehr > summary'); await page.click('.mehr-liste a[href="#hilfe"]'); await page.waitForSelector('.hilfe');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.screenshot({ path: out + '/p46-hilfe-' + breite + '.png', fullPage: true });
@@ -1383,6 +1384,60 @@ teile.push(async () => {
   await auf('button.kv-tag >> nth=0', '#tag-dialog'); await zu();
   await page.selectOption('#jahrwahl', '2027-28'); await auf('#kf-neu', '#ferien-dialog'); await zu();
   assert.deepEqual(fehler, []); await page.close();
+});
+// Paket 43: Karten, Woche und Tag auf Heute, mit der erfundenen Schule. Mo nur in der A-Woche, Di nie Unterricht, Fr 18.12. fällt aus.
+teile.push(async () => {
+  const { page, fehler } = await seite(schule(), 'heute-ansichten', 'heute', '2026-12-14');
+  const warte = () => page.waitForTimeout(200), klick = async (s) => { await page.click(s); await warte(); };
+  const kopf = () => page.textContent('.d-kopf h2'), unter = () => page.textContent('.d-kopf .klein');
+  const spalten = () => page.locator('.wr > li').evaluateAll((l) => l.map((x) => x.textContent.replace(/\u00ad/g, '')));
+  // Start: die Karten, und nur eine Auswahl auf der Seite
+  assert.deepEqual(await page.locator('.d-steuer .seg button').allTextContents(), ['Karten', 'Woche', 'Tag']); assert.equal(await page.locator('.d-kopf .seg').count(), 1);
+  assert.equal(await page.getAttribute('#dash-karten', 'aria-pressed'), 'true'); assert.equal(await page.locator('.sp').count(), 3);
+  assert.match(await unter(), /A-Woche/);
+  // Woche: A-Woche mit Montag, Dienstag frei, Termin am Mittwoch, Ausfall am Freitag
+  await klick('#dash-woche');
+  assert.equal(await page.locator('.sp').count(), 0); assert.match(await kopf(), /Woche vom 14\. Dezember/); assert.match(await unter(), /A-Woche/);
+  let sp = await spalten(); assert.equal(sp.length, 5);
+  assert.match(sp[0], /Mo 14\.12\. · heute.*Englisch LK 11.*3\.\/4\. Stunde.*Socratic Seminar: preparation/);
+  assert.match(sp[1], /Di 15\.12\.Kein Unterricht/); assert.match(sp[2], /Socratic Seminar \(graded contribution\)Englisch LK 11/);
+  assert.match(sp[3], /Socratic Seminar/, 'Termin über zwei Tage steht an beiden'); assert.ok(sp[3].lastIndexOf('Englisch LK 11') < sp[3].indexOf('Religion Klasse 7'), 'Donnerstag nach Stunden geordnet');
+  assert.match(sp[4], /pädagogischer Tag.*Entfällt: Religion GK 11/); assert.equal(await page.locator('.wr > li:nth-child(5) .std').count(), 0);
+  await page.screenshot({ path: out + '/ui-heute-woche.png', fullPage: true });
+  await klick('#std-englisch-lk11-2026-27-2026-12-14'); assert.match(await page.textContent('#stunden-dialog'), /Socratic Seminar: preparation/); await klick('#sd-zu');
+  await klick('[id^="wr-t-englisch-"] >> nth=0'); assert.ok(await page.isVisible('#termin-dialog')); await page.evaluate(() => document.querySelectorAll('dialog').forEach((x) => { x.close(); x.remove(); }));
+  // B-Woche davor: am Montag kein Englisch
+  await klick('#dash-zurueck'); assert.match(await kopf(), /Woche vom 7\. Dezember/); assert.match(await unter(), /B-Woche/);
+  sp = await spalten(); assert.match(sp[0], /Mo 07\.12\.Kein Unterricht/); assert.match(sp[2], /Englisch LK 11/); assert.match(sp[4], /Religion GK 11/);
+  await klick('#dash-heute'); assert.match(await kopf(), /14\. Dezember/); assert.equal(await page.locator('#dash-heute').count(), 0);
+  // Tag: heute groß, dann der Rest der Woche
+  await klick('#dash-tag'); assert.match(await kopf(), /Montag, 14\. Dezember/); assert.match(await unter(), /A-Woche · heute/);
+  assert.deepEqual(await page.locator('.tg-std h3').allTextContents(), ['Englisch LK 11']); assert.ok(await page.isVisible('#unt-englisch-lk11-2026-27'));
+  assert.match(await page.textContent('.tg'), /You can write open questions/); assert.equal(await page.locator('.tg-liste li').count(), 3);
+  await page.screenshot({ path: out + '/ui-heute-tag.png', fullPage: true });
+  // Dienstag ohne Unterricht, dann ein Klick zum nächsten Unterrichtstag
+  await klick('#dash-vor'); assert.match(await kopf(), /Dienstag, 15\. Dezember/); assert.match(await page.textContent('.tg'), /An diesem Tag hast du keinen Unterricht/);
+  await klick('#dash-naechster'); assert.match(await kopf(), /Mittwoch, 16\. Dezember/); assert.equal(await page.locator('#unt-englisch-lk11-2026-27').count(), 0, 'Unterrichten nur am Tag selbst');
+  // Freitag fällt aus, mit Grund
+  await klick('#dash-vor'); assert.deepEqual(await page.locator('.tg-std h3').allTextContents(), ['Englisch LK 11', 'Religion Klasse 7']);
+  await klick('#dash-vor'); assert.match(await page.textContent('.tg'), /pädagogischer Tag.*Entfällt: Religion GK 11.*keinen Unterricht/);
+  // Nach dem Neuladen steht die zuletzt offene Ansicht da
+  await page.reload(); await page.waitForTimeout(600); assert.equal(await page.getAttribute('#dash-tag', 'aria-pressed'), 'true'); assert.match(await kopf(), /Montag, 14\. Dezember/);
+  await klick('#dash-karten'); await page.reload(); await page.waitForTimeout(600); assert.equal(await page.locator('.sp').count(), 3);
+  assert.equal(await page.evaluate(() => window.__writes.length), 0, 'die Wahl der Ansicht schreibt nichts in die Datenbank');
+  assert.deepEqual(fehler, []); await page.close();
+  // Karten an einem Tag ohne Unterricht und mit Ausfall: nichts leuchtet, der Ausfalltag wird übersprungen
+  const di = await seite(schule(), 'heute-dienstag', 'heute', '2026-12-15');
+  assert.equal(await di.page.locator('.sp.jetzt').count(), 0); assert.doesNotMatch(await di.page.textContent('.d-spalten'), /18\.12\./);
+  await di.page.click('#dash-tag'); await di.page.waitForTimeout(200);
+  assert.match(await di.page.textContent('.d-kopf h2'), /Mittwoch, 16\. Dezember/, 'heute frei: der nächste Unterrichtstag'); assert.match(await di.page.textContent('.d-kopf .klein'), /nächster Unterrichtstag, morgen/);
+  await di.page.click('#dash-zurueck'); await di.page.waitForTimeout(200); assert.match(await di.page.textContent('.d-kopf h2'), /Dienstag, 15\. Dezember/, 'zurück zum freien Tag geht');
+  await di.page.click('#dash-woche'); await di.page.waitForTimeout(200); assert.match(await di.page.textContent('.wr .heute'), /Di 15\.12\. · heuteKein Unterricht/);
+  assert.deepEqual(di.fehler, []); await di.page.close();
+  // Handy: kein seitliches Schieben in allen drei Ansichten
+  const h = await seite(schule(), 'heute-handy', 'heute', '2026-12-14', 390);
+  for (const m of ['karten', 'woche', 'tag']) { await h.page.click('#dash-' + m); await h.page.waitForTimeout(200); assert.equal(await h.page.evaluate(() => document.documentElement.scrollWidth), 390, m); }
+  assert.deepEqual(h.fehler, []); await h.page.close();
 });
 await Promise.all([1, 2, 3, 4].map(async () => { while (teile.length) await teile.shift()(); }));
 await browser.close();

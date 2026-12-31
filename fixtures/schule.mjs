@@ -80,7 +80,7 @@ export function schule() {
   t('klausur-1', { typ: 'klausur', datum: '2026-11-09', titel: 'Exam 1 (11/I)', dauerMinuten: 135, leistungsart: 'grosseNote', zurueckgegeben: '2026-11-25' });
   t('klausur-2', { typ: 'klausur', datum: '2027-01-11', titel: 'Exam 2 (11/I)', dauerMinuten: 135 });
   t('utopia-projekt', { typ: 'abgabe', datum: '2026-09-24', titel: 'Build Your Own Utopia', leistungsart: 'kleineNote', zurueckgegeben: '2026-10-08' });
-  t('socratic-seminar', { typ: 'sonstiges', datum: '2026-12-16', titel: 'Socratic Seminar (graded contribution)', leistungsart: 'kleineNote', unsicher: [] });
+  t('socratic-seminar', { typ: 'sonstiges', datum: '2026-12-16', bis: '2026-12-17', titel: 'Socratic Seminar (graded contribution)', leistungsart: 'kleineNote', unsicher: [] });
 
   // ---- Religion: Grundkurs 11 und Klasse 7 ----------------------------------------------
   const RE = 'faecher/religion', GK = 'gk11-2026-27', WW = RE + '/reihen/wirklichkeit-und-wahrheit';

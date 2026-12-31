@@ -1245,3 +1245,21 @@ Antwort von Leonart auf `woerter`: "Läufe" wird "Unterrichtet mit", "Skizze" wi
 - Ein Rechentest liest `src/app.html` und `src/core.js` und schlägt an, wenn eines der alten Wörter in einem Text steht. Texte in Backticks sieht er nicht.
 
 Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, `test/ui.mjs`.
+
+## Paket 43: Heute als Karten, Woche und Tag (31.12.2026)
+
+Von Leonart vorgezogen. Vorgabe: eine einzige Auswahl auf Heute, Start bleibt die Kartenansicht. Der alte Umschalter Woche und Tag galt nur für die Karten und ist weg.
+
+- Auswahl `DASH`: `karten`, `woche`, `tag`, Knöpfe `#dash-karten`, `#dash-woche`, `#dash-tag`. Alle drei lesen dieselben `kartenDaten`, neu daran ist nur `tage` (alle Unterrichtstage mit Thema). In die Datenbank wird nichts geschrieben.
+- Gemerkt wird die Ansicht im Browser (`localStorage`, Schlüssel `uo-heute-ansicht`), also je Gerät. Ohne Eintrag oder ohne Speicher starten die Karten. Laut Anleitung der Artifacts (gelesen am 31.12.2026) ist der Speicher dort erlaubt, kann aber fehlen. In der echten App nicht ausprobiert.
+- Woche (`wochenRaster`, Entwurf A): fünf Spalten, je Stunde Klasse, Stundennummer und Thema. Termine stehen an jedem Tag, über den sie gehen. Ausfall steht je Grund einmal im gestrichelten Kasten. Unter 700 px liegen die Tage untereinander.
+- Tag (`tagesSpalte`, Entwurf B): heute, oder der nächste Unterrichtstag, wenn heute nichts ist. Mit den Pfeilen steht genau der gewählte Tag da, auch ein freier. Darunter "Danach diese Woche", am Ende der Woche "Nächste Woche".
+- Die A- oder B-Woche steht jetzt in allen drei Ansichten unter der Überschrift, wenn ein Stundenplan danach wechselt.
+
+Von Claude entschieden: Fristen sehen überall gleich aus (Entscheidung vom 11.12.2026: Liste wie in A), die Balken aus Entwurf B gibt es deshalb nicht. Die Liste "Als Nächstes planen" aus Entwurf A fehlt, weil "Thema noch nicht geplant" schon im Raster steht. "Evangelische Religion" heißt in Woche und Tag kurz "Religion".
+
+Geprüft in Chromium auf Linux mit der erfundenen Schule: A-Woche, B-Woche, Ausfall, Tag ohne Unterricht, 1280, 820 und 390 px, Kontrast 7:1 in allen Fällen. Nicht geprüft: echte Daten, iPad, Handy.
+
+## Erfundene Schule für die Tests (31.12.2026)
+
+`fixtures/schule.mjs` baut einen Datenbestand mit zwei Fächern, drei Klassen, fünf Reihen, Kalender und Logbuch. Alles daran ist erfunden, Schüler kommen nicht vor. Damit laufen die Tests `test/echt-*.mjs` ohne die Kopie der echten Datenbank: `node fixtures/schule.mjs ziel.json`, dann `node test/echt-p26.mjs ziel.json`. Die Kennungen heißen wie in der echten App, weil die Tests nach ihnen suchen.
