@@ -513,7 +513,7 @@ teile.push(async () => {
   await page.focus('#ed-p2-a2-stil'); await page.selectOption('#ed-p2-a2-stil', 'punkt'); await page.waitForTimeout(250);   // Fokus in Phase 2 holt ihre Folie zurück
   assert.equal(await page.locator('#ed-karten .ed-folie ul.tf-unter.punkt li').count(), 2);
   assert.ok(await page.isHidden('#ed-voll'));
-  await page.click('#ed-p2-a2-up'); await page.fill('#ed-p2-a2-up', Array.from({ length: 14 }, (_, i) => 'Punkt ' + (i + 1)).join('\n')); await page.waitForTimeout(300);
+  await page.click('#ed-p2-a2-up'); await page.fill('#ed-p2-a2-up', Array.from({ length: 14 }, (_, i) => 'Punkt ' + (i + 1)).join('\n')); await page.locator('#ed-voll').waitFor({ state: 'visible', timeout: 15000 });
   assert.ok(await page.isVisible('#ed-voll'));                                                          // volle Folie wird gemeldet
   await page.fill('#ed-p2-a2-up', 'erstens\nzweitens'); await page.waitForTimeout(300);
   assert.ok(await page.isHidden('#ed-voll'));

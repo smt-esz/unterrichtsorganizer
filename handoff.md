@@ -1356,6 +1356,7 @@ Danach scheiterte WebKit auf GitHub einmal am leeren Speicherstand im Editor. Ur
 
 - Die Schrift ist auf GitHub breiter als hier, im kleinen Folienbild brach dadurch ein Wort in der Mitte um. Äste brechen jetzt nie mitten im Wort um (Ausnahme: Wörter, die breiter als ein Drittel der Folie wären). Zeilen, die in einem Stück passen sollen, bleiben außerhalb des Editors in einem Stück.
 - "Die Folie ist voll" erschien in Firefox zu Unrecht, weil dort 2 Pixel anders gerundet wird. `edVollPruefen` lässt jetzt ein halbes Prozent der Breite als Rundung durchgehen.
+- Der Test dazu wartete fest 0,3 Sekunden auf den Hinweis. Unter Last braucht WebKit gut 0,4 (gemessen), deshalb scheiterte er hier einmal. Er wartet jetzt, bis der Hinweis da ist.
 - Der Auswahlrahmen fehlte nach jedem Neuzeichnen für einen Moment. Er wird jetzt gezeichnet, bevor das nächste Bild erscheint.
 
 **Selbst entschieden.** Mitte und Äste einzeln statt der ganzen Mindmap, Umstellen alter Mindmaps nur von Hand, Auswahl der Aufgabenliste an Nummer und Symbol.
