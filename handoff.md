@@ -1263,3 +1263,21 @@ Geprüft in Chromium auf Linux mit der erfundenen Schule: A-Woche, B-Woche, Ausf
 ## Erfundene Schule für die Tests (31.12.2026)
 
 `fixtures/schule.mjs` baut einen Datenbestand mit zwei Fächern, drei Klassen, fünf Reihen, Kalender und Logbuch. Alles daran ist erfunden, Schüler kommen nicht vor. Damit laufen die Tests `test/echt-*.mjs` ohne die Kopie der echten Datenbank: `node fixtures/schule.mjs ziel.json`, dann `node test/echt-p26.mjs ziel.json`. Die Kennungen heißen wie in der echten App, weil die Tests nach ihnen suchen.
+
+## Paket 39: Automatisch prüfen bei jeder Änderung (31.12.2026)
+
+- Ein Befehl für alles: `node tools/pruefen.mjs`. Er baut die App und die erfundene Schule und startet dann jeweils drei Prüfungen gleichzeitig. `--browser=firefox` und `--browser=webkit` lassen nur die Oberfläche laufen, `--nur=<Muster>` nur einzelne Prüfungen, `--gegenprobe` baut zwei Fehler in eine Kopie ein und verlangt, dass die richtige Prüfung sie mit der richtigen Meldung findet.
+- GitHub: `.github/workflows/pruefen.yml` läuft bei jedem Push auf jeden Zweig, mit vier Aufgaben nebeneinander (Chromium, Firefox, WebKit, Gegenprobe). Leonart musste dafür nichts freigeben. Playwright ist auf 1.63.0 festgelegt. Bei einem Fehlschlag hängen die Bilder sieben Tage am Lauf.
+- In dieser Umgebung liegt nur Chromium. Firefox und WebKit laufen im nächsten Chat also nur auf GitHub. Ergebnis ansehen: `gh api repos/smt-esz/unterrichtsorganizer/actions/runs`.
+- WebKit unter Linux ist der Kern von Safari, aber nicht Safari auf dem iPad. Bildschirmtastatur, Stift und Berühren sind dort weiter ungeprüft.
+
+Befunde:
+
+- Die App selbst brauchte für Firefox und WebKit keine Änderung. Zehn scheinbare Fehler in Firefox kamen vom Test: Liegen mehrere Seiten gleichzeitig in einem Firefox, verliert die eine den Fokus an die andere. Jeder der vier Abläufe bekommt dort jetzt einen eigenen Browser.
+- `test/ui.mjs` brach beim ersten Fehler ab, jetzt sammelt es alle. `test/kontrast.cjs` meldet ein fehlendes Klickziel als "NICHT GEPRÜFT", macht weiter und endet mit Fehler.
+- Der Balken im Kalender war wirklich 16 px breit, jetzt 24.
+- Übersichtsseite: Verbietet der Browser das Kopieren, ging die Markierung des Auftragstexts verloren. Behoben in `arbeitsstand/vorlage.html`.
+- `test/arbeitsstand-ui.mjs` hing an Fragen, die inzwischen beantwortet sind. Einzelheiten prüft es jetzt an `fixtures/uebersicht-muster.md` (Stand vom 31.12.2026), Aussehen und Kopierknöpfe weiter an der echten Seite.
+- Die Gegenprobe scheiterte beim ersten Lauf auf GitHub, weil ihre Kopie das dort im Repo-Ordner installierte Playwright nicht fand. Behoben.
+
+Geprüft: alle 21 Prüfungen in Chromium, die Oberfläche in Firefox 155 und WebKit 26.6, hier und auf GitHub.

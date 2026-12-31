@@ -24,12 +24,11 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
 6. Paket 18b · Setzt auf 18a auf.
 7. Paket 38 · Erst mit den Bildern ist die Sicherung vollständig.
-8. Paket 39 · Prüft jede Änderung von selbst, auch in Safari und Firefox.
-9. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-10. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-11. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-12. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-13. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+8. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
+9. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
+10. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+11. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+12. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -186,30 +185,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Hin und zurück mit einem Bild, in eine leere Datenbank.
   - Mehr als 1.000 Dokumente in einer Sammlung.
 - Danach prüfen: sicherung-bilder
-
-### 39 · Automatisch prüfen bei jeder Änderung
-- Art: Lücke
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Jede Änderung läuft von selbst durch alle Tests, auch in Firefox und Safari. Fehler fallen auf, bevor du sie im Unterricht merkst.
-- Lesen:
-  - `CLAUDE.md`, Abschnitt "Ende einer Sitzung"
-  - `test/ui.mjs`, `test/kontrast.cjs`, alle `test/echt-*.mjs`
-- Ziel: Die ganze Testreihe läuft ohne echte Daten und bei jedem Push.
-- Aufgaben:
-  - Die Tests `test/echt-*.mjs` brauchen heute eine Kopie der echten Datenbank, die nicht im Repo liegt. Einen erfundenen Datenbestand bauen, mit dem sie überall laufen. Keine echten Texte, keine Namen.
-  - Prüflauf bei GitHub einrichten. Bisher gibt es dort keinen.
-  - `test/ui.mjs` zusätzlich in Firefox und WebKit laufen lassen. Bisher lief es nur in Chromium. Leonart arbeitet mit Firefox.
-  - `test/kontrast.cjs` bricht ab, wenn ein Klickziel fehlt, und prüft den Rest dann nicht. Es soll weitermachen und den Ausfall melden.
-  - Nachsehen, ob der Kalender noch einen 16 px breiten Balken hat (gemeldet auf `claude/sleepy-franklin-nu7ysh`, Ziel sind 24 px).
-- Grenzen:
-  - Die echte Datenbank wird weder kopiert noch ins Repo gelegt.
-- Tests:
-  - Ein absichtlich eingebauter Fehler lässt den Prüflauf scheitern.
-- Danach prüfen: keine
 
 ### 26 D · Zwei Fassungen einer Phase vergleichen
 - Art: Plan
@@ -1114,7 +1089,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 142 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jeder Änderung auf GitHub: Rechentests, Oberfläche, Kontrast, Übersichtsseite und die Datei für den Tafeltest. In Chromium läuft alles, in Firefox und WebKit (dem Kern von Safari) die Oberfläche.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
@@ -1129,7 +1104,8 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
 - PDF, Sicherung hin und zurück, Suche auch in Logbuch und Archiv, am Tafelfenster nicht erreichbar
 - Blatt für Fehlende: Aus einer Stunde mit allen Lehrerfeldern steht keines davon im PDF
-- Nicht gelaufen: die Tests mit einer Kopie der echten Daten, dazu Firefox, Safari und jedes echte Gerät
+- Zwei absichtlich eingebaute Fehler, beide müssen auffallen
+- Nicht gelaufen: alles mit einer Kopie der echten Daten, dazu Safari selbst, iPad, Handy und Tafel
 
 ## Kommentare aus den Artifacts
 
@@ -1154,6 +1130,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 39: Jede Änderung läuft auf GitHub von selbst durch alle Prüfungen, die Oberfläche auch in Firefox und in WebKit, dem Kern von Safari. Zur Kontrolle baut ein eigener Lauf zwei Fehler ein und schaut, ob die Prüfungen sie finden.
 - 31.12.2026 · Paket 43: Heute gibt es jetzt als Karten, als Woche und als Tag. Oben steht dafür eine einzige Auswahl. Die Woche ist dein Stundenplan mit Themen, Terminen und Ausfall, der Tag zeigt den nächsten Unterrichtstag groß.
 - 31.12.2026 · Paket 37: Klarere Wörter. Statt "Läufe" steht "Unterrichtet mit", statt "Skizze" "Idee", statt "Rahmen" "Gegliedert" und oben rechts "Bereit" statt "Verbunden". Auch "Lauf" ist aus allen Meldungen verschwunden.
 - 31.12.2026 · Paket 46: Aufgeräumt. Auf Heute steht je Klasse offen nur noch, was für die nächste Stunde zählt, Rückblick, Termine und Noten klappst du auf. "Unterrichten" zeigt die Klassen von heute zuerst. Unter "Mehr" steht "Wo finde ich was?". Dafür wurden 836 Bedienelemente einzeln gedrückt, abgestürzt ist nichts.

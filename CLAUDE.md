@@ -28,11 +28,10 @@ Diese Datei gilt für jede Sitzung, die in diesem Repo arbeitet. Sie geht allen 
 
 Eine Sitzung ist erst fertig, wenn alle Schritte erledigt sind. Fehlt ein Schritt, sagt der Chat das in der Abschlussnachricht ausdrücklich.
 
-1. **Prüfen.** Die Befehle laufen unabhängig voneinander und dürfen gleichzeitig starten, nur der Bau kommt zuerst.
-   - `node tools/build.mjs`
-   - `node --test test/core.test.mjs` (nicht `node --test test/`, das schlägt in dieser Node-Version fehl)
-   - `node test/ui.mjs`
-   - Bei Änderungen an der Oberfläche: `node test/kontrast.cjs .daten/store.json` (oder eine Fixture, falls `.daten/` fehlt). Ziel 7:1 für Text, nie unter 4,5:1.
+1. **Prüfen.** `node tools/pruefen.mjs` führt alles in einem Zug aus, mit einer erfundenen Schule statt echter Daten (gut drei Minuten). Es muss "bestanden" melden.
+   - Einzeln, zum Beispiel beim Bauen: `node tools/build.mjs`, dann `node --test test/core.test.mjs` (nicht `node --test test/`, das schlägt in dieser Node-Version fehl) und `node test/ui.mjs`. Oder `node tools/pruefen.mjs --nur=kontrast`.
+   - Kontrast: Ziel 7:1 für Text, nie unter 4,5:1.
+   - Firefox und WebKit laufen nach dem Push auf GitHub (`.github/workflows/pruefen.yml`). Ergebnis abwarten und ansehen mit `gh api repos/smt-esz/unterrichtsorganizer/actions/runs`. Rot heißt: beheben, bevor etwas auf `main` geht.
 2. **`PLAN.md` aktualisieren** (Regeln unten unter "Die Übersichtsseite").
 3. **`handoff.md` ergänzen**: ein neuer Abschnitt am Ende, `## Paket <Nr>: <Titel> (<Datum>)`. Darin: Entscheidungen, Befunde, was geprüft ist und was nicht. Kein Plan, keine Liste der nächsten Pakete.
 4. **Übersichtsseite bauen und prüfen**: `node tools/build-arbeitsstand.mjs`, dann `node --test test/arbeitsstand.test.mjs`. Hat sich `arbeitsstand/vorlage.html` geändert, auch `node test/arbeitsstand-ui.mjs`.

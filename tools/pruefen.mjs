@@ -4,7 +4,7 @@
 //   --gegenprobe               baut in eine Kopie Fehler ein und verlangt, dass die Prüfungen scheitern
 // Braucht keine echten Daten: Der Bestand kommt aus fixtures/schule.mjs und ist erfunden. Endet mit Code 1, wenn etwas scheitert.
 import { spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, symlinkSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +50,8 @@ async function gegenprobe() {
   for (const [name, datei, alt, neu, args, meldung] of FEHLER) {
     const ziel = join(tmp, 'kopie-' + FEHLER.findIndex((x) => x[0] === name));
     for (const d of ['src', 'test', 'tools', 'fixtures', 'prompts', 'icons']) cpSync(join(REPO, d), join(ziel, d), { recursive: true });
+    // Auf GitHub liegt Playwright im Repo-Ordner, die Kopie braucht einen Verweis darauf.
+    if (existsSync(join(REPO, 'node_modules'))) symlinkSync(join(REPO, 'node_modules'), join(ziel, 'node_modules'), 'dir');
     const t = readFileSync(join(ziel, datei), 'utf8');
     if (t.split(alt).length !== 2) throw new Error('Gegenprobe ' + name + ': Stelle nicht genau einmal in ' + datei + ' gefunden, bitte in tools/pruefen.mjs anpassen');
     writeFileSync(join(ziel, datei), t.replace(alt, neu));
