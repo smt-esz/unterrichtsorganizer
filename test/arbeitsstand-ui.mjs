@@ -49,7 +49,8 @@ async function geraet(db, opt = {}) {
   await page.waitForFunction((g) => document.querySelector('#sync').textContent.startsWith(g), db ? 'Gespeichert' : 'Kein');
   return { k, page };
 }
-const wartetAuf = async (f, was) => { for (let i = 0; i < 60; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 50)); } assert.fail('Kommt nicht an: ' + was); };
+// Bis zu 20 Sekunden: Daneben entstehen ganzseitige Bilder, dabei stehen die anderen Seiten mehrere Sekunden still (gemessen 5,3 s). Kommt etwas nie an, scheitert der Test weiter.
+const wartetAuf = async (f, was) => { const ende = Date.now() + 20000; do { if (await f()) return; await new Promise((r) => setTimeout(r, 50)); } while (Date.now() < ende); assert.fail('Kommt nicht an: ' + was); };
 const st = (p, id) => p.locator(`[data-test="${id}"][aria-pressed="true"]`).getAttribute('data-s', { timeout: 1000 }).catch(() => null);
 const jetzt = muster.D.tests.filter((t) => !t.ab);
 
