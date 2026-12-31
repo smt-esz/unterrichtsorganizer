@@ -4386,14 +4386,17 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // ---- Suche (Paket 33) --------------------------------------------------------------------
   let suchWort = '';
   function suchDialog() {
+    if (ansicht === 'tafel') return;   // hier stehen Notizen, die nie an die Tafel gehören
     const alt = document.getElementById('such-dialog'); if (alt) alt.remove();
-    const index = UO.suchIndex({ faecher: S.faecher, reihen: S.reihen, stunden: S.stunden, termine: S.termine, eigen: S.eigen }), alle = {};
-    const feld = el('input', { id: 'su-feld', type: 'search', autocomplete: 'off', placeholder: 'Stunde, Auftrag, Folie, Material, Termin', 'aria-label': 'Suchen', value: suchWort }), aus = el('div', { id: 'su-treffer', class: 'su-treffer' }), zahl = el('p', { class: 'klein', id: 'su-zahl', role: 'status' });
+    const index = UO.suchIndex({ faecher: S.faecher, reihen: S.reihen, stunden: S.stunden, termine: S.termine, eigen: S.eigen, lerngruppen: S.lerngruppen, laeufe: S.laeufe, logbuch: S.logbuch }), alle = {};
+    const feld = el('input', { id: 'su-feld', type: 'search', autocomplete: 'off', placeholder: 'Stunde, Auftrag, Folie, Notiz, Termin', 'aria-label': 'Suchen', value: suchWort }), aus = el('div', { id: 'su-treffer', class: 'su-treffer' }), zahl = el('p', { class: 'klein', id: 'su-zahl', role: 'status' });
     const zu = () => { d.close(); d.remove(); };
     const oeffne = async (z) => {
       zu();
       if (z.uid) return eigenDialog(z.uid);
       if (z.t) return terminDialog(z.f, z.t);
+      if (z.datum) return logbuchTagZeigen(z.f, z.lauf, z.datum, z.feld);
+      if (z.archiv) return edArchivZeigen(z.f, z.r, z.s);
       if (!z.s) { sel = { fach: z.f, reihe: z.r }; vorschauPos = 0; location.hash = 'reihen'; return render(); }
       await edOeffnen(z.f, z.r, z.s); if (!ed || ed.sid !== z.s || !z.p) return;
       const st = edStunde(z.s), ph = ((st || {}).phasen || []).find((p) => p.id === z.p);
@@ -4409,6 +4412,24 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     feld.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { const b = aus.querySelector('.su-z'); if (b) { e.preventDefault(); if (e.key === 'Enter') b.click(); else b.focus(); } } });
     const d = el('dialog', { id: 'such-dialog', class: 'neu-dlg kl-breit su-dlg', 'aria-label': 'Suchen', onclose: () => d.remove() }, el('div', { class: 'neu-inhalt' }, el('div', { class: 'su-kopf' }, feld, el('button', { type: 'button', class: 'pfeil', id: 'su-zu', 'aria-label': 'Schließen', onclick: zu }, '✕')), zahl, aus));
     document.body.append(d); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); zeige(); feld.focus(); feld.select();
+  }
+
+  // Paket 42: Öffnet den Tag eines Logbuch-Eintrags, auch aus einem abgeschlossenen Lauf und wenn der Tag heute nicht mehr im Stundenplan steht.
+  function logbuchTagZeigen(f, laufId, datum, feld) {
+    const ld = (S.laeufe[f] || {})[laufId], gd = ld && (S.lerngruppen[f] || {})[ld.lerngruppeId];
+    if (!gd) { status('Zu diesem Eintrag fehlt die Lerngruppe'); return; }
+    const g = { f, id: ld.lerngruppeId, d: gd }, reihe = (S.reihen[f] || {})[ld.reiheId] || {}, stand = UO.standImLauf(ld, reihe, S.stunden[f + '/' + ld.reiheId]);
+    const tag = (UO.hatRaster(gd) ? tageDerGruppe(g, datum, datum) : [])[0] || { datum, wochentag: langDatum(datum, { weekday: 'short' }), stunden: [], minuten: 0, bloecke: [] };
+    const t = UO.zuordnen([tag], HEUTE(), stand, (S.logbuch[f] || {})[laufId] || {}, stand.liste, nichtInReihe(f, ld.reiheId, reihe))[0];
+    stundeZeigen({ g, raster: UO.hatRaster(gd), lauf: { id: laufId, d: ld }, reihe, stand }, t);
+    const n = document.getElementById({ notiz: 'lb-notiz', ha: 'lb-ha', merk: 'lb-merk' }[feld]); if (n) { n.scrollIntoView({ block: 'center' }); n.focus({ preventScroll: true }); }
+  }
+  // Eine Stunde, die nicht in der Reihe steht, lässt sich nicht bearbeiten. Der Treffer zeigt sie dort, wo man sie zurückholt.
+  async function edArchivZeigen(f, r, sid) {
+    await edOeffnen(f, r); if (!ed || ed.fach !== f || ed.reihe !== r) return;
+    if (edReiheStunden().includes(sid)) return edOeffnen(f, r, sid);   // gerade erst zurückgeholt
+    ed.archivAuf = ed.listeAuf = true; render();
+    const b = document.getElementById('ed-starchiv-' + sid); if (b) { b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true }); }
   }
 
   // Aus der Reihenansicht: Lerngruppe wählen, Lauf finden oder anlegen, dann öffnen.

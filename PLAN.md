@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung. Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle und Kästen kannst du auf der Folie anfassen, ziehen und verschieben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -470,27 +470,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Tests:
   - Ein Durchlauf vom alten ins neue Schuljahr mit erfundenen Daten.
 - Danach prüfen: kalender
-
-### 42 · Suche auch in Logbuch und Archiv
-- Art: Lücke
-- Phase: nach 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: medium
-- Wartet auf: nichts
-- Kurz: Die Suche findet auch deine Notizen aus gehaltenen Stunden und Stunden, die du aus einer Reihe genommen hast.
-- Lesen:
-  - `handoff.md`: "Paket 33", "Paket 29" (Archiv)
-- Ziel: Was einmal geschrieben wurde, ist über die Suche wiederzufinden.
-- Aufgaben:
-  - `UO.suchIndex` um Logbuch, Hausaufgaben und Merkzettel erweitern.
-  - Archivierte Stunden mit dem Zusatz "Nicht in der Reihe" zeigen.
-  - Treffer aus dem Logbuch öffnen den richtigen Tag.
-- Grenzen:
-  - Die Suche ist im Tafelfenster nicht erreichbar.
-- Tests:
-  - Ein Wort, das nur in einer Notiz steht, und eines, das nur im Archiv steht.
-- Danach prüfen: keine
 
 ### 43 · Heute als Woche und als Tag
 - Art: Plan
@@ -1202,7 +1181,7 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ## Automatisch geprüft
 
-Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 141 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
+Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten: 142 Rechentests bestanden, einer übersprungen, dazu ein Durchlauf der Oberfläche und einer der Datei für den Tafeltest.
 
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
@@ -1214,7 +1193,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner in Chromium, mit erfundenen Daten:
 - Stunde starten, weiterklicken, abhaken, abschließen, nächste Stunde an der richtigen Stelle
 - Zweites Fenster als Tafel, Einfrieren, Timer, dunkle Tafel
 - Kalender, Ferien, A- und B-Woche, Ausfall, Notenschluss
-- PDF, Sicherung hin und zurück, Suche
+- PDF, Sicherung hin und zurück, Suche auch in Logbuch und Archiv, am Tafelfenster nicht erreichbar
 - Blatt für Fehlende: Aus einer Stunde mit allen Lehrerfeldern steht keines davon im PDF
 - Nicht gelaufen: die Tests mit einer Kopie der echten Daten, dazu Firefox, Safari und jedes echte Gerät
 
@@ -1236,6 +1215,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 42: Die Suche findet Notizen, Hausaufgaben und Merkzettel aus dem Logbuch und öffnet den Tag dazu. Stunden, die du aus einer Reihe genommen hast, stehen mit "Nicht in der Reihe" dabei.
 - 31.12.2026 · Paket 44: Blatt für Fehlende. Unter "PDF" wählst du "Für Schüler, die gefehlt haben". Darauf stehen Frage der Stunde, Aufträge mit Hilfen, Material und Hausaufgabe, in der Sprache des Fachs. Deine Erwartungen, Notizen und Gedanken kommen nie mit.
 - 31.12.2026 · Paket 19: Fertige Stundenverläufe und Bausteine. Beim Anlegen einer Stunde wählst du einen von vier Verläufen (noch Entwürfe), die Zeiten passen sich der Stundenlänge an. Think-Pair-Share, Sprachhilfe-Tabelle, Exit Ticket und Merkkasten setzt du als neue Phase oder in eine vorhandene ein, eigene Bausteine machst du aus einer Phase. An einer geholten Phase steht, aus welcher Stunde sie kommt.
 - 30.12.2026 · Anfassen auf der Folie (Ansage im Chat): Bild, Merkkasten, Tabelle und Kästen anklicken, an den Ecken größer oder kleiner ziehen, verschieben. Beim Bild dazu zuschneiden, drehen, spiegeln, Helligkeit und Kontrast, das Original bleibt erhalten. Große Querformate laufen nicht mehr unten aus der Folie.

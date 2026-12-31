@@ -1303,6 +1303,31 @@ teile.push(async () => {
   assert.ok(!/GEHEIM|EH 1|Erwartung/.test(f.text)); for (const x of ['Heute anders', 'Auftrag 2', 'Buch S. 14', 'Seite 15 lesen', 'bis 16.12.2026']) assert.ok(f.text.includes(x), x);
   assert.deepEqual(fehler, []); await page.close();
 });
+// Paket 42: Suche in Logbuch und Archiv
+teile.push(async () => {
+  const d = JSON.parse(JSON.stringify(store)), R = 'faecher/test/reihen/r1';
+  d[R + '/stunden/s77'] = { schemaVersion: 2, titel: 'Weggelegt', unterthemaId: 'u1', tagesziel: 'Papaya', minuten: 45, phasen: [] }; d[R].stundenArchiv = [{ id: 's77', nach: 's01', archiviert: '2026-12-01' }];
+  // Donnerstag vor Monaten, aus einem abgeschlossenen Lauf: Der Tag steht nicht mehr im Stundenplan.
+  d['faecher/test/laeufe/alt'] = { schemaVersion: 2, lerngruppeId: 'g1', reiheId: 'r1', status: 'abgeschlossen', start: '2026-08-20', position: { stundeId: 's01' } };
+  d['faecher/test/laeufe/alt/stunden/2026-08-27'] = { schemaVersion: 2, datum: '2026-08-27', stundeId: 's02', notiz: 'Quitte war zu schwer', merkzettel: { text: 'Rhabarber' } };
+  d['faecher/test/laeufe/alt/stunden/2026-08-28'] = { schemaVersion: 2, datum: '2026-08-28', stundeId: 's77', notiz: 'Walnuss' };
+  for (const breite of [1280, 390]) {
+    const { page, fehler } = await seite(d, 'p42', 'heute', '2026-12-10', breite);
+    const suche = async (w) => { await page.click('#such-knopf'); await page.fill('#su-feld', w); await page.waitForSelector('.su-z'); assert.equal(await page.locator('.su-z').count(), 1, w); };
+    await suche('quitte'); assert.match(await page.textContent('.su-z'), /Notiz · 27\.08\.2026/); await page.screenshot({ path: out + '/p42-suche-' + breite + '.png' });
+    await page.click('.su-z'); await page.waitForSelector('#stunden-dialog[open]');
+    assert.match(await page.textContent('#stunden-dialog .sd-kopf'), /Do 27\.08\.2026/); assert.equal(await page.inputValue('#lb-notiz'), 'Quitte war zu schwer'); assert.equal(await page.inputValue('#lb-wahl'), 's02');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'lb-notiz'); await page.click('#sd-zu');
+    await suche('rhabarber'); await page.click('.su-z'); await page.waitForSelector('#stunden-dialog[open]'); assert.equal(await page.evaluate(() => document.activeElement.value), 'Rhabarber'); await page.click('#sd-zu');
+    await suche('walnuss'); await page.click('.su-z'); await page.waitForSelector('#stunden-dialog[open]'); assert.match(await page.textContent('#sd-titel'), /Weggelegt/); await page.click('#sd-zu');
+    await suche('papaya'); assert.match(await page.textContent('.su-z'), /Nicht in der Reihe/); await page.click('.su-z'); await page.waitForSelector('#ed-starchiv-s77');
+    assert.ok(await page.isVisible('#ed-starchiv-s77')); assert.equal(await page.evaluate(() => document.activeElement.id), 'ed-starchiv-s77'); await page.screenshot({ path: out + '/p42-archiv-' + breite + '.png' });
+    assert.deepEqual(fehler, []); await page.close();
+  }
+  // Im Tafelfenster gibt es keine Suche, weder über den Knopf noch über Strg+K
+  const t = await seite(d, 'p42t', 'tafel', '2026-12-10', 1280); assert.ok(await t.page.isHidden('#such-knopf'));
+  await t.page.keyboard.press('Control+k'); await t.page.evaluate(() => document.getElementById('such-knopf').click()); await t.page.waitForTimeout(150); assert.equal(await t.page.locator('#such-dialog').count(), 0); await t.page.close();
+});
 // Paket 35: Alle Dialoge öffnen, die die anderen Teile auslassen. Die Prüfung selbst steckt in dialogWache.
 teile.push(async () => {
   const d = JSON.parse(JSON.stringify(store));

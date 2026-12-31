@@ -1450,6 +1450,21 @@ test('Paket 33: Suche über alle Arten, Umlaute egal, Titel zuerst', () => {
   const g = UO.suche(i, 'gross'); assert.deepEqual(g.map((x) => x.art), ['stunde', 'auftrag', 'material', 'termin'], 'die Folie zählt nicht, nur weil ihre Stunde so heißt'); assert.equal(UO.suche(i, 'bild grosse')[0].art, 'folie');
   assert.deepEqual(g[0].treffer.map((x) => x.titel), ['Große Frage', 'Anderes']); assert.deepEqual(UO.suche(i, 'grossasset'), []); assert.deepEqual(UO.suche(i, 'g'), []); assert.equal(UO.suche(i, 'foto grösse')[0].art, 'material');
 });
+test('Paket 42: Suche findet Logbuch und Stunden, die nicht in der Reihe stehen', () => {
+  const st = (t, x) => Object.assign({ titel: t, phasen: [] }, x);
+  const o = { faecher: { e: { name: 'Englisch' } }, lerngruppen: { e: { g: { name: 'Gruppe', jahrgang: 9 } } }, laeufe: { e: { l: { lerngruppeId: 'g', reiheId: 'r' }, alt: { lerngruppeId: 'weg', reiheId: 'weg' } } },
+    reihen: { e: { r: { titel: 'Reihe', stunden: ['s1'], stundenArchiv: [{ id: 's2', nach: 's1' }] } } },
+    stunden: { 'e/r': { s1: st('Eins', { tagesziel: 'Kiwi' }), s2: st('Zwei', { tagesziel: 'Papaya', phasen: [{ id: 'p', material: ['Mango'], auftraege: [{ id: 'a', text: 'Kiwi schälen' }] }] }) } },
+    logbuch: { e: { l: { '2026-12-02': { stundeId: 's1', notiz: 'Quitte war zu schwer', hausaufgabe: { text: 'Kiwi malen' }, merkzettel: { text: 'Quitte mitbringen' } }, '2026-12-09': { ausgefallen: true, notiz: 'Quitte krank' }, kaputt: { notiz: 'Quitte' } }, alt: { '2025-10-01': { stundeId: 'x', notiz: 'Quitte alt' }, '2025-10-02': null } } } };
+  const i = UO.suchIndex(o), q = UO.suche(i, 'quitte');
+  assert.deepEqual(q.map((x) => [x.art, x.treffer.length]), [['logbuch', 4]], 'das Wort steht nur im Logbuch');
+  assert.deepEqual(q[0].treffer.map((x) => [x.ziel.datum, x.ziel.lauf, x.ziel.feld]), [['2026-12-09', 'l', 'notiz'], ['2026-12-02', 'l', 'notiz'], ['2026-12-02', 'l', 'merk'], ['2025-10-01', 'alt', 'notiz']], 'das Neueste zuerst, auch ohne Lerngruppe');
+  assert.match(q[0].treffer[2].ort, /^Merkzettel · 02\.12\.2026 · Englisch · .*Eins$/); assert.match(q[0].treffer[0].ort, /ausgefallen/);
+  assert.equal(UO.suche(i, 'hausaufgabe kiwi')[0].treffer[0].ziel.feld, 'ha');
+  const p = UO.suche(i, 'papaya'); assert.deepEqual(p[0].treffer[0].ziel, { f: 'e', r: 'r', s: 's2', archiv: true }, 'das Wort steht nur im Archiv'); assert.match(p[0].treffer[0].ort, /Nicht in der Reihe$/);
+  assert.match(UO.suche(i, 'mango')[0].treffer[0].ort, /Zwei · Nicht in der Reihe$/); assert.equal(UO.suche(i, 'eins')[0].treffer[0].ziel.archiv, undefined);
+  assert.ok(UO.suchIndex({}).length === 0 && UO.suchIndex({ reihen: { e: { r: {} } }, logbuch: { e: { l: null } } }).length === 1);
+});
 // ---- Paket 23: Nachbereitung ----
 test('Paket 23: Abweichung wird neue Variante, die alte bleibt', () => {
   const s = { schemaVersion: 2, titel: 'T', tagesziel: 'z', unterthemaId: 'u', minuten: 10, phasen: [{ id: 'p1', titel: 'P', minuten: 5, sozialform: 'Plenum', auftraege: [{ id: 'a1', ebene: 1, text: 'alt' }] }, { id: 'p2', titel: 'Q', minuten: 5, sozialform: 'Plenum', auftraege: [{ id: 'a2', ebene: 1, text: 'bleibt' }] }] };

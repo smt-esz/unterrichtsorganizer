@@ -25,6 +25,8 @@ faelle.push(['editor-stunde-neu','editor','#ed-stunde-neu|#ed-neu-ok'],['editor-
 // Paket 19: fertiger Verlauf beim Anlegen, Bausteine als neue Phase und in einer Phase, sichern
 const kp='#ed-'+(process.env.KPHASE||'p2');
 faelle.push(['editor-verlauf-zu','editor','#ed-stunde-neu|#ed-neu-verlauf:=text|#ed-neu-verlauf-mehr > summary'],['editor-bausteine-zu','editor','#ed-phase-neu|#ed-phase-baustein|#ed-bs-merk-aendern|=~Warten|.ed-bs-weg > summary'],['editor-baustein-phase-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-baustein'],['editor-baustein-sichern-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-bssichern']);
+// Paket 42: Suche mit Logbuch
+faelle.push(['suche-logbuch','heute','#such-knopf|#su-feld:=e 2026']);
 // Paket 44: Blatt für Fehlende
 faelle.push(['editor-pdf-schueler','editor','#ed-pdf|#pdf-fuer:=schueler']);
 // Paket 30: Klassen und Stundenplan. KKLASSE: Lerngruppe als fach-id

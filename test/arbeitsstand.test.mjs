@@ -33,11 +33,15 @@ test('Abschnitte aus handoff.md, auf die ein Auftrag verweist, gibt es', () => {
   }
 });
 
+// Zwei offene Pakete als Beispiel, auf die sonst nichts verweist (Reihenfolge, Frage, Prüfschritt). Fest eingetragene Nummern brachen, sobald das Paket fertig war.
+const OFFEN = lesen(plan).pakete.map((p) => p.nr).filter((n) => !plan.includes('. Paket ' + n + ' · ') && !new RegExp('^- (Geht: ab |Paket: |Wartet auf: ).*\\b' + n + '\\b', 'm').test(plan)).slice(-2);
+
 test('der Bau bricht ab, statt etwas zu verlieren', () => {
   const kaputt = (von, nach, meldung) => { assert.ok(plan.includes(von), von); assert.throws(() => bauen(plan.replace(von, nach), bisher, alt, vorlage, ''), meldung); };
-  kaputt('### 42 · ', '### 999 · ', /"42" ist verschwunden/);
+  assert.equal(OFFEN.length, 2);
+  kaputt(`### ${OFFEN[0]} · `, '### 999 · ', new RegExp(`"${OFFEN[0]}" ist verschwunden`));
   kaputt('### material · ', '### material-neu · ', /"material" ist verschwunden/);
-  kaputt('### 42 · ', '### 43 · ', /doppelt/);
+  kaputt(`### ${OFFEN[0]} · `, `### ${OFFEN[1]} · `, /doppelt/);
   kaputt('- Danach prüfen: varianten-vergleich\n\n### 21', '- Danach prüfen: gibt-es-nicht\n\n### 21', /gibt es nicht/);
   kaputt('- Größe: klein\n', '', /"Größe" fehlt/);
   kaputt('. Paket 34 · ', '. Paket 999 · ', /gibt es nicht/);
@@ -46,10 +50,10 @@ test('der Bau bricht ab, statt etwas zu verlieren', () => {
 
 test('ein fertiges Paket darf aus der Liste, wenn es unter Erledigt steht', () => {
   const d = lesen(plan);
-  d.pakete = d.pakete.filter((p) => p.nr !== '42');
-  assert.throws(() => kennungenPruefen(d, bisher), /42/);
-  d.erledigt.unshift({ datum: '02.01.2027', text: 'Paket 42: Suche auch in Logbuch und Archiv' });
-  assert.ok(kennungenPruefen(d, bisher).pakete.includes('42'));
+  d.pakete = d.pakete.filter((p) => p.nr !== OFFEN[0]);
+  assert.throws(() => kennungenPruefen(d, bisher), new RegExp(`"${OFFEN[0]}" ist verschwunden`));
+  d.erledigt.unshift({ datum: '02.01.2027', text: `Paket ${OFFEN[0]}: fertig` });
+  assert.ok(kennungenPruefen(d, bisher).pakete.includes(OFFEN[0]));
 });
 
 test('alte Einträge haben ein Ziel, das es gibt', () => {

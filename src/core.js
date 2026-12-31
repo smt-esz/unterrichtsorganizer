@@ -1012,26 +1012,40 @@
   }
 
   // ---- Suche (Paket 33) ----------------------------------------------------------------
-  const SUCH_ARTEN = [['stunde', 'Stunden'], ['auftrag', 'Aufträge'], ['folie', 'Folien'], ['material', 'Material'], ['termin', 'Termine'], ['reihe', 'Reihen']];
+  const SUCH_ARTEN = [['stunde', 'Stunden'], ['auftrag', 'Aufträge'], ['folie', 'Folien'], ['material', 'Material'], ['logbuch', 'Logbuch'], ['termin', 'Termine'], ['reihe', 'Reihen']];
   const suchForm = (t) => String(t || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const texteIn = (x, k) => (typeof x === 'string' ? (/^(assetId|id|typ|art|vorlage|layout|farbe|symbol|symbole)$/.test(k || '') ? [] : [x]) : isA(x) ? x.flatMap((y) => texteIn(y, k)) : isO(x) ? Object.entries(x).flatMap(([n, y]) => texteIn(y, n)) : []);
-  // o = { faecher, reihen, stunden, termine, eigen }, wie die App sie hält. Ein Eintrag: { art, titel, ort, text, ziel }
+  // o = { faecher, reihen, stunden, termine, eigen, lerngruppen, laeufe, logbuch }, wie die App sie hält. Ein Eintrag: { art, titel, ort, text, ziel }
   function suchIndex(o) {
-    const l = [], add = (art, titel, ort, text, ziel) => l.push({ art, titel: String(titel || '').trim(), ort, ziel, kopf: suchForm(titel), eigen: suchForm([titel].concat(text).filter(Boolean).join(' \n ')), alles: suchForm([titel, ort].concat(text).filter(Boolean).join(' \n ')) });
+    const spaeter = [], l = [], add = (art, titel, ort, text, ziel) => l.push({ art, titel: String(titel || '').trim(), ort, ziel, kopf: suchForm(titel), eigen: suchForm([titel].concat(text).filter(Boolean).join(' \n ')), alles: suchForm([titel, ort].concat(text).filter(Boolean).join(' \n ')) });
     Object.entries(o.reihen || {}).forEach(([f, rs]) => Object.entries(rs || {}).forEach(([rid, r]) => {
       const fn = ((o.faecher || {})[f] || {}).name || f, rt = r.titel || rid, sp = ((o.faecher || {})[f] || {}).sprache;
       add('reihe', rt, fn, (r.unterthemen || []).map((u) => utName(u)), { f, r: rid });
-      stundenListe(r).forEach((sid, n) => {
-        const s = ((o.stunden || {})[f + '/' + rid] || {})[sid]; if (!s) return;
-        const ort = fn + ' · ' + rt + ' · ' + (n + 1) + '. ' + (s.titel || sid);
-        add('stunde', s.titel || sid, fn + ' · ' + rt + ' · Stunde ' + (n + 1), [s.tagesziel, s.frage, s.notizPrivat, (s.hausaufgabe || {}).text].concat((s.phasen || []).map((p) => p && p.titel)), { f, r: rid, s: sid });
+      // n: Platz in der Reihe, null heißt: Das Dokument gibt es, es steht aber nicht in der Reihe (Paket 42).
+      const docs = (o.stunden || {})[f + '/' + rid] || {}, drin = stundenListe(r);
+      const eineStunde = (sid, n) => {
+        const s = docs[sid]; if (!s) return;
+        const zg = (x) => Object.assign({ f, r: rid, s: sid }, x, n === null ? { archiv: true } : {}), platz = n === null ? 'Nicht in der Reihe' : null;
+        const ort = fn + ' · ' + rt + ' · ' + (platz ? (s.titel || sid) + ' · ' + platz : (n + 1) + '. ' + (s.titel || sid));
+        add('stunde', s.titel || sid, fn + ' · ' + rt + ' · ' + (platz || 'Stunde ' + (n + 1)), [s.tagesziel, s.frage, s.notizPrivat, (s.hausaufgabe || {}).text].concat((s.phasen || []).map((p) => p && p.titel)), zg());
         (s.phasen || []).filter(isO).forEach((p) => {
-          (p.auftraege || []).filter(isO).forEach((a) => add('auftrag', a.text, ort, texteIn({ u: a.unterpunkte, k: a.kasten, e: a.erwartungshorizont, z: a.erwartungshorizontKurz }), { f, r: rid, s: sid, p: p.id, a: a.id }));
-          (p.folien || []).filter((x) => isO(x) && isO(x.inhalt)).forEach((x) => { const tt = texteIn(x.inhalt); if (tt.length) add('folie', txt(x.inhalt.titel) || tt[0], folienTypText(x.typ, sp) + ' · ' + ort, tt, { f, r: rid, s: sid, p: p.id, fo: x.id }); });
-          materialListe([p]).forEach((x) => add('material', x, ort, [], { f, r: rid, s: sid, p: p.id }));
+          (p.auftraege || []).filter(isO).forEach((a) => add('auftrag', a.text, ort, texteIn({ u: a.unterpunkte, k: a.kasten, e: a.erwartungshorizont, z: a.erwartungshorizontKurz }), zg({ p: p.id, a: a.id })));
+          (p.folien || []).filter((x) => isO(x) && isO(x.inhalt)).forEach((x) => { const tt = texteIn(x.inhalt); if (tt.length) add('folie', txt(x.inhalt.titel) || tt[0], folienTypText(x.typ, sp) + ' · ' + ort, tt, zg({ p: p.id, fo: x.id })); });
+          materialListe([p]).forEach((x) => add('material', x, ort, [], zg({ p: p.id })));
         });
-      });
+      };
+      drin.forEach(eineStunde);
+      Object.keys(docs).filter((sid) => !drin.includes(sid)).sort().forEach((sid) => spaeter.push(() => eineStunde(sid, null)));
     }));
+    spaeter.forEach((fn) => fn());
+    // Logbuch (Paket 42): Notiz, Hausaufgabe und Merkzettel eines Tages, das Neueste zuerst.
+    Object.entries(o.logbuch || {}).flatMap(([f, ls]) => Object.entries(ls || {}).flatMap(([lauf, tage]) => Object.entries(tage || {}).filter(([datum, e]) => isDatum(datum) && isO(e)).map(([datum, e]) => ({ f, lauf, datum, e }))))
+      .sort((a, b) => b.datum.localeCompare(a.datum)).forEach(({ f, lauf, datum, e }) => {
+        const l0 = ((o.laeufe || {})[f] || {})[lauf] || {}, g = ((o.lerngruppen || {})[f] || {})[l0.lerngruppeId], s = ((o.stunden || {})[f + '/' + l0.reiheId] || {})[e.stundeId];
+        const ort = [datumDe(datum), ((o.faecher || {})[f] || {}).name || f, g ? kursName(g) : '', e.ausgefallen ? 'ausgefallen' : (s && s.titel) || e.stundeId].filter(Boolean).join(' · ');
+        [['notiz', 'Notiz', e.notiz], ['ha', 'Hausaufgabe', (isO(e.hausaufgabe) ? e.hausaufgabe : {}).text], ['merk', 'Merkzettel', (isO(e.merkzettel) ? e.merkzettel : {}).text]]
+          .forEach(([feld, name, t]) => { if (txt(t)) add('logbuch', t, name + ' · ' + ort, [], { f, lauf, datum, feld }); });
+      });
     Object.entries(o.termine || {}).forEach(([f, ts]) => Object.entries(ts || {}).forEach(([id, d]) => add('termin', d.titel, (isDatum(d.datum) ? datumDe(d.datum) : 'ohne Datum') + ' · ' + (((o.faecher || {})[f] || {}).name || f), [d.typ, d.hinweis, d.notiz].filter(isS), { f, t: id })));
     Object.values(o.eigen || {}).forEach((k) => ((k || {}).ereignisse || []).forEach((e) => add('termin', e.titel, bereichDe(e), [e.hinweis].filter(isS), { uid: e.uid })));
     return l;

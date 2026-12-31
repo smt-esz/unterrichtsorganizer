@@ -1201,3 +1201,16 @@ Geprüft in Chromium auf Linux mit erfundenen Daten: alle Verläufe in sieben L�
 - Der Weg ist ein Auswahlfeld "Für wen" im vorhandenen PDF-Dialog, Vorgabe bleibt "Für mich oder eine Vertretung".
 
 Geprüft in Chromium auf Linux mit erfundenen Daten: Rechentests, Dialog aus einer gehaltenen Stunde mit gespeicherter Datei, PDF mit Poppler gelesen, Kontrast des Dialogs. Nicht geprüft: Drucken, Speichern in claude.ai, echte Stunden, iPad.
+
+## Paket 42: Suche in Logbuch und Archiv (31.12.2026)
+
+- `UO.suchIndex` nimmt jetzt auch `lerngruppen`, `laeufe` und `logbuch`. Neue Art `logbuch`: je Tag bis zu drei Einträge (Notiz, Hausaufgabe, Merkzettel), der neueste Tag zuerst. Was es ist, steht vorn in der zweiten Zeile, "hausaufgabe vokabeln" findet also nur Hausaufgaben mit dem Wort, dazu Stellen, an denen beide Wörter im Text stehen.
+- Durchsucht werden alle Läufe, auch abgeschlossene. Fehlt die Lerngruppe zu einem Lauf, steht der Treffer trotzdem da, beim Öffnen sagt die App das.
+- `logbuchTagZeigen` baut den Tag aus dem Lauf des Eintrags. `kartenDaten` kennt nur den aktuellen Lauf und 70 Tage zurück und reicht dafür nicht. Steht der Tag nicht mehr im Stundenplan, öffnet er sich ohne Unterrichtsstunden.
+- "Nicht in der Reihe" steht an jeder Stunde, die ein Dokument hat, aber nicht in der Reihe steht, archiviert oder nie eingeordnet. Diese Treffer kommen nach denen aus den Reihen.
+- Ein Archivtreffer öffnet den Editor der Reihe mit aufgeklapptem Block "Nicht in der Reihe", der Knopf "Zurückholen" ist gewählt. Lesen lässt sich eine weggelegte Stunde weiterhin erst nach dem Zurückholen. War sie einmal im Logbuch, zeigt der Tag sie auch so.
+- `suchDialog` bricht im Tafelfenster ab. Knopf und Tastenkürzel waren dort schon vorher weg.
+- Nicht durchsucht werden weiterhin: Gedanken und private Notiz einer Phase, archivierte Phasen, frühere Fassungen, eigene Bausteine, geänderte Aufträge im Logbuch.
+
+Geprüft in Chromium auf Linux mit erfundenen Daten, 1280 und 390 px, dazu Kontrast der Trefferliste. Nicht geprüft: echte Daten und wie schnell die Suche mit einem vollen Schuljahr ist, iPad.
+- `test/arbeitsstand.test.mjs` nahm Paket 42 als Beispiel für ein offenes Paket und brach, als es fertig war. Der Test wählt seine Beispiele jetzt aus den offenen Paketen, geprüft wird dasselbe.
