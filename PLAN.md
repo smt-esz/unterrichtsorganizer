@@ -6,7 +6,7 @@ Aufbau, den das Bauskript erwartet:
 
 - Jedes Paket, jede Frage und jeder Prüfschritt ist ein `###` mit fester Kennung vor dem `·`. Die Kennung bleibt, auch wenn sich der Wortlaut ändert. An ihr hängen Leonarts Häkchen, Notizen und Antworten. Fällt etwas weg, kommt die Kennung unter "Abgelegte Kennungen" und wird nie neu vergeben.
 - Darunter stehen Felder als `- Name: Wert`, Listen eingerückt mit zwei Leerzeichen.
-- Paketnummern bleiben. Die nächste freie Nummer ist 47.
+- Paketnummern bleiben. Die nächste freie Nummer ist 49.
 - Der Plan bis zum 30.12.2026 mit allen Bauberichten liegt in `berichte/2026-12-30-plan-vor-dem-umbau.md`.
 
 ## Stand
@@ -17,16 +17,73 @@ Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: planen, unterrich
 
 Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Paket öffnen.
 
-1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
-2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-3. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
-4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-6. Paket 18b · Setzt auf 18a auf.
-7. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-8. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+1. Paket 47 · Damit du deine nächste Einheit ganz in der App planen kannst (Wunsch vom 31.12.2026).
+2. Paket 48 · Stoppuhr mit festem Platz auf der Folie (Wunsch vom 31.12.2026).
+3. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
+4. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
+5. Paket 36 · Kleine Haken beim Abschließen und an der Tafel, die im Alltag jede Stunde auffallen.
+6. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
+7. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+8. Paket 18b · Setzt auf 18a auf.
+9. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+10. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
+
+### 47 · Eigene Einheit von null bis zur Tafel planen
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: groß
+- Modell: Opus 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Du legst eine Reihe an, gliederst sie in Unterthemen und Stunden und weist sie einer Klasse ab einem Datum zu. Dafür brauchst du kein Fachprojekt in Claude.
+- Lesen:
+  - `handoff.md`: "Paket 29: Stunden in der App anlegen (22.12.2026)", "Paket 30: Klassen und Stundenplan (22.12.2026)", "Paket 28", "Datenmodell v2"
+- Ziel: Eine erfundene Einheit mit acht Stunden entsteht ganz in der App, steht mit Datum im Kalender und lässt sich am ersten Termin unterrichten.
+- Aufgaben:
+  - Nach "Reihe anlegen" gleich die neue Reihe öffnen. Heute bleibt man in der Übersicht stehen.
+  - Reihe einer Klasse für später zuweisen, mit Startdatum, Vorschlag ist der erste Termin nach der laufenden Reihe. Heute legt nur `unterrichtenDialog` einen Lauf an, immer mit Status "laufend" und Start heute. Datum ändern und Zuweisung zurücknehmen gehören dazu.
+  - In diesem Dialog zuerst Klassen im Jahrgang der Reihe anbieten. Heute steht bei einer Reihe für Klasse 7 der Grundkurs 11 vorn.
+  - In der Stundenliste das Datum je Stunde zeigen, dazu ein Satz, ob die Stunden in die Termine passen und wie viele übrig sind.
+  - Unterthemen direkt in der Stundenliste anlegen und umbenennen. Heute geht das nur unter "Mehr zur Reihe".
+  - "Mehrere auf einmal": Unterthemen und Stunden in einem Feld schreiben, dazu ein Verlauf für alle neuen Stunden. Heute entstehen Stunden ohne Phasen.
+  - Titel und Jahrgang einer Reihe ändern, eine Reihe kopieren, eine Reihe weglegen und zurückholen.
+  - "Wo finde ich was?" anpassen.
+- Grenzen:
+  - Vorhandene Reihen, Läufe und Logbücher bleiben unverändert.
+  - "Unterrichten" beendet keine laufende Reihe ohne sichtbare Frage.
+  - Weglegen löscht nichts.
+- Tests:
+  - Ein Durchlauf von der leeren Reihe bis zur Tafel, bei 1280, 820 und 390 px, in Chromium, Firefox und WebKit.
+  - Zuweisen, Datum ändern, zurücknehmen, je mit Neuladen. Ferien und Ausfall werden übersprungen.
+  - Kontrast der neuen Ansichten.
+- Danach prüfen: neue-stunde, kalender
+
+### 48 · Stoppuhr mit festem Platz auf der Folie
+- Art: Lücke
+- Phase: vor 1.0
+- Größe: klein
+- Modell: Sonnet 5.6
+- Anstrengung: high
+- Wartet auf: nichts
+- Kurz: Die Uhr steht klein oben rechts auf der Folie und bleibt dort. Du startest sie mit einem Tipp, rückwärts oder als Stoppuhr vorwärts.
+- Lesen:
+  - `handoff.md`: "Paket 26 E: Zufallsgruppen und Timer (31.12.2026)", "Paket 7"
+- Ziel: Uhr und Aufgaben sind gleichzeitig lesbar, und die Uhr steht auf jeder Folie an derselben Stelle.
+- Aufgaben:
+  - Fester Platz oben rechts unter dem Datum. Heute sucht `platziereTimer` auf jeder Folie eine freie Stelle, die Uhr kann also springen.
+  - Der Titel macht Platz und bricht früher um. Kein Text liegt unter der Uhr.
+  - Stoppuhr, die vorwärts zählt, neben den vorhandenen Minuten.
+  - Knopf "Uhr" beim Unterrichten direkt bei Zurück und Weiter, ohne erst "Tafel-Werkzeuge" zu öffnen.
+  - Die große Uhr bleibt als Möglichkeit, die kleine ist die Vorgabe.
+- Grenzen:
+  - Ohne laufende Uhr sehen alle Folien aus wie vorher.
+- Tests:
+  - Jede Folienart mit laufender Uhr: gleiche Stelle, kein Text verdeckt.
+  - Anhalten, Weiter, Neuladen und zweites Fenster, vorwärts und rückwärts.
+  - Kontrast.
+- Danach prüfen: zufallsgruppen
 
 ### 34 · Unterrichten ohne Internet
 - Art: Plan
