@@ -399,6 +399,8 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .un-notiz { display:grid; gap:4px; margin-top:12px; font-size:.95rem; }
 .ab-inhalt { padding:10px 20px; display:grid; gap:10px; }
 .ab-inhalt label { display:grid; gap:4px; }
+/* Die Knöpfe sind auch dann zu sehen, wenn das Fenster länger ist als der Bildschirm. Auf niedrigen Schirmen (Handy quer, Tastatur) nicht, da fehlte sonst der Platz. */
+@media (min-height:600px) { #abschluss-dialog .sd-fuss { position:sticky; bottom:0; background:#fff; } }
 .ab-wahl { border:1px solid var(--line); border-radius:8px; display:grid; gap:8px; }
 .ab-wahl label { display:flex; gap:8px; align-items:center; min-height:40px; }
 /* Uhr auf der Folie in cqw, damit sie mit der Folie wächst. Seit Paket 48 immer oben rechts unter dem Datum, immer gleich breit. */
@@ -420,6 +422,11 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.8cqw; min-height:3.8cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
 .tf .timer.gross.um .timer-knoepfe button { border-color:#fff; }
 .un-uhr-knopf { min-height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:84px; padding:4px 14px; } .un-uhr-knopf .klein-timer { border:0; padding:0; }
+.ed-mat { border:1px solid var(--line); border-radius:8px; padding:8px 12px 12px; margin:10px 0; min-width:0; } .ed-mat legend { padding:0 6px; font-weight:500; }
+.ed-mat-zeile { padding:6px 0; border-bottom:1px solid var(--line); margin-bottom:6px; } .ed-mat-kopf { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; } .ed-mat .ed-mat-kopf > input { flex:1 1 200px; width:auto; min-width:0; }
+.ed-mat-kopf > button { min-height:44px; } .ed-mat-felder { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:8px 12px; padding:8px 0 4px 12px; } .ed-mat-felder input { width:100%; box-sizing:border-box; min-width:0; } .ed-mat-bild { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:8px 12px; align-items:end; }
+.mat p { margin:4px 0; } .mat-bilder { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 8px; } .mat-bild { padding:0; border:1px solid var(--line); border-radius:6px; background:#fff; width:112px; height:84px; overflow:hidden; cursor:pointer; } .mat-bild img { width:100%; height:100%; object-fit:contain; display:block; }
+.mat-gross { display:block; max-width:100%; max-height:85vh; margin:0 auto; background:#fff; }
 .un-exit { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:0 0 10px; }
 .un-uhrfach { border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:10px 12px; margin:0 0 10px; } .un-uhrfach .un-werkzeug { margin:0; } .un-uhrfach .un-werkzeug + .un-werkzeug { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
 .klein-timer { font-weight:600; font-variant-numeric:tabular-nums; border:1px solid var(--fachdunkel); border-radius:8px; padding:2px 8px; }
@@ -762,7 +769,7 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-block { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:10px; }
 .ed-feld { display:grid; gap:3px; font-weight:600; font-size:.95rem; min-width:0; }
 .ed-feld > span { color:var(--text); }
-.ed-feld input, .ed-feld select, .ed-feld textarea { font:inherit; font-weight:400; min-height:44px; padding:6px 10px; border:1px solid var(--feldrand); border-radius:8px; background:#fff; color:var(--text); width:100%; }
+.ed-mat-kopf > input, .ed-feld input, .ed-feld select, .ed-feld textarea { font:inherit; font-weight:400; min-height:44px; padding:6px 10px; border:1px solid var(--feldrand); border-radius:8px; background:#fff; color:var(--text); width:100%; }
 .ed-feld textarea { resize:vertical; line-height:1.35; }
 .ed-feld.schmal { max-width:9em; }
 .ed-feld.inline { display:flex; align-items:center; gap:6px; font-weight:400; } .ed-feld.inline select { width:auto; min-height:36px; padding:2px 6px; }
@@ -1274,6 +1281,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const inhalt = ansicht === 'heute' ? ansichtHeute() : ansicht === 'sichern' ? ansichtSichern() : ansicht === 'hilfe' ? ansichtHilfe() : ansicht === 'katalog' ? ansichtKatalog() : ansicht === 'reihen' ? ansichtReihen() : ansicht === 'editor' ? ansichtEditor() : ansicht === 'unterricht' ? ansichtUnterricht() : ansicht === 'tafel' ? ansichtTafel() : ansicht === 'kalender' ? ansichtKalender() : ansicht === 'prompts' ? ansichtPrompts() : ansicht === 'klassen' ? ansichtKlassen() : ansichtPruefung();
     const banner = ansicht === 'tafel' ? null : laufendeStundeHinweis();
     main.replaceChildren(...[banner, inhalt].filter(Boolean));
+    timerZeichnen();   // sonst steht die Uhr bis zum nächsten Takt leer da
     if (fokusId) { const n = document.getElementById(fokusId); if (n) { n.focus({ preventScroll: true }); if (auswahl && typeof n.setSelectionRange === 'function') { try { n.setSelectionRange(auswahl[0], auswahl[1]); } catch (x) { /* Feldtyp ohne Auswahl */ } } } }
   }
 
@@ -2647,6 +2655,54 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   const exitLesen = (v) => zeilenVon(v).map((z) => { const m = /^\s*(\d+)\s*[.):]?\s+(.*)$/.exec(z); return m ? { zahl: Number(m[1]), text: m[2].trim() } : { text: z.trim() }; });
   // Aufgabenfolie der Phase (gespeichert oder vorn ergänzt), für die Vorschau beim Tippen in einem Auftrag.
   const aufgabenFolieId = (p) => (UO.folienFolge(p).find((f) => f.typ === 'aufgaben') || {}).id || null;
+  // Paket 14: Material einer Phase. Eine Zeile je Material, Lizenz, Dateiname und Bild liegen dahinter.
+  // Alte Textzeilen bleiben Text, bis jemand "Lizenz, Datei, Bild" antippt.
+  function edMaterialBlock(p, i) {
+    const l = Array.isArray(p.material) ? p.material : [], auf = ed.matAuf = ed.matAuf || {}, id = 'ed-' + p.id + '-mat';
+    const setze = (fn, neu) => edAendern((x) => { const q = x.phasen[i]; if (!Array.isArray(q.material)) q.material = []; fn(q.material); }, neu);
+    const dazu = () => setze((m) => { m.push(''); ed.fokus = id + '-' + (m.length - 1); }, true);
+    return el('fieldset', { class: 'ed-mat', id }, el('legend', {}, 'Material'),
+      l.map((x, n) => {
+        const nid = id + '-' + n, obj = x && typeof x === 'object', offen = obj && auf[p.id + n];
+        const titel = el('input', { id: nid, value: obj ? x.titel || '' : String(x || ''), 'aria-label': 'Material ' + (n + 1), placeholder: 'zum Beispiel Arbeitsblatt 2',
+          oninput: (e) => { const v = e.target.value; setze((m) => { if (m[n] && typeof m[n] === 'object') m[n].titel = v; else m[n] = v; }); },
+          // Mehrere Zeilen auf einmal eingefügt: je Zeile ein Material
+          onpaste: (e) => { const z = String((e.clipboardData && e.clipboardData.getData('text')) || '').split(/\r?\n/).map((y) => y.trim()).filter(Boolean); if (z.length < 2) return; e.preventDefault(); setze((m) => { m.splice(n, titel.value.trim() ? 0 : 1, ...z); }, true); },
+          onkeydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); dazu(); } } });
+        const klein = (k, label, ph) => el('label', { class: 'ed-feld' }, el('span', {}, label), el('input', { id: nid + '-' + k, value: (obj && x[k]) || '', placeholder: ph, oninput: (e) => { const v = e.target.value; setze((m) => { if (v) m[n][k] = v; else delete m[n][k]; }); } }));
+        const status = el('span', { class: 'klein', id: nid + '-status', role: 'status' }, obj && x.assetId ? '' : 'Noch kein Bild.');
+        return el('div', { class: 'ed-mat-zeile' }, el('div', { class: 'ed-mat-kopf' }, titel,
+          el('button', { type: 'button', class: 'link', id: nid + '-mehr', 'aria-expanded': String(!!offen), onclick: () => { auf[p.id + n] = !offen; if (!obj) setze((m) => { m[n] = UO.materialAusText(m[n]); }, true); else render(); } }, obj && !offen && (x.lizenz || x.datei || x.assetId) ? 'Lizenz, Datei, Bild ✓' : 'Lizenz, Datei, Bild'),
+          el('button', { type: 'button', class: 'ed-weg', id: nid + '-weg', 'aria-label': 'Material ' + (n + 1) + ' entfernen', onclick: () => { ed.matAuf = {}; setze((m) => { m.splice(n, 1); }, true); } }, 'Entfernen')),
+          offen ? el('div', { class: 'ed-mat-felder' }, klein('lizenz', 'Lizenz oder Quelle', 'zum Beispiel CC BY 4.0, Name'), klein('datei', 'Dateiname', 'zum Beispiel ab-2.pdf'),
+            el('div', { class: 'ed-mat-bild' }, x.assetId ? materialBild(x, 'Bild groß zeigen') : null,
+              el('label', { class: 'ed-feld' }, el('span', {}, x.assetId ? 'Anderes Bild' : 'Bild dazu (PNG, JPEG, GIF, WebP, SVG)'), el('input', { type: 'file', id: nid + '-bild', accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml', onchange: (e) => materialHochladen(e.target, status, p.id, n) })), status,
+              x.assetId ? el('button', { type: 'button', class: 'link', id: nid + '-ohnebild', onclick: () => setze((m) => { delete m[n].assetId; }, true) }, 'Bild wegnehmen') : null)) : null);
+      }),
+      el('button', { type: 'button', class: 'knopf hell', id: id + '-neu', onclick: dazu }, '+ Material'));
+  }
+  async function materialHochladen(input, zeile, pid, n) {
+    const sid = ed.sid, reihe = ed.fach + '/' + ed.reihe, liste = () => ((edStunde(sid) || {}).phasen || []).find((q) => q && q.id === pid), vorher = ((liste() || {}).material || []).length, titel = (((liste() || {}).material || [])[n] || {}).titel || '';
+    const file = input.files && input.files[0]; if (!file) return; input.value = '';
+    let assets = null; try { assets = await claude.use('assets'); } catch (e) { assets = null; }
+    if (!assets) { zeile.textContent = 'Hochladen geht in dieser Ansicht nicht (nur für Bearbeiter der Seite).'; return; }
+    zeile.textContent = 'Lädt hoch ...';
+    try {
+      const r = await assets.upload(file); if (!r || !/^[A-Za-z0-9_-]+$/.test(String(r.id || ''))) throw new Error('keine gültige ID');
+      // Während des Hochladens kann eine andere Stunde offen oder eine Zeile gelöscht sein: das Bild kommt nur an sein Material.
+      const da = ed && ed.fach + '/' + ed.reihe === reihe && ed.sid === sid ? (liste() || {}).material || [] : [], ist = (x) => x && typeof x === 'object', platz = da.length === vorher ? n : da.findIndex((x) => ist(x) && (x.titel || '') === titel);
+      if (!ist(da[platz])) { status('Bild nicht eingesetzt: Das Material war beim Hochladen nicht mehr offen.'); return; }
+      edAendern((x) => { const m = x.phasen.find((q) => q && q.id === pid).material[platz]; m.assetId = r.id; if (!m.datei) m.datei = file.name; if (!m.titel) m.titel = file.name.replace(/\.[^.]+$/, ''); }, true);
+    } catch (e) { const s = document.getElementById(zeile.id) || zeile; s.textContent = 'Hochladen fehlgeschlagen: ' + ((e && e.message) || e); }
+  }
+  // Kleines Bild zum Antippen, groß in einem Fenster. Nur für Leonart, an die Tafel kommt es nicht.
+  const materialBild = (x, name) => el('button', { type: 'button', class: 'mat-bild', 'aria-label': name + ': ' + (x.titel || ''), onclick: () => tafelGross(el('img', { class: 'mat-gross', src: '/_blob/' + x.assetId, alt: x.titel || '' })) }, el('img', { src: '/_blob/' + x.assetId, alt: '' }));
+  // Material zum Lesen: reine Textzeilen wie bisher in einer Zeile. Sobald eines ein Bild hat, stehen die Bilder darunter.
+  function materialZeigen(phasen, vor, tx) {
+    const liste = UO.materialListe(phasen); if (!liste.length) return null;
+    const bilder = [...new Map(phasen.flatMap((p) => (p && Array.isArray(p.material) ? p.material : [])).filter((x) => x && typeof x === 'object' && /^[A-Za-z0-9_-]+$/.test(x.assetId || '')).map((x) => [x.assetId, x])).values()];
+    return el('div', { class: 'mat' }, el('p', { class: 'klein' }, vor ? el('b', {}, vor + ' ') : null, liste.join(' · ')), bilder.length ? el('div', { class: 'mat-bilder' }, bilder.map((x) => materialBild(x, tx('Material groß zeigen', 'Show material full size')))) : null);
+  }
   // Bild über die Fähigkeit assets der Seite hochladen; die Folie speichert nur die Asset-ID.
   async function bildHochladen(input, fid, i, status) {
     const file = input.files && input.files[0]; if (!file) return;
@@ -3122,7 +3178,6 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
                 if (!v) delete aa.kasten; else aa.kasten = Object.assign({ text: '' }, aa.kasten || {}, { art: v }); }, true),
                 { auswahl: [['', 'kein Kasten']].concat(UO.BOXARTEN.map((x) => [x.id, x.text])), klasse: 'schmal' })))));
         });
-        const matText = Array.isArray(p.material) && p.material.every((x) => typeof x === 'string');
         const extra = [['differenzierung', 'Differenzierung'], ['vertiefung', 'Vertiefung'], ['gedanken', 'Gedanken'], ['notizPrivat', 'Private Notiz (nie auf der Tafel)']];
         const extraGefuellt = extra.filter(([k]) => typeof p[k] === 'string' && p[k].trim()).length;
         const tastenP = (d) => { if (i + d >= 0 && i + d < phasen.length) zAbwerfen('phase', { i }, {}, i + d); };
@@ -3170,9 +3225,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
               : el('button', { type: 'button', class: 'ed-weg', id: 'ed-' + p.id + '-entfernen', 'aria-label': 'Phase ' + (i + 1) + ' entfernen', onclick: () => edAendern((x) => { x.phasen.splice(i, 1); }, true) }, 'Phase entfernen')),
           ed.bsAuf === p.id ? edBausteinBlock(p) : null,
           ed.holen === p.id ? edHolenBlock(p, s) : null,
-          matText || p.material === undefined
-            ? feld('Material (eine Zeile je Material)', 'ed-' + p.id + '-mat', (p.material || []).join('\n'), (v) => edAendern((x) => { x.phasen[i].material = v.split('\n'); }), { mehrzeilig: true })
-            : el('p', { class: 'klein' }, 'Material enthält Verweise, die der Editor noch nicht bearbeiten kann. Sie bleiben unverändert.'),
+          edMaterialBlock(p, i),
           el('details', { class: 'ed-extra', open: ed.offen && ed.offen[p.id] ? true : null, ontoggle: (e) => { ed.offen = ed.offen || {}; ed.offen[p.id] = e.target.open; } },
             el('summary', {}, 'Differenzierung, Vertiefung, Gedanken, Notiz' + (extraGefuellt ? ' (' + extraGefuellt + ' ausgefüllt)' : '')),
             extra.map(([k, t]) => feld(t, 'ed-' + p.id + '-' + k, p[k], setzeP(k), { mehrzeilig: true }))),
@@ -4542,7 +4595,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             u.gestartet && geaendert && !bearbeiten ? el('button', { type: 'button', class: 'link', id: 'un-abw-' + hid + '-plan', onclick: () => { u.abw = UO.setzeAbweichung(u.abw, { typ: 'auftrag', id: key }, null); unLogSchreiben(); sendeTafel(); render(); } }, tx('Zurück zum Plan', 'Back to the plan')) : null)));
       });
       const extra = [[tx('Differenzierung', 'Differentiation'), phase.differenzierung], [tx('Vertiefung', 'Extension'), phase.vertiefung], [tx('Gedanken', 'Thoughts'), phase.gedanken], [tx('Notiz', 'Note'), phase.notizPrivat]].filter((x) => typeof x[1] === 'string' && x[1].trim());
-      if (Array.isArray(phase.material) && phase.material.length) rechts.append(el('p', { class: 'klein' }, el('b', {}, tx('Material: ', 'Material: ')), phase.material.join(' · ')));
+      { const m = materialZeigen([phase], 'Material:', tx); if (m) rechts.append(m); }
       if (extra.length) rechts.append(el('details', { class: 'pk-extra' }, el('summary', {}, extra.map((x) => x[0]).join(', ')), extra.map((x) => el('p', { style: 'margin:4px 0' }, el('b', {}, x[0] + ': '), x[1]))));
     } else rechts.append(el('p', { class: 'klein' }, tx('Diese Stunde hat noch keine Phasen.', 'This lesson has no phases yet.')));
     if (u.gestartet) {
@@ -4828,6 +4881,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     ['Planen', [
       ['Zwei Varianten einer Phase vergleichen oder wechseln', 'planen', 'Stunde öffnen, "Mehr zur Phase", "Varianten". Kurz vor der Stunde geht es auch auf Heute, im Fenster der Stunde.'],
       ['Eine Stunde anlegen oder ändern', 'planen', 'Planen, Reihe anklicken, links die Stunde wählen oder "+ Stunde".'],
+      ['Material mit Lizenz, Datei oder Bild eintragen', 'planen', 'Stunde öffnen, "Mehr zur Phase", "Material". Beim Unterrichten steht oben unter "Für diese Stunde", was du mitbringen musst.'],
       ['Eine neue Reihe anfangen', 'planen', 'Planen, ganz hinten "+ Neue Reihe". Danach "Mehrere auf einmal" für alle Unterthemen und Stunden in einem Feld.'],
       ['Eine Reihe für später in einer Klasse einplanen', 'planen', 'Reihe öffnen, links oben "Klasse und Beginn festlegen". Danach steht an jeder Stunde das Datum.'],
       ['Eine Reihe umbenennen, kopieren oder weglegen', 'planen', 'Reihe öffnen, links unten "Mehr zur Reihe".'],
@@ -5258,7 +5312,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       if (!folien.some((x) => x.id === fid)) fid = (folien[0] || {}).id || null;
       box.dataset.phase = pid; box.dataset.folie = fid || '';
       const extra = [[tx('Differenzierung', 'Differentiation'), p.differenzierung], [tx('Vertiefung', 'Extension'), p.vertiefung], [tx('Gedanken', 'Thoughts'), p.gedanken], [tx('Notiz', 'Note'), p.notizPrivat]].filter((x) => typeof x[1] === 'string' && x[1].trim());
-      const mat = UO.materialListe([p]), nu = nutzung(p);
+      const nu = nutzung(p);
       box.replaceChildren(
         phasenLeiste(phasen, pid, { id: (x) => 'sd-ph-' + x.id, sprache: sp, label: tx('Phasen', 'Phases'), klick: (x) => { pid = x.id; fid = null; zeichne('sd-ph-' + x.id); } }),
         el('div', { class: 'sa-raster' },
@@ -5275,7 +5329,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
               el('div', { class: 'un-a-text' }, el('span', { class: 'nr' }, (j + 1) + '.'), a.text || '', a.ebene === 2 ? el('span', { class: 'v2' }, tx(' Vertiefung', ' Extension')) : null, auftragMeta(a, sp)),
               ehZeile(a, tx, null, 'un-eh'))),
             (p.auftraege || []).length ? null : el('p', { class: 'klein' }, tx('Keine Aufträge in dieser Phase.', 'No tasks in this phase.')),
-            mat.length ? el('p', { class: 'klein' }, el('b', {}, 'Material: '), mat.join(' · ')) : null,
+            materialZeigen([p], 'Material:', tx),
             extra.length ? el('details', { class: 'pk-extra', open: edAllesAuf() || null }, el('summary', {}, extra.map((x) => x[0]).join(', ')), extra.map((x) => el('p', {}, el('b', {}, x[0] + ': '), x[1]))) : null)));
       if (fokus) { const n = document.getElementById(fokus); if (n) n.focus(); }
     };
@@ -5400,6 +5454,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('ul', { class: 'pl-haken' }, vb.liste.map((x) => el('li', {}, o.lauf
         ? el('label', {}, el('input', { type: 'checkbox', id: 'pl-vb-' + x.id, checked: x.erledigt ? true : null, onchange: (e) => { setzeVorbereitet(o.f, o.lauf.id, o.sid, x.id, e.target.checked); planRender(); } }), el('span', {}, x.text))
         : el('span', {}, '• ' + x.text))))));
+    // Paket 14: alles, was für die Stunde bereitliegen muss, aus allen Phasen
+    // Nur in der Lehreransicht: das Fenster der Stunde zeigt immer eine Phase auf einmal (Paket 28).
+    const mat = o.kurz ? materialZeigen((s.phasen || []).filter(Boolean), '', tx) : null;
+    if (mat) out.push(el('section', { class: 'pl-block', id: 'pl-material' }, el('h3', {}, tx('Mitbringen', 'Bring along')), mat));
     // Aufbau
     if (s.aufbau && (s.aufbau.vorlage || s.aufbau.text)) {
       const v = UO.AUFBAU_VORLAGEN.find((x) => x.id === s.aufbau.vorlage);

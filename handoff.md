@@ -1428,3 +1428,21 @@ Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit. Nicht geprüft: e
 **Abschlussregel.** Die Frage `abschlussregel` war offen und hielt nichts auf, es gilt der Vorschlag und damit das bisherige Verhalten.
 
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, zwei Fenster mit nachgestellter Datenbank. Nicht geprüft: zwei echte Geräte, echte Tafel, echte Daten.
+
+## Paket 14, Rest: Material mit Titel, Lizenz und Bild (31.12.2026)
+
+**Entscheidung Leonart (31.12.2026, im Chat).** Das Material wird direkt an der Phase gespeichert, es gibt keine Sammlung je Fach. Lizenz ist ein freies Textfeld (18.12.2026).
+
+**Datenmodell.** Ein Eintrag in `phasen[].material[]` ist Text wie bisher oder `{ titel, lizenz?, datei?, assetId? }`. `titel` ist Pflicht. Beides darf in einer Liste gemischt stehen. `schemaVersion` bleibt 2, nichts wird von selbst umgewandelt. `UO.materialZeile` macht aus jedem Eintrag eine Zeile, "Titel (Datei, Lizenz)", alle Anzeigen laufen darüber.
+
+**Umwandeln.** Ein Tipp auf "Lizenz, Datei, Bild" macht aus der Textzeile Felder. Steht am Ende eine Klammer, die nach Lizenz oder Quelle aussieht (CC, ©, Quelle und ähnliche), kommt ihr Inhalt in das Feld Lizenz. Jede andere Klammer bleibt im Titel, zum Beispiel "Text (Seite 14 bis 16)". Rückgängig geht wie bei jeder Änderung.
+
+**Anzeige.** Im Fenster der Stunde und in der Lehreransicht steht die Zeile wie vorher, ein Bild steht klein darunter und öffnet sich groß. Neu ist der Block "Mitbringen" mit dem Material aller Phasen, in der Lehreransicht in der Klappe "Für diese Stunde". Im Fenster der Stunde auf Heute gibt es ihn nicht, dort steht seit Paket 28 immer nur eine Phase. Er erscheint auch bei alten Stunden, sobald sie Material haben. An die Tafel kommt nichts davon. Auf dem Blatt für Fehlende stehen Titel und Lizenz, der Dateiname fehlt dort mit Absicht, weil er nur Leonart hilft.
+
+**Bilder.** Sie gehen ohne Zuschneiden hoch. Die Sicherung nimmt sie mit, weil `bildIds` jede `assetId` im Dokument findet. Der Vergleich zweier Varianten zeigt "[Bild]" hinter dem Material.
+
+**Nachtrag zu Paket 36.** Im Fenster "Stunde abschließen" lagen die Knöpfe bei 900 Pixeln Höhe unter dem sichtbaren Rand. Die Knopfzeile bleibt jetzt unten stehen, ab 600 Pixeln Höhe.
+
+**Beim Bauen gefunden.** Die Meldung "Bitte eine Zahl von 2 bis 35 eintragen" bei den Zufallsgruppen verschwand, sobald sich die Seite neu zeichnete. Behoben mit Paket 48 (`u.grMeld`), gefunden durch WebKit. Die kleine Uhr war nach jedem Neuzeichnen leer, bis zum nächsten Takt. `render` füllt sie jetzt sofort, gefunden durch den Prüflauf auf GitHub, der bei Paket 48 und 36 deshalb rot war.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit bei 1280 und 390 Pixeln, das Hochladen mit einer Attrappe. Nicht geprüft: Hochladen in der echten App, die Stunde Englisch s08 mit echten Daten, iPad.

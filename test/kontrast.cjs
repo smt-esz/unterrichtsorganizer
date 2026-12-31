@@ -64,6 +64,8 @@ if(frei)faelle.push(['plan-leer-zu','katalog','#kat-'+frei[1]+'-'+frei[3]],['pla
 const zu=JSON.parse(JSON.stringify(store)),lk=Object.keys(zu).find(k=>/^faecher\/[^/]+\/laeufe\/[^/]+$/.test(k)&&zu[k].status==='laufend'&&Object.keys(zu).some(s=>s.startsWith(k.split('/laeufe/')[0]+'/reihen/'+zu[k].reiheId+'/stunden/'))),f=lk.split('/')[1],sk=Object.keys(zu).find(s=>s.startsWith('faecher/'+f+'/reihen/'+zu[lk].reiheId+'/stunden/')&&s.split('/').length===6),ph=zu[sk].phasen[0].id,sid=sk.split('/')[5];
 zu[lk+'/stunden/2026-12-11']={schemaVersion:2,datum:'2026-12-11',stundeId:sid,auftraege:{},phaseId:ph};zu['live/tafel']={aktiv:true,von:'anderes',t:Date.now(),fach:f,laufId:lk.split('/')[3],reiheId:zu[lk].reiheId,sid,phaseId:ph,datum:'2026-12-11'};
 faelle.push(['unterricht-schliessen-zu','heute','#stunde-schliessen|#ab-notiz:=Notiz',zu],['unterricht-exit-zu','unterricht',u+'|.un-ph >> nth=-1|#un-exit-fehlt',ohne]);}
+// Paket 14: Material mit Feldern
+faelle.push(['editor-material-zu','editor','.ed-phase-mehr > summary >> nth=0|[id$="-mat-neu"] >> nth=0|.ed-mat-kopf input >> nth=-1:=Text (CC BY 4.0)|.ed-mat-kopf .link >> nth=-1']);
 (async()=>{const b=await chromium.launch();let schlecht=0;const ausfall=[];
 // NUR=Muster prüft nur passende Fälle, zum Beispiel NUR='editor-(stunde|archiv)'
 const rest=faelle.filter(f=>!process.env.NUR||new RegExp(process.env.NUR).test(f[0]));

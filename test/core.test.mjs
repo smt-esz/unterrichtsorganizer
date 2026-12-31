@@ -1709,3 +1709,15 @@ test('Paket 47: Stunden mit leeren Phasen gelten nicht als ausgearbeitet', () =>
   const st = { a: { phasen: [{ id: 'p1', auftraege: [], folien: [] }, { id: 'p2' }] }, b: { phasen: [{ id: 'p1', auftraege: [{ id: 'a1', text: 'Lies.' }] }] }, c: { phasen: [{ id: 'p1', folien: [{ id: 'f1', typ: 'bild' }] }] }, d: { phasen: [] }, x: { phasen: [{ id: 'p1' }] } };
   assert.equal(UO.nurPhasen(r, st), 1); assert.equal(UO.nurPhasen({}, st), 0); assert.equal(UO.nurPhasen(r, null), 0);
 });
+
+test('Paket 14: Material als Text oder mit Titel, Lizenz, Datei und Bild', () => {
+  const alt = ['Arbeitsblatt 2', 'Text S. 14 (CC BY 4.0, Muster)'], neu = { titel: 'Bild Tür', lizenz: 'CC BY 4.0', datei: 'tuer.jpg', assetId: 'asset_1' }, ph = [{ id: 'p1', material: alt }, { id: 'p2', material: [neu, 'Arbeitsblatt 2', { titel: 'Nur Titel' }, { lizenz: 'ohne Titel' }] }];
+  assert.deepEqual(UO.materialListe([ph[0]]), alt, 'alte Zeilen Wort für Wort'); assert.deepEqual(UO.materialListe(ph), [...alt, 'Bild Tür (tuer.jpg, CC BY 4.0)', 'Nur Titel']); assert.deepEqual(UO.materialListe([ph[1]], true).slice(0, 1), ['Bild Tür (CC BY 4.0)']);
+  assert.deepEqual(UO.materialAusText(alt[1]), { titel: 'Text S. 14', lizenz: 'CC BY 4.0, Muster' }); assert.deepEqual(UO.materialAusText('Text (Seite 14 bis 16)'), { titel: 'Text (Seite 14 bis 16)' }); assert.deepEqual(UO.materialAusText('Soccer (accident)'), { titel: 'Soccer (accident)' });
+  const st = (material) => { const s = klon(Object.values(fx.stunden)[0]); s.phasen[0].material = material; return s; }, f = (m) => fehler(UO.pruefeStunde(st(m), {})).map((x) => x.pfad).filter((x) => x.includes('material'));
+  assert.deepEqual(f(alt), []); assert.deepEqual(f([neu]), []); assert.equal(f([{ lizenz: 'x' }]).length, 1); assert.equal(f([{ titel: 'x', assetId: 'a/b' }]).length, 1); assert.equal(f([3]).length, 1); assert.equal(f('Text').length, 1);
+  assert.ok(UO.bildIds(st([neu])).includes('asset_1'), 'die Sicherung nimmt das Bild mit'); assert.equal(UO.bildIdsTauschen(st([neu]), { asset_1: 'neu_1' }).phasen[0].material[0].assetId, 'neu_1');
+  const blatt = UO.schuelerBlatt({ titel: 'S', phasen: [{ id: 'p1', material: [{ ...neu, datei: 'geheim.docx' }], auftraege: [{ id: 'a', text: 'x' }] }] }, {}); assert.deepEqual(blatt.material, ['Bild Tür (CC BY 4.0)']);
+  const v = UO.phasenVergleich({ id: 'p', material: ['A'] }, { id: 'p', material: [{ titel: 'A', assetId: 'b' }] }).find((x) => x.name === 'Material'); assert.deepEqual([v.a, v.b, v.anders], ['A', 'A [Bild]', true]);
+  const i = UO.suchIndex({ faecher: { e: { name: 'E' } }, reihen: { e: { r: { titel: 'R', stunden: ['s1'] } } }, stunden: { 'e/r': { s1: { titel: 'S', phasen: [{ id: 'p', material: [neu] }] } } } }); for (const w of ['Tür', 'tuer.jpg', 'cc by']) assert.ok(UO.suche(i, w).some((g) => g.art === 'material'), w); assert.deepEqual(UO.suche(i, 'asset_1'), []);
+});

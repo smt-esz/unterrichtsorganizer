@@ -44,7 +44,7 @@ test('der Bau bricht ab, statt etwas zu verlieren', () => {
   const kaputt = (von, nach, meldung) => { assert.ok(planB.includes(von), von); assert.throws(() => bauen(planB.replace(von, nach), bisherB, alt, vorlage, ''), meldung); };
   assert.doesNotThrow(() => bauen(planB, bisherB, alt, vorlage, ''), 'unverändert läuft der Bau durch');
   kaputt(`### ${OFFEN[0]} · `, '### 999 · ', new RegExp(`"${OFFEN[0]}" ist verschwunden`));
-  kaputt('### material · ', '### material-neu · ', /"material" ist verschwunden/);
+  kaputt('### sozialform · ', '### sozialform-neu · ', /"sozialform" ist verschwunden/);
   kaputt(`### ${OFFEN[0]} · `, `### ${OFFEN[1]} · `, /doppelt/);
   kaputt('- Danach prüfen: varianten-vergleich\n\n### 21', '- Danach prüfen: gibt-es-nicht\n\n### 21', /gibt es nicht/);
   kaputt('- Größe: klein\n', '', /"Größe" fehlt/);

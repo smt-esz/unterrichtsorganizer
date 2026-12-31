@@ -11,7 +11,7 @@ Aufbau, den das Bauskript erwartet:
 
 ## Stand
 
-Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: eine eigene Einheit anlegen und einplanen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle, Kästen, Aufgabenliste, Mindmap und Exit Ticket kannst du auf der Folie anfassen, ziehen und in der Größe ändern. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
+Stand: 31.12.2026. Alles Wichtige für eine Stunde ist gebaut: eine eigene Einheit anlegen und einplanen, unterrichten mit Tafel, nachbereiten, Kalender, PDF und Sicherung mit Bildern. Heute, Klassen und Menü sind aufgeräumt, Heute gibt es als Karten, Woche und Tag, und unter "Mehr" gibt es die Seite "Wo finde ich was?". Neu sind fertige Stundenverläufe, Bausteine zum Einsetzen und ein Blatt für Schüler, die gefehlt haben. Die Suche findet jetzt auch deine Notizen aus gehaltenen Stunden und weggelegte Stunden. Die vier Verläufe sind Entwürfe, die du noch prüfst. Bild, Merkkasten, Tabelle, Kästen, Aufgabenliste, Mindmap und Exit Ticket kannst du auf der Folie anfassen, ziehen und in der Größe ändern. Die Uhr hat einen festen Platz, an der Tafel gibt es Zurück und Weiter, und Material kann Lizenz, Datei und Bild haben. Auf echten Geräten ist davon fast nichts geprüft. Deshalb bringt dir der Bereich Prüfen gerade mehr als ein neues Paket.
 
 ## Reihenfolge
 
@@ -19,11 +19,10 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 1. Prüfen tafeltest · Fünf Minuten an der Tafel entscheiden, ob Paket 34 so gebaut werden kann.
 2. Paket 34 · Kernfunktion laut deiner Entscheidung vom 26.12.2026: unterrichten auch ohne Internet.
-3. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
-4. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
-5. Paket 18b · Setzt auf 18a auf.
-6. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-7. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+3. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
+4. Paket 18b · Setzt auf 18a auf.
+5. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+6. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -57,30 +56,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Neuer Test für die lokale Datei: hin und zurück, Haken und Position stehen danach im Artifact, die Planung ist unverändert.
   - Abnahme an der echten Tafel per vCast eine ganze Stunde lang, einmal davon ohne Internet. Das macht Leonart.
 - Danach prüfen: offline-stunde
-
-### 14 · Material mit Titel, Lizenz und Bild (Rest)
-- Art: Plan
-- Phase: vor 1.0
-- Größe: klein
-- Modell: Opus 5.6
-- Anstrengung: high
-- Wartet auf: Entscheidung: wie Material gespeichert wird
-- Kurz: Material ist bisher nur eine Textzeile. Danach hat es Titel, Lizenz, Dateiname und auf Wunsch ein Bild, und du siehst vor der Stunde, was du mitbringen musst.
-- Lesen:
-  - `handoff.md`: "Datenmodell v2", "Paket 14, Teil 1", "Paket 5c" (Bilder hochladen)
-- Ziel: Material hat eigene Felder, ohne dass eine alte Stunde sich ändert.
-- Aufgaben:
-  - Felder Titel, Bild, Lizenz (freies Textfeld, Leonart 18.12.2026) und Dateiname. Aufbau nach der Antwort auf `material`.
-  - Anzeige in der Stunde, in der Lehreransicht und im PDF.
-  - Alte Textzeilen bleiben gültig und lassen sich mit einem Klick in Felder umwandeln.
-  - Beispiel zum Ansehen: Englisch s08, Phase p7.
-  - `prompts/00-projektanweisung.md` um das neue Format ergänzen.
-- Grenzen:
-  - Vorhandene Daten nicht von selbst umwandeln.
-- Tests:
-  - Stunden mit altem Material zeigen vorher und nachher dasselbe.
-  - Suche und Sicherung kennen die neuen Felder.
-- Danach prüfen: material-felder
 
 ### 18a · Folienmaster: Feinschliff an den Folien
 - Art: Plan
@@ -331,12 +306,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 
 "Hält auf: ja" heißt: Das Paket kann ohne die Antwort nicht oder nur halb gebaut werden. Diese Fragen stehen auf der Seite oben. Die übrigen stehen eingeklappt beim Paket. Beantwortete Fragen fliegen hier raus, ihre Kennung kommt unter "Abgelegte Kennungen".
 
-### material · Wo sollen Titel, Lizenz und Datei zu einem Material stehen?
-- Paket: 14
-- Hält auf: ja
-- Vorschlag: Direkt an der Phase. Das ist schnell gebaut und reicht für deinen Alltag.
-- Dazu: Die andere Möglichkeit ist eine Materialsammlung je Fach, auf die jede Phase verweist. Dann gilt eine geänderte Lizenz überall, es ist aber deutlich mehr Arbeit. Alte Textzeilen bleiben in beiden Fällen gültig.
-
 ### sozialform · Soll die Sozialform ganz von den Folien verschwinden?
 - Paket: 18a
 - Hält auf: ja
@@ -385,7 +354,7 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Dazu: Die andere Möglichkeit sind Paarkarten aus dem Inhalt, etwa Wort und Definition. Die musst du vorbereiten.
 
 ### lehrwerke · Willst du Seiten aus Lehrwerken hochladen?
-- Paket: 14
+- Paket: 12
 - Hält auf: nein
 - Vorschlag: Nein, nur Titel und Seitenzahl eintragen. Ob du Kopien hochladen darfst, klärst du mit Schule oder Verlag.
 - Dazu: Ob das erlaubt ist, kann ein Chat nicht verbindlich sagen.
@@ -920,17 +889,18 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
 
 ### material-felder · Material eintragen und mitnehmen
 - Ort: schreibtisch
-- Dauer: 2
+- Dauer: 3
 - Nächste Stunde: nein
-- Geht: ab Paket 14
+- Geht: jetzt
 - Gebaut in: 14
 - Brauche:
   - eine Stunde mit Arbeitsblatt oder Textauszug
-- Öffnen: App, "Planen", die Phase mit dem Material
+- Öffnen: App, "Planen", Stunde und Phase mit dem Material, "Mehr zur Phase"
 - Tun:
-  - Trag Titel, Lizenz und Dateiname ein und speicher die Stunde als PDF.
+  - Tipp beim Material auf "Lizenz, Datei, Bild", trag Lizenz und Dateiname ein und lad ein Bild hoch.
+  - Speicher die Stunde als PDF und öffne sie danach unter "Unterrichten".
 - Sehen:
-  - Material steht in der Stunde und im PDF, alte Einträge sind unverändert.
+  - Material steht in der Stunde, im PDF und unter "Für diese Stunde", das Bild ist da. Alte Einträge sind unverändert.
 - Sonst: Notier die Stunde und was fehlt.
 
 ### varianten-vergleich · Zwei Varianten nebeneinander
@@ -1013,9 +983,11 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 - varianten-dialog · 31.12.2026 · Beantwortet, ja: Die Variante lässt sich auch im Fenster der Stunde auf Heute wechseln.
 - unterricht-regeln · 31.12.2026 · beantwortet, alle vier Regeln gelten
 - abschlussregel · 31.12.2026 · Vorschlag gilt, nicht abgehakte Aufträge aus erreichten Phasen werden "offen"
+- material · 31.12.2026 · beantwortet, das Material steht direkt an der Phase
 
 ## Erledigt
 
+- 31.12.2026 · Paket 14: Rest. Material hat auf Wunsch Lizenz, Dateiname und Bild. Alte Zeilen bleiben, wie sie sind, bis du bei einer auf "Lizenz, Datei, Bild" tippst. Beim Unterrichten steht oben unter "Für diese Stunde", was du mitbringen musst, das Bild öffnet sich mit einem Tipp.
 - 31.12.2026 · Paket 36: Ein kurzer Blick in die Stunde schreibt nichts mehr ins Logbuch, der Eintrag entsteht mit dem ersten "Weiter", einem Haken oder einer Notiz. "Stunde schließen" fragt nach dem Abschluss. An der Tafel gibt es links und rechts am Rand Zurück und Weiter. In der letzten Phase erinnert die Lehreransicht, wenn kein Exit Ticket geplant ist.
 - 31.12.2026 · Paket 48: Die Uhr steht auf jeder Folie klein oben rechts unter dem Datum und bleibt dort, der Titel macht ihr Platz. Du startest sie mit dem Knopf "Uhr" neben "Weiter", rückwärts mit Minuten oder als Stoppuhr vorwärts. An der Tafel öffnet ein Tipp auf die Uhr die Knöpfe.
 - 31.12.2026 · Paket 47: Eine eigene Einheit entsteht ganz in der App. Unterthemen und Stunden schreibst du in ein Feld, die Reihe planst du für eine Klasse ab einem Datum ein, und an jeder Stunde steht ihr Termin. Reihen lassen sich umbenennen, kopieren und weglegen. Heute zeigt die neue Reihe am ersten Termin von selbst.

@@ -40,6 +40,18 @@
     v.forEach((x, i) => { if (!isS(x)) m.f(pfad + '[' + i + ']', 'muss Text sein'); });
   }
 
+  // Paket 14: Ein Material ist Text wie bisher oder { titel, lizenz?, datei?, assetId? }.
+  function pruefeMaterial(v, pfad, m) {
+    if (!isA(v)) { m.f(pfad, 'muss eine Liste sein'); return; }
+    v.forEach((x, i) => {
+      const q = pfad + '[' + i + ']'; if (isS(x)) return;
+      if (!isO(x)) { m.f(q, 'muss Text sein oder ein Material mit titel'); return; }
+      if (!isS(x.titel)) m.f(q + '.titel', 'fehlt');
+      ['lizenz', 'datei'].forEach((k) => { if (x[k] !== undefined && typeof x[k] !== 'string') m.f(q + '.' + k, 'muss Text sein'); });
+      if (x.assetId !== undefined && (!isS(x.assetId) || !/^[A-Za-z0-9_-]+$/.test(x.assetId))) m.f(q + '.assetId', 'ist keine gültige Asset-ID');
+    });
+  }
+
   // unsicher[] darf Text sein oder ein Objekt { text, grund?, stand? } (so schreiben es die Projekte).
   function unsicher(v, pfad, m) {
     if (v === undefined) return;
@@ -287,7 +299,7 @@
       if (p.schrittweise !== undefined && !SCHRITTWEISE.includes(p.schrittweise)) m.w(pp + '.schrittweise', '"' + p.schrittweise + '" ist unbekannt, erlaubt: ' + SCHRITTWEISE.join(', '));
       if (p.ohneFolie !== undefined && typeof p.ohneFolie !== 'boolean') m.w(pp + '.ohneFolie', 'muss true oder false sein');
       if (p.phasentyp !== undefined && !PHASENTYPEN.some((x) => x.id === p.phasentyp)) m.w(pp + '.phasentyp', '"' + p.phasentyp + '" ist unbekannt, erlaubt: ' + PHASENTYPEN.map((x) => x.id).join(', '));
-      if (p.material !== undefined) strings(p.material, pp + '.material', m);
+      if (p.material !== undefined) pruefeMaterial(p.material, pp + '.material', m);
       if (p.variante !== undefined && !VARIANTE_RE.test(String(p.variante))) m.f(pp + '.variante', 'muss die Form v1, v2 ... haben');
       if (!isN(p.minuten) || p.minuten <= 0) m.f(pp + '.minuten', 'muss positive Zahl sein'); else summe += p.minuten;
       if (p.unterthemaId !== undefined && utIds && !utIds.includes(p.unterthemaId)) m.f(pp + '.unterthemaId', 'kommt in der Reihe nicht vor');
@@ -903,7 +915,7 @@
         // Think-Pair-Share als Folie enthält Aufträge, die sonst nirgends stehen.
         .concat(folienFolge(p).filter((f) => f.typ === 'tps').flatMap((f) => { const i = folieInhalt(f, { sprache: sp, stunde: s, phase: p }); return i.schritte.map((x, n) => ({ text: x.name + ': ' + x.text, vertiefung: false, unterpunkte: [], hilfe: n === 0 && i.sprachhilfen.length ? { name: FOLIEN_TEXTE[sp === 'en' ? 'en' : 'de'].sprachhilfen, text: i.sprachhilfen.join(' · ') } : null })); })) }))
       .filter((p) => p.auftraege.length);
-    return { titel: txt(s.titel), frage: txt(s.frage), phasen, material: materialListe(s.phasen), hausaufgabe: txt(ha.text), bis: isDatum(ha.bis) ? ha.bis : null };
+    return { titel: txt(s.titel), frage: txt(s.frage), phasen, material: materialListe(s.phasen, true), hausaufgabe: txt(ha.text), bis: isDatum(ha.bis) ? ha.bis : null };
   }
   // Stundenverlauf auf möglichst zwei Seiten. Die Schrift wird in Stufen kleiner, nie unter 8 Punkt.
   // o = { stunde, reihe, fach, kurs, datum, stunden (Text), nr, gesamt, sprache, erwartung: true|false, notizen: true|false }
@@ -1318,11 +1330,23 @@
     (phasen || []).forEach((p) => { const k = (p && p.sozialform) || 'ohne Angabe'; m.set(k, (m.get(k) || 0) + (Number(p && p.minuten) || 0)); });
     return [...m].map(([sozialform, minuten]) => ({ sozialform, minuten }));
   }
+  // Ein Material als Zeile: Text bleibt Text. Mit Feldern: Titel (Dateiname, Lizenz). ohneDatei für das Blatt der Schüler.
+  function materialZeile(x, ohneDatei) {
+    if (typeof x === 'string') return x.trim() ? x : '';
+    if (!isO(x) || !txt(x.titel)) return '';
+    const mehr = [ohneDatei ? '' : txt(x.datei), txt(x.lizenz)].filter(Boolean).join(', ');
+    return txt(x.titel) + (mehr ? ' (' + mehr + ')' : '');
+  }
   // Material aller Phasen, ohne Doppelte.
-  function materialListe(phasen) {
+  function materialListe(phasen, ohneDatei) {
     const seen = new Set(), out = [];
-    (phasen || []).forEach((p) => (Array.isArray(p && p.material) ? p.material : []).forEach((x) => { if (typeof x === 'string' && x.trim() && !seen.has(x)) { seen.add(x); out.push(x); } }));
+    (phasen || []).forEach((p) => (Array.isArray(p && p.material) ? p.material : []).forEach((y) => { const x = materialZeile(y, ohneDatei); if (x && !seen.has(x)) { seen.add(x); out.push(x); } }));
     return out;
+  }
+  // Alte Textzeile in Felder. Steht am Ende eine Klammer mit einer Lizenz oder Quelle, kommt sie in das Feld Lizenz. Sonst bleibt der Text ganz.
+  function materialAusText(s) {
+    const m = /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(String(s || '')), lizenz = m && /\bCC\b|©|creative commons|lizenz|licen[cs]e|gemeinfrei|public domain|urheber|copyright|pixabay|wikimedia|\bquelle\b|\bsource\b/i.test(m[2]);
+    return lizenz ? { titel: m[1].trim(), lizenz: m[2].trim() } : { titel: String(s || '').trim() };
   }
 
   // ---- Editor (Paket 6) -----------------------------------------------------------
@@ -1504,7 +1528,11 @@
       if (!SCHRITTWEISE.includes(p.schrittweise)) delete p.schrittweise;
       if (Array.isArray(p.folien)) p.folien.forEach((f) => { if (f && f.aus !== true) delete f.aus; });
       ['differenzierung', 'vertiefung', 'gedanken', 'notizPrivat'].forEach((k) => { if (typeof p[k] === 'string' && !p[k].trim()) delete p[k]; });
-      if (Array.isArray(p.material)) p.material = p.material.map((x) => typeof x === 'string' ? x.trim() : x).filter((x) => x !== '');
+      if (Array.isArray(p.material)) p.material = p.material.map((x) => {
+        if (typeof x === 'string') return x.trim(); if (!isO(x)) return x;
+        const y = Object.assign({}, x); ['titel', 'lizenz', 'datei'].forEach((k) => { if (typeof y[k] === 'string') { y[k] = y[k].trim(); if (!y[k]) delete y[k]; } });
+        return Object.keys(y).length ? y : '';
+      }).filter((x) => x !== '');
       if (Array.isArray(p.folien)) p.folien.forEach((f) => {
         const i = f && f.inhalt; if (!i || typeof i !== 'object') return;
         ['titel', 'untertitel', 'text', 'mitte'].forEach((k) => { if (typeof i[k] === 'string') i[k] = i[k].trim(); });
@@ -1683,7 +1711,7 @@
       return { aus, l, r, umgestellt: !gleich(folge(l, 0), folge(r, 1)) };
     };
     const typ = (p) => phasenTyp(p) || p.phasentyp || '';
-    VG_PHASE.forEach(([k, name]) => zeile('phase', name, k === 'phasentyp' ? typ(A) : A[k], k === 'phasentyp' ? typ(B) : B[k]));
+    VG_PHASE.forEach(([k, name]) => zeile('phase', name, ...[A, B].map((X) => (k === 'phasentyp' ? typ(X) : k === 'material' && isA(X.material) ? X.material.map((x) => materialZeile(x) + (isO(x) && x.assetId ? ' [Bild]' : '')) : X[k]))));
     const nr = (l, x) => (x ? l.indexOf(x) + 1 : 0), ordnung = (gruppe, name, p) => { if (p.umgestellt) zeilen.push({ gruppe, name, a: p.l.map((x) => txt(x.text) || folieName(x)).join('\n'), b: p.r.map((x) => txt(x.text) || folieName(x)).join('\n'), anders: true }); };
     const feld = (o, k) => (k === 'ebene' ? (o.ebene === 2 ? 'Vertiefung' : 'Pflicht') : o[k]);
     const auf = paare(A.auftraege, B.auftraege, (x) => txt(x.text));
@@ -2919,7 +2947,7 @@
     STILE, TAFEL_TEXTE, tafelDaten, tafelEinordnung, einordnung,
     START_ID, folienDerPhase, erwartung, sozialformText,
     FOLIENTYPEN, TPS_STANDARD, TPS_MAX, tpsMinuten, auftragsMinuten, SOZIALFORMEN, BOXARTEN, BOX_MAX, kastenDaten, MINDMAP_MAX, AUFGABEN_ID, FOLIEN_TEXTE, EXIT_STANDARD, folienTypText, folienFolge, folieName, folieInhalt, folienSchritt, halte, schrittZahl, SCHRITTWEISE, hatExitTicket, neueFolie, setzeFolienFolge, lageDaten, zuschnittDaten, bildDrehen, bildSpiegeln, MERK_GROESSEN, TABELLE_MAX, tabelleSpalten, tabelleGroesse,
-    PHASENTYPEN, phasenTyp, sozialSumme, materialListe,
+    PHASENTYPEN, phasenTyp, sozialSumme, materialListe, materialZeile, materialAusText,
     ARTEN, WOCHENTAGE,
     pruefeFach, pruefeLerngruppe, pruefeReihe, pruefeStunde, pruefeLauf, pruefeTermin, pruefeLogbuch, pruefeEntscheidungen, pruefeKalender, pruefeFeiertage, schuljahrVon, STATI, TERMINTYPEN, WIRKUNGEN, bloecke, bewerte, zaehle, betroffeneEreignisse,
     lernweg, faden, anzahlAuftraege, unsicherText, tageZwischen, datumDe, datumEn, bereichDe,
