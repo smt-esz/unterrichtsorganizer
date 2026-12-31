@@ -1,0 +1,50 @@
+# Prüft jede Änderung. Dieselben Befehle laufen auch in einer Sitzung: node tools/pruefen.mjs
+# Es werden keine echten Daten gebraucht und keine Geheimnisse gelesen. Veröffentlicht wird hier nichts.
+name: Prüfen
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Alles in Chromium, browser: chromium, args: --browser=chromium }
+          - { name: Oberfläche in Firefox, browser: firefox, args: --browser=firefox }
+          - { name: Oberfläche in WebKit (Safari), browser: webkit, args: --browser=webkit }
+          - { name: Gegenprobe mit eingebauten Fehlern, browser: chromium, args: --gegenprobe }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Dieselbe Version wie in den Sitzungen. Sie bringt ihre eigenen Browser mit.
+      - name: Playwright und Browser holen
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Prüfen
+        env:
+          BILDER: ${{ runner.temp }}/bilder
+        run: node tools/pruefen.mjs ${{ matrix.args }}
+      - name: Bilder aufheben, wenn etwas scheitert
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilder-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/bilder
+          if-no-files-found: ignore
+          retention-days: 7

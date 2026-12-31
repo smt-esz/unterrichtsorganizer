@@ -5,11 +5,11 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);
-const { chromium } = require('playwright'), UO = require('../src/core.js');
+const { typ } = require('./browser.cjs'), UO = require('../src/core.js');
 const [, , datei, out] = process.argv;
 if (!datei) { console.log('Aufruf: node test/echt-p30.mjs <store.json> [Bilderordner]'); process.exit(2); }
 if (out) mkdirSync(out, { recursive: true });
-const echt = JSON.parse(readFileSync(datei)), b = await chromium.launch();
+const echt = JSON.parse(readFileSync(datei)), b = await typ.launch();
 async function seite(store, tag, breite, name) {
   const page = await b.newPage({ viewport: { width: breite, height: 900 }, hasTouch: breite < 700 }), fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));

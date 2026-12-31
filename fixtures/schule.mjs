@@ -111,4 +111,23 @@ export function schule() {
   d['feiertage/2027'] = { ...V, jahr: 2027, tage: [{ datum: '2027-01-01', name: 'Neujahr' }, { datum: '2027-03-26', name: 'Karfreitag' }, { datum: '2027-03-29', name: 'Ostermontag' }] };
   return JSON.parse(JSON.stringify(d));   // jede Stelle ein eigenes Objekt
 }
-if (process.argv[2] && import.meta.url === pathToFileURL(process.argv[1]).href) { writeFileSync(process.argv[2], JSON.stringify(schule())); console.log(process.argv[2] + ' geschrieben'); }
+// Dieselbe Schule, in der die nächste Englischstunde in Phase p1 jede Folienart einmal hat (f1 bis f9). Für test/kontrast.cjs mit KFOLIEN=1.
+export function schuleMitFolien() {
+  const d = schule(), st = d['faecher/englisch/reihen/individual-and-society/stunden/s08'], ph = st.phasen[0];
+  ph.auftraege[0].boxen = [{ art: 'hilfe', text: 'Start with why or how.' }];
+  ph.folien = [
+    { id: 'f1', typ: 'merk', inhalt: { titel: 'Remember', text: 'An open question has more than one good answer.', punkte: ['Why?', 'How?'] } },
+    { id: 'f2', typ: 'tabelle', inhalt: { titel: 'Two kinds of questions', kopf: ['Open', 'Closed'], zeilen: [['Why does she leave?', 'Does she leave?'], ['How do you know?', 'Is it true?']] } },
+    { id: 'f3', typ: 'mindmap', inhalt: { titel: 'Ideas', mitte: 'Questions', aeste: [{ text: 'Why', punkte: ['reason', 'cause'] }, { text: 'How' }, { text: 'What if' }] } },
+    { id: 'f4', typ: 'bild', inhalt: { titel: 'A door in the wall', alt: 'Eine Tür in einer Mauer', assetId: 'bild-tuer' } },
+    { id: 'f5', typ: 'exit', inhalt: { zeilen: [{ zahl: 2, text: 'things I learned' }, { zahl: 1, text: 'question I still have' }] } },
+    { id: 'f6', typ: 'leer', inhalt: { titel: 'Your ideas', text: 'We collect them here.' } },
+    { id: 'f7', typ: 'stufen', inhalt: { titel: 'Choose your task', karten: [{ text: 'Find one open question.', punkte: ['Use the text.'] }, { text: 'Find two open questions.' }, { text: 'Find two and rank them.' }] } },
+    { id: 'f8', typ: 'box', inhalt: { titel: 'Help', boxen: [{ art: 'hilfe', text: 'Look at line 14.' }, { art: 'experte', text: 'Compare with the first text.' }] } },
+    { id: 'f9', typ: 'tps', inhalt: { schritte: [{ name: 'Think', text: 'Look at the picture.', minuten: 3, sozialform: 'Einzelarbeit' }, { name: 'Pair', text: 'Compare.', minuten: 5, sozialform: 'Partnerarbeit' }] } }];
+  // Geplante Hausaufgabe in Religion, damit der Vorschlag "Übernehmen" beim Unterrichten dasteht
+  ['s02', 's03', 's04'].forEach((x) => { d['faecher/religion/reihen/wirklichkeit-und-wahrheit/stunden/' + x].hausaufgabe = { text: 'Schreib deine Meinung in drei Sätzen auf.' }; });
+  d['faecher/religion/laeufe/gk11-2026-27-wirklichkeit-und-wahrheit/stunden/2026-12-04'] = { ...V, datum: '2026-12-04', stundeId: 's01', abgeschlossen: true, nachbereitet: true, hausaufgabe: { text: 'Lies den kurzen Text noch einmal.' }, merkzettel: { text: 'Karten mitbringen' } };
+  return d;
+}
+if (process.argv[2] && import.meta.url === pathToFileURL(process.argv[1]).href) { writeFileSync(process.argv[2], JSON.stringify(process.argv.includes('--folien') ? schuleMitFolien() : schule())); console.log(process.argv[2] + ' geschrieben'); }

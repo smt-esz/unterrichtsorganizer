@@ -1,8 +1,9 @@
 // Oberflächentest mit Attrappe der Datenbank (kein echter Datenzugriff). Aufruf: node test/ui.mjs [ausgabeordner]
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ, name: browserName } = createRequire(import.meta.url)('./browser.cjs');
 import { schule } from '../fixtures/schule.mjs';
 const out = process.argv[2] || '/tmp';
 mkdirSync(out, { recursive: true });
@@ -19,7 +20,9 @@ if (kal) put('kalender/2026-27', kal);
 if (feier) for (const [j, d] of Object.entries(feier)) put('feiertage/' + j, d);
 
 if (process.env.STORE_OUT) writeFileSync(process.env.STORE_OUT, JSON.stringify(store));
-const browser = await chromium.launch();
+const browser = await typ.launch();
+// In Firefox verlieren gleichzeitig offene Seiten den Fokus und damit getippten Text. Dort bekommt jeder der vier Läufe einen eigenen Browser.
+const eigener = new AsyncLocalStorage();
 const teile = [];   // Jeder Teil hat seine eigene Seite und eigene Daten, deshalb laufen vier gleichzeitig.
 // Doppelte Kennungen in Dialogen: Jede Testseite meldet sie, sobald ein Dialog im Dokument steht. Am Ende wird geprüft,
 // dass keine auftrat und dass jede Dialogart aus src/app.html mindestens einmal offen war.
@@ -34,7 +37,7 @@ const dialogWache = () => {
   }).observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['id'] });
 };
 async function seite(daten, name, hash = 'reihen', heute = null, breite = 1280, auto, hoehe = 900, touch = false) {
-  const page = await browser.newPage({ viewport: { width: breite, height: hoehe }, hasTouch: touch });
+  const page = await (eigener.getStore() || browser).newPage({ viewport: { width: breite, height: hoehe }, hasTouch: touch });
   if (touch) await page.addInitScript(() => { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes('any-pointer: coarse') ? { matches: true } : alt(q); });
   const fehler = [];
   page.on('pageerror', (e) => fehler.push(e.message));
@@ -91,10 +94,11 @@ teile.push(async () => {
 // Bildschirmtastatur auf dem iPad (Kommentar Leonart, 27.12.2026): das Feld steht in der oberen Hälfte, auch auf einer kurzen Seite
 for (const [w, h] of [[820, 1180], [1180, 820]]) teile.push(async () => {
   const d = JSON.parse(JSON.stringify(store)); for (const k of Object.keys(d)) if (k.startsWith('faecher/test/reihen/r1/stunden/')) delete d[k];
-  const { page: basis, fehler } = await seite(d, 'tast', 'editor', '2026-12-10');
+  const { page: basis, fehler } = await seite(d, 'tast', 'editor', '2026-12-10', 1280, undefined, 900, browserName !== 'chromium');
   const skripte = await basis.evaluate(() => document.querySelectorAll('#ed-neu-text').length); assert.equal(skripte, 1, 'Reihe ohne Stunden zeigt das Feld');
-  const cdp = await basis.context().newCDPSession(basis);
-  await basis.setViewportSize({ width: w, height: h }); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await basis.setViewportSize({ width: w, height: h });
+  // Berührung nachstellen: in Chromium erst auf der offenen Seite, Firefox und WebKit können das nur von Anfang an (siehe seite oben)
+  if (browserName === 'chromium') await (await basis.context().newCDPSession(basis)).send('Emulation.setTouchEmulationEnabled', { enabled: true });
   await basis.evaluate(() => { const alt = window.matchMedia.bind(window); window.matchMedia = (q) => q.includes('any-pointer: coarse') ? { matches: true } : alt(q); });
   await basis.locator('#ed-neu-text').evaluate((n) => { n.blur(); }); await basis.waitForTimeout(600);
   await basis.locator('#ed-neu-text').focus(); await basis.waitForTimeout(500);
@@ -1439,12 +1443,19 @@ teile.push(async () => {
   for (const m of ['karten', 'woche', 'tag']) { await h.page.click('#dash-' + m); await h.page.waitForTimeout(200); assert.equal(await h.page.evaluate(() => document.documentElement.scrollWidth), 390, m); }
   assert.deepEqual(h.fehler, []); await h.page.close();
 });
-await Promise.all([1, 2, 3, 4].map(async () => { while (teile.length) await teile.shift()(); }));
+// Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
+const fehlschlaege = [];
+await Promise.all([1, 2, 3, 4].map(async () => {
+  const b = browserName === 'firefox' ? await typ.launch() : browser;
+  await eigener.run(b, async () => { while (teile.length) { try { await teile.shift()(); } catch (e) { fehlschlaege.push(e); console.error('\nFEHLER in ' + browserName + ': ' + (e.stack || e)); } } });
+  if (b !== browser) await b.close();
+}));
 await browser.close();
+assert.equal(fehlschlaege.length, 0, fehlschlaege.length + ' Teile gescheitert');
 console.log('Dialoge offen gewesen: ' + [...dialoge].sort().join(', '));
 assert.deepEqual([...doppelt].sort(), [], 'doppelte Kennungen in Dialogen');
 const quelle = readFileSync(new URL('../src/app.html', import.meta.url), 'utf8');
 const alleDialoge = [...quelle.matchAll(/(?:el\('dialog', |klDialog\()\{ (?:id: |class: )'([\w-]+)/g)].map((m) => m[1]);
 assert.ok(alleDialoge.length >= 19, 'Dialoge in src/app.html gefunden: ' + alleDialoge.length);
 assert.deepEqual(alleDialoge.filter((n) => !dialoge.has(n)), [], 'Dialoge, die kein Test öffnet');
-console.log('UI-Test bestanden');
+console.log('UI-Test bestanden in ' + browserName);

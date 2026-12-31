@@ -5,13 +5,13 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const store = JSON.parse(readFileSync(process.argv[2]));
 const out = process.argv[3] || '/tmp/echt-editor';
 mkdirSync(out, { recursive: true });
 for (const k of Object.keys(store)) if (k.startsWith('live/')) delete store[k];
 const R = 'individual-and-society', SP = 'faecher/englisch/reihen/' + R + '/stunden/s08';
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
   const fehler = [];

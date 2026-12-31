@@ -4,7 +4,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const store = JSON.parse(readFileSync(process.argv[2]));
 const out = process.argv[3] || '/tmp/echt-planung';
 mkdirSync(out, { recursive: true });
@@ -17,7 +17,7 @@ const echt = JSON.parse(JSON.stringify(store));
 delete echt[F + '/termine/' + LG + '-utopia-projekt'].zurueckgegeben;
 for (const k of ['klausur-1', 'socratic-seminar', 'utopia-projekt']) { const t = store[F + '/termine/' + LG + '-' + k]; delete t.zurueckgegeben; delete t.notenEingetragen; if (t.typ !== 'klausur') delete t.leistungsart; else delete t.leistungsart; }
 delete store[F + '/lerngruppen/' + LG].kleineNotenSoll; delete store[F + '/lerngruppen/' + LG].grosseNotenSoll;
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash, heute, daten) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
   const fehler = [];

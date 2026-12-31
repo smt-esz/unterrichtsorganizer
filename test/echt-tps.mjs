@@ -5,7 +5,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const store = JSON.parse(readFileSync(process.argv[2]));
 const out = process.argv[3] || '/tmp/echt-tps';
 mkdirSync(out, { recursive: true });
@@ -24,7 +24,7 @@ p1.folien = [p1.folien[0], { id: 'f20', typ: 'tps', inhalt: { titel: 'Open quest
 const p7 = s08.phasen.find((p) => p.id === 'p7');
 Object.assign(p7.auftraege[0], { minuten: 4, sozialform: 'Einzelarbeit' });
 Object.assign(p7.auftraege[1], { minuten: 3, sozialform: 'Partnerarbeit' });
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash, heute) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
   const fehler = [];

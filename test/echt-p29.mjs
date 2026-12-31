@@ -4,7 +4,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const [, , datei, out] = process.argv;
 if (!datei) { console.log('Aufruf: node test/echt-p29.mjs <store.json> [Bilderordner]'); process.exit(2); }
 if (out) mkdirSync(out, { recursive: true });
@@ -12,7 +12,7 @@ const store = JSON.parse(readFileSync(datei));
 const tag = process.env.TAG || '2026-12-14';
 Object.keys(store).filter((p) => p.endsWith('/' + tag)).forEach((p) => delete store[p]);   // so, als stünde die Stunde noch bevor
 store['faecher/englisch/laeufe/lk11-2026-27-individual-and-society/stunden/2026-12-10'] = { schemaVersion: 2, datum: '2026-12-10', stundeId: 's08' };   // ein Unterrichtstag, an dem s08 lief
-const b = await chromium.launch();
+const b = await typ.launch();
 async function seite(breite, hoehe) {
   const page = await b.newPage({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 2, hasTouch: breite < 700 });
   const fehler = []; page.on('pageerror', (e) => fehler.push(e.message));

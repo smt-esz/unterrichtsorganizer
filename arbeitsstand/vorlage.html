@@ -512,7 +512,8 @@ document.addEventListener('focusout', (e) => { if (e.target.dataset?.key) setTim
 document.addEventListener('toggle', (e) => {
   const d = e.target;
   if (d.tagName !== 'DETAILS' || !d.open) return;
-  if (d.dataset.auftrag) $('pre', d).textContent = auftragText(paket(d.dataset.auftrag));
+  // Nur neu setzen, wenn sich etwas geändert hat, sonst geht eine Markierung im Text verloren.
+  if (d.dataset.auftrag) { const pre = $('pre', d), text = auftragText(paket(d.dataset.auftrag)); if (pre.textContent !== text) pre.textContent = text; }
   alle('textarea[data-key]', d).forEach(hoehe);
 }, true);
 

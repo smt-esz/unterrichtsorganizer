@@ -4,7 +4,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const store = JSON.parse(readFileSync(process.argv[2]));
 const out = process.argv[3] || '/tmp/echt';
 mkdirSync(out, { recursive: true });
@@ -12,7 +12,7 @@ mkdirSync(out, { recursive: true });
 for (const k of Object.keys(store)) if (k.startsWith('live/')) delete store[k];
 // Logbuch ab dem Prüftag weglassen (seit dem 13.12.2026 stehen echte Einträge für den 13. und 14.12. darin), sonst gilt die Stunde als gestartet.
 for (const k of Object.keys(store)) if (/\/laeufe\/[^/]+\/stunden\/(\d{4}-\d{2}-\d{2})$/.test(k) && k.slice(-10) >= '2026-12-13') delete store[k];
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash, heute) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
   const fehler = [];

@@ -6,7 +6,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const UO = createRequire(import.meta.url)('../src/core.js');
 const roh = readFileSync(process.argv[2], 'utf8');
 const frisch = () => { const s = JSON.parse(roh); for (const k of Object.keys(s)) if (k.startsWith('live/')) delete s[k];
@@ -14,7 +14,7 @@ const frisch = () => { const s = JSON.parse(roh); for (const k of Object.keys(s)
 const out = process.argv[3] || '/tmp/echt-p26';
 mkdirSync(out, { recursive: true });
 const R = 'individual-and-society', RP = 'faecher/englisch/reihen/' + R, SP = RP + '/stunden/s08', SP7 = RP + '/stunden/s07';
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash, store, opt) {
   const o = opt || {};
   const page = await browser.newPage({ viewport: { width: o.breite || 1280, height: 1000 }, deviceScaleFactor: 1 });

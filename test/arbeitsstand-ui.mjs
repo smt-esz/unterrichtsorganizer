@@ -4,13 +4,16 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import { lesen } from '../tools/build-arbeitsstand.mjs';
+import { bauen, lesen } from '../tools/build-arbeitsstand.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const lies = (n) => readFileSync(new URL('../' + n, import.meta.url), 'utf8');
-const html = lies('arbeitsstand/index.html'), D = lesen(lies('PLAN.md')), alt = JSON.parse(lies('arbeitsstand/alte-texte.json')).zuordnung;
+const alt = JSON.parse(lies('arbeitsstand/alte-texte.json')).zuordnung;
 const bilder = process.argv[2];
+// Zwei Seiten: die echte aus PLAN.md und ein festes Muster. Was an einzelnen Fragen und Paketen hängt, prüft das Muster, sonst bricht der Test mit jedem fertigen Paket.
+const echt = { pfad: 'echt', D: lesen(lies('PLAN.md')), html: lies('arbeitsstand/index.html') };
+const muster = { pfad: '', D: lesen(lies('fixtures/uebersicht-muster.md')), html: bauen(lies('fixtures/uebersicht-muster.md'), {}, alt, lies('arbeitsstand/vorlage.html'), '2026-12-31').html };
 
-const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(html); });
+const server = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(q.url.startsWith('/echt') ? echt.html : muster.html); });
 await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
@@ -42,13 +45,13 @@ async function geraet(db, opt = {}) {
   const page = await k.newPage();
   page.on('pageerror', (e) => fehler.push(String(e)));
   if (db) db.seiten.add(page);
-  await page.goto(url + (opt.hash || ''));
+  await page.goto(url + (opt.seite || muster).pfad + (opt.hash || ''));
   await page.waitForFunction((g) => document.querySelector('#sync').textContent.startsWith(g), db ? 'Gespeichert' : 'Kein');
   return { k, page };
 }
 const wartetAuf = async (f, was) => { for (let i = 0; i < 60; i++) { if (await f()) return; await new Promise((r) => setTimeout(r, 50)); } assert.fail('Kommt nicht an: ' + was); };
 const st = (p, id) => p.locator(`[data-test="${id}"][aria-pressed="true"]`).getAttribute('data-s', { timeout: 1000 }).catch(() => null);
-const jetzt = D.tests.filter((t) => !t.ab);
+const jetzt = muster.D.tests.filter((t) => !t.ab);
 
 async function speichern() {
   const db = speicher(), a = await geraet(db, { hash: '#test-stunde-aendern' }), b = await geraet(db, { hash: '#pruefen', ctx: { viewport: { width: 390, height: 844 } } });
@@ -90,8 +93,8 @@ async function speichern() {
   for (const g of [a, b, c]) await g.k.close();
 }
 
-async function pakete() {
-  const db = speicher(), { k, page } = await geraet(db, { hash: '#pakete' });
+async function pakete(seite) {
+  const { D } = seite, db = speicher(), { k, page } = await geraet(db, { hash: '#pakete', seite });
   const nummern = await page.$$eval('#b-pakete .oben .nr', (l) => l.map((x) => x.textContent));
   assert.deepEqual([...nummern].sort(), D.pakete.map((p) => p.nr).sort());
   const knopf = (nr) => page.click(`[data-kopie="${nr}"]`).then(() => page.waitForFunction((n) => window.__kopie?.includes(`Paket ${n}: `), nr)).then(() => page.evaluate(() => window.__kopie));
@@ -100,6 +103,12 @@ async function pakete() {
     for (const x of [p.ziel, ...p.aufgaben, ...p.lesen, ...p.grenzen, ...p.tests, `Claude ${p.modell}, Anstrengung ${p.anstrengung}`]) assert.ok(t.includes(x), `Auftrag ${p.nr}: ${x}`);
     await page.evaluate(() => { window.__kopie = null; });
   }
+  // Jeder Sprung führt zu etwas
+  const tot = await page.$$eval('a[href^="#"]', (l) => l.map((a) => a.getAttribute('href').slice(1)).filter((h) => !['pakete', 'pruefen'].includes(h) && !document.getElementById(h)));
+  assert.deepEqual(tot, []);
+  const doppelt = await page.$$eval('[id]', (l) => l.map((x) => x.id).filter((x, i, a) => a.indexOf(x) !== i));
+  assert.deepEqual(doppelt, []);
+  if (seite === echt) { await k.close(); return; }
   // Antworten: Vorschlag mit einem Tipp, eigener Text, beides landet im Auftrag
   assert.match(await knopf('14'), /noch nicht beantwortet/);
   await page.click('[data-ja="material"]');
@@ -114,11 +123,6 @@ async function pakete() {
   // Der aufgeklappte Text ist der kopierte
   await page.click('details[data-auftrag="14"] summary');
   await wartetAuf(async () => (await page.textContent('details[data-auftrag="14"] pre')).includes('Meine Antworten'), 'Vorschau');
-  // Jeder Sprung führt zu etwas
-  const tot = await page.$$eval('a[href^="#"]', (l) => l.map((a) => a.getAttribute('href').slice(1)).filter((h) => !['pakete', 'pruefen'].includes(h) && !document.getElementById(h)));
-  assert.deepEqual(tot, []);
-  const doppelt = await page.$$eval('[id]', (l) => l.map((x) => x.id).filter((x, i, a) => a.indexOf(x) !== i));
-  assert.deepEqual(doppelt, []);
   await page.click('.faden a[href="#test-tafeltest"]');
   await page.waitForFunction(() => document.querySelector('#test-tafeltest details').open && !document.querySelector('#b-pruefen').hidden);
   await k.close();
@@ -126,8 +130,8 @@ async function pakete() {
   // Browser verbietet das Kopieren: Der Text ist markiert und lesbar
   const s = await geraet(speicher(), { kopie: false, hash: '#pakete' });
   await s.page.evaluate(() => { document.execCommand = () => false; });
-  await s.page.click('[data-kopie="35"]');
-  await s.page.waitForFunction(() => getSelection().toString().includes('Paket 35') && document.querySelector('#paket-35 .meld').textContent.includes('markiert'));
+  await s.page.click('[data-kopie="39"]');
+  await s.page.waitForFunction(() => getSelection().toString().includes('Paket 39') && document.querySelector('#paket-39 .meld').textContent.includes('markiert'));
   await s.page.goto(url + '#pruefen'); await s.page.evaluate(() => { document.execCommand = () => false; });
   await s.page.click('#ergebnis');
   await s.page.waitForFunction(() => !document.querySelector('#ersatz').hidden && document.querySelector('#ersatz').value.includes('Prüfliste'));
@@ -180,7 +184,7 @@ async function aussehen(name, width, height, farbe) {
   const db = speicher();
   db.docs['s-kalender'] = { v: 'nein', t: 1, d: '2026-12-30' }; db.docs['s-ipad-finger'] = { v: 'pause', t: 1, d: '2026-12-30' };
   db.docs['s-stunde-aendern'] = { v: 'ok', t: 1, d: '2026-12-30' }; db.docs['a-material'] = { v: 'ja', t: 1, d: '2026-12-30' };
-  const { k, page } = await geraet(db, { ctx: { viewport: { width, height }, colorScheme: farbe, hasTouch: width < 1200 } });
+  const { k, page } = await geraet(db, { seite: echt, ctx: { viewport: { width, height }, colorScheme: farbe, hasTouch: width < 1200 } });
   for (const h of ['pakete', 'pruefen']) {
     await page.evaluate((x) => { location.hash = x; }, h);
     await page.waitForFunction((x) => !document.querySelector('#b-' + x).hidden, h);
@@ -195,7 +199,7 @@ async function aussehen(name, width, height, farbe) {
 }
 
 const groessen = [['handy', 390, 844], ['schmal', 360, 740], ['ipad-hoch', 820, 1180], ['ipad-quer', 1180, 820], ['laptop', 1366, 768]];
-const erg = await Promise.allSettled([speichern(), pakete(), altbestand(), ...groessen.flatMap(([n, b, h]) => ['light', 'dark'].map((f) => aussehen(n, b, h, f)))]);
+const erg = await Promise.allSettled([speichern(), pakete(muster), pakete(echt), altbestand(), ...groessen.flatMap(([n, b, h]) => ['light', 'dark'].map((f) => aussehen(n, b, h, f)))]);
 await browser.close(); server.close();
 const schlecht = erg.filter((e) => e.status === 'rejected');
 for (const e of schlecht) console.error(e.reason?.stack || e.reason);

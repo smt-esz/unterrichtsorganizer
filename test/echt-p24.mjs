@@ -5,7 +5,7 @@
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { typ } = createRequire(import.meta.url)('./browser.cjs');
 const store = JSON.parse(readFileSync(process.argv[2]));
 const out = process.argv[3] || '/tmp/echt-p24';
 mkdirSync(out, { recursive: true });
@@ -18,7 +18,7 @@ ph('p1').schrittweise = 'aufdecken';
 ph('p1').folien.find((f) => f.id === 'f11').aus = true; ph('p1').folien.find((f) => f.id === 'f12').aus = true;
 ph('p6').folien.find((f) => f.id === 'f4').aus = true;
 ph('p2').ohneFolie = true;
-const browser = await chromium.launch();
+const browser = await typ.launch();
 async function seite(hash, heute) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1 });
   const fehler = [];

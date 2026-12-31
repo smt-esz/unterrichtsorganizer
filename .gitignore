@@ -1,2 +1,3 @@
 .daten/
 dist/
+node_modules/
