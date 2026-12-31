@@ -463,6 +463,7 @@
     if (!isS(d.erstellt)) m.w('erstellt', 'fehlt');
     if (d.archiviert !== undefined && typeof d.archiviert !== 'boolean') m.f('archiviert', 'muss true oder false sein');
     if (d.name !== undefined && typeof d.name !== 'string') m.f('name', 'muss Text sein');
+    if (d.warum !== undefined && typeof d.warum !== 'string') m.f('warum', 'muss Text sein');
     return m.liste;
   }
 
@@ -953,7 +954,7 @@
           const oben = y, links = [[zeit + ' ' + tx('bis', 'to') + ' ' + (zeit + min) + ' min', true], [phasenTyp(p, o.sprache), false], [p.sozialform ? sozialformText(p.sozialform, o.sprache) : '', false]];
           links.filter((z) => z[0]).forEach(([z, fett]) => pdfZeilen(z, gr - .5, SPALTE - 6, fett).forEach((c) => { y -= hoehe(gr - .5); schreibe(c, L, gr - .5, fett); }));
           const linksUnten = y, seite = seiten.length; y = oben; zeit += min;
-          absatz((i + 1) + '. ' + (p.titel || phasenTyp(p, o.sprache) || p.id), x0, { fett: true, gr: gr + .5 });
+          absatz((i + 1) + '. ' + (p.titel || phasenTyp(p, o.sprache) || 'Phase'), x0, { fett: true, gr: gr + .5 });
           k.forEach((a, j) => {
             absatz((a.text || '') + (a.ebene === 2 ? tx(' (Vertiefung)', ' (extension)') : '') + (Number(a.minuten) > 0 ? ' (' + a.minuten + ' min)' : ''), x0, { vor: (j + 1) + '.', rueck: 14 });
             textListe(a.unterpunkte).forEach((u) => absatz(u, x0 + 14, { vor: '•', rueck: 9 }));
@@ -1414,7 +1415,7 @@
         if (rid === o.reiheId && sid === o.sid) return null;
         const s = st[sid]; if (!isO(s)) return null;
         const phasen = (isA(s.phasen) ? s.phasen : []).filter((p) => isO(p) && isS(p.id)).map((p, k) => ({ nr: k + 1, phase: p,
-          name: phasenTyp(p, o.sprache) || txt(p.titel) || p.id, titel: txt(p.titel), minuten: isN(p.minuten) ? p.minuten : null,
+          name: phasenName(p, k, o.sprache), titel: txt(p.titel), minuten: isN(p.minuten) ? p.minuten : null,
           auftraege: (isA(p.auftraege) ? p.auftraege : []).filter((a) => isO(a) && txt(a.text)).map((a) => txt(a.text)),
           folien: folienFolge(p).map((f) => folienTypText(f.typ, 'de')) }));
         return phasen.length ? { sid, nr: i + 1, titel: (txt(s.titel) || sid) + (isA(r.stunden) && r.stunden.length && !r.stunden.includes(sid) ? ' (Archiv)' : ''), phasen } : null;
@@ -1609,6 +1610,75 @@
     });
     return { stunde, schreiben, fragen };
   }
+  // ---- Zwei Fassungen vergleichen (Paket 26 D) ----
+  // Wörter, die nur links oder nur rechts stehen. Ergebnis: { a: [[Text, anders]], b: [...] }
+  function wortVergleich(a, b) {
+    const teile = (t) => String(t || '').split(/(\s+)/).filter((x) => x !== ''), x = teile(a), y = teile(b);
+    const eins = (l) => (l.length ? [[l.join(''), true]] : []);
+    if (!x.length || !y.length || x.length * y.length > 1000000) return a === b ? { a: x.length ? [[a, false]] : [], b: y.length ? [[b, false]] : [] } : { a: eins(x), b: eins(y) };
+    const n = x.length, m = y.length, l = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+    for (let i = n - 1; i >= 0; i -= 1) for (let j = m - 1; j >= 0; j -= 1) l[i][j] = x[i] === y[j] ? l[i + 1][j + 1] + 1 : Math.max(l[i + 1][j], l[i][j + 1]);
+    const A = [], B = [], dazu = (z, t, anders) => { const v = z[z.length - 1]; if (v && v[1] === anders) v[0] += t; else z.push([t, anders]); };
+    let i = 0, j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && x[i] === y[j]) { dazu(A, x[i], false); dazu(B, y[j], false); i += 1; j += 1; } else if (j >= m || (i < n && l[i + 1][j] >= l[i][j + 1])) { dazu(A, x[i], true); i += 1; } else { dazu(B, y[j], true); j += 1; }
+    }
+    return { a: A, b: B };
+  }
+  // Ein Wert als lesbarer Text. Verschachteltes wird aufgezählt, damit nichts unbemerkt fehlt.
+  function wertText(v) {
+    if (v === undefined || v === null || v === '') return '';
+    if (v === true) return 'ja'; if (v === false) return 'nein';
+    if (isA(v)) return v.map(wertText).filter(Boolean).join(v.some((x) => isA(x) || isO(x)) ? '\n' : v.every((x) => typeof x === 'string' && x.length < 25) ? ', ' : '\n');
+    if (isO(v)) return Object.entries(v).filter(([k]) => k !== 'id').map(([, x]) => wertText(x)).filter(Boolean).join(' · ');
+    return String(v);
+  }
+  const VG_PHASE = [['titel', 'Titel'], ['phasentyp', 'Art'], ['minuten', 'Minuten'], ['sozialform', 'Sozialform'], ['material', 'Material'], ['differenzierung', 'Differenzierung'], ['vertiefung', 'Vertiefung'], ['gedanken', 'Gedanken'], ['notizPrivat', 'Private Notiz']];
+  const VG_AUFTRAG = [['text', ''], ['unterpunkte', 'Unterpunkte'], ['minuten', 'Minuten'], ['sozialform', 'Sozialform'], ['ebene', 'Ebene'], ['kasten', 'Kasten'], ['erwartungshorizontKurz', 'Erwartung'], ['erwartungshorizont', 'Erwartung ausführlich']];
+  // Alle Zeilen einer Phase: [{ gruppe, name, a, b, anders, folieId? }]. gruppe: 'phase' | 'auftrag' | 'folie'.
+  // Aufträge und Folien gehören zusammen, wenn die Kennung gleich ist, sonst bei gleichem Text. Was kein eigenes Feld hat
+  // (Lage, Größe, Zählung ...), steht in einer Zeile "Gestaltung", sobald es sich unterscheidet.
+  function phasenVergleich(pa, pb) {
+    const A = bereinigePhase(pa), B = bereinigePhase(pb), zeilen = [];
+    const zeile = (gruppe, name, a, b, mehr) => { const x = wertText(a), y = wertText(b); if (x || y) zeilen.push(Object.assign({ gruppe, name, a: x, b: y, anders: x !== y }, mehr)); };
+    const rest = (gruppe, name, a, b, bekannt, mehr) => {
+      const ohne = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => !bekannt.includes(k)));
+      const x = ohne(a), y = ohne(b); if (gleich(x, y)) return;
+      zeilen.push(Object.assign({ gruppe, name, a: '', b: '', anders: true, nurForm: true }, mehr));
+    };
+    const paare = (la, lb, text) => {
+      const l = (isA(la) ? la : []).filter(isO), r = (isA(lb) ? lb : []).filter(isO), frei = new Set(r), aus = [];
+      const partner = new Map(); l.forEach((x) => { const y = r.find((z) => isS(x.id) && z.id === x.id); if (y) { partner.set(x, y); frei.delete(y); } });
+      l.forEach((x) => { if (!partner.has(x) && text(x)) { const y = [...frei].find((z) => text(z) === text(x)); if (y) { partner.set(x, y); frei.delete(y); } } });
+      l.forEach((x) => aus.push([x, partner.get(x) || null]));
+      r.forEach((y) => { if (frei.has(y)) aus.push([null, y]); });
+      const folge = (liste, seite) => aus.filter((p) => p[0] && p[1]).map((p) => p[seite]).sort((x, y) => liste.indexOf(x) - liste.indexOf(y)).map((x) => aus.findIndex((p) => p[seite] === x));
+      return { aus, l, r, umgestellt: !gleich(folge(l, 0), folge(r, 1)) };
+    };
+    const typ = (p) => phasenTyp(p) || p.phasentyp || '';
+    VG_PHASE.forEach(([k, name]) => zeile('phase', name, k === 'phasentyp' ? typ(A) : A[k], k === 'phasentyp' ? typ(B) : B[k]));
+    const nr = (l, x) => (x ? l.indexOf(x) + 1 : 0), ordnung = (gruppe, name, p) => { if (p.umgestellt) zeilen.push({ gruppe, name, a: p.l.map((x) => txt(x.text) || folieName(x)).join('\n'), b: p.r.map((x) => txt(x.text) || folieName(x)).join('\n'), anders: true }); };
+    const feld = (o, k) => (k === 'ebene' ? (o.ebene === 2 ? 'Vertiefung' : 'Pflicht') : o[k]);
+    const auf = paare(A.auftraege, B.auftraege, (x) => txt(x.text));
+    auf.aus.forEach(([x, y]) => {
+      const n = 'Auftrag ' + (nr(auf.l, x) || nr(auf.r, y)); if (!x || !y) { const z = VG_AUFTRAG.filter(([k]) => k !== 'ebene' || (x || y).ebene === 2).map(([k, name]) => { const w = wertText(feld(x || y, k)); return w ? (name ? name + ': ' : '') + w : ''; }).filter(Boolean).join('\n') || 'ohne Text'; zeile('auftrag', n, x ? z : '', y ? z : ''); return; }
+      VG_AUFTRAG.forEach(([k, name]) => zeile('auftrag', n + (name ? ', ' + name : ''), feld(x, k), feld(y, k)));
+      rest('auftrag', n + ', Gestaltung', x, y, ['id'].concat(VG_AUFTRAG.map((z) => z[0])));
+    });
+    ordnung('auftrag', 'Reihenfolge der Aufträge', auf);
+    const fol = paare(A.folien, B.folien, (x) => (isO(x.inhalt) ? folieName(x) + JSON.stringify(x.inhalt) : ''));
+    fol.aus.forEach(([x, y]) => {
+      const z = x || y, n = 'Folie ' + (nr(fol.l, x) || nr(fol.r, y)) + ', ' + folienTypText(z.typ), mehr = { folieA: x ? x.id : null, folieB: y ? y.id : null };
+      const f = (o) => (o ? (o.aus ? 'ausgeblendet' : 'wird gezeigt') : ''), text = (o) => (o ? texteIn(o.inhalt || {}).filter((t) => t.trim()).join('\n') || folienTypText(o.typ) : '');
+      zeile('folie', n, text(x), text(y), mehr); if (x && y && !!x.aus !== !!y.aus) zeile('folie', n + ', Anzeige', f(x), f(y), mehr);
+      if (x && y && text(x) === text(y) && !gleich(Object.assign({}, x, { id: 0, aus: 0 }), Object.assign({}, y, { id: 0, aus: 0 }))) zeilen.push(Object.assign({ gruppe: 'folie', name: n + ', Gestaltung', a: '', b: '', anders: true, nurForm: true }, mehr));
+    });
+    ordnung('folie', 'Reihenfolge der Folien', fol);
+    rest('phase', 'Weitere Einstellungen', A, B, ['id', 'variante', 'auftraege', 'folien'].concat(VG_PHASE.map((z) => z[0])));
+    return zeilen;
+  }
+  // Name einer Phase für die Anzeige. Die Nummer ist der Platz in der Stunde, nie die Kennung (p1, p6, p7 ...).
+  const phasenName = (p, i, sprache) => phasenTyp(p, sprache) || txt((p || {}).titel) || 'Phase' + (typeof i === 'number' ? ' ' + (i + 1) : '');
   // Phase im Entwurf durch eine Variante ersetzen (aktiv setzen).
   function setzeVariante(s, doc) {
     const n = kopie(s);
@@ -2383,7 +2453,7 @@
       ['vorbereitung', 'Vorbereitung'], ['aufbau', 'Aufbau'], ['braucht', 'Abhängigkeiten'], ['hausaufgabe', 'Hausaufgabe']];
     felder.forEach(([k, t]) => { if (!gleich(a[k], b[k])) out.push(t + (a[k] === undefined ? ' neu' : b[k] === undefined ? ' entfernt' : ' geändert')); });
     const pa = isA(a.phasen) ? a.phasen : [], pb = isA(b.phasen) ? b.phasen : [];
-    const name = (p) => p.titel || p.id;
+    const name = (p) => txt(p.titel) || phasenName(p, pb.indexOf(p) >= 0 ? pb.indexOf(p) : pa.indexOf(p));
     pb.forEach((p) => {
       const q = pa.find((x) => x && p && x.id === p.id);
       if (!q) { out.push('Phase "' + name(p) + '" neu'); return; }
@@ -2722,7 +2792,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
-    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
+    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, phasenVergleich, wortVergleich, phasenName, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

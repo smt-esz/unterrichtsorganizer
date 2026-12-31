@@ -770,6 +770,15 @@ dialog.neu-dlg::backdrop { background:rgb(20 18 22/.55); }
 .ed-var li > div:first-child { flex:1 1 240px; }
 .ed-var .knopf, .ed-holen .knopf, .ed-varwahl .knopf { min-height:40px; padding:4px 12px; }
 .ed-var .knoepfe { display:flex; gap:6px; flex-wrap:wrap; }
+.ed-warum { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:center; margin-top:4px; } .ed-warum input { font:inherit; flex:1 1 220px; min-height:40px; padding:4px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
+/* Paket 26 D: zwei Fassungen nebeneinander */
+dialog.vg { width:min(1100px,calc(100vw - 16px)); } .vg-kopf { display:flex; justify-content:space-between; gap:12px; align-items:start; }
+.vg-zwei, .vg-zeile { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 16px; } .vg-wahl p { margin:4px 0 0; } #vg-zeilen { display:grid; gap:10px; } #vg-zeilen > p { margin:0; }
+.vg-zeile { border:1px solid var(--line); border-radius:10px; padding:8px 12px 10px; } .vg-form { grid-column:1/-1; } .vg-zeile h3 { grid-column:1/-1; font-size:1rem; font-weight:600; margin:0; }
+.vg-zeile p { margin:0; white-space:pre-line; overflow-wrap:anywhere; } .vg-wer { display:none; font-weight:600; } .vg-r { border-left:1px solid var(--line); padding-left:16px; }
+.vg mark { background:#ffe9a8; color:var(--text); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px; border-radius:3px; padding:0 1px; }
+.vg-mini { max-width:260px; margin:2px 0 6px; pointer-events:none; } .vg-fuss { display:grid; gap:10px; } .vg-fuss:empty { display:none; }
+@media (max-width:700px) { .vg-zwei, .vg-zeile { grid-template-columns:minmax(0,1fr); } .vg-wer { display:block; } .vg-r { border-left:0; padding-left:0; border-top:1px dashed var(--line); padding-top:6px; } }
 .ed-vmarke { font-size:.88rem; font-weight:600; border:1px solid #6b6470; border-radius:6px; padding:0 6px; background:#fff; color:var(--dunkel); }
 .ed-holen { margin:4px 14px 8px; border:1px solid #6b6470; border-radius:10px; padding:8px 12px; background:#fff; }
 .ed-holen h4 { margin:8px 0 2px; font-size:.95rem; }
@@ -1013,6 +1022,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 .sd-wege { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:10px; }
 .sd-kopf { z-index:2; }
 .sa { padding:16px 20px; }
+.sa-fassung { min-height:44px; margin:0 0 10px; }
 .sa-raster { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:18px; align-items:start; }
 .sa-folie { display:block; width:100%; padding:0; border:0; background:none; font:inherit; color:inherit; text-align:left; cursor:zoom-in; }
 .sa-rechts > p { margin:0 0 10px; }
@@ -1686,17 +1696,12 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (db) sub('va/' + pfad, db.collection(pfad), (snap) => { S.varianten[pfad] = snap.docs.map((d) => ohneId(daten(d))); if (ansicht === 'editor') planRender(); });
     return S.varianten[pfad] || null;
   }
-  // Beim Speichern: geladene Dokumente, sonst einzeln nachsehen (v1, v2 ... je Phase), damit keine Variante überschrieben wird.
+  // Beim Speichern: geladene Dokumente, sonst jetzt lesen, damit keine Variante überschrieben wird.
   async function varDocsLaden(sid, phasenIds, E) {
     const da = S.varianten[varPfad(E.fach, E.reihe, sid)];
     if (da) return da;
-    const out = [];
-    for (const pid of phasenIds) for (let k = 1; k < 200; k++) {
-      const snap = await db.doc(varPfad(E.fach, E.reihe, sid) + '/' + UO.variantenDocId(pid, 'v' + k)).get();
-      if (!snap.exists) break;
-      out.push(ohneId(snap.data()));
-    }
-    return out;
+    // Die ganze Sammlung, nicht v1, v2 ... der Reihe nach: Nummern können Lücken haben, und dahinter läge sonst eine überschriebene Variante.
+    return (await sammlungLesen(varPfad(E.fach, E.reihe, sid))).map((d) => ohneId(d.data())).filter((d) => phasenIds.includes(d.phaseId));
   }
   function edVarAuftragIds() { return (edVarDocs(ed.sid) || []).flatMap((d) => ((d.phase && d.phase.auftraege) || []).map((a) => a && a.id)).filter(Boolean); }
   // Alle Logbuch-Einträge der Läufe einer Reihe, mit dem Namen der Lerngruppe.
@@ -1720,6 +1725,54 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     });
     return schreibKette;
   }
+  // Kurznotiz an der Variante: warum diese Fassung (Paket 26 D). Schreibt sofort, wie das Archivieren.
+  function varWarum(f, r, sid, doc, text) {
+    const t = String(text || '').trim(); if (t === (doc.warum || '')) return schreibKette;
+    return docAendern(varPfad(f, r, sid) + '/' + UO.variantenDocId(doc.phaseId, doc.variante), (d) => { if (!d) return null; if (t) d.warum = t; else delete d.warum; return d; }, 'Notiz zur Variante gespeichert');
+  }
+  // Setzt die Fassung einer Phase im Plan, ohne den Editor (Fenster der Stunde auf Heute). Ergebnis: { stunde } oder { fehler }.
+  async function fassungSetzen(f, r, sid, doc) {
+    let aus = null;
+    schreibKette = schreibKette.then(async () => {
+      try {
+        const pfad = stPfad(f, r, sid), ref = db.doc(pfad), snap = await ref.get(); if (!snap.exists) { aus = { fehler: 'Die Stunde steht nicht mehr in der Datenbank.' }; return; }
+        const alt = kopie(snap.data()), zeit = new Date(), docs = (await sammlungLesen(varPfad(f, r, sid))).map((d) => ohneId(d.data())), frisch = docs.find((d) => d.phaseId === doc.phaseId && d.variante === doc.variante);
+        if (!frisch || !(alt.phasen || []).some((p) => p && p.id === doc.phaseId)) { aus = { fehler: 'Diese Variante gibt es nicht mehr. Öffne die Stunde neu.' }; return; }
+        const v = UO.variantenSchritte({ basis: alt, neu: UO.setzeVariante(alt, frisch), docs, zeit, quelle: 'Fenster der Stunde' }); if (v.fragen.length) { aus = { fehler: 'Diese Variante passt nicht mehr zur Stunde. Wechsle sie im Editor.' }; return; }
+        await db.doc(pfad + '/fassungen/' + UO.fassungsId(zeit)).set(UO.fassung(alt, 'Variante einer Phase gewechselt', zeit));
+        for (const x of v.schreiben) await db.doc(varPfad(f, r, sid) + '/' + x.id).set(x.doc);
+        await ref.set(v.stunde); status('Variante gewechselt'); aus = { stunde: v.stunde };
+      } catch (e) { aus = { fehler: 'Speichern fehlgeschlagen (' + (e && e.code || 'Fehler') + ')' }; }
+    });
+    await schreibKette; return aus;
+  }
+  // Zwei Fassungen einer Phase nebeneinander. Am Handy stehen sie untereinander.
+  // o: { f, r, sid, s, pid, docs, links?, nehmen(doc, warum) -> Fehlertext oder null }
+  function vergleichDialog(o) {
+    const alt = document.getElementById('vergleich-dialog'); if (alt) alt.remove();
+    const i = (o.s.phasen || []).findIndex((x) => x && x.id === o.pid), phase = o.s.phasen[i], sp = (S.faecher[o.f] || {}).sprache;
+    const liste = UO.variantenListe(phase, o.docs), aktiv = liste.find((x) => x.aktiv), andere = liste.filter((x) => !x.aktiv);
+    const inhalt = (x) => (x.aktiv ? phase : x.doc.phase), name = (x) => x.variante + (x.doc && x.doc.name ? ': ' + x.doc.name : '') + (x.aktiv ? ' (aktiv)' : x.archiviert ? ' (Archiv)' : '');
+    let l = aktiv, r = liste.find((x) => x.variante === o.rechts && !x.aktiv) || andere.find((x) => !x.archiviert) || andere[0], alles = false;
+    const nutz = UO.variantenNutzung(logEintraege(o.f, o.r), o.sid, o.pid, o.docs), koerper = el('div', { id: 'vg-zeilen' }), fuss = el('div', { class: 'vg-fuss' }), meld = el('p', { class: 'meldung', id: 'vg-meld', role: 'alert' });
+    const zu = () => { d.close(); d.remove(); };
+    const wahl = (seite) => el('div', { class: 'vg-wahl' }, el('select', { id: 'vg-' + seite, 'aria-label': seite === 'l' ? 'Linke Variante' : 'Rechte Variante', onchange: (e) => { const x = liste.find((y) => y.variante === e.target.value); if (seite === 'l') l = x; else r = x; zeige(); } }, liste.map((x) => el('option', { value: x.variante, selected: x === (seite === 'l' ? l : r) || null }, name(x)))), el('p', { class: 'klein', id: 'vg-info-' + seite }));
+    const text = (teile) => (teile.length ? teile.map(([t, anders]) => (anders && t.trim() ? el('mark', {}, t) : t)) : el('span', { class: 'klein' }, 'fehlt'));
+    const mini = (x, fid) => { if (!fid) return null; try { const s = x.aktiv ? o.s : UO.setzeVariante(o.s, x.doc); return el('div', { class: 'vg-mini', 'aria-hidden': 'true' }, tafelFolie(UO.tafelDaten({ stunde: s, sid: o.sid, phaseId: o.pid, folieId: fid, reihe: (S.reihen[o.f] || {})[o.r] || {}, stunden: S.stunden[o.f + '/' + o.r] || {}, sprache: sp, heute: HEUTE() }), o.f)); } catch (e) { return null; } };
+    const zeige = () => {
+      [['l', l], ['r', r]].forEach(([k, x]) => { const n = UO.nutzungText(nutz[x.variante]), p = d.querySelector('#vg-info-' + k); p.replaceChildren(...[x.doc && x.doc.warum ? el('b', { style: 'display:block' }, 'Warum: ' + x.doc.warum) : null, n ? 'Lief mit ' + n + '.' : 'Noch nicht gelaufen.'].filter(Boolean)); });
+      const z = UO.phasenVergleich(inhalt(l), inhalt(r)), anders = z.filter((x) => x.anders), sicht = alles ? z : anders;
+      koerper.replaceChildren(el('p', { id: 'vg-zahl', role: 'status' }, l === r ? 'Links und rechts steht dieselbe Variante.' : anders.length ? anders.length + (anders.length === 1 ? ' Unterschied' : ' Unterschiede') + '. Was nur auf einer Seite steht, ist markiert.' : 'Beide Varianten sind gleich.'),
+        ...sicht.map((x) => { const w = x.nurForm ? null : UO.wortVergleich(x.a, x.b), teile = [['l', l, w && w.a, x.folieA], ['r', r, w && w.b, x.folieB]];
+          return el('section', { class: 'vg-zeile' + (x.anders ? ' anders' : '') }, el('h3', {}, x.name), x.nurForm ? el('p', { class: 'vg-form' }, x.gruppe === 'folie' ? 'Gleicher Text, sieht aber anders aus:' : 'Anders eingestellt, zum Beispiel Symbole oder Zählung.') : null, (x.nurForm && !x.folieA ? [] : teile).map(([k, v, t, fid]) => el('div', { class: 'vg-' + k }, el('small', { class: 'vg-wer' }, v.variante), x.gruppe === 'folie' && x.anders ? mini(v, fid) : null, t ? el('p', {}, text(t)) : null))); }));
+      const neu = [l, r].filter((x, n, a) => x.doc && !x.aktiv && !x.archiviert && a.indexOf(x) === n), warum = el('input', { type: 'text', id: 'vg-warum', autocomplete: 'off', maxlength: 200, placeholder: 'zum Beispiel: mehr Zeit zum Lesen' });
+      fuss.replaceChildren(...(neu.length ? [el('label', {}, 'Warum wechselst du? (freiwillig)', warum), el('div', { class: 'zeile' }, neu.map((x) => el('button', { type: 'button', class: 'knopf', id: 'vg-nehmen-' + x.variante, onclick: async (e) => { e.target.disabled = true; meld.textContent = ''; const f = await o.nehmen(x.doc, warum.value); if (f) { meld.textContent = f; e.target.disabled = false; return; } zu(); } }, x.variante + ' aktiv setzen')))] : []));
+    };
+    const d = el('dialog', { id: 'vergleich-dialog', class: 'neu-dlg vg', style: fachStil(o.f), 'aria-labelledby': 'vg-h', onclose: () => d.remove() }, el('div', { class: 'neu-inhalt' },
+      el('div', { class: 'vg-kopf' }, el('h2', { id: 'vg-h' }, 'Phase ' + (i + 1) + ': ' + (phase.titel || UO.phasenName(phase, i, sp))), el('button', { type: 'button', class: 'pfeil', id: 'vg-zu', 'aria-label': 'Schließen', onclick: zu }, '✕')),
+      el('div', { class: 'vg-zwei' }, wahl('l'), wahl('r')), el('label', { class: 'td-haken' }, el('input', { type: 'checkbox', id: 'vg-alles', onchange: (e) => { alles = e.target.checked; zeige(); } }), el('span', {}, 'Auch zeigen, was gleich ist')), koerper, fuss, meld));
+    document.body.append(d); zeige(); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+  }
   const datumKurz = (iso) => (typeof iso === 'string' && iso.length >= 10 ? UO.datumDe(iso.slice(0, 10)) : '');
   function edVariantenBlock(p, s) {
     const docs = edVarDocs(ed.sid) || [];
@@ -1736,6 +1789,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           el('strong', {}, x.variante + (d && d.name ? ': ' + d.name : '')), x.aktiv ? el('span', { class: 'ed-vmarke', style: 'margin-left:6px' }, 'aktiv') : null,
           el('div', { class: 'klein' }, d ? (d.quelle === 'bisherige Fassung' ? 'als Variante gesichert ' : 'angelegt ') + datumKurz(d.erstellt) + (d.quelle && d.quelle !== 'bisherige Fassung' ? ' · ' + d.quelle : '') + (d.geaendert ? ' · korrigiert ' + datumKurz(d.geaendert) : '') : 'erste Fassung, noch ohne eigenes Dokument'),
           el('div', { class: 'klein' }, n ? 'Lief mit: ' + n : 'Noch nicht im Logbuch.'),
+          d && (x.aktiv || d.warum) ? el('label', { class: 'ed-warum' }, 'Warum diese Variante?', el('input', { type: 'text', id: 'ed-var-' + p.id + '-' + x.variante + '-warum', maxlength: 200, value: d.warum || '', onchange: (e) => varWarum(ed.fach, ed.reihe, ed.sid, d, e.target.value) })) : null,
           x.abweichend ? el('div', { class: 'hinweis warn', style: 'margin:4px 0' }, 'Die Phase in der Stunde weicht von dieser Variante ab, vermutlich vom Fachprojekt geändert. Beim nächsten Speichern einer Änderung wird der Stand aus der Stunde als eigene Variante gesichert.') : null),
         d ? el('div', { class: 'knoepfe' },
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-' + x.variante + '-sehen', onclick: () => tafelGross(tafelFolie(edFolienDaten(UO.setzeVariante(s, d), p.id), ed.fach)) }, 'Ansehen'),
@@ -1746,6 +1800,8 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     return el('details', { class: 'ed-var', id: 'ed-var-' + p.id, open: ed.varOffen && ed.varOffen[p.id] ? true : null, ontoggle: (e) => { (ed.varOffen = ed.varOffen || {})[p.id] = e.target.open; } },
       el('summary', {}, 'Varianten (' + sichtbar.length + ')' + (aktivNutz ? ' · aktive lief mit ' + aktivNutz : '')),
       !dbP ? el('p', { class: 'klein' }, 'Neue Phase. Varianten entstehen, sobald sie gespeichert ist und später geändert wird.') : null,
+      liste.length > 1 ? el('button', { type: 'button', class: 'knopf hell', id: 'ed-var-' + p.id + '-vergleich', onclick: () => vergleichDialog({ f: ed.fach, r: ed.reihe, sid: ed.sid, s, pid: p.id, docs,
+        nehmen: async (d, warum) => { edAendern((st) => UO.setzeVariante(st, d), true); if (warum.trim()) await varWarum(ed.fach, ed.reihe, ed.sid, d, warum); return null; } }) }, 'Varianten vergleichen') : null,
       el('ul', {}, sichtbar.map(zeile)),
       archiv.length ? el('details', {}, el('summary', {}, 'Archiv (' + archiv.length + ')'), el('ul', {}, archiv.map(zeile))) : null);
   }
@@ -3057,7 +3113,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       const pArchiv = Array.isArray(s.phasenArchiv) ? s.phasenArchiv : [];
       if (pArchiv.length) mehr.push(el('details', { class: 'ed-fassungen', id: 'ed-parchiv' },
         el('summary', {}, 'Archivierte Phasen (' + pArchiv.length + ')'),
-        el('ul', {}, pArchiv.map((p) => el('li', {}, el('span', {}, (UO.phasenTyp(p) || p.titel || p.id) + ' (' + p.id + ')'),
+        el('ul', {}, pArchiv.map((p) => el('li', {}, el('span', {}, [UO.phasenName(p), UO.phasenTyp(p) && p.titel ? p.titel : ''].filter(Boolean).join(': ')),
           el('button', { type: 'button', class: 'knopf hell', id: 'ed-parchiv-' + p.id, onclick: () => edAendern((x) => UO.phaseZurueck(x, p.id), true) }, 'Zurückholen'))))));
       form.append(el('datalist', { id: 'ed-sozialformen' }, SOZIALFORMEN.map((x) => el('option', { value: x }))));
       mehr.push(edPlanungBlock(s, r), edStundeWegeBlock(), edFassungen());
@@ -4534,6 +4590,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
       ['Nachsehen, was letztes Mal lief', 'heute', 'Heute, in der Karte "Rückblick, Termine, Noten" aufklappen.']]],
     ['Planen', [
+      ['Zwei Varianten einer Phase vergleichen oder wechseln', 'planen', 'Stunde öffnen, "Mehr zur Phase", "Varianten". Kurz vor der Stunde geht es auch auf Heute, im Fenster der Stunde.'],
       ['Eine Stunde anlegen oder ändern', 'planen', 'Planen, Reihe anklicken, links die Stunde wählen oder "+ Stunde".'],
       ['Eine neue Reihe anfangen', 'planen', 'Planen, ganz hinten "+ Neue Reihe".'],
       ['Eine Reihe mit einer Klasse beginnen', 'planen', 'Reihe öffnen, dann "Unterrichten". Läuft sie schon in einer anderen Klasse: links "Mehr zur Reihe", "Mit einer anderen Lerngruppe beginnen".'],
@@ -4893,7 +4950,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const sp = o.sprache, nav = el('nav', { class: 'leiste', 'aria-label': o.label },
       phasen.map((p, i) => el('button', { type: 'button', class: 'un-ph ' + szKlasse(p.sozialform), id: o.id(p), style: 'flex:' + Math.max(1, Number(p.minuten) || 0) + ' 1 0', 'aria-current': p.id === akt ? 'step' : null,
         title: [p.titel, p.sozialform ? UO.sozialformText(p.sozialform, sp) : ''].filter(Boolean).join(' · ') || null, onclick: () => o.klick(p) },
-        el('b', {}, (i + 1) + '. ' + (UO.phasenTyp(p, sp) || p.titel || p.id)), UO.phasenTyp(p, sp) && p.titel ? el('small', { class: 'pl-titel' }, p.titel) : null, el('small', {}, (p.minuten || 0) + ' min' + (o.zusatz ? o.zusatz(p) : '') + (p.sozialform ? ' · ' + UO.sozialformText(p.sozialform, sp) : '')))), o.ende || null);
+        el('b', {}, (i + 1) + '. ' + UO.phasenName(p, null, sp)), UO.phasenTyp(p, sp) && p.titel ? el('small', { class: 'pl-titel' }, p.titel) : null, el('small', {}, (p.minuten || 0) + ' min' + (o.zusatz ? o.zusatz(p) : '') + (p.sozialform ? ' · ' + UO.sozialformText(p.sozialform, sp) : '')))), o.ende || null);
     // Am Handy läuft die Leiste seitlich. Die gewählte Phase steht im Bild.
     requestAnimationFrame(() => { const a = nav.querySelector('[aria-current]'); if (a && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 24; });
     return nav;
@@ -4923,7 +4980,10 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const box = el('div', { class: 'sa', id: 'sd-stunde' });
     if (!phasen.length) { box.append(el('p', { class: 'klein' }, tx('Für diese Stunde sind noch keine Phasen geplant.', 'No phases planned for this lesson yet.'))); return box; }
     const pos = (k.lauf.d || {}).position || {};
-    let pid = pos.stundeId === sid && phasen.some((p) => p.id === pos.phaseId) ? pos.phaseId : phasen[0].id, fid = null;
+    let pid = pos.stundeId === sid && phasen.some((p) => p.id === pos.phaseId) ? pos.phaseId : phasen[0].id, fid = null, vdocs = [];
+    // Paket 26 D: Fassung kurz vor der Stunde wechseln. Nur für heute und später, eine gehaltene Stunde bleibt, wie sie war.
+    const reiheId = k.lauf.d.reiheId, wechselbar = !t.archiviert && !t.log && t.datum >= HEUTE();
+    if (db && wechselbar) sammlungLesen(varPfad(f, reiheId, sid)).then((l) => { vdocs = l.map((x) => ohneId(x.data())); if (vdocs.length) zeichne(); }, () => { /* ohne Fassungen geht alles andere */ });
     const zeichne = (fokus) => {
       const i = phasen.findIndex((p) => p.id === pid), p = phasen[i];
       const folien = UO.folienDerPhase(s, pid);
@@ -4939,8 +4999,11 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             folien.length > 1 ? el('div', { class: 'ed-streifen', role: 'group', 'aria-label': tx('Folien der Phase', 'Slides of this phase') }, folien.map((x, n) => el('button', { type: 'button', class: 'ed-daumen', id: 'sd-fo-' + x.id, 'aria-pressed': String(x.id === fid), title: UO.folieName(x, sp), onclick: () => { fid = x.id; zeichne('sd-fo-' + x.id); } },
               el('span', { class: 'ed-mini', 'aria-hidden': 'true' }, tafelFolie(daten(x.id), f)), el('span', {}, (n + 1) + '. ' + UO.folienTypText(x.typ, sp))))) : null),
           el('section', { class: 'sa-rechts ' + szKlasse(p.sozialform), 'aria-label': tx('Aufträge der Phase', 'Tasks of this phase') },
-            el('div', { class: 'un-phasekopf' }, el('h3', {}, p.titel || UO.phasenTyp(p, sp) || p.id), el('small', {}, [p.sozialform ? UO.sozialformText(p.sozialform, sp) : '', (p.minuten || 0) + ' min'].filter(Boolean).join(' · '))),
+            el('div', { class: 'un-phasekopf' }, el('h3', {}, (i + 1) + '. ' + (p.titel || UO.phasenName(p, null, sp))), el('small', {}, [p.sozialform ? UO.sozialformText(p.sozialform, sp) : '', (p.minuten || 0) + ' min'].filter(Boolean).join(' · '))),
             nu ? el('p', { class: 'klein' }, nu) : null,
+            wechselbar && UO.variantenListe(p, vdocs).filter((x) => !x.archiviert).length > 1 ? el('button', { type: 'button', class: 'knopf hell sa-fassung', id: 'sd-fassung', onclick: () => vergleichDialog({ f, r: reiheId, sid, s, pid, docs: vdocs,
+              nehmen: async (d, warum) => { const e = await fassungSetzen(f, reiheId, sid, d); if (e.fehler) return e.fehler; if (warum.trim()) await varWarum(f, reiheId, sid, d, warum); s = e.stunde; phasen.splice(0, phasen.length, ...s.phasen.filter((x) => x && x.id)); vdocs = (await sammlungLesen(varPfad(f, reiheId, sid)).catch(() => [])).map((x) => ohneId(x.data())); fid = null; zeichne('sd-fassung'); return null; } }) },
+              tx('Variante ', 'Variant ') + UO.varianteVon(p) + tx(', wechseln oder vergleichen', ', switch or compare')) : null,
             (p.auftraege || []).filter(Boolean).map((a, j) => el('div', { class: 'un-auftrag' },
               el('div', { class: 'un-a-text' }, el('span', { class: 'nr' }, (j + 1) + '.'), a.text || '', a.ebene === 2 ? el('span', { class: 'v2' }, tx(' Vertiefung', ' Extension')) : null, auftragMeta(a, sp)),
               ehZeile(a, tx, null, 'un-eh'))),
@@ -4969,7 +5032,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
           s && !t.archiviert && t.datum === HEUTE() && k.lauf && ['laufend', 'geplant'].includes(k.lauf.d.status) ? el('button', { type: 'button', class: 'knopf', id: 'sd-unterrichten', onclick: () => { zu(); unOeffnen(k.g.f, k.lauf.id); } }, tx('Jetzt unterrichten', 'Teach now')) : null,
           s && !t.archiviert ? el('button', { type: 'button', class: 'knopf' + (t.datum === HEUTE() ? ' hell' : ''), id: 'sd-bearbeiten', onclick: () => { const wo = (document.getElementById('sd-stunde') || {}).dataset || {}; zu(); edOeffnen(k.g.f, k.lauf.d.reiheId, t.stunde.id, wo.phase, wo.folie); } }, tx('Bearbeiten', 'Edit')) : null,
           k.lauf ? el('button', { type: 'button', class: 'link', id: 'sd-reihe', onclick: () => { zu(); sel = { fach: k.g.f, reihe: k.lauf.d.reiheId }; vorschauPos = t.nr ? t.nr - 1 : 0; location.hash = 'reihen'; } }, tx('In der Reihe ansehen', 'View in unit')) : null,
-          s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '', log: (((l) => (l && l.stundeId === t.stunde.id ? l : null))(((S.logbuch[k.g.f] || {})[k.lauf.id] || {})[t.datum])) }) }, tx('Als PDF', 'As PDF')) : null)),
+          s ? el('button', { type: 'button', class: 'link', id: 'sd-pdf', onclick: () => pdfDialog({ f: k.g.f, reiheId: k.lauf.d.reiheId, sid: t.stunde.id, s: (S.stunden[k.g.f + '/' + k.lauf.d.reiheId] || {})[t.stunde.id] || s, kurs: UO.kursName(k.g.d), datum: t.datum, stunden: t.stunden.length ? UO.stundenText(t.stunden) : '', log: (((l) => (l && l.stundeId === t.stunde.id ? l : null))(((S.logbuch[k.g.f] || {})[k.lauf.id] || {})[t.datum])) }) }, tx('Als PDF', 'As PDF')) : null)),
       el('button', { type: 'button', class: 'pfeil', id: 'sd-zu', 'aria-label': tx('Schließen', 'Close'), onclick: zu }, '✕'));
     d.append(kopf);
     const mitK = mitKasten(k.g.f, mitgebrachtAm(k.g.f, k.g.id, t.datum, k.naechst && k.naechst.datum === t.datum ? {} : { genau: true }), 'sd-mit', sp);
@@ -5121,7 +5184,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     let sid = vorschlagSid && liste.includes(vorschlagSid) ? vorschlagSid : pos.stundeId || liste[0];
     const phasenWahl = el('select', { id: 'pos-phase', 'aria-label': tx('Phase', 'Phase') });
     const fuelle = () => {
-      phasenWahl.replaceChildren(el('option', { value: '' }, tx('Anfang der Stunde', 'Start of lesson')), ...((st[sid] || {}).phasen || []).filter((p) => p && p.id).map((p, i) => el('option', { value: p.id, selected: sid === pos.stundeId && p.id === pos.phaseId ? true : null }, (i + 1) + '. ' + (UO.phasenTyp(p, sp) || p.titel || p.id))));
+      phasenWahl.replaceChildren(el('option', { value: '' }, tx('Anfang der Stunde', 'Start of lesson')), ...((st[sid] || {}).phasen || []).filter((p) => p && p.id).map((p, i) => el('option', { value: p.id, selected: sid === pos.stundeId && p.id === pos.phaseId ? true : null }, (i + 1) + '. ' + UO.phasenName(p, null, sp))));
     };
     fuelle();
     const stWahl = el('select', { id: 'pos-stunde', 'aria-label': tx('Stunde', 'Lesson'), onchange: (e) => { sid = e.target.value; fuelle(); } },

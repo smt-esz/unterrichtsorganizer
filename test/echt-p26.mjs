@@ -26,7 +26,7 @@ async function seite(hash, store, opt) {
     const snap = (p) => ({ id: p.split('/').pop(), exists: true, data: () => store[p] });
     const melde = (col) => (hoerer[col] || []).forEach((cb) => cb({ docs: kinder(col).map(snap) }));
     window.claude = { use: async (n) => n !== 'db' ? null : {
-      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; } }),
+      collection: (col) => ({ onSnapshot: (cb) => { (hoerer[col] = hoerer[col] || []).push(cb); setTimeout(() => melde(col), 5); return () => {}; }, limit: () => ({ get: async () => ({ docs: kinder(col).map(snap) }) }) }),
       doc: (p) => ({ get: async () => ({ exists: p in store, data: () => store[p] }), set: async (v) => { window.__writes.push([p, v]); store[p] = v; melde(p.split('/').slice(0, -1).join('/')); }, delete: async () => { delete store[p]; } }),
     } };
   }, [store, !!o.alleAuf]);
@@ -180,6 +180,19 @@ async function speichern(page) {
   l = await L();
   assert.deepEqual([l.folieId, l.schritt], ['aufgaben', 0], 'danach die Aufträge, Schritt 1');
   assert.deepEqual(fehler, []); await page.close();
+}
+
+// 7) Paket 26 D: s08, Phase p1, Variante 3 neben Variante 4. Die Nummern der Phasen folgen dem Platz (p1, p6, p7, p2, p3, p5).
+{
+  const store = frisch(), { page, fehler } = await seite('editor', store, { alleAuf: true });
+  await s08Oeffnen(page);
+  assert.deepEqual(store[SP].phasen.map((p) => p.id), ['p1', 'p6', 'p7', 'p2', 'p3', 'p5']);
+  assert.deepEqual((await page.locator('button[id^="ed-fol-"] b').allTextContents()).map((t) => t.trim().slice(0, 2)), ['1.', '2.', '3.', '4.', '5.', '6.']);
+  if (!(await page.isVisible('#ed-var-p1-vergleich'))) await page.click('#ed-var-p1 > summary');
+  await page.click('#ed-var-p1-vergleich'); await page.waitForSelector('#vergleich-dialog[open]');
+  assert.equal(await page.inputValue('#vg-l'), 'v4'); assert.equal(await page.inputValue('#vg-r'), 'v3');
+  const namen = await page.locator('#vg-zeilen h3').allTextContents(); assert.deepEqual(namen, UO.phasenVergleich(store[SP].phasen[0], store[SP + '/varianten/p1-v3'].phase).filter((z) => z.anders).map((z) => z.name)); assert.ok(namen.length >= 2 && namen.includes('Minuten'));
+  await page.screenshot({ path: out + '/vergleich-v3-v4.png' }); assert.deepEqual(fehler, []); await page.close();
 }
 
 // 6) Breiten: Editor mit Folienbildern und Vorschau an der Phase ohne waagrechtes Scrollen

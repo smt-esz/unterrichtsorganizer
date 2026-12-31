@@ -35,7 +35,7 @@ const drucke = (r) => {
 // Klickziele der erfundenen Schule für test/kontrast.cjs. Fehlt eines, meldet das Skript "NICHT GEPRÜFT" und scheitert.
 const KONTRAST = {
   KFACH: 'englisch', KUNT: '#un-start-englisch-lk11-2026-27|?#un-los|#un-ph-p1', KOFFEN: '#un-a-a22-offen', KKLASSE: 'englisch-lk11-2026-27',
-  KLEER: 'englisch-the-kite-runner', KTERMINE: 'englisch-lk11-2026-27', KTERMIN: 'lk11-2026-27-klausur-1', KNEU: '1', KTPS: '#un-ph-p1;#un-ph-p7',
+  KLEER: 'englisch-the-kite-runner', KTERMINE: 'englisch-lk11-2026-27', KTERMIN: 'lk11-2026-27-klausur-1', KNEU: '1', KVAR: 'p1', KTPS: '#un-ph-p1;#un-ph-p7',
 };
 // Zweiter Bestand: jede Folienart, offene Hausaufgabe und Merkzettel
 const KONTRAST_FOLIEN = { ...KONTRAST, KNEU: '', KFOLIEN: '1', KMIT: 'religion-gk11-2026-27' };

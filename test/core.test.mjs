@@ -1610,3 +1610,21 @@ test('Paket 37: Kein altes Wort in der Anzeige (Läufe, Skizze, Rahmen, Verbunde
   assert.deepEqual(UO.REIFE_TEXT, { skizze: 'Idee', rahmen: 'Gegliedert', voll: 'Ausgearbeitet' });
   assert.deepEqual(UO.REIFEN, ['skizze', 'rahmen', 'voll'], 'die Felder in der Datenbank heißen weiter so');
 });
+
+test('Paket 26 D: Vergleich zweier Varianten, Wort für Wort', () => {
+  const w = UO.wortVergleich('Write two open questions.', 'Write three open questions.');
+  assert.deepEqual(w.a, [['Write ', false], ['two', true], [' open questions.', false]]); assert.deepEqual(w.b, [['Write ', false], ['three', true], [' open questions.', false]]);
+  assert.deepEqual(UO.wortVergleich('gleich', 'gleich').a, [['gleich', false]]); assert.deepEqual(UO.wortVergleich('', 'neu'), { a: [], b: [['neu', true]] });
+  const a = { id: 'p1', variante: 'v3', titel: 'Start', minuten: 10, auftraege: [{ id: 'a1', text: 'Lies den Text.' }, { id: 'a2', text: 'Schreib eine Frage.', erwartungshorizontKurz: 'offene Frage' }], folien: [{ id: 'f1', typ: 'merk', inhalt: { text: 'Merksatz' } }, { id: 'f2', typ: 'tabelle', inhalt: { titel: 'T', zeilen: [['eins', 'zwei']] } }] };
+  const kopie = JSON.parse(JSON.stringify(a)); kopie.variante = 'v4';
+  const anders = (x, y) => UO.phasenVergleich(x, y).filter((z) => z.anders);
+  assert.deepEqual(anders(a, kopie), [], 'die Nummer der Variante ist kein Unterschied');
+  const b = JSON.parse(JSON.stringify(kopie)); b.minuten = 15; b.auftraege[0].text = 'Lies den Text leise.'; b.auftraege.splice(1, 1); b.folien[1].inhalt.zeilen[0][1] = 'drei';
+  assert.deepEqual(anders(a, b).map((z) => [z.name, z.a, z.b]), [['Minuten', '10', '15'], ['Auftrag 1', 'Lies den Text.', 'Lies den Text leise.'], ['Auftrag 2', 'Schreib eine Frage.\nErwartung: offene Frage', ''], ['Folie 2, Tabelle', 'T\neins\nzwei', 'T\neins\ndrei']]);
+  // Nichts bleibt unbemerkt: jedes Feld, das sich unterscheidet, ergibt mindestens eine Zeile.
+  const felder = [(p) => { p.schrittweise = 'aufdecken'; }, (p) => { p.auftraege[0].symbole = ['forum']; }, (p) => { p.auftraege[0].stil = '123'; }, (p) => { p.auftraege[0].ebene = 2; }, (p) => { p.folien[0].aus = true; }, (p) => { p.folien[0].lage = { titel: [1, 2] }; }, (p) => { p.folien[1].typ = 'merk'; },
+    (p) => { p.auftraege.reverse(); }, (p) => { p.folien.reverse(); }, (p) => { p.folien.pop(); }, (p) => { p.titel = ''; }, (p) => { p.irgendwas = { neu: 1 }; }, (p) => { p.material = ['Schere']; }];
+  felder.forEach((f, i) => { const x = JSON.parse(JSON.stringify(kopie)); f(x); assert.ok(anders(a, x).length >= 1, 'Änderung ' + i + ' ist zu sehen'); assert.ok(anders(x, a).length >= 1, 'Änderung ' + i + ' andersherum'); });
+  assert.ok(UO.pruefeVariante({ schemaVersion: 2, phaseId: 'p1', variante: 'v2', erstellt: 'x', phase: { id: 'p1' }, warum: 5 }, {}).some((m) => m.pfad === 'warum' || /warum/.test(JSON.stringify(m))));
+  assert.equal(UO.phasenName({ id: 'p7' }, 2), 'Phase 3', 'nie die Kennung'); assert.equal(UO.phasenName({ id: 'p7', titel: 'Lesen' }, 2), 'Lesen');
+});

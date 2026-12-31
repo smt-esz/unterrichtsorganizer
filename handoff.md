@@ -1310,3 +1310,22 @@ Geprüft mit erfundenen Daten und nachgestellter Bildablage in Chromium, Firefox
 **Selbst entschieden.** Zahlen 2 und 15 beim Timer, die Gruppen heißen A, B, C, und auf der Folie steht "Zählt durch und sucht eure Nummer." Bei Englisch auf Englisch.
 
 Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: alle Zahlen von 2 bis 35 in beiden Größen, Anzeige mit 15 und 35, Uhr an der Tafel, Neuladen mitten in der Stunde, Kontrast. Nicht geprüft: Tippen an der ViewSonic-Tafel, Lesbarkeit von hinten.
+
+## Paket 26 D: Zwei Varianten vergleichen (31.12.2026)
+
+**Vergleich.** In der Klappe "Varianten" steht "Varianten vergleichen", sobald es zwei gibt. Links steht die aktive, rechts die neueste andere, beides ist wählbar, auch Archiviertes. Gezeigt wird nur, was sich unterscheidet, die Wörter sind markiert und unterstrichen. "Auch zeigen, was gleich ist" bringt den Rest. Am Handy stehen beide untereinander.
+
+- `UO.phasenVergleich(a, b)` liefert die Zeilen, `UO.wortVergleich(a, b)` die Wörter. Aufträge und Folien gehören zusammen, wenn die Kennung gleich ist, sonst bei gleichem Text.
+- Was kein eigenes Feld im Vergleich hat, gibt eine Zeile "Gestaltung" oder "Weitere Einstellungen". So bleibt auch ein Feld sichtbar, das es heute noch nicht gibt. Folien mit Unterschied stehen als kleines Bild daneben.
+
+**Notiz.** Neues Feld `warum` am Variantendokument, freiwillig, höchstens 200 Zeichen in der App. Es steht in der Liste der Varianten und im Vergleich. In `prompts/00-projektanweisung.md` nachgetragen, das wirkt in den Fachprojekten erst nach Paket 12.
+
+**Wechseln auf Heute.** Im Fenster einer Stunde von heute oder später steht rechts "Variante v1, wechseln oder vergleichen". `fassungSetzen` liest Stunde und Varianten frisch, sichert den alten Stand unter `fassungen` und schreibt dann die Stunde. Bei vergangenen Stunden und bei Tagen mit Logbuch fehlt der Knopf. Aus dem Archiv lässt sich nichts aktiv setzen, erst "Zurückholen".
+
+**Nummern.** Die angezeigte Nummer ist immer der Platz in der Stunde. Stellen, an denen ersatzweise die Kennung stand (p6, p7), zeigen jetzt den Namen oder "Phase 2" (`UO.phasenName`).
+
+**Fehler behoben.** Fehlte in der Reihe v1, v2, v3 eine Nummer, hörte die App beim Speichern außerhalb des Editors nach der Lücke auf zu lesen. Unter Umständen hätte sie dann eine vorhandene Variante mit derselben Nummer überschrieben. Jetzt liest sie die ganze Sammlung. Aufgefallen ist es an der erfundenen Schule, dort fehlt v2 absichtlich. Ob es in den echten Daten so eine Lücke gibt, ist nicht nachgesehen.
+
+**Selbst entschieden.** Leonart sagt "Fassung", in der App heißt es "Variante". Dabei bleibt es, weil "Frühere Fassungen" dort schon die älteren Stände einer Stunde sind.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit, dazu s08, Phase p1, Variante 3 neben 4 in Chromium. Nicht geprüft: echte Daten, iPad.

@@ -23,10 +23,9 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 4. Paket 14 · Danach haben die Stunden ihre endgültige Form für Material.
 5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
 6. Paket 18b · Setzt auf 18a auf.
-7. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-8. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-9. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-10. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+7. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+8. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+9. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -160,27 +159,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
   - Die drei Folien mit Daten aus s07 oder s08, in der Vorschau und im Tafelfenster.
 - Danach prüfen: folienmaster
 
-### 26 D · Zwei Fassungen einer Phase vergleichen
-- Art: Plan
-- Phase: vor 1.0
-- Größe: mittel
-- Modell: Sonnet 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Du siehst zwei Fassungen einer Phase nebeneinander, dazu eine kurze Notiz, warum du gewechselt hast. So entscheidest du schneller, welche du nimmst.
-- Lesen:
-  - `handoff.md`: "Paket 4b", "Baukasten: Konzept zur Abnahme", "Paket 23", "Paket 28"
-- Ziel: Varianten lassen sich vergleichen, ohne sie nacheinander aktiv zu setzen.
-- Aufgaben:
-  - Zwei Fassungen einer Phase nebeneinander, Unterschiede sichtbar, auf dem Handy untereinander.
-  - Kurznotiz an der Variante, warum gewechselt wurde.
-  - Angezeigte Positionsnummer der Phase unabhängig von der Kennung. Beispiel Englisch s08: Reihenfolge p1, p6, p7, p2, p3, p5.
-- Grenzen:
-  - Freigeben von Entwürfen gehört zu Paket 20.
-- Tests:
-  - s08, Phase p1, Variante 3 neben Variante 4.
-- Danach prüfen: varianten-vergleich
-
 ### 11 · Abnahme am echten Gerät
 - Art: Plan
 - Phase: vor 1.0
@@ -239,7 +217,7 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Größe: klein
 - Modell: Sonnet 5.6
 - Anstrengung: high
-- Wartet auf: Paket: 26 D
+- Wartet auf: nichts
 - Kurz: Neue Fassungen aus deinen Projekten kommen erst als Entwurf an. Du vergleichst sie mit deiner und nimmst sie an oder nicht.
 - Lesen:
   - `handoff.md`: "Paket 4b", Bericht zu Paket 26 D
@@ -503,11 +481,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Paket: 18a
 - Hält auf: nein
 - Vorschlag: Nur wenn welche eingetragen sind. In Englisch heißt es "Skills".
-
-### varianten-dialog · Willst du die Fassung einer Phase auch kurz vor der Stunde wechseln?
-- Paket: 26 D
-- Hält auf: nein
-- Vorschlag: Ja, auch im Fenster der Stunde auf Heute.
 
 ### ao-stationen · Soll eine Station im Advance Organizer auch an einer einzelnen Stunde hängen können?
 - Paket: 12
@@ -1010,17 +983,18 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Material steht in der Stunde und im PDF, alte Einträge sind unverändert.
 - Sonst: Notier die Stunde und was fehlt.
 
-### varianten-vergleich · Zwei Fassungen nebeneinander
+### varianten-vergleich · Zwei Varianten nebeneinander
 - Ort: schreibtisch
-- Dauer: 2
+- Dauer: 3
 - Nächste Stunde: nein
-- Geht: ab Paket 26 D
+- Geht: jetzt
 - Gebaut in: 26 D, 20
 - Brauche:
-  - eine Phase mit mindestens zwei Fassungen, zum Beispiel Englisch s08, Phase 1
-- Öffnen: App, "Planen", die Phase, dort die Varianten
+  - eine Phase mit mindestens zwei Varianten, zum Beispiel Englisch s08, Phase 1
+- Öffnen: App, "Planen", die Phase, "Mehr zur Phase", "Varianten", "Varianten vergleichen"
 - Tun:
-  - Stell zwei Fassungen nebeneinander und such den Unterschied.
+  - Schau auf die markierten Stellen, dann schließ das Fenster wieder.
+  - Auf Heute eine kommende Stunde mit so einer Phase öffnen: Rechts steht "Variante v…, wechseln oder vergleichen".
 - Sehen:
   - Du erkennst in einer halben Minute, was anders ist und warum du gewechselt hast.
 - Sonst: Notier, welche Änderung nicht zu sehen war.
@@ -1050,7 +1024,7 @@ Zuletzt am 31.12.2026 auf einem Linux-Rechner mit erfundenen Daten, dazu bei jed
 - Speichern, Neuladen, Rückgängig, frühere Fassungen und Varianten
 - Fertige Verläufe in mehreren Längen und beiden Sprachen, Stunde daraus angelegt und gespeichert, Bausteine einsetzen, ersetzen, weglegen, in der Sicherung
 - Heute zugeklappt und aufgeklappt, alle Links auf "Wo finde ich was?", am Laptop und in Handybreite
-- Alle 23 Dialoge öffnen, keiner vergibt eine Kennung doppelt
+- Alle 24 Dialoge öffnen, keiner vergibt eine Kennung doppelt
 - Anfassen auf der Folie mit nachgestellter Maus: ziehen, an der Ecke skalieren, zuschneiden, drehen, Helligkeit, zurücksetzen, Kasten am Auftrag, großes Bild bleibt in der Folie
 - "Bild anpassen": unverändert hochladen, gedreht hochladen, Hinweis ohne Upload-Recht. Zuschneiden und die Regler sind nicht automatisch geprüft
 - "+ Stunde" im Editor: Das Feld steht oben, mit nachgestelltem Finger
@@ -1085,9 +1059,11 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 - pruefung-lesbar · 31.12.2026 · Vorschlag gilt, die Prüfung der Daten bleibt ein Werkzeug für die Chats
 - editor-sprache · 31.12.2026 · Vorschlag gilt, beim Planen bleibt die Oberfläche deutsch
 - ausgearbeitet · 31.12.2026 · Vorschlag gilt, eine Stunde mit einer Phase zählt als ausgearbeitet
+- varianten-dialog · 31.12.2026 · Beantwortet, ja: Die Variante lässt sich auch im Fenster der Stunde auf Heute wechseln.
 
 ## Erledigt
 
+- 31.12.2026 · Paket 26 D: Zwei Varianten einer Phase nebeneinander, Unterschiede markiert, mit kurzer Notiz warum. Wechseln geht auch im Fenster der Stunde auf Heute.
 - 31.12.2026 · Paket 26 E: Zufallsgruppen für die Tafel (Zahl eintippen, Paare oder Dreiergruppen, nur Nummern) und eine große Uhr, die sich an der Tafel bedienen lässt.
 - 31.12.2026 · Paket 38: Die Sicherung nimmt deine hochgeladenen Bilder mit und legt sie beim Einlesen wieder an. Nach vier Wochen ohne Sicherung steht unten auf Heute ein kleiner Hinweis. Bei Klassen und Fächern kannst du frühere Fassungen zurückholen.
 - 31.12.2026 · Paket 39: Jede Änderung läuft auf GitHub von selbst durch alle Prüfungen, die Oberfläche auch in Firefox und in WebKit, dem Kern von Safari. Zur Kontrolle baut ein eigener Lauf zwei Fehler ein und schaut, ob die Prüfungen sie finden.

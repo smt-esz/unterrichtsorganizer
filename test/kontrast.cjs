@@ -27,6 +27,8 @@ const kp='#ed-'+(process.env.KPHASE||'p2');
 faelle.push(['editor-verlauf-zu','editor','#ed-stunde-neu|#ed-neu-verlauf:=text|#ed-neu-verlauf-mehr > summary'],['editor-bausteine-zu','editor','#ed-phase-neu|#ed-phase-baustein|#ed-bs-merk-aendern|=~Warten|.ed-bs-weg > summary'],['editor-baustein-phase-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-baustein'],['editor-baustein-sichern-zu','editor','#ed-fol-'+kp.slice(4)+'|'+kp+'-mehr > summary|'+kp+'-bssichern']);
 // Paket 46: Wegweiser und zugeklappte Karten
 faelle.push(['hilfe','hilfe',''],['heute-zu','heute',''],['klassen-zu','klassen',''],['unterricht-heute-zu','unterricht','']);
+// Paket 26 D: Varianten vergleichen, auch das Gleiche und am Handy. KVAR: Phase mit mehreren Varianten
+if(process.env.KVAR)faelle.push(['editor-vergleich','editor','#ed-fol-'+process.env.KVAR+'|#ed-var-'+process.env.KVAR+' > summary|#ed-var-'+process.env.KVAR+'-vergleich|#vg-alles']);
 // Paket 42: Suche mit Logbuch
 faelle.push(['suche-logbuch','heute','#such-knopf|#su-feld:=e 2026']);
 // Paket 44: Blatt für Fehlende

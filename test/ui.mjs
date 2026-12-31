@@ -624,6 +624,41 @@ teile.push(async () => {
   await page.setViewportSize({ width: 400, height: 900 }); await page.waitForTimeout(200);
   await page.screenshot({ path: out + '/ui-baukasten-400.png' });
   assert.deepEqual(fehler, []); await page.close();
+  // Paket 26 D: zwei Varianten nebeneinander, Notiz, und Wechsel im Fenster der Stunde
+  {
+    const S1 = 'faecher/test/reihen/r1/stunden/s01', alt = store[S1].phasen[1], v2 = { ...alt, minuten: 12, auftraege: alt.auftraege.map((a, i) => i ? a : { ...a, text: 'Auftrag 2 mit Rollenkarten' }) };
+    const doc = (v, phase, mehr) => ({ schemaVersion: 2, phaseId: 'p2', variante: v, erstellt: '2026-12-0' + v.slice(1) + 'T10:00:00.000Z', quelle: 'Test', phase, ...mehr });
+    const mitVar = { ...mitLog, [V + 'p2-v1']: doc('v1', alt), [V + 'p2-v2']: doc('v2', v2, { name: 'mit Rollenkarten', warum: 'mehr Bewegung' }), [V + 'p2-v4']: doc('v4', v2, { archiviert: true }) };
+    const e = await seite(JSON.parse(JSON.stringify(mitVar)), 'vergleich', 'editor', '2026-12-10'), ew = () => e.page.evaluate(() => window.__writes);
+    await e.page.click('#ed-fol-p2').catch(() => {}); if (!(await e.page.isVisible('#ed-var-p2-vergleich'))) await e.page.click('#ed-var-p2 > summary');
+    await e.page.click('#ed-var-p2-vergleich'); await e.page.waitForSelector('#vergleich-dialog[open]');
+    assert.equal(await e.page.inputValue('#vg-l'), 'v1'); assert.equal(await e.page.inputValue('#vg-r'), 'v2', 'die neueste, die nicht im Archiv liegt');
+    assert.match(await e.page.textContent('#vg-zahl'), /^2 Unterschiede/); assert.deepEqual(await e.page.locator('#vg-zeilen h3').allTextContents(), ['Minuten', 'Auftrag 1']);
+    assert.match(await e.page.textContent('.vg-zeile:has(h3:text-is("Auftrag 1")) .vg-r mark'), /mit Rollenkarten/); assert.match(await e.page.textContent('#vg-info-r'), /Warum: mehr Bewegung/); assert.match(await e.page.textContent('#vg-info-l'), /01\.12\.2026/);
+    await e.page.check('#vg-alles'); assert.ok(await e.page.locator('#vg-zeilen h3').count() > 2, 'auch Gleiches'); await e.page.uncheck('#vg-alles');
+    await e.page.screenshot({ path: out + '/p26d-vergleich.png' });
+    await e.page.setViewportSize({ width: 390, height: 844 }); await e.page.waitForTimeout(150);
+    const oben = await e.page.locator('.vg-zeile .vg-l').first().boundingBox(), unten = await e.page.locator('.vg-zeile .vg-r').first().boundingBox(); assert.ok(unten.y >= oben.y + oben.height - 1, 'am Handy untereinander');
+    assert.ok(await e.page.evaluate(() => { const d = document.getElementById('vergleich-dialog'); return d.scrollWidth <= d.clientWidth + 1; }), 'kein Querrollen'); await e.page.screenshot({ path: out + '/p26d-vergleich-390.png' }); await e.page.setViewportSize({ width: 1280, height: 900 });
+    await e.page.selectOption('#vg-r', 'v4'); assert.equal(await e.page.locator('#vg-nehmen-v4').count(), 0, 'aus dem Archiv erst zurückholen'); await e.page.selectOption('#vg-r', 'v1'); assert.match(await e.page.textContent('#vg-zahl'), /dieselbe Variante/); await e.page.selectOption('#vg-r', 'v2');
+    await e.page.fill('#vg-warum', 'Klasse braucht mehr Zeit'); await e.page.click('#vg-nehmen-v2'); await e.page.waitForTimeout(300);
+    assert.equal(await e.page.locator('#vergleich-dialog').count(), 0); assert.match(await e.page.textContent('#ed-p2-vm'), /^v2$/); assert.equal(await e.page.inputValue('#ed-var-p2-v2-warum'), 'Klasse braucht mehr Zeit');
+    await e.page.click('#ed-speichern'); await e.page.waitForTimeout(500); const el = await ew(); assert.equal(el.find((x) => x[0] === V + 'p2-v2')[1].warum, 'Klasse braucht mehr Zeit'); assert.equal(el.at(-1)[1].phasen[1].variante, 'v2'); assert.ok(!el.some((x) => /p2-v[35]$/.test(x[0])), 'reiner Wechsel, keine neue Variante');
+    assert.deepEqual(e.fehler, []); await e.page.close();
+    // Eine vergangene Stunde zeigt nur, welche Variante lief.
+    const g = await seite(JSON.parse(JSON.stringify(mitVar)), 'vergleich-gestern', 'heute', '2026-12-10');
+    await g.page.locator('.sp button.std').filter({ hasText: 'Stunde 1' }).first().click(); await g.page.waitForSelector('#sd-stunde'); await g.page.click('#sd-ph-p2'); await g.page.waitForTimeout(400); assert.equal(await g.page.locator('#sd-fassung').count(), 0, 'gestern: kein Wechsel');
+    assert.deepEqual(g.fehler, []); await g.page.close();
+    // Heute: Fenster der Stunde. Wechsel schreibt Fassung, dann Stunde.
+    const LL = 'faecher/test/laeufe/l1', h = await seite(JSON.parse(JSON.stringify({ ...mitVar, [LL]: { ...store[LL], position: { ...store[LL].position, stundeId: 's01', phaseId: 'p1' } } })), 'vergleich-heute', 'heute', '2026-12-10'), hw = () => h.page.evaluate(() => window.__writes);
+    await h.page.locator('.sp button.std').filter({ hasText: 'Heute' }).first().click(); await h.page.waitForSelector('#sd-stunde'); await h.page.click('#sd-ph-p2'); await h.page.waitForSelector('#sd-fassung');
+    assert.match(await h.page.textContent('.un-phasekopf h3'), /^2\. /, 'Nummer ist der Platz in der Stunde'); assert.match(await h.page.textContent('#sd-fassung'), /Variante v1/); await h.page.screenshot({ path: out + '/p26d-fenster.png' });
+    await h.page.click('#sd-ph-p1'); assert.equal(await h.page.locator('#sd-fassung').count(), 0, 'nur eine Variante: kein Knopf'); await h.page.click('#sd-ph-p2');
+    await h.page.click('#sd-fassung'); await h.page.fill('#vg-warum', 'heute nur 45 Minuten'); await h.page.click('#vg-nehmen-v2'); await h.page.waitForFunction(() => /Variante v2/.test((document.getElementById('sd-fassung') || {}).textContent || ''));
+    const hl = (await hw()).filter((x) => x[0].startsWith(S1)).map((x) => [x[0].replace(/\d{4}-.*Z$/, 'ZEIT'), x[1]]); assert.deepEqual(hl.map((x) => x[0]), [S1 + '/fassungen/ZEIT', S1, V + 'p2-v2']);
+    assert.equal(hl[1][1].phasen[1].variante, 'v2'); assert.equal(hl[1][1].phasen[1].minuten, 12); assert.deepEqual(hl[1][1].phasen[0], store[S1].phasen[0], 'andere Phasen unverändert'); assert.equal(hl[2][1].warum, 'heute nur 45 Minuten'); assert.match(await h.page.textContent('#sd-stunde'), /mit Rollenkarten/);
+    assert.deepEqual(h.fehler, []); await h.page.close();
+  }
   // Stundendialog zeigt, wann die Variante schon lief
   const d = await seite({ ...mitLog, 'faecher/test/reihen/r1/stunden/s01': { ...store['faecher/test/reihen/r1/stunden/s01'], phasen: store['faecher/test/reihen/r1/stunden/s01'].phasen.map((p) => p.id === 'p2' ? { ...p, variante: 'v2' } : p) } }, 'dlg-var', 'heute', '2026-12-10');
   const knopf = d.page.locator('.sp button.std').filter({ hasText: 'Stunde 1' });

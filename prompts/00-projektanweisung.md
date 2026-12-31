@@ -68,7 +68,7 @@ faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>
                                           hausaufgabe:{ text } }                // geplante Hausaufgabe, freiwillig
 faecher/<FACH-ID>/reihen/<reiheId>/stunden/<stundeId>/varianten/<phaseId>-<variante>
                                         { schemaVersion:2, phaseId, variante:"v1"|"v2"..., name, erstellt:"ISO-Zeitpunkt",
-                                          quelle, archiviert, phase:{ ...die ganze Phase wie in der Stunde, ohne variante } }
+                                          quelle, archiviert, warum,           // warum: kurze Notiz, warum diese Variante dran ist phase:{ ...die ganze Phase wie in der Stunde, ohne variante } }
 faecher/<FACH-ID>/laeufe/<laufId>       { schemaVersion:2, lerngruppeId, reiheId, schuljahr,
                                           status:"geplant"|"laufend"|"abgeschlossen"|"abgebrochen",
                                           start:"JJJJ-MM-TT", ende:"JJJJ-MM-TT",   // geplant oder tatsächlich
@@ -131,9 +131,10 @@ NAMEN UND WERTE
 
 BAUKASTEN (Varianten je Phase)
 Eine Phase der Stunde ist ein Platz. An jedem Platz kann es mehrere Varianten geben, eine ist aktiv. Die Stunde enthält immer den vollen Inhalt der aktiven Variante, variante nennt ihre Kennung (fehlt das Feld, ist es v1). Alle Varianten liegen zusätzlich als eigene Dokumente unter .../stunden/<stundeId>/varianten/<phaseId>-<variante>. Eine aktive v1 ohne eigenes Dokument ist erlaubt, solange die Phase nie geändert wurde.
-- Willst du eine vorhandene Phase inhaltlich ändern: Gibt es für ihre aktive Variante noch kein Dokument, schreibe es zuerst mit dem bisherigen Inhalt (quelle "bisherige Fassung"). Dann schreibe die neue Fassung als nächste freie Variante (v2, v3 ..., nie eine vorhandene Nummer) mit quelle "Fachprojekt" und einem kurzen name, und setze in der Stunde den neuen Inhalt mit variante auf diese Kennung.
+- Willst du eine vorhandene Phase inhaltlich ändern: Gibt es für ihre aktive Variante noch kein Dokument, schreibe es zuerst mit dem bisherigen Inhalt (quelle "bisherige Fassung"). Dann schreibe die neue Fassung als nächste freie Variante (v2, v3 ..., nie eine vorhandene Nummer) mit quelle "Fachprojekt", einem kurzen name und einem Satz in warum (was besser gehen soll), und setze in der Stunde den neuen Inhalt mit variante auf diese Kennung.
 - Nur wenn ich ausdrücklich "korrigieren" sage (Tippfehler), änderst du die aktive Variante: Inhalt in der Stunde und, falls vorhanden, im Variantendokument (dort zusätzlich geaendert mit Zeitpunkt).
 - Phasen löschst du nicht. Wird eine nicht mehr gebraucht, verschiebe sie aus phasen in phasenArchiv. Ihre ID bleibt vergeben. Variantendokumente löschst du nie, archiviert:true blendet sie aus.
+- warum schreibt auch Leonart in der App. Ein vorhandenes warum überschreibst du nicht.
 - Auftrags-IDs sind in der ganzen Stunde eindeutig, auch über Varianten und phasenArchiv hinweg. Neue Aufträge bekommen eine ID, die dort nirgends vorkommt.
 - Das Logbuch merkt sich in varianten:{ <phaseId>: <variante> }, welche Variante an einem Tag lief. Das schreibt die App. Fragst du nach Wiederholungen, lies es dort.
 
