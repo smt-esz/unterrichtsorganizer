@@ -720,6 +720,14 @@ teile.push(async () => {
   assert.ok(wt.some((x) => x[0] === 'live/tafel-da'), 'Tafel quittiert über die Datenbank');
   await ta.page.click('#tf-timer-pause'); await ta.page.waitForTimeout(200);
   assert.ok((await ta.page.evaluate(() => window.__writes)).some((x) => x[0] === 'live/timer' && x[1].rest > 0), 'Timer von der Tafel anhalten');
+  // Paket 26 E: große Uhr an der Tafel, von beiden Seiten
+  const tim = () => ta.page.evaluate(() => window.__writes.filter((x) => x[0] === 'live/timer').at(-1)[1]);
+  await ta.page.click('#tf-timer-gross'); await ta.page.waitForTimeout(200); assert.equal((await tim()).gross, true); assert.ok((await tim()).rest > 0, 'bleibt angehalten');
+  const uhrB = await ta.page.locator('.timer.gross').boundingBox(), knB = await ta.page.locator('#tf-timer-plus').boundingBox(); assert.ok(uhrB.width > 700 && knB.height > 44, 'groß genug für den Finger');
+  await ta.page.screenshot({ path: out + '/p26e-uhr.png' }); const vorT = (await tim()).rest; await ta.page.click('#tf-timer-minus'); assert.equal((await tim()).rest, vorT - 60000); await ta.page.click('#tf-timer-plus'); await ta.page.click('#tf-timer-neu'); await ta.page.waitForTimeout(100);
+  const neuT = await tim(); assert.ok(neuT.ende > Date.now() + neuT.dauer - 5000 && neuT.gross); await ta.page.click('#tf-timer-gross'); await ta.page.waitForTimeout(100); assert.equal(await ta.page.locator('.timer.gross').count(), 0);
+  await ta.page.evaluate(async () => { const db = await window.claude.use('db'); await db.doc('live/timer').set({ schemaVersion: 2, ende: null, rest: 30000, dauer: 60000, gross: true, von: 'x', t: Date.now() + 50 }); }); await ta.page.waitForTimeout(300);
+  assert.equal(await ta.page.textContent('.timer.gross [data-timer]'), '0:30'); assert.match(await ta.page.textContent('#tf-timer-pause'), /Weiter|Resume/); await ta.page.waitForTimeout(60); await ta.page.click('#tf-timer-minus'); assert.equal((await tim()).rest, 30000, 'unter einer Minute geht nichts mehr weg'); await ta.page.click('#tf-timer-weg'); await ta.page.waitForTimeout(100); assert.equal(await ta.page.locator('#tafel .timer').count(), 0);
   assert.deepEqual(ta.fehler, []); await ta.page.close();
 
   // Zweites Fenster auf dem Dashboard: Hinweis mit "Als Tafel zeigen"
@@ -1526,6 +1534,24 @@ teile.push(async () => {
   await auf(); await page.click('#kl-fassungen-test-g1'); await page.waitForSelector('#fa-0'); assert.match(await page.textContent('.fa-liste'), /Neuer Name/, 'auch der abgelöste Stand bleibt'); await page.click('#fassungen-dialog-zu');
   await page.click('#kl-fach-test'); await page.fill('#kfa-name', 'Anderes Fach'); await page.click('#fach-dialog-ok'); await page.waitForTimeout(400); await page.click('#kl-fach-test'); await page.click('#kfa-fassungen'); await page.waitForSelector('#fa-0'); await page.check('#fa-0'); await page.click('#fassungen-dialog-ok'); await page.waitForTimeout(400);
   assert.equal((await letzt('faecher/test')).name, store['faecher/test'].name); assert.deepEqual(fehler, []); await page.close();
+});
+// Paket 26 E: Zufallsgruppen aus den Tafel-Werkzeugen
+teile.push(async () => {
+  const { page, fehler } = await seite(JSON.parse(JSON.stringify(store)), 'gruppen', 'unterricht', '2026-12-10', 1280, true), tafel = () => page.evaluate(() => window.__writes.filter((x) => x[0] === 'live/tafel').at(-1)[1]);
+  await page.click('#un-start-test-g1'); await page.waitForTimeout(400); await page.click('#un-werkzeuge > summary'); await page.waitForTimeout(100);
+  await page.click('#un-gr-2'); assert.match(await page.textContent('#un-gr-meld'), /Zahl von 2 bis 35/); await page.fill('#un-gr-zahl', '36'); await page.click('#un-gr-3'); assert.match(await page.textContent('#un-gr-meld'), /2 bis 35/);
+  await page.fill('#un-gr-zahl', '15'); await page.click('#un-gr-2'); await page.waitForTimeout(300);
+  const L = await tafel(); assert.equal(L.ansicht, 'gruppen'); assert.equal(L.gruppen.liste.length, 7); assert.equal(await page.locator('.un-links .tf-gr li').count(), 7); await page.screenshot({ path: out + '/p26e-gruppen.png' });
+  await page.click('#un-gr-3'); await page.waitForTimeout(300); assert.equal((await tafel()).gruppen.liste.length, 5); const wurf = (await tafel()).gruppen;
+  await page.click('#un-gr-zeigen'); await page.waitForTimeout(300); assert.equal((await tafel()).ansicht, 'aufgaben'); assert.equal(await page.locator('.un-links .tf-gr').count(), 0); assert.match(await page.textContent('#un-gr-zeigen'), /Wieder zeigen/);
+  await page.click('#un-gr-zeigen'); await page.waitForTimeout(300); assert.deepEqual((await tafel()).gruppen, wurf, 'dieselben Gruppen noch einmal');
+  // Jede Anzahl passt auf die Folie, auch mit Timer daneben
+  await page.click('#un-timer-5'); for (const n of [2, 8, 19, 24, 30, 35]) for (const g of [2, 3]) { await page.fill('#un-gr-zahl', String(n)); await page.click('#un-gr-' + g); await page.waitForTimeout(150);
+    const zu = await page.evaluate(() => { const tf = document.querySelector('.un-links .tf').getBoundingClientRect(), fuss = document.querySelector('.un-links .tf .tf-fuss').getBoundingClientRect(), t = document.querySelector('.un-links .tf .timer').getBoundingClientRect(); return [...document.querySelectorAll('.tf-gr li')].filter((li) => { const b = li.getBoundingClientRect(), s = li.querySelector('span'), r = document.createRange(); r.selectNodeContents(s); const w = r.getBoundingClientRect(); return b.bottom > fuss.top + 1 || b.right > tf.right || w.right > b.right || (w.right > t.left && w.left < t.right && w.bottom > t.top && w.top < t.bottom); }).length; });
+    assert.equal(zu, 0, n + ' zu ' + g + ' passt'); if (n === 35 && g === 2) await page.screenshot({ path: out + '/p26e-35.png' }); }
+  // Weiter führt zurück zur Folie, nichts davon steht im Logbuch
+  await page.click('#un-weiter'); await page.waitForTimeout(900); assert.equal((await tafel()).ansicht, 'aufgaben'); assert.ok(!(await page.evaluate(() => JSON.stringify(window.__writes.filter((x) => x[0].includes('/laeufe/'))))).includes('gruppen'));
+  assert.deepEqual(fehler, []); await page.close();
 });
 // Ein Fehler hält die übrigen Teile nicht auf. Am Ende stehen alle da, und der Lauf scheitert.
 const fehlschlaege = [];

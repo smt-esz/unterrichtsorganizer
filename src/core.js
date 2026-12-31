@@ -2194,6 +2194,18 @@
     return id;
   }
 
+  // Zufallsgruppen (Paket 26 E): nur Nummern, nie Namen. groesse 2: bei ungerader Zahl eine Dreiergruppe.
+  // groesse 3: Bleibt eine Person übrig, wird eine Gruppe zu viert, bleiben zwei übrig, gibt es ein Paar.
+  const GRUPPEN_MIN = 2, GRUPPEN_MAX = 35;
+  function zufallsgruppen(anzahl, groesse, zufall) {
+    const n = Number(anzahl), g = groesse === 3 ? 3 : 2, z = zufall || Math.random;
+    if (!Number.isInteger(n) || n < GRUPPEN_MIN || n > GRUPPEN_MAX) return null;
+    const l = Array.from({ length: n }, (_, i) => i + 1);
+    for (let i = n - 1; i > 0; i -= 1) { const j = Math.floor(z() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+    const aus = []; while (l.length) aus.push(l.splice(0, g));
+    const letzte = aus[aus.length - 1]; if (letzte.length === 1 && aus.length > 1) { aus.pop(); aus[aus.length - 1].push(letzte[0]); }
+    return aus.map((x) => x.sort((a, b) => a - b));
+  }
   // Restzeit eines Timers in Sekunden. t = { ende (ms), rest (ms, wenn angehalten) } oder null.
   function timerRest(t, jetzt) {
     if (!isO(t)) return null;
@@ -2710,7 +2722,7 @@
     phaseArchivieren, phaseZurueck, variantenDerStunde, variantenNutzung, nutzungText, auftragHolen, auftragQuellen,
     AUFTRAG_STATI, STATUS_TEXT, auftragKey, auftragZuKey, offeneAuftraege, auftragsStand, fertigImLauf, fortschrittImLauf, mitAbweichungen, setzeAbweichung, abschlussVorschlag, laufId, timerRest, timerText,
     LEISTUNGSARTEN, KORREKTUR_TAGE, NOTEN_TAGE, AUFBAU_VORLAGEN, leistungsart, leistungsartText, notenGewicht, halbjahrGrenze, halbjahrVon, plusSchultage, leistungsFristen, leistungsFristListe, notenStand, notenStandText, notenFehlen, notenschlussFristen,
-    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, suchIndex, suche, nachbereitung, uebernehme,
+    stundenPdf, schuelerBlatt, dateiName, SAMMLUNGEN, pfadBekannt, baueSicherung, leseSicherung, vergleicheSicherung, bildIds, bildIdsTauschen, zufallsgruppen, GRUPPEN_MIN, GRUPPEN_MAX, suchIndex, suche, nachbereitung, uebernehme,
     verlaufsplan, pruefeEigenKalender, EIGENE_ARTEN,
     unterrichtstage, faelligAm, mitgebracht, setzeMitnahme,
     abhaengigkeiten, zeilenZuEintraegen, vorbereitungStand, setzeVorbereitet, stundenUnterschied, stundenHistorie,

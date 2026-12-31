@@ -1428,6 +1428,17 @@ test('Paket 38: Bilder in der Sicherung, Kennungen sammeln und tauschen', () => 
   assert.equal('bilder' in UO.baueSicherung(dok, null, {}), false); assert.deepEqual(UO.leseSicherung(JSON.stringify(UO.baueSicherung(dok))).bilder, {}, 'alte Dateien ohne Bilder gehen weiter');
   const p = 'faecher/e/reihen/r/stunden/s1'; assert.deepEqual(UO.vergleicheSicherung({ [p]: s1, 'faecher/e': { a: 1 } }, { [p]: s1, 'faecher/e': { a: 1 } }, ['a1']), { neu: [], anders: [], nurBild: [p], gleich: 1, nurHier: 0 });
 });
+test('Paket 26 E: Zufallsgruppen gehen bei 2 bis 35 auf, jede Nummer genau einmal', () => {
+  for (let n = 2; n <= 35; n += 1) for (const g of [2, 3]) {
+    const l = UO.zufallsgruppen(n, g), alle = l.flat(); assert.deepEqual(alle.slice().sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i + 1), n + ' zu ' + g);
+    const andere = l.filter((x) => x.length !== g); assert.ok(andere.length <= 1, n + ' zu ' + g + ': höchstens eine angepasste Gruppe'); assert.ok(l.every((x) => x.length >= 2), 'niemand ist allein');
+    if (g === 2) assert.equal(andere.length, n % 2 ? 1 : 0);
+  }
+  assert.deepEqual(UO.zufallsgruppen(15, 2).map((x) => x.length).sort(), [2, 2, 2, 2, 2, 2, 3]); assert.deepEqual(UO.zufallsgruppen(15, 3).map((x) => x.length), [3, 3, 3, 3, 3]);
+  [1, 36, 0, -3, 2.5, NaN, 'x', null, undefined].forEach((x) => assert.equal(UO.zufallsgruppen(x, 2), null)); assert.equal(UO.zufallsgruppen('15', 2).length, 7, 'Text aus dem Feld');
+  // Gleichmäßig gemischt: über viele Würfe trifft jede Nummer jede andere
+  const paare = new Set(); for (let i = 0; i < 400; i += 1) UO.zufallsgruppen(6, 2).forEach((x) => paare.add(x.join('-'))); assert.equal(paare.size, 15);
+});
 // ---- Paket 44: Blatt für Fehlende ----
 test('Paket 44: auf dem Blatt für Fehlende steht kein Lehrerfeld, auch kein unbekanntes', () => {
   // Jedes Feld für Leonart trägt GEHEIM, jedes für die Klasse SICHTBAR.

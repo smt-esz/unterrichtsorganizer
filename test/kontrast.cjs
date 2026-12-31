@@ -49,6 +49,8 @@ if(process.env.KFOLIEN)['aufgaben','f1','f2','f3','f4','f5','f6','f7','f8','f9']
 // Paket 14: KTPS = Klickfolgen nach KUNT, mit ; getrennt (zum Beispiel '#un-ph-p1|#un-fo-f20;#un-ph-p7|#un-fo-f15').
 if(process.env.KTPS)process.env.KTPS.split(';').forEach((k,i)=>faelle.push(['unterricht-tps-'+i,'unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|'+k]));
 if(process.env.KFOLIEN)faelle.push(['unterricht-folien','unterricht',(process.env.KUNT||'#un-start-test-g1|?#un-los')+'|#un-fo-f1']);
+// Paket 26 E: Zufallsgruppen und große Uhr
+{const u=process.env.KUNT||'#un-start-test-g1|?#un-los';faelle.push(['unterricht-gruppen','unterricht',u+'|#un-gr-zahl:=23|#un-gr-2|#un-timer-5'],['unterricht-uhr','unterricht',u+'|#un-timer-5|#un-timer-gross']);}
 (async()=>{const b=await chromium.launch();let schlecht=0;const ausfall=[];
 // NUR=Muster prüft nur passende Fälle, zum Beispiel NUR='editor-(stunde|archiv)'
 const rest=faelle.filter(f=>!process.env.NUR||new RegExp(process.env.NUR).test(f[0]));

@@ -188,6 +188,11 @@ details.eh1 > p { margin:4px 0 0; }
 .ed-unter { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:start; }
 /* Paket 5b: feste Folien (Titel, Merkkasten, Tabelle, Mindmap, Exit Ticket, Advance Organizer) */
 .tf-body { min-height:0; overflow:hidden; margin-top:1.2cqw; }
+.tf-gr { display:grid; grid-template-rows:auto 1fr; gap:1.2cqw; min-height:0; } .tf-gr p { font-size:2.2cqw; color:var(--tf-mut); margin:0; }
+.tf-gr ul { list-style:none; margin:0; padding:0; display:grid; gap:1.1cqw; align-content:start; grid-template-columns:repeat(var(--sp),1fr); }
+.tf-gr [data-spalten="2"] { --sp:2; --gr:5.4cqw; } .tf-gr [data-spalten="3"] { --sp:3; --gr:4.2cqw; } .tf-gr [data-spalten="4"] { --sp:4; --gr:3.2cqw; } .tf-gr [data-spalten="5"] { --sp:5; --gr:2.9cqw; } .tf-gr [data-spalten="6"] { --sp:6; --gr:2.5cqw; }
+.tf-gr li { background:#fff; border:.15cqw solid var(--tf-line,#d5d2da); border-top:.6cqw solid var(--tf-f); border-radius:.8cqw; padding:.8cqw 1cqw 1cqw; display:grid; gap:.3cqw; }
+.tf-gr li b { font:400 2cqw/1.1 "Source Serif 4",Georgia,serif; color:var(--tf-fd); } .tf-gr li span { font-size:var(--gr); line-height:1.1; font-weight:600; color:var(--tf-ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .tf-tgross { display:flex; flex-direction:column; justify-content:center; gap:1.6cqw; height:100%; padding-bottom:2cqw; }
 .tf-tgross h2 { font:400 5.4cqw/1.1 "Source Serif 4",Georgia,serif; margin:0; color:var(--tf-ink); }
 .tf-tgross h2::after { content:""; display:block; width:14cqw; height:.8cqw; border-radius:.4cqw; background:var(--tf-f); margin-top:1.6cqw; }
@@ -334,6 +339,7 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .un-links h3, .un-rechts h3 { margin:0 0 8px; }
 .un-klein-h { margin-top:16px !important; font-size:1rem; }
 .un-werkzeug { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:10px 0 0; }
+.un-gruppenwahl label { display:flex; gap:8px; align-items:center; } .un-gruppenwahl input { font:inherit; width:76px; min-height:44px; padding:4px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--text); }
 .un-werkzeug .knopf { min-height:40px; padding:4px 12px; }
 .un-naechste { max-width:360px; }
 .un-offen { background:#fff8e6; border:1px solid #b07a00; border-radius:10px; padding:10px 12px; margin:0 0 16px; }
@@ -393,6 +399,8 @@ dialog.su-dlg { width:min(1100px,calc(100vw - 24px)); }
 .tf .timer[data-ecke="ul"] { bottom:9.5cqw; left:4cqw; } .tf .timer[data-ecke="rm"] { top:22cqw; right:2.5cqw; }
 .tf .timer.um { background:#7a1210; border-color:#7a1210; color:#fff; }
 .tf .timer.pausiert { border-style:dashed; }
+.tf .timer.gross { inset:6cqw 8cqw; flex-direction:column; justify-content:center; gap:3cqw; font-size:17cqw; border-width:.6cqw; }
+.timer.gross .timer-knoepfe { flex-wrap:wrap; justify-content:center; gap:1cqw; } .timer.gross .timer-knoepfe button { font-size:2.2cqw; min-height:6cqw; min-width:7cqw; padding:0 1.6cqw; }
 .tf.tf-platz .tf-in { padding-right:20cqw; }
 .timer-knoepfe { display:flex; gap:.5cqw; }
 .timer-knoepfe button { font:600 1.6cqw/1 "Source Sans 3","Segoe UI",sans-serif; min-width:3.6cqw; min-height:3.6cqw; border:.15cqw solid var(--tf-fd); border-radius:.8cqw; background:#fff; color:var(--tf-ink); cursor:pointer; }
@@ -1628,6 +1636,16 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       el('ol', { class: 'tf-wo' }, d.unterthemen.map((u, i) => el('li', { class: i < d.aktuell ? 'vor' : '', 'aria-current': i === d.aktuell ? 'step' : null }, el('span', {}, u)))),
       el('span'),
       tafelFuss(d)]);
+  }
+  // Zufallsgruppen (Paket 26 E): Die Gruppen heißen A, B, C, die Schüler haben nur Nummern.
+  function tafelGruppen(d, fach, g) {
+    const en = d.sprache === 'en', liste = ((g || {}).liste || []).filter(Array.isArray), n = liste.length, titel = en ? 'Groups' : 'Gruppen';
+    return tafelRahmen(fach, d.sprache, titel, [
+      el('div', { class: 'tf-kopf' }, el('span'), el('span', { class: 'tf-datum' }, d.datum)),
+      el('h3', { class: 'tf-titel' }, titel), el('span'),
+      el('div', { class: 'tf-gr' }, el('p', {}, en ? 'Count off and find your number.' : 'Zählt durch und sucht eure Nummer.'),
+        el('ul', { 'data-spalten': n <= 4 ? 2 : n <= 9 ? 3 : n <= 12 ? 4 : n <= 15 ? 5 : 6 }, liste.map((x, i) => el('li', {}, el('b', {}, String.fromCharCode(65 + i)), el('span', {}, x.join(' · ')))))),
+      el('span'), tafelFuss(d)]);
   }
   function tafelWoDaten(reihe, weg, fz, fachDoc) {
     const en = fachDoc.sprache === 'en', heute = HEUTE(), e = UO.einordnung(reihe, weg, fz);
@@ -3577,6 +3595,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       abw: (log && Array.isArray(log.abweichungen) && log.abweichungen.slice()) || [],
       notiz: (log && log.notiz) || '', ha: { text: ((log && log.hausaufgabe) || {}).text || '', bis: ((log && log.hausaufgabe) || {}).bis || null }, merk: ((log && log.merkzettel) || {}).text || '', tafel: { ansicht: 'aufgaben', frueher: null }, bearbeite: null };
     if (un.gestartet && live && live.aktiv && live.eis && live.laufId === laufId && live.datum === heute) un.eis = true;
+    if (un.gestartet && live && live.gruppen && live.laufId === laufId && live.datum === heute) un.gruppen = live.gruppen;
     if (!un.gestartet && !(log && log.ausgefallen) && sid === dran && pid && !window.__UO_OHNE_START && unHeute(f, lauf)) { un.gestartet = un.frisch = true; unLogSchreiben(true); unPositionSchreiben(); sendeTafel(); }
     if (location.hash !== '#unterricht') location.hash = 'unterricht'; else render();
   }
@@ -3704,7 +3723,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const gezeigt = u.folieId ? { phaseId: u.phaseId, folieId: u.folieId, schritt: u.schritt } : u.halt || { phaseId: erste, folieId: UO.START_ID };
     // Paket 31: Die Hausaufgabe geht nur mit, solange sie gezeigt wird. Notiz und Merkzettel gehen nie mit.
     const ha = u.tafel.ansicht === 'hausaufgabe' ? { hausaufgabe: { text: u.ha.text.trim(), faellig: haFaellig(u) } } : {};
-    return { ...ha, schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: gezeigt.phaseId, folieId: gezeigt.folieId || null,
+    return { ...ha, ...(u.gruppen ? { gruppen: u.gruppen } : {}), schemaVersion: 2, aktiv: true, fach: u.f, laufId: u.laufId, reiheId: u.reiheId, datum: u.datum, sid: u.sid, phaseId: gezeigt.phaseId, folieId: gezeigt.folieId || null,
       schritt: typeof gezeigt.schritt === 'number' ? gezeigt.schritt : null,
       ansicht: u.tafel.ansicht, frueher: u.tafel.frueher, fuss: u.fuss || null, status: Object.assign({}, u.status), nachgeholt: JSON.parse(JSON.stringify(u.nachgeholt)),
       offen: offen.map((x) => ({ stundeId: x.stundeId, auftragId: x.auftragId })),
@@ -3771,7 +3790,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
 
   // ---- Timer (von Lehrer- und Tafelseite) -----------------------------------------------
   function timerSetzen(T) {
-    liveTimer = Object.assign({ schemaVersion: 2, t: Date.now(), von: FENSTER }, T);
+    liveTimer = Object.assign({ schemaVersion: 2, t: Date.now(), von: FENSTER }, timerAktiv() && liveTimer.gross ? { gross: true } : {}, T);
     if (kanal) { try { kanal.postMessage({ typ: 'timer', T: liveTimer }); } catch (e) { /* */ } }
     if (db) db.doc('live/timer').set(liveTimer).catch(() => {});
     timerZeichnen();
@@ -3780,15 +3799,20 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   function timerEmpfangen(T) {
     if (!T) return;
     if (liveTimer && Number(liveTimer.t) > Number(T.t)) return;
-    const war = !!(liveTimer && (liveTimer.ende || liveTimer.rest));
-    liveTimer = T;
-    if (ansicht === 'tafel' && war !== !!(T.ende || T.rest)) render(); else timerZeichnen();
+    // Neu gezeichnet wird nur, wenn sich die Form ändert: an oder aus, angehalten, groß.
+    const form = (x) => (x && (x.ende || x.rest) ? 'an' + (x.rest ? ' halt' : '') + (x.gross ? ' gross' : '') : ''), war = form(liveTimer);
+    liveTimer = T; timerZeichnen();
+    if (war !== form(T)) { if (ansicht === 'tafel') render(); else if (ansicht === 'unterricht') planRender(); }
   }
+  const TIMER_MIN = [1, 2, 3, 5, 10, 15];
   const timerStart = (min) => timerSetzen({ ende: Date.now() + min * 60000, rest: null, dauer: min * 60000 });
   const timerPause = () => { const r = UO.timerRest(liveTimer, Date.now()); if (r !== null && liveTimer.ende) timerSetzen({ ende: null, rest: r * 1000, dauer: liveTimer.dauer }); };
   const timerWeiter = () => { if (liveTimer && liveTimer.rest) timerSetzen({ ende: Date.now() + liveTimer.rest, rest: null, dauer: liveTimer.dauer }); };
-  const timerPlus = (min) => { const r = UO.timerRest(liveTimer, Date.now()) || 0; if (liveTimer && liveTimer.rest) timerSetzen({ ende: null, rest: (r + min * 60) * 1000, dauer: liveTimer.dauer }); else timerSetzen({ ende: Date.now() + (r + min * 60) * 1000, rest: null, dauer: (liveTimer && liveTimer.dauer) || min * 60000 }); };
-  const timerStopp = () => timerSetzen({ ende: null, rest: null, dauer: null });
+  const timerPlus = (min) => { const r = UO.timerRest(liveTimer, Date.now()) || 0; if (min < 0 && r <= -min * 60) return; if (liveTimer && liveTimer.rest) timerSetzen({ ende: null, rest: (r + min * 60) * 1000, dauer: liveTimer.dauer }); else timerSetzen({ ende: Date.now() + (r + min * 60) * 1000, rest: null, dauer: (liveTimer && liveTimer.dauer) || min * 60000 }); };
+  const timerStopp = () => timerSetzen({ ende: null, rest: null, dauer: null, gross: null });
+  const timerVonVorn = () => { if (liveTimer && liveTimer.dauer) timerStart(liveTimer.dauer / 60000); };
+  // Groß heißt: Die Uhr füllt die Folie, an der Tafel mit großen Knöpfen. Gilt für beide Seiten (Paket 26 E).
+  const timerGross = (an) => { if (timerAktiv()) timerSetzen({ ende: liveTimer.ende || null, rest: liveTimer.rest || null, dauer: liveTimer.dauer, gross: an || null }); };
   const timerAktiv = () => !!(liveTimer && (liveTimer.ende || liveTimer.rest));
   function timerZeichnen() {
     const r = UO.timerRest(liveTimer, Date.now());
@@ -3824,6 +3848,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const pos = L.ansicht === 'start' ? { phaseId: erste, folieId: UO.START_ID } : fr ? fr : L;
     const d = UO.tafelDaten({ stunde, sid, phaseId: pos.phaseId, folieId: pos.folieId, schritt: L.ansicht === 'start' ? null : pos.schritt, reihe, stunden, sprache: fachDoc.sprache, heute: L.datum || HEUTE(), fertig, fuss: L.fuss });
     if (L.ansicht === 'wo' || (fr && fr.phaseId === '__wo__')) return tafelWo(d, L.fach);
+    if (L.ansicht === 'gruppen') return tafelGruppen(d, L.fach, L.gruppen);
     if (L.ansicht === 'hausaufgabe') {
       const en = d.sprache === 'en', h = L.hausaufgabe || {}, zeilen = String(h.text || '').split('\n').map((x) => x.trim()).filter(Boolean);
       // Viel Text: Schrift in zwei Stufen kleiner, damit alles auf die Folie passt.
@@ -3843,9 +3868,9 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   // Timer auf der Folie: erste Ecke, in der kein Text liegt. Sonst rückt der Inhalt nach links.
   function platziereTimer(tf) {
     const t = tf && tf.querySelector('.timer');
-    if (!t) return;
+    if (!t || t.classList.contains('gross')) return;
     const ecken = ['or', 'ur', 'ul', 'rm'];
-    const texte = [...tf.querySelectorAll('.tf-frage, .tf-start > *, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer, .tf-tgross > *, .tf-merk, .tf-tab, .tf-mm-mitte, .tf-mm-ast, .tf-exit li > span, .tf-ao-frage, .tf-ao-weg li, .tf-ao-ziele, .tf-stufe, .tf-kasten, .tf-bildflaeche img')];
+    const texte = [...tf.querySelectorAll('.tf-frage, .tf-start > *, .tf-titel, .tf-meta, .tf-txt, .tf-ziel, .tf-wo li, .tf-leer, .tf-tgross > *, .tf-merk, .tf-tab, .tf-mm-mitte, .tf-mm-ast, .tf-exit li > span, .tf-ao-frage, .tf-ao-weg li, .tf-ao-ziele, .tf-stufe, .tf-kasten, .tf-gr p, .tf-gr li, .tf-bildflaeche img')];
     const zeilen = texte.flatMap((n) => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()]; });
     const frei = (ecke) => {
       t.dataset.ecke = ecke;
@@ -3858,12 +3883,16 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
   }
   function timerKnoten(en, tafel) {
     if (!timerAktiv()) return null;
-    const box = el('div', { class: 'timer', role: 'timer', 'aria-label': 'Timer' }, el('span', { 'data-timer': en ? 'en' : 'de' }));
+    const gross = !!liveTimer.gross, tx = tr(en ? 'en' : 'de'), halt = !!liveTimer.rest;
+    const box = el('div', { class: 'timer' + (gross ? ' gross' : ''), role: 'timer', 'aria-label': 'Timer' }, el('span', { 'data-timer': en ? 'en' : 'de' }));
     if (tafel) {
       box.append(el('span', { class: 'timer-knoepfe' },
-        el('button', { type: 'button', id: 'tf-timer-pause', onclick: () => (liveTimer && liveTimer.rest ? timerWeiter() : timerPause()) }, liveTimer && liveTimer.rest ? '▶' : '❚❚'),
-        el('button', { type: 'button', id: 'tf-timer-plus', 'aria-label': 'Eine Minute mehr', onclick: () => timerPlus(1) }, '+1'),
-        el('button', { type: 'button', id: 'tf-timer-weg', 'aria-label': 'Timer beenden', onclick: timerStopp }, '✕')));
+        el('button', { type: 'button', id: 'tf-timer-pause', 'aria-label': halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause'), onclick: () => (liveTimer && liveTimer.rest ? timerWeiter() : timerPause()) }, gross ? (halt ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : halt ? '▶' : '❚❚'),
+        gross ? el('button', { type: 'button', id: 'tf-timer-minus', 'aria-label': tx('Eine Minute weniger', 'One minute less'), onclick: () => timerPlus(-1) }, '−1') : null,
+        el('button', { type: 'button', id: 'tf-timer-plus', 'aria-label': tx('Eine Minute mehr', 'One minute more'), onclick: () => timerPlus(1) }, '+1'),
+        gross ? el('button', { type: 'button', id: 'tf-timer-neu', onclick: timerVonVorn }, tx('Von vorn', 'Restart')) : null,
+        el('button', { type: 'button', id: 'tf-timer-gross', 'aria-label': gross ? tx('Uhr klein zeigen', 'Show small clock') : tx('Uhr groß zeigen', 'Show big clock'), onclick: () => timerGross(!gross) }, gross ? tx('Klein', 'Small') : tx('Groß', 'Big')),
+        el('button', { type: 'button', id: 'tf-timer-weg', 'aria-label': tx('Timer beenden', 'Stop timer'), onclick: timerStopp }, gross ? tx('Beenden', 'Stop') : '✕')));
     }
     return box;
   }
@@ -3884,7 +3913,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
         el('button', { type: 'button', class: 'knopf hell', id: 'tf-vollbild', onclick: async () => {
           try { await document.documentElement.requestFullscreen(); } catch (e) { const m = document.getElementById('tf-meld'); if (m) m.textContent = tx('Vollbild ist hier gesperrt. Im Browser mit F11 (Mac: Ctrl+Cmd+F).', 'Full screen is blocked here. Use F11 in the browser (Mac: Ctrl+Cmd+F).'); }
         } }, tx('Vollbild', 'Full screen')),
-        el('span', { class: 'tf-menue-zeile' }, 'Timer', [1, 3, 5, 10].map((m) => el('button', { type: 'button', class: 'knopf hell', id: 'tf-timer-' + m, onclick: () => timerStart(m) }, m + ' min'))),
+        el('span', { class: 'tf-menue-zeile' }, 'Timer', TIMER_MIN.map((m) => el('button', { type: 'button', class: 'knopf hell', id: 'tf-timer-' + m, onclick: () => timerStart(m) }, m + ' min'))),
         el('button', { type: 'button', class: 'knopf hell', id: 'tf-ende', onclick: () => { location.hash = 'heute'; } }, tx('Tafel beenden', 'Close board')),
         el('span', { id: 'tf-meld', class: 'klein', role: 'status' })));
     const buehne = el('div', { class: 'tf-buehne' });
@@ -3963,6 +3992,24 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     if (z) unPhase(z.phaseId, z.folieId, z.schritt);
   }
   function unTafel(ansichtName, frueher) { un.tafel = { ansicht: ansichtName, frueher: frueher || null }; sendeTafel(); render(); }
+  // Zufallsgruppen würfeln und zeigen. Die Zahl merkt sich der Browser je Klasse, gespeichert wird sonst nichts.
+  const zahlLesen = (k) => { try { return JSON.parse(localStorage.getItem('uo-gruppen-zahl') || '{}')[k] || null; } catch (e) { return null; } };
+  const zahlMerken = (k, n) => { try { const x = JSON.parse(localStorage.getItem('uo-gruppen-zahl') || '{}'); x[k] = n; localStorage.setItem('uo-gruppen-zahl', JSON.stringify(x)); } catch (e) { /* ohne Speicher gilt sie bis zum Neuladen */ } };
+  function gruppenWerkzeug(u, tx) {
+    const k = u.f + '/' + ((unLauf(u) || {}).lerngruppeId || ''), an = u.tafel.ansicht === 'gruppen';
+    if (u.zahl === undefined) u.zahl = zahlLesen(k) || '';
+    const feld = el('input', { type: 'number', id: 'un-gr-zahl', min: UO.GRUPPEN_MIN, max: UO.GRUPPEN_MAX, inputmode: 'numeric', value: u.zahl, oninput: (e) => { u.zahl = e.target.value; } }), meld = el('span', { class: 'klein', id: 'un-gr-meld', role: 'status' });
+    const wuerfeln = (groesse) => () => {
+      const liste = UO.zufallsgruppen(u.zahl === '' ? NaN : u.zahl, groesse);
+      if (!liste) { meld.textContent = tx('Bitte eine Zahl von 2 bis 35 eintragen.', 'Please enter a number from 2 to 35.'); feld.focus(); return; }
+      zahlMerken(k, Number(u.zahl)); u.gruppen = { groesse, liste }; unTafel('gruppen');
+    };
+    return el('div', { class: 'un-werkzeug un-gruppenwahl', role: 'group', 'aria-label': tx('Gruppen', 'Groups') }, el('b', {}, tx('Gruppen', 'Groups')),
+      el('label', {}, tx('Anwesend', 'Present'), feld),
+      el('button', { type: 'button', class: 'knopf hell', id: 'un-gr-2', onclick: wuerfeln(2) }, tx('Paare', 'Pairs')),
+      el('button', { type: 'button', class: 'knopf hell', id: 'un-gr-3', onclick: wuerfeln(3) }, tx('Dreiergruppen', 'Groups of three')),
+      u.gruppen ? el('button', { type: 'button', class: 'knopf hell', id: 'un-gr-zeigen', 'aria-pressed': String(an), onclick: () => unTafel(an ? 'aufgaben' : 'gruppen') }, an ? tx('Ausblenden', 'Hide') : tx('Wieder zeigen', 'Show again')) : null, meld);
+  }
   function tafelOeffnen() {
     let w = null;
     try { w = window.open(APP_URL + '#tafel', 'uo-tafel'); } catch (e) { w = null; }
@@ -4093,7 +4140,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
     const jetzt = folieMitTimer(tafelKnoten(L), L, false);
     const naechste = nach ? tafelKnoten(Object.assign({}, L, { phaseId: nach.phaseId, folieId: nach.folieId || (L.folieId), schritt: nach.folieId ? nach.schritt : L.schritt, ansicht: 'aufgaben', frueher: null })) : null;
     const zeigt = u.tafel.ansicht === 'wo' ? tx('"Wo sind wir?"', '"Where are we?"') : u.tafel.ansicht === 'offen' ? tx('die offenen Aufträge', 'the open tasks') : u.tafel.ansicht === 'frueher' ? tx('eine andere Folie', 'another slide')
-      : u.tafel.ansicht === 'hausaufgabe' ? tx('die Hausaufgabe', 'the homework') : u.tafel.ansicht === 'start' ? tx('die Startfolie', 'the start slide') : u.tafel.ansicht === 'dunkel' ? tx('nichts (dunkel)', 'nothing (dark)')
+      : u.tafel.ansicht === 'hausaufgabe' ? tx('die Hausaufgabe', 'the homework') : u.tafel.ansicht === 'start' ? tx('die Startfolie', 'the start slide') : u.tafel.ansicht === 'dunkel' ? tx('nichts (dunkel)', 'nothing (dark)') : u.tafel.ansicht === 'gruppen' ? tx('die Gruppen', 'the groups')
       : !fAkt ? tx('weiter die letzte Folie', 'the last slide') : '"' + UO.folieName(fAkt, sp) + '"'
         + (folge.length > 1 ? tx(' (Folie ', ' (Slide ') + (folge.indexOf(fAkt) + 1) + tx(' von ', ' of ') + folge.length + ')' : '')
         + (typeof u.schritt === 'number' ? tx(', Schritt ', ', step ') + (u.schritt + 1) + tx(' von ', ' of ') + UO.schrittZahl(phase, fAkt, sp, reihe) : '');
@@ -4129,7 +4176,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       // Die übrigen Tafelwerkzeuge liegen eingeklappt in einem Fach. Auf oder zu bleibt, solange die Seite offen ist.
       el('details', { class: 'un-fach', id: 'un-werkzeuge', open: (unFach.werkzeuge === null ? edAllesAuf() : unFach.werkzeuge) || null, ontoggle: (e) => { unFach.werkzeuge = e.target.open; } },
         el('summary', {}, el('span', {}, tx('Tafel-Werkzeuge', 'Board tools')),
-          el('span', { class: 'klein un-fach-was' }, tx('Startfolie, dunkel, Wo sind wir, andere Folie, Fußzeile, Timer', 'Start slide, dark, where are we, other slide, footer, timer')),
+          el('span', { class: 'klein un-fach-was' }, tx('Startfolie, dunkel, Wo sind wir, andere Folie, Fußzeile, Gruppen, Timer', 'Start slide, dark, where are we, other slide, footer, groups, timer')),
           timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null),
       el('div', { class: 'un-werkzeug', role: 'group', 'aria-label': tx('Tafel', 'Board') },
         tafelKnopf('un-start-folie', 'start', tx('Startfolie zeigen', 'Show start slide')),
@@ -4142,13 +4189,15 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
             disabled: w === 'frage' && !String(s.frage || '').trim() ? true : null, title: w === 'frage' && !String(s.frage || '').trim() ? tx('Die Stunde hat keine Frage.', 'This lesson has no question.') : null,
             'aria-pressed': String((String(s.frage || '').trim() && u.fuss !== 'thema' ? 'frage' : 'thema') === w),
             onclick: () => { u.fuss = w; sendeTafel(); render(); } }, name)))),
+      u.gestartet ? gruppenWerkzeug(u, tx) : null,
       el('div', { class: 'un-werkzeug un-timer', role: 'group', 'aria-label': tx('Timer', 'Timer') },
         el('b', {}, tx('Timer', 'Timer')), timerAktiv() ? el('span', { class: 'timer klein-timer' }, el('span', { 'data-timer': 'de' })) : null,
-        [1, 3, 5, 10].concat(phase && Number(phase.minuten) > 0 && ![1, 3, 5, 10].includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
+        TIMER_MIN.concat(phase && Number(phase.minuten) > 0 && !TIMER_MIN.includes(Number(phase.minuten)) ? [Number(phase.minuten)] : []).map((m) =>
           el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + m, onclick: () => { timerStart(m); render(); } }, m + ' min')),
         // Paket 14: Zeiten der Schritte (Think-Pair-Share) und der Aufträge, ein Klick startet den Timer mit genau dieser Zeit.
         unTimerZeiten(phase, fAkt, sp).map((z) => el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-' + z.id, onclick: () => { timerStart(z.min); render(); } }, z.name + ' · ' + z.min + ' min')),
         timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-pause', onclick: () => { liveTimer.rest ? timerWeiter() : timerPause(); render(); } }, liveTimer.rest ? tx('Weiter', 'Resume') : tx('Anhalten', 'Pause')) : null,
+        timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-gross', 'aria-pressed': String(!!liveTimer.gross), onclick: () => { timerGross(!liveTimer.gross); render(); } }, tx('Uhr groß', 'Big clock')) : null,
         timerAktiv() ? el('button', { type: 'button', class: 'knopf hell', id: 'un-timer-stopp', onclick: () => { timerStopp(); render(); } }, tx('Beenden', 'Stop')) : null)),
       el('details', { class: 'un-fach', id: 'un-danach', open: (unFach.danach === null ? edAllesAuf() : unFach.danach) || null, ontoggle: (e) => { unFach.danach = e.target.open; } },
         el('summary', {}, el('span', {}, tx('Danach', 'Coming up')), el('span', { class: 'klein un-fach-was' }, nach ? tx('Vorschau der nächsten Folie', 'Preview of the next slide') : tx('Letzte Folie der Stunde', 'Last slide of the lesson'))),
@@ -4481,6 +4530,7 @@ dialog.sd { width:min(1160px,calc(100vw - 24px)); }
       ['Sehen, was als Nächstes dran ist', 'heute', 'Heute. Ein Klick auf die Stunde zeigt sie ganz.'],
       ['Den Stundenplan mit den Themen der Woche sehen', 'heute', 'Heute, oben "Woche". "Tag" zeigt nur den nächsten Unterrichtstag, "Karten" alles nach Klassen.'],
       ['Eine Stunde halten', 'unterricht', 'Unterrichten, Klasse wählen. Auf Heute steht derselbe Knopf in der Karte.'],
+      ['Gruppen auslosen oder eine Zeit laufen lassen', 'unterricht', 'Beim Unterrichten unter der Folie, "Tafel-Werkzeuge".'],
       ['Hausaufgabe oder Merkzettel notieren', 'unterricht', 'Beim Unterrichten rechts unten. Danach steht beides auf der Karte der Klasse.'],
       ['Nachsehen, was letztes Mal lief', 'heute', 'Heute, in der Karte "Rückblick, Termine, Noten" aufklappen.']]],
     ['Planen', [

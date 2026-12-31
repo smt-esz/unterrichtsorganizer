@@ -1295,3 +1295,18 @@ Geprüft: alle 21 Prüfungen in Chromium, die Oberfläche in Firefox 155 und Web
 - Frühere Fassungen: bei der Klasse unter "Klasse ändern", beim Fach im Fenster "Fach ändern". Zurückholen läuft über `klSchreiben`, der jetzige Stand landet also selbst in der Liste. Gezeigt werden die letzten 30, die vom jetzigen Stand abweichen.
 
 Geprüft mit erfundenen Daten und nachgestellter Bildablage in Chromium, Firefox und WebKit. Nicht geprüft: das Lesen und Hochladen in der echten App, sehr große Dateien, iPad.
+
+## Paket 26 E: Zufallsgruppen und Timer (31.12.2026)
+
+**Gruppen.** Unter "Tafel-Werkzeuge" steht eine Zeile "Gruppen" mit Zahlfeld, "Paare" und "Dreiergruppen". Ein Tipp mischt und zeigt die Gruppen sofort an der Tafel, noch ein Tipp mischt neu, "Ausblenden" bringt die Folie zurück. Gerechnet wird in `UO.zufallsgruppen(anzahl, groesse, zufall)`, erlaubt sind 2 bis 35.
+
+- Paare bei ungerader Zahl: eine Gruppe hat drei. 15 ergibt sieben Gruppen.
+- Dreier, einer übrig: eine Gruppe hat vier. Zwei übrig: ein Paar. Niemand bleibt allein.
+- Nur Nummern. Das Feld nimmt eine Zahl, Namen gehen nirgends hinein.
+- Die Zahl merkt sich der Browser je Klasse, sie liegt nicht in der Datenbank. Die gewürfelten Gruppen stehen im Live-Dokument der laufenden Stunde, damit Tafel und zweites Gerät dasselbe zeigen.
+
+**Timer.** Dazugekommen sind 2 und 15 Minuten und eine große Uhr. "Uhr groß" steht nur da, wenn ein Timer läuft. An der Tafel hat sie Anhalten oder Weiter, eine Minute weniger oder mehr, Von vorn, Klein und Beenden. Der Rand ist gestrichelt, solange die Uhr steht.
+
+**Selbst entschieden.** Zahlen 2 und 15 beim Timer, die Gruppen heißen A, B, C, und auf der Folie steht "Zählt durch und sucht eure Nummer." Bei Englisch auf Englisch.
+
+Geprüft mit erfundenen Daten in Chromium, Firefox und WebKit: alle Zahlen von 2 bis 35 in beiden Größen, Anzeige mit 15 und 35, Uhr an der Tafel, Neuladen mitten in der Stunde, Kontrast. Nicht geprüft: Tippen an der ViewSonic-Tafel, Lesbarkeit von hinten.

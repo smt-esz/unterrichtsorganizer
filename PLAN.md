@@ -24,10 +24,9 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 5. Paket 18a · Folien wie in deiner bestätigten PowerPoint. Braucht zwei Dateien von dir.
 6. Paket 18b · Setzt auf 18a auf.
 7. Paket 26 D · Hilft, sobald Phasen mehrere Fassungen haben.
-8. Paket 26 E · Praktisch im Unterricht, hält aber nichts auf.
-9. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
-10. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
-11. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
+8. Paket 45 · Aufgabenliste, Mindmap und Exit Ticket anfassbar, im Hinterkopf behalten (30.12.2026).
+9. Paket 11 · Sammelt deine Prüfliste ein und repariert, was nicht klappt.
+10. Paket 12 · Zuletzt, damit die Fachprojekte nur einmal umlernen müssen.
 
 ## Pakete
 
@@ -181,28 +180,6 @@ Von oben nach unten. Zeilen mit "Prüfen" sind Schritte für Leonart, die ein Pa
 - Tests:
   - s08, Phase p1, Variante 3 neben Variante 4.
 - Danach prüfen: varianten-vergleich
-
-### 26 E · Zufallsgruppen und Timer an der Tafel
-- Art: Plan
-- Phase: vor 1.0
-- Größe: klein
-- Modell: Sonnet 5.6
-- Anstrengung: high
-- Wartet auf: nichts
-- Kurz: Du tippst eine Zahl ein und bekommst Paare oder Dreiergruppen, die immer aufgehen. Dazu ein Timer, den du an der Tafel groß bedienen kannst.
-- Lesen:
-  - `handoff.md`: "Paket 7" (Timer), "Paket 24, Teil 1", "Paket 27, Teil B" (Tafel-Werkzeuge)
-- Ziel: Gruppen und Zeit lassen sich aus der laufenden Stunde heraus starten.
-- Aufgaben:
-  - Zufallsgruppen aus einer Anzahl, nur mit Nummern.
-  - Paare oder Dreiergruppen, bei ungerader Zahl mit einer angepassten Gruppe.
-  - Timer-Werkzeuge an der Tafel ergänzen. Vorhanden sind 1, 3, 5 und 10 Minuten, Pause und eine Minute mehr.
-  - Zeigen und Ausblenden über die Tafel-Werkzeuge der Lehreransicht.
-- Grenzen:
-  - Keine Namen, auch nicht vorübergehend.
-- Tests:
-  - Alle Zahlen von 2 bis 35 gehen auf, 15 wird zu sieben Gruppen mit Paaren und zu fünf Dreiergruppen.
-- Danach prüfen: zufallsgruppen
 
 ### 11 · Abnahme am echten Gerät
 - Art: Plan
@@ -967,20 +944,22 @@ Orte: `schreibtisch` = Schreibtisch am Laptop, `ipad` = iPad, `handy` = Handy, `
   - Die Knöpfe verdecken keinen Text.
 - Sonst: Notier, ob der Tipp doppelt zählt oder gar nicht ankommt.
 
-### zufallsgruppen · Gruppen an der Tafel würfeln
+### zufallsgruppen · Gruppen würfeln und die große Uhr
 - Ort: tafel
-- Dauer: 2
+- Dauer: 3
 - Nächste Stunde: nein
-- Geht: ab Paket 26 E
+- Geht: jetzt
 - Gebaut in: 26 E
 - Brauche:
   - die Zahl der Anwesenden
 - Öffnen: laufende Stunde, "Tafel-Werkzeuge"
 - Tun:
-  - Lass Paare und danach Dreiergruppen bilden.
+  - Zahl eintippen, "Paare", danach "Dreiergruppen".
+  - Timer mit 3 Minuten starten, "Uhr groß", dann an der Tafel "+1" und "Anhalten" tippen.
 - Sehen:
-  - Niemand bleibt übrig.
-- Sonst: Notier Zahl und Gruppengröße.
+  - Niemand bleibt übrig, die Nummern sind von hinten lesbar.
+  - Die große Uhr lässt sich an der Tafel bedienen, ohne dass du zum Laptop musst.
+- Sonst: Notier Zahl und Gruppengröße, bei der Uhr den Knopf.
 
 ### folienmaster · Folien neben der PowerPoint
 - Ort: schreibtisch
@@ -1109,6 +1088,7 @@ Kennungen von Paketen, Fragen und Prüfschritten, die es nicht mehr gibt. Sie we
 
 ## Erledigt
 
+- 31.12.2026 · Paket 26 E: Zufallsgruppen für die Tafel (Zahl eintippen, Paare oder Dreiergruppen, nur Nummern) und eine große Uhr, die sich an der Tafel bedienen lässt.
 - 31.12.2026 · Paket 38: Die Sicherung nimmt deine hochgeladenen Bilder mit und legt sie beim Einlesen wieder an. Nach vier Wochen ohne Sicherung steht unten auf Heute ein kleiner Hinweis. Bei Klassen und Fächern kannst du frühere Fassungen zurückholen.
 - 31.12.2026 · Paket 39: Jede Änderung läuft auf GitHub von selbst durch alle Prüfungen, die Oberfläche auch in Firefox und in WebKit, dem Kern von Safari. Zur Kontrolle baut ein eigener Lauf zwei Fehler ein und schaut, ob die Prüfungen sie finden.
 - 31.12.2026 · Paket 43: Heute gibt es jetzt als Karten, als Woche und als Tag. Oben steht dafür eine einzige Auswahl. Die Woche ist dein Stundenplan mit Themen, Terminen und Ausfall, der Tag zeigt den nächsten Unterrichtstag groß.
